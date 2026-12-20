@@ -673,5 +673,60 @@ with dyadic modulus (the comparison with Dedekind cuts is to follow). No axioms;
 | …agrees with Bishop's equality | `Real.eqv_of_close`, `Real.close_of_eqv` | Exact | Equal iff `|xₙ − yₙ| ≤ 2/2ⁿ` for every `n` (Bishop–Bridges, Lemma 2.3 in dyadic form). |
 | The limits of the halving tower are the reals | `Real.towerSeq`, `Real.towerSeq_atLevel`, `Real.towerSeq_eqv` | Exact | Every real equals a real whose `n`-th term lies on level `n + 2` of the tower (computed). Conversely, a regular sequence of tower points is a real by definition. |
 | The rationals embed faithfully | `Real.ofRat`, `Real.ofRat_eqv_iff` | Exact | Constant sequences. |
-| Addition and negation: an abelian group up to equality | `Real.add`, `Real.neg`, `Real.zero`, `Real.add_congr`, `Real.neg_congr`, `Real.add_comm`, `Real.add_assoc`, `Real.add_zero`, `Real.add_neg` | Exact | `(x + y)ₙ = x_{n+1} + y_{n+1}`. Multiplication, order and apartness are next. |
+| Addition and negation: an abelian group up to equality | `Real.add`, `Real.neg`, `Real.zero`, `Real.add_congr`, `Real.neg_congr`, `Real.add_comm`, `Real.add_assoc`, `Real.add_zero`, `Real.add_neg` | Exact | `(x + y)ₙ = x_{n+1} + y_{n+1}`. |
+| Rational tools for products | `SFrac.sub_nonneg_of_le`, `SFrac.le_of_sub_nonneg`, `SFrac.mul_le_mul_of_nonneg_right`, `SFrac.mul_le_mul_nonneg`, `SFrac.dist_mul_le`, `SFrac.ofNat`, `SFrac.ofNat_nonneg`, `SFrac.ofNat_add`, `SFrac.ofNat_mul`, `SFrac.mul_dyadic_le`, `SFrac.mul_four_le` | Exact | Auxiliary; `|pq − p'q'| ≤ B·|q − q'| + C·|p − p'|`. |
+| Every real is bounded, computably | `Real.bound`, `Real.bound_def`, `Real.abs_le_bound` | Exact | `|xₙ| ≤ ⌈|x₀|⌉ + 2` for every `n`. |
+| Multiplication: a commutative ring up to equality | `Real.four_nonneg`, `Real.dyadic_add_nonneg`, `Real.dist_le_four`, `Real.eqv_of_const_four`, `Real.mulShift`, `Real.mul`, `Real.one`, `Real.mul_congr`, `Real.mul_comm`, `Real.mul_one`, `Real.mul_assoc`, `Real.mul_add`, `Real.zero_ne_one`, `Real.ofRat_add`, `Real.ofRat_mul` | Exact | `(x y)ₙ = x_{n+s} y_{n+s}` with `s` the sum of the bounds. With the additive laws, every commutative-ring law holds up to equality; the rationals embed as a subring. Inverses, order and apartness are next. |
+| Dedekind cuts | `Cut` | Exact (definition) | Two properties of the rationals (below, above), respecting equality, inhabited, rounded, disjoint, located. |
+| Every real gives a Dedekind cut, without choice | `SFrac.lt_of_lt_of_lt`, `SFrac.lt_of_add_lt_add_right`, `SFrac.le_add_of_dist_le`, `SFrac.exists_room`, `Real.Below`, `Real.Above`, `Real.below_def`, `Real.above_def`, `Real.seq_le_add`, `Real.below_open`, `Real.above_open`, `Real.toCut` | Exact | `q` is below `x` if `q + 1/2ⁿ < xₙ` for some `n`. Locatedness compares rationals (a computed decision); no choice. |
+| Equal reals give the same cut | `Real.below_of_eqv`, `Real.above_of_eqv` | Exact | One direction each; with symmetry of `Real.Eqv`, the cuts agree. |
+| From a cut back to a real | `DecidedCut.toReal`, `DecidedCut.toCut_toReal` (33) | Exact | For a cut whose locatedness comes as a decision (data), with a rational below and above: proved in module 33. For an arbitrary cut (locatedness only a proposition) no real is constructed: that would need a choice principle. |
+| The reals as a commutative ring for the normalizer | `Real.cring` | Exact (definition) | Ring identities between reals are proved by `Ring.eqv_of_check`. |
+
+## 33 — The reals are distinguished by apartness
+
+**Title approved by the author 2026-12-20.** The scope (order,
+apartness, approximate splitting, inverses; the converse comparison with cuts) is the author's.
+No axioms; no choice.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Rational tools | `SFrac.lt_of_add_lt_add_left`, `SFrac.le_add_of_le_sub`, `SFrac.le_sub_of_add_le`, `SFrac.dyadic_add_le_of_le`, `SFrac.not_eqv_zero_of_le_abs`, `SFrac.mul_pos`, `SFrac.mul_lt_mul_of_pos_left`, `SFrac.mul_lt_mul_of_pos_left.sub_nonpos_of_le`, `SFrac.dyadic_mul_two_pow`, `SFrac.abs_inv_le`, `SFrac.inv_sub_inv`, `SFrac.dist_inv_le` | Exact | Auxiliary. |
+| Positivity | `Real.Pos`, `Real.pos_def`, `Real.pos_iff_below`, `Real.pos_congr`, `Real.pos_eventually`, `Real.pos_of_eventually`, `Real.pos_add`, `Real.dyadic_mul_dyadic`, `Real.pos_mul`, `Real.pos_one` | Exact | `1/2ⁿ < xₙ` for some `n` (Bishop); `0` below `x` in its cut; eventually bounded below by a dyadic; closed under sums and products. |
+| A single gap suffices | `Real.pos_sub_of_gap` | Exact | If `aₙ > bₙ + 2/2ⁿ` at some `n`, then `a − b > 0`. |
+| Order | `Real.Lt`, `Real.lt_def`, `Real.lt_congr'`, `Real.lt_irrefl'`, `Real.lt_trans'`, `Real.lt_add_right'`, `Real.pos_iff_lt` | Exact | `x < y` iff `y − x > 0`. |
+| Approximate splitting | `Real.lt_or_lt_of_lt` | Exact | If `x < y`, then `x < z` or `z < y`; the case split compares rationals (decided). |
+| Apartness, tight | `Real.Apart`, `Real.apart_def`, `Real.apart_symm`, `Real.apart_irrefl`, `Real.apart_congr`, `Real.apart_cotrans`, `Real.not_apart_of_eqv`, `Real.eqv_of_not_apart`, `Real.eqv_iff_not_apart` | Exact | Symmetric, irreflexive, cotransitive; equal iff not apart (no excluded middle: each index is decided). |
+| A real is invertible exactly when it is apart from zero | `Real.abs_eventually_of_apart_zero`, `Real.invOfBound`, `Real.mul_invOfBound`, `Real.exists_inv_of_apart_zero`, `Real.ofNat_succ_pos`, `Real.apart_zero_of_mul_eqv_one`, `Real.apart_zero_iff_invertible` | Exact | Given the bound as data the inverse is computed: `(1/x)ₖ = 1/x_{(k+N)+2j}`. From apartness (a proposition) the inverse is given as an existence statement. |
+| A decided cut gives a real, and its cut is the original cut | `DecidedCut`, `DecidedCut.lower_of_le`, `DecidedCut.upper_of_le`, `DecidedCut.lt_of_lower_upper`, `DecidedCut.Bracket`, `DecidedCut.Bracket.len`, `DecidedCut.quarter`, `DecidedCut.quarter_nonneg`, `DecidedCut.two_quarters_lt_one`, `DecidedCut.len_pos`, `DecidedCut.Bracket.delta`, `DecidedCut.delta_nonneg`, `DecidedCut.Bracket.inner_lt`, `DecidedCut.Bracket.stepOf`, `DecidedCut.Bracket.step`, `DecidedCut.Bracket.stepOf_len`, `DecidedCut.Bracket.stepOf_l`, `DecidedCut.Bracket.stepOf_u`, `DecidedCut.start`, `DecidedCut.iter`, `DecidedCut.iter_l_mono`, `DecidedCut.iter_u_anti`, `DecidedCut.len_nonneg`, `DecidedCut.iter_len_three`, `DecidedCut.iter_len_le`, `DecidedCut.ofNat_le`, `DecidedCut.lenBound`, `DecidedCut.idx`, `DecidedCut.len_idx_le`, `DecidedCut.dist_l_le_len`, `DecidedCut.u_le_l_add`, `DecidedCut.toReal`, `DecidedCut.below_toReal_iff`, `DecidedCut.above_toReal_iff`, `DecidedCut.toCut_toReal` | Exact | Narrow the bracket by asking about the points a quarter in from each end (length × 3/4; three steps at least halve it), and read the lower ends at steps `3(n + M)`. With `Real.toCut`: sequences give cuts freely; cuts give sequences exactly when locatedness is decided. |
+
+## 34 — The limits of the reals are reals
+
+**Title approved by the author 2026-12-20.** Completeness with the
+fixed modulus of the tower; no axioms, no choice.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Distance between reals (Bishop's form) | `Real.DistLe`, `Real.distLe_def`, `Real.four_eqv_mul`, `Real.distLe_of_slack`, `Real.distLe_zero_iff`, `Real.distLe_congr` | Exact | `|x − y| ≤ ε` iff `|xₖ − yₖ| ≤ ε + 2/2ᵏ` for all `k`; any constant slack suffices; distance `0` is equality. |
+| A regular sequence of reals converges | `Real.IsRegSeq`, `Real.isRegSeq_def`, `Real.Tendsto`, `Real.tendsto_def`, `Real.lim`, `Real.tendsto_lim` | Exact | The limit is the diagonal `(X_{n+2})_{n+2}`, with `|Xₙ − lim X| ≤ 1/2ⁿ`. |
+| Limits are unique and respect equality | `Real.tendsto_unique`, `Real.tendsto_congr`, `Real.lim_congr` | Exact | — |
+| Every real is the limit of its own terms | `Real.tendsto_ofRat_seq` | Exact | As constant reals. |
+
+## 35 — Radial halving is taking square roots
+
+**Title approved by the author 2026-12-20.** The radial
+presentation of the halving tower (the author's reading: one tower, two presentations). No axioms.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| A computed integer square root | `isqrtGo`, `isqrt`, `not_le_of_ble_false`, `isqrtGo_spec`, `isqrt_spec` | Exact | `⌊√N⌋² ≤ N < (⌊√N⌋ + 1)²`, by a downward search. |
+| Fractions with natural numerators; nonnegative parts | `SFrac.natFrac`, `SFrac.natFrac_nonneg`, `SFrac.le_natFrac_iff`, `SFrac.mul_natFrac`, `SFrac.dd_pp`, `SFrac.posPart`, `SFrac.clamp`, `SFrac.clamp_nonneg`, `SFrac.clamp_eqv_half`, `SFrac.clamp_eqv_of_nonneg`, `SFrac.abs_half_mul`, `SFrac.half_add_self`, `SFrac.abs_sub_abs_le`, `SFrac.dist_clamp_le`, `SFrac.dist_clamp_self_le` | Exact | Auxiliary; `q⁺ = (q + |q|)/2` does not increase distances. |
+| Rational brackets of square roots | `SFrac.sqrtDen_pos`, `SFrac.sqrtRad`, `SFrac.sqrtApprox`, `SFrac.sqrtUpper`, `SFrac.sqrtApprox_nonneg`, `SFrac.sqrtUpper_nonneg`, `SFrac.sqrtApprox_sq_le`, `SFrac.lt_sqrtUpper_sq`, `SFrac.sqrtUpper_le` | Exact | `s² ≤ q⁺ < t²`, `t ≤ s + 1/2ⁿ`. |
+| Nonnegative brackets of near values are near | `SFrac.lt_of_sub_pos`, `SFrac.mul_self_lt_mul_self`, `SFrac.sq_add_sq_le`, `SFrac.le_of_brackets`, `SFrac.dist_le_of_brackets` | Exact | If `|A − B| ≤ δ²` then the brackets lie within `δ + e`. |
+| Square roots of reals | `Real.NonNeg`, `Real.nonNeg_def`, `Real.sqrtIdx`, `Real.dyadic_sqrtIdx`, `Real.dyadic_le_add_left`, `Real.dyadic_le_add_right`, `Real.sqrt`, `Real.sqrt_nonneg`, `Real.sqrt_congr`, `Real.sqrt_mul_self` | Exact | For `x ≥ 0`, `(√x)² = x`; `√x ≥ 0`; respects equality. |
+| Nonnegative square roots are unique | `Real.nonNeg_ofRat`, `Real.nonNeg_mul_self`, `Real.not_pos_zero`, `Real.pos_add_nonneg`, `Real.not_lt_of_sq_eqv`, `Real.eqv_of_mul_self_eqv`, `Real.sqrt_mul_self_eqv` | Exact | Via tightness of apartness (33). |
+| The golden ratio as a real | `Real.sqrt5`, `Real.sqrt5_mul_self`, `Real.phi`, `Real.phi_nonneg`, `Real.phi_mul_self` | Exact | `φ = (1 + √5)/2`, `φ² = φ + 1` (one normalizer identity plus three vanishing terms). |
+| The radial tower: each level squares to the last and is the geometric mean of 1 and the last | `Real.radial`, `Real.radial_nonneg`, `Real.radial_succ_mul_self`, `Real.radial_mid` | Exact | Levels `φ², φ, √φ, …`, matching the isometric levels `1, ½, ¼, …` (31). |
+| `√φ` is the geometric mean of 1 and φ | `Real.radial_one`, `Real.radial_two_mul_self`, `Real.mid_one_phi_radial_two` | Exact | `√φ` (absent from `ℚ(√5)`, 30) exists as a real. |
+| One tower, two presentations, carried by `scaleAddress` | — | Missing | Needs `scaleAddress` (stage 6). |
 

@@ -164,6 +164,8 @@ run `lake env lean` on it, and grep for `unknown`. Only plain words and keywords
   (e.g. `pickV`) and lemmas about them.
 - A `match` with an overlapping catch-all pattern (`| _, _ => …` after specific cases) can make the
   match compiler use `Classical.choice`; write disjoint, exhaustive patterns.
+- A long term chaining `le_congr`/`le_trans` with inferred middle terms can time out at `whnf`
+  (`le` unfolds to large `Nat` terms); give each piece a named `have` with its full type.
 - For ring identities in setoid rings (`SFrac`, `GQ`, `Q5`), use the normalizer
   (`Ring.eqv_of_check K (Ring.env K [vars]) e₁ e₂ rfl`) instead of hand-written chains.
 
@@ -187,7 +189,9 @@ run `lake env lean` on it, and grep for `unknown`. Only plain words and keywords
 | `NumberTheory/23–26` | (sequel) factorials as counts of self-isomorphisms; Gaussian rationals: mediation (`i`), a field, exactly two scalar mediations `±i` |
 | `NumberTheory/27–30` | (sequel) exponentiation; deciding potential is counting it; registers and mediators (point and operation, bridged); the golden binary, `ℚ(√5)`, `ℚ(√5, i)` |
 | `NumberTheory/31` | (Paper IV) halving self-relation is the dyadic tower: levels `k/2ⁿ`, mediation generates the tower, `½` the first halving, density |
-| `NumberTheory/32` | (Paper IV) the limits of the halving tower are the reals: `Real` as regular dyadic sequences, setoid equality (Bishop's form), every real a limit of tower points, addition |
+| `NumberTheory/32` | (Paper IV) the limits of the halving tower are the reals: `Real` as regular dyadic sequences, setoid equality (Bishop's form), every real a limit of tower points, a commutative ring, Dedekind cuts (`Real.toCut`) |
+| `NumberTheory/33` | (Paper IV) the reals are distinguished by apartness: positivity, order, approximate splitting, tight apartness, inverses, decided cuts give reals |
+| `NumberTheory/34–35` | (Paper IV) completeness (limits of regular sequences of reals); square roots, `φ`, the radial tower |
 | `CLAIMS.md` | claim-to-theorem map with fit verdicts (Parts I–III) |
 | `NEXT_SESSION.md` | current plan and project status |
 | `RELATED_WORK.md` | literature notes |

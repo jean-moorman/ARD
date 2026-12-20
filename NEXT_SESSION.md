@@ -262,9 +262,25 @@ pointwise `Iso` fields to avoid `funext`; setoids instead of quotient types.
 - Stage 2 (in progress, 2026-12-20): `NumberTheory/32_TheLimitsOfTheHalvingTowerAreTheReals.lean`
   (title approved; 51 declarations, no axioms): `Real` (regular dyadic sequences), equality as an
   equivalence and its agreement with Bishop's form, the tower sequence (every real is a limit of
-  tower points, computed), `ofRat` faithful, addition/negation an abelian group. Still to do in
-  stage 2: multiplication (canonical bound), the ring laws, and the comparison with Dedekind cuts.
-- Planned stages: (0) done; (1) done; (2) reals as regular sequences (in progress); (3) order, apartness,
+  tower points, computed), `ofRat` faithful, addition/negation an abelian group. Then
+  (2026-12-20): multiplication via a computed bound, all commutative-ring laws, the rationals a
+  subring; Dedekind cuts and `Real.toCut` (every real gives a cut, without choice; equal reals give
+  the same cut). Module now 105 declarations. Next: inverses (needs apartness from 0), order and
+  apartness (stage 3), the converse comparison (cut with locatedness as data → real).
+- Stage 3 (2026-12-20): `NumberTheory/33_TheRealsAreDistinguishedByApartness.lean` (title
+  approved; 92 declarations, no axioms): positivity, order, the single-gap lemma,
+  approximate splitting, apartness (tight: equal iff not apart), inverses (invertible iff apart
+  from 0; computed from a bound as data), and the converse comparison (`DecidedCut.toReal`,
+  round trip `toCut_toReal`). `Real.cring` added to 32: the normalizer works on reals.
+- Stage 4 (2026-12-20): `NumberTheory/34_TheLimitsOfTheRealsAreReals.lean` (title approved;
+  16 declarations, no axioms): Bishop-form distance, regular sequences of reals converge to the
+  diagonal, uniqueness of limits, every real the limit of its terms.
+- Stage 5 (2026-12-20): `NumberTheory/35_RadialHalvingIsTakingSquareRoots.lean` (title approved;
+  no axioms): integer square root, rational brackets, `Real.sqrt` with `(√x)² = x`, uniqueness of
+  nonnegative roots, `φ` with `φ² = φ + 1`, the radial tower `φ², φ, √φ, …` with each level the
+  geometric mean of 1 and the last. Lesson: a long `le_congr`/`le_trans` term can time out on
+  `whnf`; give each piece a named, fully typed `have`.
+- Planned stages: (0) done; (1) done; (2) done; (3) done; (4) done; (5) done; (3) order, apartness,
   approximate splitting; (4) completeness; (5) square roots, the radial tower; (6) `scaleAddress`
   as `(ℝ,+) ≅ (ℝ>0,×)`, `scaleAddress(¼) = √φ`, means to means via `mid_map`; (7) the complex
   register over the reals and its minimality statement (wording to agree).

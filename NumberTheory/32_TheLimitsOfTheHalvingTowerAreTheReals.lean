@@ -16,6 +16,17 @@ eventually within `1/2ᵏ` (`Real.Eqv`); this is an equivalence (`Real.eqv_refl`
 * **Addition and negation** respect equality and satisfy the laws of an abelian group
   (`Real.add_congr`, `Real.neg_congr`, `Real.add_comm`, `Real.add_assoc`, `Real.add_zero`,
   `Real.add_neg`).
+* **Multiplication.** Every real has a computed natural bound, `|xₙ| ≤ ⌈|x₀|⌉ + 2`
+  (`Real.bound`, `Real.abs_le_bound`); the product reads both sequences that much further along,
+  `(x y)ₙ = x_{n+s} y_{n+s}` with `s` the sum of the bounds (`Real.mul`). It respects equality and
+  makes the reals a commutative ring up to equality (`Real.mul_congr`, `Real.mul_comm`,
+  `Real.mul_assoc`, `Real.mul_one`, `Real.mul_add`, `Real.zero_ne_one`), and the embedding of the
+  rationals respects sums and products (`Real.ofRat_add`, `Real.ofRat_mul`).
+* **Dedekind cuts.** A cut is a pair of properties of the rationals, below and above (`Cut`).
+  Every real gives a cut (`Real.toCut`): `q` lies below `x` if `q + 1/2ⁿ < xₙ` for some `n`, above
+  if `xₙ + 1/2ⁿ < q`. Locatedness uses only the computed order of the rationals, so no choice is
+  needed; equal reals have the same cut (`Real.below_of_eqv`, `Real.above_of_eqv`). The converse
+  direction, from a cut to computed approximations, would need locatedness as data.
 
 No choice is used: every modulus is the fixed one of the tower. No axioms.
 -/
@@ -150,6 +161,89 @@ theorem dist_nearDyad_le (p : SFrac) (n : Nat) :
         (-(Ring.v 0 - Ring.v 1)) rfl
     exact eqv_trans (eqv_symm (abs_neg _))
       (abs_congr (eqv_trans (eqv_symm ring) (add_congr (eqv_symm e) (eqv_refl _))))
+
+/-! ## Multiplication and bounds -/
+
+theorem sub_nonneg_of_le {a b : SFrac} (h : le a b) : le zero (add b (neg a)) :=
+  le_congr (add_neg a) (eqv_refl _) (add_le_add_right (neg a) h)
+
+theorem le_of_sub_nonneg {a b : SFrac} (h : le zero (add b (neg a))) : le a b :=
+  le_congr (zero_add a) (sub_add_cancel b a) (add_le_add_right a h)
+
+theorem mul_le_mul_of_nonneg_right {a a' b : SFrac} (h : le a a') (hb : le zero b) :
+    le (mul a b) (mul a' b) :=
+  le_of_sub_nonneg (le_congr (eqv_refl _) (Ring.eqv_of_check cring (Ring.env cring [a, a', b])
+    ((Ring.v 1 - Ring.v 0) * Ring.v 2) (Ring.v 1 * Ring.v 2 - Ring.v 0 * Ring.v 2) rfl)
+    (mul_nonneg (sub_nonneg_of_le h) hb))
+
+theorem mul_le_mul_nonneg {a a' b b' : SFrac} (h₁ : le a a') (h₂ : le b b') (ha : le zero a)
+    (hb' : le zero b') : le (mul a b) (mul a' b') :=
+  le_trans (le_congr (mul_comm b a) (mul_comm b' a) (mul_le_mul_of_nonneg_right h₂ ha))
+    (mul_le_mul_of_nonneg_right h₁ hb')
+
+/-- The distance between two products, bounded by the distances between the factors. -/
+theorem dist_mul_le {p q p' q' B C : SFrac} (hp : le (abs p) B) (hq' : le (abs q') C) :
+    le (dist (mul p q) (mul p' q')) (add (mul B (dist q q')) (mul C (dist p p'))) :=
+  le_trans (le_congr (abs_congr (Ring.eqv_of_check cring (Ring.env cring [p, q, p', q'])
+      (Ring.v 0 * (Ring.v 1 - Ring.v 3) + Ring.v 3 * (Ring.v 0 - Ring.v 2))
+      (Ring.v 0 * Ring.v 1 - Ring.v 2 * Ring.v 3) rfl)) (eqv_refl _) (abs_add_le _ _))
+    (add_le_add
+      (le_congr (eqv_symm (abs_mul _ _)) (eqv_refl _)
+        (mul_le_mul_nonneg hp (le_refl _) (abs_nonneg _) (dist_nonneg _ _)))
+      (le_congr (eqv_symm (abs_mul _ _)) (eqv_refl _)
+        (mul_le_mul_nonneg hq' (le_refl _) (abs_nonneg _) (dist_nonneg _ _))))
+
+/-- A natural number as a rational. -/
+def ofNat (n : Nat) : SFrac := ofInt (zofNat n)
+
+theorem ofNat_nonneg (n : Nat) : le zero (ofNat n) := (le_zero_iff _).2 (Nat.zero_le _)
+
+theorem ofNat_add (a b : Nat) : ofNat (a + b) ≈q add (ofNat a) (ofNat b) :=
+  have h : ofNat (a + b) ≈q ofInt (zadd (zofNat a) (zofNat b)) :=
+    isometric_scale (isometric_of_eq rfl rfl) 1
+  eqv_trans h (ofInt_zadd _ _)
+
+theorem ofNat_mul (a b : Nat) : ofNat (a * b) ≈q mul (ofNat a) (ofNat b) :=
+  eqv_symm (eqv_trans (eqv_of_eq (q := ofInt (zmul (zofNat a) (zofNat b))) (fun _ => rfl) rfl)
+    (isometric_scale (zofNat_mul a b) 1))
+
+/-- If `c ≤ 2ˢ`, then `c / 2ⁿ⁺ˢ ≤ 1 / 2ⁿ`. -/
+theorem mul_dyadic_le {c s : Nat} (hc : c ≤ 2 ^ s) (n : Nat) :
+    le (mul (ofNat c) (dyadic (n + s))) (dyadic n) := by
+  show (c * 1 + 0 * 0) * 2 ^ n + 0 * (1 * 2 ^ (n + s)) ≤
+    1 * (1 * 2 ^ (n + s)) + (c * 0 + 0 * 1) * 2 ^ n
+  rw [Nat.mul_one, Nat.mul_zero, Nat.mul_zero, Nat.zero_mul, Nat.zero_mul, Nat.add_zero,
+    Nat.add_zero, Nat.add_zero, Nat.one_mul, Nat.one_mul, ← two_pow_add n s, Nat.mul_comm c]
+  exact Nat.mul_le_mul_left _ hc
+
+/-- `c · 4/2ⁿ ≤ 4/2ᴺ` once `n ≥ N + c`. -/
+theorem mul_four_le {c n N : Nat} (h : N + c ≤ n) : le (mul (ofNat c) (four n)) (four N) :=
+  have hd : le (mul (ofNat c) (dyadic n)) (dyadic N) :=
+    le_trans (mul_le_mul_nonneg (le_refl _) (dyadic_anti h) (ofNat_nonneg c) (dyadic_nonneg _))
+      (mul_dyadic_le (le_two_pow c) N)
+  le_congr (eqv_symm (Ring.eqv_of_check cring (Ring.env cring [ofNat c, dyadic n])
+      (Ring.v 0 * ((Ring.v 1 + Ring.v 1) + (Ring.v 1 + Ring.v 1)))
+      ((Ring.v 0 * Ring.v 1 + Ring.v 0 * Ring.v 1) + (Ring.v 0 * Ring.v 1 + Ring.v 0 * Ring.v 1))
+      rfl)) (eqv_refl _) (add_le_add (add_le_add hd hd) (add_le_add hd hd))
+
+/-! ## Room below a strict inequality -/
+
+theorem lt_of_lt_of_lt {a b c : SFrac} (h₁ : lt a b) (h₂ : lt b c) : lt a c :=
+  lt_of_lt_of_le h₁ (le_of_lt h₂)
+
+theorem lt_of_add_lt_add_right {a b : SFrac} (c : SFrac) (h : lt (add a c) (add b c)) : lt a b :=
+  fun h' => h (add_le_add_right c h')
+
+theorem le_add_of_dist_le {a b c : SFrac} (h : le (dist a b) c) : le a (add c b) :=
+  le_add_of_sub_le (le_trans (le_abs _) h)
+
+/-- A strict inequality leaves room for some `1/2ʲ`. -/
+theorem exists_room {a b : SFrac} (h : lt a b) : ∃ j, lt (add a (dyadic j)) b :=
+  let ε := add b (neg a)
+  ⟨ε.den + 1, lt_of_lt_of_le (add_lt_add_left a (dyadic_succ_lt ε.den))
+    (le_congr (eqv_refl _) (Ring.eqv_of_check cring (Ring.env cring [a, b])
+      (Ring.v 0 + (Ring.v 1 - Ring.v 0)) (Ring.v 1) rfl)
+      (add_le_add_left a (dyadic_le (sub_pos_of_lt h))))⟩
 
 end SFrac
 
@@ -367,6 +461,454 @@ theorem add_assoc (x y z : Real) : Eqv (add (add x y) z) (add x (add y z)) :=
     le_trans (le_congr (abs_congr (SFrac.eqv_symm e)) (SFrac.eqv_refl _) (abs_add_le _ _))
       (add_le_add (le_trans (x.reg (n + 2) (n + 1)) (add_le_add a2 a1))
         (le_trans (z.reg (n + 1) (n + 2)) (add_le_add a1 a2)))
+
+/-! ## Multiplication -/
+
+theorem four_nonneg (n : Nat) : le SFrac.zero (four n) :=
+  le_trans (le_congr (SFrac.add_zero _) (SFrac.eqv_refl _)
+    (add_le_add (dyadic_nonneg n) (dyadic_nonneg n))) (two_le_four n)
+
+theorem dyadic_add_nonneg (m n : Nat) : le SFrac.zero (SFrac.add (dyadic m) (dyadic n)) :=
+  le_congr (SFrac.add_zero _) (SFrac.eqv_refl _) (add_le_add (dyadic_nonneg m) (dyadic_nonneg n))
+
+/-- Terms of equal reals at indices `≥ n` are within `4/2ⁿ`. -/
+theorem dist_le_four {x y : Real} (h : Eqv x y) {i j n : Nat} (hi : n ≤ i) (hj : n ≤ j) :
+    le (dist (x.seq i) (y.seq j)) (four n) :=
+  le_trans (dist_triangle _ (x.seq j) _)
+    (add_le_add (le_trans (x.reg i j) (add_le_add (dyadic_anti hi) (dyadic_anti hj)))
+      (le_trans (close_of_eqv h j) (add_le_add (dyadic_anti hj) (dyadic_anti hj))))
+
+/-- Reals whose terms are within a constant times `4/2ⁿ` are equal. -/
+theorem eqv_of_const_four {u v : Real} (c : Nat)
+    (h : ∀ n, le (dist (u.seq n) (v.seq n)) (SFrac.mul (ofNat c) (four n))) : Eqv u v := fun k =>
+  ⟨(k + 2) + c, fun n hn => le_trans (h n)
+    (le_congr (SFrac.eqv_refl _) (four_succ_succ k) (mul_four_le hn))⟩
+
+/-- A natural bound for a real: `|x₀|` rounded up, plus `2`. -/
+def bound (x : Real) : Nat := (sm (x.seq 0)).2 + 2
+
+theorem bound_def (x : Real) : bound x = (sm (x.seq 0)).2 + 2 := rfl
+
+/-- Every term of a real lies within its bound. -/
+theorem abs_le_bound (x : Real) (n : Nat) : le (abs (x.seq n)) (ofNat (bound x)) :=
+  have h0 : le (abs (x.seq 0)) (ofNat (sm (x.seq 0)).2) := le_ofNat_num (abs (x.seq 0))
+  have d0 : dyadic 0 ≈q SFrac.one := rfl
+  have hd : le (dist (x.seq n) (x.seq 0)) (SFrac.add SFrac.one SFrac.one) :=
+    le_trans (x.reg n 0) (le_congr (SFrac.eqv_refl _) (SFrac.add_congr d0 d0)
+      (add_le_add (dyadic_anti (Nat.zero_le n)) (le_refl _)))
+  have tri : le (abs (x.seq n)) (SFrac.add (abs (x.seq 0)) (dist (x.seq n) (x.seq 0))) :=
+    le_congr (abs_congr (Ring.eqv_of_check cring (Ring.env cring [x.seq 0, x.seq n])
+      (Ring.v 0 + (Ring.v 1 - Ring.v 0)) (Ring.v 1) rfl)) (SFrac.eqv_refl _) (abs_add_le _ _)
+  have two : ofNat 2 ≈q SFrac.add SFrac.one SFrac.one := rfl
+  le_trans tri (le_congr (SFrac.eqv_refl _) (SFrac.eqv_symm (SFrac.eqv_trans (ofNat_add _ 2)
+    (SFrac.add_congr (SFrac.eqv_refl _) two))) (add_le_add h0 hd))
+
+/-- How far along both sequences a product reads. -/
+def mulShift (x y : Real) : Nat := bound x + bound y
+
+/-- The product of two reals: `(x y)ₙ = x_{n+s} y_{n+s}` with `s` the sum of the bounds. -/
+def mul (x y : Real) : Real :=
+  ⟨fun n => SFrac.mul (x.seq (n + mulShift x y)) (y.seq (n + mulShift x y)), fun m n => by
+    let s := mulShift x y
+    let Bx := ofNat (bound x)
+    let By := ofNat (bound y)
+    let A := dyadic (m + s)
+    let A' := dyadic (n + s)
+    have key := dist_mul_le (q := y.seq (m + s)) (p' := x.seq (n + s))
+      (abs_le_bound x (m + s)) (abs_le_bound y (n + s))
+    have h1 : le (SFrac.mul Bx (dist (y.seq (m + s)) (y.seq (n + s))))
+        (SFrac.mul Bx (SFrac.add A A')) :=
+      mul_le_mul_nonneg (le_refl _) (y.reg _ _) (ofNat_nonneg _) (dyadic_add_nonneg _ _)
+    have h2 : le (SFrac.mul By (dist (x.seq (m + s)) (x.seq (n + s))))
+        (SFrac.mul By (SFrac.add A A')) :=
+      mul_le_mul_nonneg (le_refl _) (x.reg _ _) (ofNat_nonneg _) (dyadic_add_nonneg _ _)
+    have e : SFrac.add (SFrac.mul Bx (SFrac.add A A')) (SFrac.mul By (SFrac.add A A')) ≈q
+        SFrac.add (SFrac.mul (ofNat s) A) (SFrac.mul (ofNat s) A') :=
+      SFrac.eqv_trans (Ring.eqv_of_check cring (Ring.env cring [Bx, By, A, A'])
+          (Ring.v 0 * (Ring.v 2 + Ring.v 3) + Ring.v 1 * (Ring.v 2 + Ring.v 3))
+          ((Ring.v 0 + Ring.v 1) * Ring.v 2 + (Ring.v 0 + Ring.v 1) * Ring.v 3) rfl)
+        (SFrac.add_congr (SFrac.mul_congr (SFrac.eqv_symm (ofNat_add _ _)) (SFrac.eqv_refl _))
+          (SFrac.mul_congr (SFrac.eqv_symm (ofNat_add _ _)) (SFrac.eqv_refl _)))
+    exact le_trans key (le_trans (add_le_add h1 h2) (le_congr (SFrac.eqv_symm e)
+      (SFrac.eqv_refl _) (add_le_add (mul_dyadic_le (le_two_pow s) m)
+        (mul_dyadic_le (le_two_pow s) n))))⟩
+
+/-- One. -/
+def one : Real := ofRat SFrac.one
+
+theorem mul_congr {x x' y y' : Real} (hx : Eqv x x') (hy : Eqv y y') :
+    Eqv (mul x y) (mul x' y') :=
+  eqv_of_const_four (bound x + bound y') fun n =>
+    have key := dist_mul_le (q := y.seq (n + mulShift x y)) (p' := x'.seq (n + mulShift x' y'))
+      (abs_le_bound x _) (abs_le_bound y' _)
+    have hq := dist_le_four hy (Nat.le_add_right n (mulShift x y))
+      (Nat.le_add_right n (mulShift x' y'))
+    have hp := dist_le_four hx (Nat.le_add_right n (mulShift x y))
+      (Nat.le_add_right n (mulShift x' y'))
+    le_trans key (le_congr (SFrac.eqv_refl _)
+      (SFrac.eqv_symm (SFrac.eqv_trans (SFrac.mul_congr (ofNat_add _ _) (SFrac.eqv_refl _))
+        (Ring.eqv_of_check cring (Ring.env cring [ofNat (bound x), ofNat (bound y'), four n])
+          ((Ring.v 0 + Ring.v 1) * Ring.v 2) (Ring.v 0 * Ring.v 2 + Ring.v 1 * Ring.v 2) rfl)))
+      (add_le_add (mul_le_mul_nonneg (le_refl _) hq (ofNat_nonneg _) (four_nonneg n))
+        (mul_le_mul_nonneg (le_refl _) hp (ofNat_nonneg _) (four_nonneg n))))
+
+theorem mul_comm (x y : Real) : Eqv (mul x y) (mul y x) :=
+  eqv_of_pointwise fun n => by
+    show SFrac.mul (x.seq (n + (bound x + bound y))) (y.seq (n + (bound x + bound y))) ≈q
+      SFrac.mul (y.seq (n + (bound y + bound x))) (x.seq (n + (bound y + bound x)))
+    rw [Nat.add_comm (bound y) (bound x)]
+    exact SFrac.mul_comm _ _
+
+theorem mul_one (x : Real) : Eqv (mul x one) x :=
+  eqv_of_close4 fun n =>
+    le_trans (le_congr (dist_congr (SFrac.eqv_symm (SFrac.mul_one _)) (SFrac.eqv_refl _))
+      (SFrac.eqv_refl _) (x.reg (n + mulShift x one) n))
+      (le_trans (add_le_add (dyadic_anti (Nat.le_add_right n _)) (le_refl _)) (two_le_four n))
+
+theorem mul_assoc (x y z : Real) : Eqv (mul (mul x y) z) (mul x (mul y z)) := by
+  let Bx := ofNat (bound x)
+  let By := ofNat (bound y)
+  let Bz := ofNat (bound z)
+  refine eqv_of_const_four (bound x * bound y + bound x * bound z + bound y * bound z) fun n => ?_
+  let t := mulShift (mul x y) z
+  let s₁ := mulShift x y
+  let t' := mulShift x (mul y z)
+  let s₂ := mulShift y z
+  let a := n + t + s₁
+  let b := n + t
+  let c := n + t'
+  let e := n + t' + s₂
+  have ha : n ≤ a := Nat.le_trans (Nat.le_add_right n t) (Nat.le_add_right _ _)
+  have hb : n ≤ b := Nat.le_add_right n t
+  have hc : n ≤ c := Nat.le_add_right n t'
+  have he : n ≤ e := Nat.le_trans (Nat.le_add_right n t') (Nat.le_add_right _ _)
+  have reassoc : dist ((mul (mul x y) z).seq n) ((mul x (mul y z)).seq n) ≈q
+      dist (SFrac.mul (x.seq a) (SFrac.mul (y.seq a) (z.seq b)))
+        (SFrac.mul (x.seq c) (SFrac.mul (y.seq e) (z.seq e))) :=
+    dist_congr (SFrac.mul_assoc _ _ _) (SFrac.eqv_refl _)
+  have hyz : le (abs (SFrac.mul (y.seq e) (z.seq e))) (SFrac.mul By Bz) :=
+    le_congr (SFrac.eqv_symm (abs_mul _ _)) (SFrac.eqv_refl _)
+      (mul_le_mul_nonneg (abs_le_bound y e) (abs_le_bound z e) (abs_nonneg _) (ofNat_nonneg _))
+  have outer := dist_mul_le (q := SFrac.mul (y.seq a) (z.seq b)) (p' := x.seq c)
+    (abs_le_bound x a) hyz
+  have inner := dist_mul_le (q := z.seq b) (p' := y.seq e) (abs_le_bound y a) (abs_le_bound z e)
+  let F := four n
+  have dz := dist_le_four (eqv_refl z) hb he
+  have dy := dist_le_four (eqv_refl y) ha he
+  have dx := dist_le_four (eqv_refl x) ha hc
+  have hinner : le (dist (SFrac.mul (y.seq a) (z.seq b)) (SFrac.mul (y.seq e) (z.seq e)))
+      (SFrac.add (SFrac.mul By F) (SFrac.mul Bz F)) :=
+    le_trans inner (add_le_add (mul_le_mul_nonneg (le_refl _) dz (ofNat_nonneg _) (four_nonneg n))
+      (mul_le_mul_nonneg (le_refl _) dy (ofNat_nonneg _) (four_nonneg n)))
+  have nonnegI : le SFrac.zero (SFrac.add (SFrac.mul By F) (SFrac.mul Bz F)) :=
+    le_congr (SFrac.add_zero _) (SFrac.eqv_refl _)
+      (add_le_add (mul_nonneg (ofNat_nonneg _) (four_nonneg n))
+        (mul_nonneg (ofNat_nonneg _) (four_nonneg n)))
+  have total : le (dist (SFrac.mul (x.seq a) (SFrac.mul (y.seq a) (z.seq b)))
+      (SFrac.mul (x.seq c) (SFrac.mul (y.seq e) (z.seq e))))
+      (SFrac.add (SFrac.mul Bx (SFrac.add (SFrac.mul By F) (SFrac.mul Bz F)))
+        (SFrac.mul (SFrac.mul By Bz) F)) :=
+    le_trans outer (add_le_add (mul_le_mul_nonneg (le_refl _) hinner (ofNat_nonneg _) nonnegI)
+      (mul_le_mul_nonneg (le_refl _) dx (mul_nonneg (ofNat_nonneg _) (ofNat_nonneg _))
+        (four_nonneg n)))
+  have econst : ofNat (bound x * bound y + bound x * bound z + bound y * bound z) ≈q
+      SFrac.add (SFrac.add (SFrac.mul Bx By) (SFrac.mul Bx Bz)) (SFrac.mul By Bz) :=
+    SFrac.eqv_trans (ofNat_add _ _) (SFrac.add_congr (SFrac.eqv_trans (ofNat_add _ _)
+      (SFrac.add_congr (ofNat_mul _ _) (ofNat_mul _ _))) (ofNat_mul _ _))
+  have ering : SFrac.add (SFrac.mul Bx (SFrac.add (SFrac.mul By F) (SFrac.mul Bz F)))
+      (SFrac.mul (SFrac.mul By Bz) F) ≈q
+      SFrac.mul (SFrac.add (SFrac.add (SFrac.mul Bx By) (SFrac.mul Bx Bz)) (SFrac.mul By Bz)) F :=
+    Ring.eqv_of_check cring (Ring.env cring [Bx, By, Bz, F])
+      (Ring.v 0 * (Ring.v 1 * Ring.v 3 + Ring.v 2 * Ring.v 3) + (Ring.v 1 * Ring.v 2) * Ring.v 3)
+      (((Ring.v 0 * Ring.v 1 + Ring.v 0 * Ring.v 2) + Ring.v 1 * Ring.v 2) * Ring.v 3) rfl
+  exact le_congr (SFrac.eqv_symm reassoc)
+    (SFrac.eqv_trans ering (SFrac.mul_congr (SFrac.eqv_symm econst) (SFrac.eqv_refl _))) total
+
+theorem mul_add (x y z : Real) : Eqv (mul x (add y z)) (add (mul x y) (mul x z)) := by
+  let Bx := ofNat (bound x)
+  let By := ofNat (bound y)
+  let Bz := ofNat (bound z)
+  refine eqv_of_const_four (bound x + bound y + (bound x + bound z)) fun n => ?_
+  let a := n + mulShift x (add y z)
+  let b := n + 1 + mulShift x y
+  let c := n + 1 + mulShift x z
+  have ha : n ≤ a := Nat.le_add_right n _
+  have ha1 : n ≤ a + 1 := Nat.le_succ_of_le ha
+  have hb : n ≤ b := Nat.le_trans (Nat.le_succ n) (Nat.le_add_right _ _)
+  have hc : n ≤ c := Nat.le_trans (Nat.le_succ n) (Nat.le_add_right _ _)
+  let F := four n
+  have split : le (dist ((mul x (add y z)).seq n) ((add (mul x y) (mul x z)).seq n))
+      (SFrac.add (dist (SFrac.mul (x.seq a) (y.seq (a + 1))) (SFrac.mul (x.seq b) (y.seq b)))
+        (dist (SFrac.mul (x.seq a) (z.seq (a + 1))) (SFrac.mul (x.seq c) (z.seq c)))) :=
+    le_congr (abs_congr (Ring.eqv_of_check cring
+      (Ring.env cring [x.seq a, y.seq (a + 1), z.seq (a + 1), x.seq b, y.seq b, x.seq c, z.seq c])
+      ((Ring.v 0 * Ring.v 1 - Ring.v 3 * Ring.v 4) + (Ring.v 0 * Ring.v 2 - Ring.v 5 * Ring.v 6))
+      (Ring.v 0 * (Ring.v 1 + Ring.v 2) - (Ring.v 3 * Ring.v 4 + Ring.v 5 * Ring.v 6)) rfl))
+      (SFrac.eqv_refl _) (abs_add_le _ _)
+  have hy := dist_mul_le (q := y.seq (a + 1)) (p' := x.seq b) (abs_le_bound x a) (abs_le_bound y b)
+  have hz := dist_mul_le (q := z.seq (a + 1)) (p' := x.seq c) (abs_le_bound x a) (abs_le_bound z c)
+  have by1 : le (SFrac.add (SFrac.mul Bx (dist (y.seq (a + 1)) (y.seq b)))
+      (SFrac.mul By (dist (x.seq a) (x.seq b)))) (SFrac.add (SFrac.mul Bx F) (SFrac.mul By F)) :=
+    add_le_add (mul_le_mul_nonneg (le_refl _) (dist_le_four (eqv_refl y) ha1 hb) (ofNat_nonneg _)
+      (four_nonneg n)) (mul_le_mul_nonneg (le_refl _) (dist_le_four (eqv_refl x) ha hb)
+      (ofNat_nonneg _) (four_nonneg n))
+  have bz1 : le (SFrac.add (SFrac.mul Bx (dist (z.seq (a + 1)) (z.seq c)))
+      (SFrac.mul Bz (dist (x.seq a) (x.seq c)))) (SFrac.add (SFrac.mul Bx F) (SFrac.mul Bz F)) :=
+    add_le_add (mul_le_mul_nonneg (le_refl _) (dist_le_four (eqv_refl z) ha1 hc) (ofNat_nonneg _)
+      (four_nonneg n)) (mul_le_mul_nonneg (le_refl _) (dist_le_four (eqv_refl x) ha hc)
+      (ofNat_nonneg _) (four_nonneg n))
+  have econst : ofNat (bound x + bound y + (bound x + bound z)) ≈q
+      SFrac.add (SFrac.add Bx By) (SFrac.add Bx Bz) :=
+    SFrac.eqv_trans (ofNat_add _ _) (SFrac.add_congr (ofNat_add _ _) (ofNat_add _ _))
+  have ering : SFrac.add (SFrac.add (SFrac.mul Bx F) (SFrac.mul By F))
+      (SFrac.add (SFrac.mul Bx F) (SFrac.mul Bz F)) ≈q
+      SFrac.mul (SFrac.add (SFrac.add Bx By) (SFrac.add Bx Bz)) F :=
+    Ring.eqv_of_check cring (Ring.env cring [Bx, By, Bz, F])
+      ((Ring.v 0 * Ring.v 3 + Ring.v 1 * Ring.v 3) + (Ring.v 0 * Ring.v 3 + Ring.v 2 * Ring.v 3))
+      (((Ring.v 0 + Ring.v 1) + (Ring.v 0 + Ring.v 2)) * Ring.v 3) rfl
+  exact le_trans split (le_trans (add_le_add (le_trans hy by1) (le_trans hz bz1))
+    (le_congr (SFrac.eqv_refl _) (SFrac.eqv_trans ering
+      (SFrac.mul_congr (SFrac.eqv_symm econst) (SFrac.eqv_refl _))) (le_refl _)))
+
+theorem zero_ne_one : ¬ Eqv zero one := fun h => SFrac.zero_ne_one ((ofRat_eqv_iff _ _).1 h)
+
+/-- The embedding of the rationals respects sums and products. -/
+theorem ofRat_add (p q : SFrac) : Eqv (ofRat (SFrac.add p q)) (add (ofRat p) (ofRat q)) :=
+  eqv_of_pointwise fun _ => SFrac.eqv_refl _
+
+theorem ofRat_mul (p q : SFrac) : Eqv (ofRat (SFrac.mul p q)) (mul (ofRat p) (ofRat q)) :=
+  eqv_of_pointwise fun _ => SFrac.eqv_refl _
+
+/-- The reals, as a commutative ring up to equality: the normalizer applies to them. -/
+def cring : Ring.CRing Real where
+  eqv := Eqv
+  zero := zero
+  one := one
+  add := add
+  mul := mul
+  neg := neg
+  refl := eqv_refl
+  symm := eqv_symm
+  trans := eqv_trans
+  add_congr := add_congr
+  mul_congr := mul_congr
+  neg_congr := neg_congr
+  add_assoc := add_assoc
+  add_comm := add_comm
+  add_zero := add_zero
+  add_neg := add_neg
+  mul_assoc := mul_assoc
+  mul_comm := mul_comm
+  mul_one := mul_one
+  mul_add := mul_add
+
+/-! ## Dedekind cuts -/
+
+end Real
+
+open SFrac in
+/-- A Dedekind cut: two properties of the rationals, the rationals below and the rationals above.
+Both respect equality and are inhabited, the lower one is open upward and closed downward, the
+upper one the reverse, no rational is both, and every pair `q < r` is located. -/
+structure Cut where
+  lower : SFrac → Prop
+  upper : SFrac → Prop
+  lower_congr : ∀ {p q}, SFrac.Eqv p q → lower p → lower q
+  upper_congr : ∀ {p q}, SFrac.Eqv p q → upper p → upper q
+  lower_inhabited : ∃ q, lower q
+  upper_inhabited : ∃ q, upper q
+  lower_rounded : ∀ q, lower q ↔ ∃ r, lt q r ∧ lower r
+  upper_rounded : ∀ q, upper q ↔ ∃ r, lt r q ∧ upper r
+  disjoint : ∀ q, lower q → upper q → False
+  located : ∀ q r, lt q r → lower q ∨ upper r
+
+namespace Real
+
+open SFrac
+
+local infix:50 " ≈q " => SFrac.Eqv
+
+/-- `q` lies below the real `x`: `q + 1/2ⁿ < xₙ` for some `n`. -/
+def Below (x : Real) (q : SFrac) : Prop := ∃ n, lt (SFrac.add q (dyadic n)) (x.seq n)
+
+/-- `q` lies above the real `x`: `xₙ + 1/2ⁿ < q` for some `n`. -/
+def Above (x : Real) (q : SFrac) : Prop := ∃ n, lt (SFrac.add (x.seq n) (dyadic n)) q
+
+theorem below_def (x : Real) (q : SFrac) :
+    Below x q = ∃ n, lt (SFrac.add q (dyadic n)) (x.seq n) := rfl
+
+theorem above_def (x : Real) (q : SFrac) :
+    Above x q = ∃ n, lt (SFrac.add (x.seq n) (dyadic n)) q := rfl
+
+/-- `xₙ ≤ xₘ + (1/2ⁿ + 1/2ᵐ)`. -/
+theorem seq_le_add (x : Real) (n m : Nat) :
+    le (x.seq n) (SFrac.add (SFrac.add (dyadic n) (dyadic m)) (x.seq m)) :=
+  le_add_of_dist_le (x.reg n m)
+
+/-- Below is open: a rational below `x` has a larger one below `x`. -/
+theorem below_open {x : Real} {q : SFrac} (h : Below x q) : ∃ r, lt q r ∧ Below x r := by
+  obtain ⟨n, hn⟩ := h
+  obtain ⟨j, hj⟩ := exists_room hn
+  let m := n + j + 3
+  let r := SFrac.add q (dyadic (j + 1))
+  refine ⟨r, lt_add_of_pos q (dyadic_pos _), m, ?_⟩
+  have hm : j + 2 ≤ m := Nat.le_trans (Nat.le_succ _) (Nat.add_le_add_right (Nat.le_add_left j n) 3)
+  have dm : le (SFrac.add (dyadic m) (dyadic m)) (dyadic (j + 1)) :=
+    le_congr (SFrac.eqv_refl _) (dyadic_add_dyadic (j + 1))
+      (add_le_add (dyadic_anti hm) (dyadic_anti hm))
+  have room : le (SFrac.add (SFrac.add (SFrac.add q (dyadic n)) (dyadic (j + 1)))
+      (SFrac.add (dyadic m) (dyadic m))) (SFrac.add (SFrac.add q (dyadic n)) (dyadic j)) :=
+    le_trans (add_le_add_left _ dm) (le_congr (SFrac.eqv_refl _)
+      (SFrac.eqv_trans (SFrac.add_assoc _ _ _)
+        (SFrac.add_congr (SFrac.eqv_refl _) (dyadic_add_dyadic j))) (le_refl _))
+  have e : SFrac.add (SFrac.add r (dyadic m)) (SFrac.add (dyadic n) (dyadic m)) ≈q
+      SFrac.add (SFrac.add (SFrac.add q (dyadic n)) (dyadic (j + 1)))
+        (SFrac.add (dyadic m) (dyadic m)) :=
+    Ring.eqv_of_check SFrac.cring (Ring.env SFrac.cring [q, dyadic (j + 1), dyadic m, dyadic n])
+      (((Ring.v 0 + Ring.v 1) + Ring.v 2) + (Ring.v 3 + Ring.v 2))
+      (((Ring.v 0 + Ring.v 3) + Ring.v 1) + (Ring.v 2 + Ring.v 2)) rfl
+  exact lt_of_add_lt_add_right (SFrac.add (dyadic n) (dyadic m))
+    (lt_of_lt_of_le (lt_congr (SFrac.eqv_symm e) (SFrac.eqv_refl _) (lt_of_le_of_lt room hj))
+      (le_congr (SFrac.eqv_refl _) (SFrac.add_comm _ _) (seq_le_add x n m)))
+
+/-- Above is open: a rational above `x` has a smaller one above `x`. -/
+theorem above_open {x : Real} {q : SFrac} (h : Above x q) : ∃ r, lt r q ∧ Above x r := by
+  obtain ⟨n, hn⟩ := h
+  obtain ⟨j, hj⟩ := exists_room hn
+  let m := n + j + 3
+  let r := SFrac.add q (SFrac.neg (dyadic (j + 1)))
+  have hr : lt r q := lt_congr (SFrac.eqv_refl _) (sub_add_cancel q (dyadic (j + 1)))
+    (lt_add_of_pos r (dyadic_pos _))
+  refine ⟨r, hr, m, ?_⟩
+  have hm : j + 2 ≤ m := Nat.le_trans (Nat.le_succ _) (Nat.add_le_add_right (Nat.le_add_left j n) 3)
+  have dm : le (SFrac.add (dyadic m) (dyadic m)) (dyadic (j + 1)) :=
+    le_congr (SFrac.eqv_refl _) (dyadic_add_dyadic (j + 1))
+      (add_le_add (dyadic_anti hm) (dyadic_anti hm))
+  -- xₘ + dₘ ≤ (xₙ + dₙ) + (dₘ + dₘ), and (xₙ + dₙ) + (dₘ + dₘ) + d_{j+1} < q.
+  have h1 : le (SFrac.add (x.seq m) (dyadic m))
+      (SFrac.add (SFrac.add (x.seq n) (dyadic n)) (SFrac.add (dyadic m) (dyadic m))) :=
+    le_congr (SFrac.eqv_refl _)
+      (Ring.eqv_of_check SFrac.cring (Ring.env SFrac.cring [x.seq n, dyadic m, dyadic n])
+        ((Ring.v 2 + Ring.v 1 + Ring.v 0) + Ring.v 1)
+        ((Ring.v 0 + Ring.v 2) + (Ring.v 1 + Ring.v 1)) rfl)
+      (add_le_add_right _ (seq_le_add x m n |> fun h => le_congr (SFrac.eqv_refl _)
+        (Ring.eqv_of_check SFrac.cring (Ring.env SFrac.cring [dyadic m, dyadic n, x.seq n])
+          ((Ring.v 0 + Ring.v 1) + Ring.v 2) ((Ring.v 1 + Ring.v 0) + Ring.v 2) rfl) h))
+  have h2 : lt (SFrac.add (SFrac.add (SFrac.add (x.seq n) (dyadic n))
+      (SFrac.add (dyadic m) (dyadic m))) (dyadic (j + 1))) q :=
+    lt_of_le_of_lt (le_congr (Ring.eqv_of_check SFrac.cring (Ring.env SFrac.cring
+          [SFrac.add (x.seq n) (dyadic n), dyadic (j + 1), SFrac.add (dyadic m) (dyadic m)])
+          (Ring.v 0 + (Ring.v 1 + Ring.v 2)) ((Ring.v 0 + Ring.v 2) + Ring.v 1) rfl)
+        (SFrac.eqv_refl _)
+        (add_le_add_left _ (le_trans (add_le_add_left (dyadic (j + 1)) dm)
+          (le_congr (SFrac.eqv_refl _) (dyadic_add_dyadic j) (le_refl _))))) hj
+  exact lt_of_le_of_lt h1 (lt_of_add_lt_add_right (dyadic (j + 1))
+    (lt_congr (SFrac.eqv_refl _) (SFrac.eqv_symm (sub_add_cancel q (dyadic (j + 1)))) h2))
+
+/-- Every real gives a Dedekind cut. No choice is used: locatedness comes from comparing
+rationals, which is decided. -/
+def toCut (x : Real) : Cut where
+  lower := Below x
+  upper := Above x
+  lower_congr := fun h ⟨n, hn⟩ => ⟨n, lt_congr (SFrac.add_congr h (SFrac.eqv_refl _))
+    (SFrac.eqv_refl _) hn⟩
+  upper_congr := fun h ⟨n, hn⟩ => ⟨n, lt_congr (SFrac.eqv_refl _) h hn⟩
+  lower_inhabited :=
+    let u := dyadic 0
+    ⟨SFrac.add (x.seq 0) (SFrac.neg (SFrac.add u u)), 0,
+      lt_congr (SFrac.eqv_symm (Ring.eqv_of_check SFrac.cring (Ring.env SFrac.cring [x.seq 0, u])
+          ((Ring.v 0 - (Ring.v 1 + Ring.v 1)) + Ring.v 1) (Ring.v 0 - Ring.v 1) rfl))
+        (sub_add_cancel (x.seq 0) u)
+        (lt_add_of_pos (SFrac.add (x.seq 0) (SFrac.neg u)) (dyadic_pos 0))⟩
+  upper_inhabited :=
+    let u := dyadic 0
+    ⟨SFrac.add (x.seq 0) (SFrac.add u u), 0,
+      add_lt_add_left (x.seq 0) (lt_add_of_pos u (dyadic_pos 0))⟩
+  lower_rounded := fun q =>
+    ⟨below_open, fun ⟨r, hqr, n, hn⟩ =>
+      ⟨n, lt_of_lt_of_lt (add_lt_add_right (dyadic n) hqr) hn⟩⟩
+  upper_rounded := fun q =>
+    ⟨above_open, fun ⟨r, hrq, n, hn⟩ => ⟨n, lt_of_lt_of_lt hn hrq⟩⟩
+  disjoint := fun q ⟨n, hn⟩ ⟨m, hm⟩ =>
+    -- xₘ + dₘ + dₙ < xₙ, but xₙ − xₘ ≤ dₙ + dₘ
+    have h1 : lt (SFrac.add (SFrac.add (x.seq m) (dyadic m)) (dyadic n)) (x.seq n) :=
+      lt_of_lt_of_lt (add_lt_add_right (dyadic n) hm) hn
+    have h2 := seq_le_add x n m
+    absurd (lt_of_lt_of_le h1 (le_congr (SFrac.eqv_refl _) (Ring.eqv_of_check SFrac.cring
+        (Ring.env SFrac.cring [dyadic n, dyadic m, x.seq m])
+        ((Ring.v 0 + Ring.v 1) + Ring.v 2) ((Ring.v 2 + Ring.v 1) + Ring.v 0) rfl) h2))
+      (lt_irrefl _)
+  located := fun q r hqr =>
+    let ε := SFrac.add r (SFrac.neg q)
+    let n := ε.den + 2
+    match lt_or_le (SFrac.add q (dyadic n)) (x.seq n) with
+    | Or.inl h => Or.inl ⟨n, h⟩
+    | Or.inr h => Or.inr ⟨n, by
+        -- xₙ + dₙ ≤ q + (dₙ + dₙ) = q + d_{N+1} < q + d_N ≤ q + ε = r
+        have h1 : le (SFrac.add (x.seq n) (dyadic n))
+            (SFrac.add q (dyadic (ε.den + 1))) :=
+          le_trans (add_le_add_right _ h) (le_congr (SFrac.eqv_refl _)
+            (SFrac.eqv_trans (SFrac.add_assoc _ _ _)
+              (SFrac.add_congr (SFrac.eqv_refl _) (dyadic_add_dyadic (ε.den + 1)))) (le_refl _))
+        exact lt_of_le_of_lt h1 (lt_of_lt_of_le (add_lt_add_left q (dyadic_succ_lt ε.den))
+          (le_congr (SFrac.eqv_refl _) (Ring.eqv_of_check SFrac.cring (Ring.env SFrac.cring [q, r])
+            (Ring.v 0 + (Ring.v 1 - Ring.v 0)) (Ring.v 1) rfl)
+            (add_le_add_left q (dyadic_le (sub_pos_of_lt hqr)))))⟩
+
+/-- Equal reals have the same rationals below them. -/
+theorem below_of_eqv {x y : Real} (hxy : Eqv x y) {q : SFrac} (h : Below x q) : Below y q := by
+  obtain ⟨n, hn⟩ := h
+  obtain ⟨j, hj⟩ := exists_room hn
+  let m := n + j + 2
+  refine ⟨m, ?_⟩
+  have hm : j + 2 ≤ m := Nat.add_le_add_right (Nat.le_add_left j n) 2
+  -- xₙ ≤ xₘ + (dₙ + dₘ) and xₘ ≤ yₘ + 2dₘ
+  have h1 := seq_le_add x n m
+  have h2 : le (x.seq m) (SFrac.add (SFrac.add (dyadic m) (dyadic m)) (y.seq m)) :=
+    le_add_of_dist_le (close_of_eqv hxy m)
+  have room : le (SFrac.add (SFrac.add q (dyadic n)) (four m))
+      (SFrac.add (SFrac.add q (dyadic n)) (dyadic j)) :=
+    add_le_add_left _ (le_congr (SFrac.eqv_refl _) (four_succ_succ j) (four_anti hm))
+  have e : SFrac.add (SFrac.add (SFrac.add q (dyadic m)) (SFrac.add (dyadic m) (dyadic m)))
+      (SFrac.add (dyadic n) (dyadic m)) ≈q SFrac.add (SFrac.add q (dyadic n)) (four m) :=
+    Ring.eqv_of_check SFrac.cring (Ring.env SFrac.cring [q, dyadic m, dyadic n])
+      (((Ring.v 0 + Ring.v 1) + (Ring.v 1 + Ring.v 1)) + (Ring.v 2 + Ring.v 1))
+      ((Ring.v 0 + Ring.v 2) + ((Ring.v 1 + Ring.v 1) + (Ring.v 1 + Ring.v 1))) rfl
+  have chain : lt (SFrac.add (SFrac.add (SFrac.add q (dyadic m)) (SFrac.add (dyadic m) (dyadic m)))
+      (SFrac.add (dyadic n) (dyadic m)))
+      (SFrac.add (SFrac.add (y.seq m) (SFrac.add (dyadic m) (dyadic m)))
+        (SFrac.add (dyadic n) (dyadic m))) :=
+    lt_of_lt_of_le (lt_congr (SFrac.eqv_symm e) (SFrac.eqv_refl _) (lt_of_le_of_lt room hj))
+      (le_trans h1 (le_congr (SFrac.eqv_refl _) (Ring.eqv_of_check SFrac.cring
+          (Ring.env SFrac.cring [dyadic n, dyadic m, y.seq m])
+          ((Ring.v 0 + Ring.v 1) + ((Ring.v 1 + Ring.v 1) + Ring.v 2))
+          ((Ring.v 2 + (Ring.v 1 + Ring.v 1)) + (Ring.v 0 + Ring.v 1)) rfl)
+        (add_le_add_left _ h2)))
+  exact lt_of_add_lt_add_right _ (lt_of_add_lt_add_right _ chain)
+
+/-- Equal reals have the same rationals above them. -/
+theorem above_of_eqv {x y : Real} (hxy : Eqv x y) {q : SFrac} (h : Above x q) : Above y q := by
+  obtain ⟨n, hn⟩ := h
+  obtain ⟨j, hj⟩ := exists_room hn
+  let m := n + j + 2
+  refine ⟨m, ?_⟩
+  have hm : j + 2 ≤ m := Nat.add_le_add_right (Nat.le_add_left j n) 2
+  -- yₘ ≤ xₘ + 2dₘ and xₘ ≤ xₙ + (dₘ + dₙ)
+  have h1 : le (y.seq m) (SFrac.add (SFrac.add (dyadic m) (dyadic m)) (x.seq m)) :=
+    le_add_of_dist_le (le_congr (dist_comm _ _) (SFrac.eqv_refl _) (close_of_eqv hxy m))
+  have h2 := seq_le_add x m n
+  have room : le (SFrac.add (SFrac.add (x.seq n) (dyadic n)) (four m))
+      (SFrac.add (SFrac.add (x.seq n) (dyadic n)) (dyadic j)) :=
+    add_le_add_left _ (le_congr (SFrac.eqv_refl _) (four_succ_succ j) (four_anti hm))
+  have bound : le (SFrac.add (y.seq m) (dyadic m))
+      (SFrac.add (SFrac.add (x.seq n) (dyadic n)) (four m)) :=
+    le_trans (add_le_add_right _ (le_trans h1 (add_le_add_left _ h2)))
+      (le_congr (SFrac.eqv_refl _) (Ring.eqv_of_check SFrac.cring
+          (Ring.env SFrac.cring [dyadic m, dyadic n, x.seq n])
+          (((Ring.v 0 + Ring.v 0) + ((Ring.v 0 + Ring.v 1) + Ring.v 2)) + Ring.v 0)
+          ((Ring.v 2 + Ring.v 1) + ((Ring.v 0 + Ring.v 0) + (Ring.v 0 + Ring.v 0))) rfl)
+        (le_refl _))
+  exact lt_of_le_of_lt (le_trans bound room) hj
 
 end Real
 

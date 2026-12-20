@@ -20,3 +20,6 @@ import NumberTheory.«29_EachRegisterHostsTheOthersMediator»
 import NumberTheory.«30_TheGoldenBinaryIsWhereTheExchangesAgree»
 import NumberTheory.«31_HalvingSelfRelationIsTheDyadicTower»
 import NumberTheory.«32_TheLimitsOfTheHalvingTowerAreTheReals»
+import NumberTheory.«33_TheRealsAreDistinguishedByApartness»
+import NumberTheory.«34_TheLimitsOfTheRealsAreReals»
+import NumberTheory.«35_RadialHalvingIsTakingSquareRoots»
