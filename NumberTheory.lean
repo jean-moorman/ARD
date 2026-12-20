@@ -11,3 +11,7 @@ import NumberTheory.«23_TheReadingsOfSelfRelationAreTheFactorials»
 import NumberTheory.«24_TheDoubledRegisterHostsMediation»
 import NumberTheory.«25_TheDoubledRegisterIsAField»
 import NumberTheory.«26_TheDoubledRegisterHasExactlyTwoMediations»
+import NumberTheory.«27_RelatingCoversIsExponentiation»
+import NumberTheory.«28_DecidingPotentialIsCountingIt»
+import NumberTheory.«29_EachRegisterHostsTheOthersMediator»
+import NumberTheory.«30_TheGoldenBinaryIsWhereTheExchangesAgree»

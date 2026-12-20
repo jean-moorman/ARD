@@ -13,7 +13,7 @@ drafted Paper II. Read this first, then `CLAIMS.md`.
 | `Distinction/` | 05–09, `Counting`, `Extensional` | Paper II, part 1: first reduction, minimal binary, reversal-crossings, fixed point of the exchange (½ share / 0 difference), couplings |
 | `NumberTheory/` | `Isos`, 15–26 | Paper II, part 2: carry/counting, addition, multiplication, naturals (initial carry-algebra), integers (ordered ring), fractionals and rationals (ordered field, as setoids), division with remainder, primes, Euclid's lemma, fundamental theorem of arithmetic; (23–26, sequel) factorials as counts of self-isomorphisms, Gaussian rationals as a field hosting exactly two mediations |
 
-- Audit: `./scripts/audit.sh` passes, **1052 declarations** (2026-12-20), axioms ⊆ {`propext`, `Quot.sound`}.
+- Audit: `./scripts/audit.sh` passes, **1261 declarations** (2026-12-20, after modules 27–30), axioms ⊆ {`propext`, `Quot.sound`}.
   In `Distinction` and `NumberTheory` the only axiom anywhere is `Quot.sound`, in the eight
   equality-of-functions statements of `Distinction/Extensional.lean`. Nothing uses `propext`.
 - Module numbering in `NumberTheory` follows **build order** (decided this session): 19 integers,
@@ -173,7 +173,54 @@ pointwise `Iso` fields to avoid `funext`; setoids instead of quotient types.
   local infix to write setoid `calc` chains.
 - Optional: a computed rational inverse (a function, not just existence), giving `GQ.inv` as data.
 
-### 27+ — The reals as the limit of the halving tower (largest)
+### 27 — Exponentiation as self-relation (DONE 2026-12-20; title and wording approved)
+- `NumberTheory/27_RelatingCoversIsExponentiation.lean`, 22 declarations, no axioms. Maps are
+  compared pointwise (`FunAgree`). `mapsSeg m n`: the maps `Seg m → Seg n` correspond to
+  `Seg (n ^ m)`; `maps_size_unique`; `nonempty_siso_maps_iff`. `mapsEmptyEmpty`: the first
+  reduction `Empty → Empty` is `Seg (0 ^ 0)`. `codeCard_arrow`: on `Code`, implication is
+  `b ^ a` over `{0, 1}` (`codeCount`). With 16–17, `⊕ × →` on segments are `+ · ^`.
+
+### 28 — Deciding potential is counting it (DONE 2026-12-20; title and wording approved)
+- `NumberTheory/28_DecidingPotentialIsCountingIt.lean`, 23 declarations, no axioms.
+  Decided predicates on `Seg n`, up to pointwise `↔`, correspond to `Seg (2 ^ n)` (`decidedSeg`,
+  `decided_size_unique`). Counting all predicates of an inhabited type by any type with decidable
+  equality gives excluded middle (`em_of_siso_pred`, `em_of_count_pred`, `em_of_count_prop`).
+  Converse only from decisions as data (`predCountOfDecidable`; CLAIMS row is Partial for this
+  reason). `predCountZero`: the empty cover's predicates are counted outright.
+- Paper II's appendix is unaffected (`gen_inventory.py` lists only its modules; still 433), but
+  `scripts/InventoryII.lean` now also prints 27–28, so `paper2/inventory.tsv` would gain rows if
+  regenerated.
+
+### 29 — Registers and mediators (DONE 2026-12-20; title approved)
+- `NumberTheory/29_EachRegisterHostsTheOthersMediator.lean`, 35 declarations, no axioms. Author's
+  readings recorded in `CLAIMS.md` ("Registers and mediation", 2026-12-20): mediation is the
+  exchange of the two registers; each register cannot host its own mediator; Lean defines both
+  presentations, `Mid` (point: arithmetic/geometric mean = fixed point of the swap) and
+  `OpMediator` (square root of an exchange); `scaleAddress(s) = φ^(2s)`.
+- Proved: `mid_map`/`mid_of_map` (sum-to-product maps carry means to means); uniqueness in a
+  linear order; `no_opMediator_not` (no square root of `¬` on `Prop`); `no_int_mid_zero_one`
+  and `SFrac.mid_zero_one_half`; `SFrac.no_sq_eqv_two` (√2 irrational) and `no_mid_one_two`;
+  `GQ.mid_one_neg_one_i`; `SFrac.no_exp_reaches_two` (no rational sum-to-product map reaches 2:
+  `scaleAddress` needs the limit step).
+- **Next for registers:** (a) `ℚ(√5)` as pairs: `φ + ψ = 1`, `φψ = −1`, `φ² = φ + 1`,
+  `Mid add φ ψ ½`, `√φ ∉ ℚ(√5)` via `N(φ) = −1`; (b) adjoin `i` to `ℚ(√5)`: `i` is a geometric
+  mean of `φ` and `ψ`; (c) relate the two presentations beyond `{1, −1}` (done there:
+  `GQ.mid_one_neg_one_iff_opMediator`, reading approved 2026-12-20); (d) dyadic `scaleAddress` (`φ^(k/2^n)`) as
+  the radial halving tower, then the reals.
+
+### 30 — The golden binary is where the exchanges agree (DONE 2026-12-20; title chosen)
+- `NumberTheory/30_TheGoldenBinaryIsWhereTheExchangesAgree.lean`, 76 declarations, no axioms.
+  `Q5` = `ℚ(√5)` as pairs. `Q5.phi_add_psi`, `Q5.phi_mul_psi`, `Q5.phi_sq`,
+  `Q5.mid_phi_psi_half` (½ hosted), `Q5.no_mid_phi_psi` (no geometric mean of φ, ψ),
+  `Q5.no_sqrt_phi` (√φ ∉ ℚ(√5)), `SFrac.no_sq_eqv_prime` / `no_sq_eqv_five` (√p irrational),
+  `prime_five` (by `rfl` on `decIsPrime 5`).
+  Added: `SFrac.no_golden_root` (φ irrational), `SFrac.exchanges_agree_iff` (`1 − x = −1/x` iff
+  `x² = x + 1`: the golden binary is the pair swapped by both exchanges; reading adopted via
+  the title), `Q5i` = `ℚ(√5, i)` with `Q5i.mid_phi_psi_i` / `_neg_i`.
+- Done: `Q5i.mid_phi_psi_iff`, the geometric means of φ, ψ are exactly `±i` (`Q5i` rebuilt as
+  `u + v√5` over `GQ` to reuse 25–26; `GQ.mul_eqv_zero`, `GQ.no_five_sq_eqv_neg_one`).
+
+### 31+ — The reals as the limit of the halving tower (largest)
 - Staging:
   1. Dyadic rationals (denominators `2^k`) as the halving tower; show they are dense in the
      rationals in the order sense.

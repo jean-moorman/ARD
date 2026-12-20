@@ -314,10 +314,10 @@ None needed new Lean.
 
 ---
 
-# Part III — NumberTheory (modules 15–26)
+# Part III — NumberTheory (modules 15–30)
 
 Declarations live in namespace `NumberTheory`, with isomorphism combinators in
-`NumberTheory/Isos.lean` (namespace `Potentiality.Iso`). Every declaration in 15–26 and in
+`NumberTheory/Isos.lean` (namespace `Potentiality.Iso`). Every declaration in 15–30 and in
 `Isos` uses no axioms: each arithmetic identity is built as an explicit isomorphism, whose fields
 are pointwise, so neither `funext` nor any `div`/`mod` lemma is needed.
 
@@ -491,4 +491,107 @@ Outside Paper II's scope (sequel).
 | A product is zero only if a factor is | `zmul_eqv_zero`, `SFrac.mul_eqv_zero` | Exact | For integers and rationals. |
 | `x + x = 0` only for `x = 0`; `x² = 1` only for `x = ±1` | `SFrac.add_self_eqv_zero`, `SFrac.sq_eqv_one`, `SFrac.neg_mul_neg` | Exact | — |
 | The square roots of `−1` are exactly `±i` | `GQ.neg_i_mul_neg_i`, `GQ.sq_eqv_neg_one_iff` | Exact | The doubled register hosts exactly two mediations. |
+
+## 27 — Relating covers is exponentiation
+
+Outside Paper II's scope (sequel). **Title and claim wording approved by the author 2026-12-20.**
+Maps are compared **pointwise** (`FunAgree`), since equality of
+maps would need `funext`.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Maps up to pointwise agreement, and their transport | `FunAgree`, `funAgree_def`, `funAgree_trans`, `SIso.precomp`, `SIso.postcomp`, `SIso.pairRight` | Exact (definitions) | Pre- and postcomposition with isomorphisms of sources and targets. |
+| There is exactly one map out of `Empty` | `mapsEmpty` | Exact | The maps `Empty → Y` correspond to `Seg 1`, for every `Y`. |
+| The first reduction counted: `Empty → Empty` is `0⁰ = 1` | `mapsEmptyEmpty` | Exact | The maps `Empty → Empty` correspond to `Seg (0 ^ 0)`; `0 ^ 0` reduces to `1`. |
+| A map out of a carry is a map out of its content and where the adjoined point goes | `extendAt`, `mapsCarry` | Exact | Up to pointwise agreement. |
+| Relating covers is exponentiation: the maps `Seg m → Seg n` number `n^m` | `mapsCount`, `mapsSeg` | Exact | They correspond exactly to `Seg (n ^ m)`, up to pointwise agreement. |
+| `n^m` is the only such size | `maps_size_unique` | Exact | Any correspondence of the maps `Seg m → Seg n` with `Seg k` forces `k = n ^ m`. |
+| Two map types between covers correspond iff their powers are equal | `nonempty_siso_maps_iff` | Exact | `Seg a → Seg b` and `Seg c → Seg d` correspond iff `b ^ a = d ^ c`. |
+| The minimal binary is exponentiation on `{0, 1}` | `bit`, `codeCard`, `codeCard_def`, `codeCard_arrow`, `codeCountOfTrue`, `codeCountOfFalse`, `codeCountAt`, `codeCount` | Exact | Each `Code`, up to extensional equality, corresponds to `Seg (codeCard c)` with `codeCard c ∈ {0, 1}`; `codeCard (arrow a b) = codeCard b ^ codeCard a`, so Boolean implication is `b^a`. |
+
+## 28 — Deciding potential is counting it
+
+Outside Paper II's scope (sequel). **Title chosen and claim wording approved by the author
+2026-12-20.** Predicates are compared **pointwise by `↔`** (`PredEqv`), since
+equality of predicates would need `funext` and `propext`.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Decisions read as Booleans | `toBool`, `toBool_of`, `toBool_of_not`, `of_toBool`, `toBool_congr`, `toBool_decEq_true` | Exact | `toBool` is defined by matching on the decision. |
+| Decided properties: a predicate with a decision at every point | `PredEqv`, `predEqv_def`, `predEqv_refl`, `predEqv_trans`, `Decided`, `decided_def`, `DecidedEqv` | Exact (definitions) | Decided properties are compared by their predicates only. |
+| Decided properties are maps into the binary | `decidedBool` | Exact | Up to pointwise `↔` on one side and pointwise agreement on the other. |
+| The decided properties of a cover of size `n` number `2^n` | `boolIsoSeg2`, `decidedSeg` | Exact | They correspond exactly to `Seg (2 ^ n)`. |
+| `2^n` is the only such size | `decided_size_unique` | Exact | — |
+| Counting all the properties of an inhabited type is excluded middle | `em_of_siso_pred`, `decEqSeg`, `em_of_count_pred` | Exact | If the predicates of an inhabited `X` correspond, up to pointwise `↔`, to any type with decidable equality (in particular any `Seg k`), then `∀ p, p ∨ ¬p`. |
+| The spectrum cannot be counted without excluded middle | `em_of_count_prop` | Exact | A correspondence of `Prop` (up to `↔`) with any `Seg k` gives `∀ p, p ∨ ¬p`. |
+| With every proposition decided, all properties of a cover are counted | `predCountOfDecidable` | Partial | Needs decisions as **data** (`(p : Prop) → Decidable p`). The Prop-level converse (from `∀ p, p ∨ ¬p` to a counting) would need choice to turn the disjunctions into data, so "counted iff excluded middle" holds only in this asymmetric form. |
+| The properties of the empty cover are counted outright | `predCountZero` | Exact | They correspond to `Seg 1 = Seg (2 ^ 0)`, with no hypothesis; so `0 < n` is needed above. |
+
+## Registers and mediation: readings confirmed by the author (2026-12-20)
+
+- **Registers.** The two orders of the minimal binary live in two registers: the **outward**
+  order in the **radial** register (scaling), the **refinement** order in the **isometric**
+  register (translation/rotation). This matches 07–08 as already formalized: refinement is the
+  isometric register on `Prop`, and the outward order is the support of the radial register.
+- **Mediation** is the exchange of the two orders/registers of self-relation. **Each register
+  cannot host its own mediator, so the other register must host it.**
+- **Two presentations of a mediator, both defined in Lean:** the *point* mediator (the fixed
+  point of the exchange swapping a pair: arithmetic mean isometrically, geometric mean radially)
+  and the *operation* mediator (a square root of an exchange). That they are two presentations of
+  the same content is to be proved later; `mid_map` / `mid_of_map` (29) are a first step.
+- **`scaleAddress(s) = exp(2 log φ · s) = φ^(2s)`**: classically the one-parameter group
+  isomorphism `(ℝ, +) ≅ (ℝ_{>0}, ×)`, normalized so that one full systole (`s = 1`) is `φ²`. So
+  `scaleAddress(¼) = √φ`, the geometric mean of `1` and `φ`; and `i` is the geometric mean of
+  `φ` and `ψ` (`φψ = −1`), whose arithmetic mean is `½` (`φ + ψ = 1`). Not yet formalized: needs
+  `ℚ(√5)` for `φ, ψ`, and the reals for `scaleAddress` itself.
+- **Approved wording (2026-12-20):** mediating the isometric binary (√φ) "forces leaving `ℚ`";
+  `i` "forces leaving the line". "The continuum" is reserved for the limit step (completing the
+  tower of mediations), not for any single mediator.
+
+## 29 — Each register hosts the other's mediator
+
+Outside Paper II's scope (sequel). **Title approved by the author 2026-12-20**; the readings
+above are the author's.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Point mediator: the fixed point of the exchange swapping a pair | `Mid`, `mid_def` | Exact (definition) | `Mid eqv op a b m` is `op m m ~ op a b`: for `+` the arithmetic mean, for `·` the geometric mean. |
+| …it is the fixed point of the swap, isometrically | `SFrac.isoSwap`, `SFrac.isoSwap_fixed_iff` | Exact | `x ↦ (a + b) − x` fixes exactly the arithmetic means. |
+| …and radially | `SFrac.radSwap_fixed_iff` | Exact | Given an inverse `y` of `m`, `(a · b) · y ~ m` iff `m · m ~ a · b`. The radial swap is stated through a supplied inverse, since rational inverses are existential (20). |
+| Operation mediator: a square root of an exchange | `OpMediator`, `opMediator_def` | Exact (definition) | Respects the relation, and applied twice is the exchange. |
+| The two registers' mediators correspond under a map from one operation to the other | `mid_map`, `mid_of_map` | Exact | A map sending `op₁` to `op₂` (e.g. sums to products, as `scaleAddress` does) carries point mediators forward, and back if it reflects the relation. |
+| The point and operation mediators are two presentations of the same content (on `{1, −1}`) | `GQ.mul_neg_one`, `GQ.neg_one_eqv`, `GQ.mid_one_neg_one_iff_opMediator`, `GQ.opMediator_mul_iff` | Partial | In the doubled register, `m` is a point mediator of `1` and `−1` exactly when multiplying by `m` is an operation mediator of negation (reading approved by the author 2026-12-20); hence the scalings squaring to negation are exactly `±i`. Partial: proved for `{1, −1}` and scalings in `GQ`; the general statement (other pairs, other registers, through `scaleAddress`) is open. |
+| In a linear order a point mediator is unique | `fixed_unique_of_antitone`, `SFrac.isoSwap_antitone`, `SFrac.isoMid_unique` | Exact | An order-reversing map has at most one fixed point; so the arithmetic mean of two rationals is unique. |
+| The refinement register cannot host its own mediator | `not_iff_not_self` (06), `no_opMediator_not` | Exact | Negation has no fixed point in `Prop`, and no map `Prop → Prop` respecting `↔` squares to negation (proved constructively). |
+| The isometric register cannot host its own mediator; the radial register hosts it | `add_self_ne_add_self_succ`, `no_int_mid_zero_one`, `SFrac.half`, `SFrac.add_half_half`, `SFrac.mid_zero_one_half` | Exact | No integer is the arithmetic mean of `0` and `1`; among the ratios, `½` is. |
+| The radial register cannot host its own mediator | `two_mul_two_mul`, `half_sq_step`, `no_sq_eq_two_sq_aux`, `no_sq_eq_two_sq`, `SFrac.two`, `SFrac.no_sq_eqv_two`, `SFrac.no_mid_one_two`, `SFrac.no_mid_one_neg_one`, `SFrac.no_scalar_opMediator` | Exact | No rational is the geometric mean of `1` and `2` (`√2` is irrational, by descent through Euclid's lemma) or of `1` and `−1`; no rational scaling squares to negation. |
+| The isometric register (rotation) hosts the radial mediator `i` | `GQ.mid_one_neg_one_i`, `GQ.opMediator_rotate` | Exact | `i` is a geometric mean of `1` and `−1` (the product `φψ` is also `−1`); the quarter turn is an operation mediator of negation. "Forces leaving the line" (approved wording). |
+| Over `ℚ` the registers are not exchanged: `scaleAddress` needs the limit step | `SFrac.add_mul_half`, `SFrac.no_exp_reaches_two` | Exact | No map from the rationals that turns sums into products, respecting equality, reaches `2`: every rational has a half, but `2` has no rational square root. So no rational `scaleAddress`-like map is onto the positive rationals. |
+| `√φ` is not rational, nor even in `ℚ(√5)` | `Q5.no_sqrt_phi`, `Q5.no_mid_one_phi` (30) | Exact | Proved in module 30. |
+| `i` is the geometric mean of `φ` and `ψ` | `Q5.no_mid_phi_psi`, `Q5i.mid_phi_psi_i`, `Q5i.mid_phi_psi_neg_i` (30) | Exact | Proved in module 30: none in `ℚ(√5)`; in `ℚ(√5, i)` exactly `i` and `−i` (`Q5i.mid_phi_psi_iff`). |
+| `scaleAddress` itself, `√φ = scaleAddress(¼)` | — | Missing | Needs the reals (limit step). |
+
+## 30 — The golden binary is where the exchanges agree
+
+Outside Paper II's scope (sequel). **Title chosen by the author 2026-12-20**; the four headline
+claims (`φ + ψ = 1`, `φψ = −1`, `½` is their arithmetic
+mean, `√φ ∉ ℚ(√5)`) are the author's. `Q5` is `ℚ(√5)` as pairs `a + b√5`, compared
+componentwise.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| `√5` is irrational, so the pairs are a genuine extension | `prime_five`, `mul_mul_self_comm`, `prime_sq_step`, `no_sq_eq_prime_sq_aux`, `no_sq_eq_prime_sq`, `SFrac.no_sq_eqv_prime`, `SFrac.five`, `SFrac.no_sq_eqv_five` | Exact | No rational squares to any prime (descent through Euclid's lemma); `5` is prime by the computed decision `decIsPrime` of 22, evaluated by `rfl`. |
+| `ℚ(√5)` as pairs | `Q5`, `Q5.Eqv`, `Q5.eqv_def`, `Q5.eqv_refl`, `Q5.eqv_symm`, `Q5.eqv_trans`, `Q5.ofRat`, `Q5.ofRat_eqv_iff`, `Q5.one`, `Q5.add`, `Q5.neg`, `Q5.mul`, `Q5.sqrt5`, `Q5.sqrt5_sq` | Exact (definitions) | `(a + b√5)(c + d√5) = (ac + 5bd) + (ad + bc)√5`; `√5 · √5 = 5`. Ring laws are not proved here (not needed). |
+| The golden pair | `Q5.phi`, `Q5.psi`, `Q5.phi_sq`, `Q5.psi_sq` | Exact | `φ = (1 + √5)/2`, `ψ = (1 − √5)/2`, both roots of `x² = x + 1`. |
+| `φ + ψ = 1` | `Q5.phi_add_psi` | Exact | — |
+| `φψ = −1` | `Q5.phi_mul_psi` | Exact | — |
+| `½` is the arithmetic mean of `φ` and `ψ`: the isometric mediator is hosted | `Q5.mid_phi_psi_half` | Exact | `½ + ½ = φ + ψ`, with `½` rational. |
+| `φ` and `ψ` have no geometric mean in `ℚ(√5)`: the radial mediator forces leaving the line | `Q5.re_sq_nonneg`, `Q5.no_sq_eqv_neg_one`, `Q5.no_mid_phi_psi` | Exact | A square's rational part `a² + 5b²` is nonnegative, so no square is `φψ = −1`. |
+| `√φ` is not in `ℚ(√5)`: the binary `{1, φ}` lies in the register, its radial mediator does not | `SFrac.sq_add_eqv`, `SFrac.sq_sub_eqv`, `SFrac.mul_sq_sq`, `Q5.no_sqrt_phi`, `Q5.no_mid_one_phi` | Exact | From `(a + b√5)² = φ`: `a² + 5b² = ½` and `2ab = ½`, hence `(a² − 5b²)² = ¼ − 5/4 = −1`, impossible. This is the norm argument `N(φ) = φψ = −1`, written out. |
+| `φ` is irrational (no rational root of `x² = x + 1`) | `SFrac.no_golden_root` | Exact | From `r² = r + 1`, `(2r − 1)² = 5`, contradicting `SFrac.no_sq_eqv_five`. |
+| Where the golden binary comes from: the points where the isometric exchange `x ↦ 1 − x` (fixing `½`) and the radial exchange `x ↦ −1/x` (fixing `±i`) agree | `SFrac.add_neg_eqv_iff`, `SFrac.exchanges_agree_iff`, `SFrac.no_exchanges_agree`, `Q5.one_sub_phi`, `Q5.one_sub_psi`, `Q5.phi_mul_one_sub_phi` | Exact (reading adopted by the author through the module title, 2026-12-20) | Over the rationals, `x (1 − x) = −1` iff `x² = x + 1`, and no rational satisfies it; in `ℚ(√5)`, both exchanges swap `φ` and `ψ`. So `{φ, ψ}` is the binary swapped by both exchanges at once; its isometric mediator is `½` and its radial mediators are `±i`, the respective fixed points. |
+| `ℚ(√5, i)` as pairs `u + v√5` over the Gaussian rationals | `Q5i`, `Q5i.Eqv`, `Q5i.eqv_def`, `Q5i.eqv_refl`, `Q5i.eqv_symm`, `Q5i.eqv_trans`, `Q5i.ofQ5`, `Q5i.ofQ5_eqv_iff`, `Q5i.neg`, `Q5i.mul`, `Q5i.mul_congr`, `Q5i.i`, `Q5i.i_mul_i`, `Q5i.i_not_Q5` | Exact (definitions and facts) | `(u + v√5)(u' + v'√5) = (uu' + 5vv') + (uv' + vu')√5`; `i² = −1`; `i` is not in `ℚ(√5)`. Built over `GQ` so that the field laws of 25–26 apply. |
+| Gaussian-rational facts used | `SFrac.decEqv`, `SFrac.five_ne_zero`, `GQ.decEqv`, `GQ.zero_mul`, `GQ.mul_zero`, `GQ.zero_add`, `GQ.neg_zero`, `GQ.add_self_eqv_zero`, `GQ.mul_eqv_zero`, `GQ.no_five_sq_eqv_neg_one` | Exact | Equality is decided by computation; a product is zero only if a factor is (by the inverse of 25, after deciding whether the first factor is zero); `5v² = −1` has no solution (`√5` irrational, squares nonnegative). |
+| Adjoining `i` hosts the radial mediator of the golden binary | `Q5i.mid_phi_psi_i`, `Q5i.mid_phi_psi_neg_i` | Exact | `i · i = φ · ψ` and `(−i)(−i) = φ · ψ`. |
+| …and `±i` are the only geometric means of `φ` and `ψ` in `ℚ(√5, i)` | `Q5i.mid_phi_psi_iff` | Exact | `z = u + v√5` with `z² = −1` forces `uv = 0`; `v = 0` gives `u = ±i` (26); `u = 0` gives `5v² = −1`, impossible. |
 
