@@ -1,0 +1,706 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\emergencystretch=3em
+
+% ---------------------------------------------------------------------------
+% Notation
+% ---------------------------------------------------------------------------
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\Prop}{\mathsf{Prop}}
+\newcommand{\Sort}{\mathsf{Sort}}
+\newcommand{\Type}{\mathsf{Type}}
+\newcommand{\Empty}{\mathsf{Empty}}
+\newcommand{\Unit}{\mathsf{Unit}}
+\newcommand{\TT}{\mathsf{True}}
+\newcommand{\FF}{\mathsf{False}}
+\newcommand{\Nonempty}{\mathsf{Nonempty}}
+\newcommand{\PLift}{\mathsf{PLift}}
+\newcommand{\Quot}{\mathsf{Quot}}
+\newcommand{\Pot}{\mathsf{Potential}}
+\newcommand{\Inc}{\mathsf{Incompat}}
+\newcommand{\Out}{\mathsf{Outward}}
+\newcommand{\Ini}{\mathsf{IsInitial}}
+\newcommand{\Ter}{\mathsf{IsTerminal}}
+\newcommand{\val}{\mathsf{val}}
+\newcommand{\elim}{\mathsf{elim}}
+\newcommand{\refines}{\sqsubseteq}
+\newcommand{\ient}{\vDash_{\mathrm{inc}}}
+\newcommand{\sub}[2]{\{#1 \mid #2\}}
+\newcommand{\ax}[1]{\textup{\textsc{#1}}}
+\newcommand{\noax}{\ax{no axioms}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Each formal statement is followed by the Lean name(s) and axiom footprint.
+\newcommand{\leanref}[2]{\par\smallskip{\small\raggedright\noindent Lean: #1\quad[#2]\par}}
+
+\title{Determination as Negation from a Proof Assistant's Kernel:\\
+A Premise-Free, Constructive Lean Formalization and a\\
+Constructive Refinement of Lawvere's Nothing/Being Opposition}
+
+\author{[Jean Moorman]\\ {\small [Unaffiliated]} \\ {\small \texttt{[jeanmmoorman@gmail.com]}}}
+
+\date{[12/18/2026]}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We show that a small metaphysics of \emph{determination as negation} can be derived, rather than
+postulated, from the way the Lean~4 proof assistant encodes properties. In Lean a property of a
+domain is a $\Prop$-valued predicate, its bearers form a subtype, and negation is implication into
+the empty proposition. From these built-in constructs alone, with no library beyond Lean's core,
+no classical logic, and no axioms beyond Lean's \lean{propext} and \lean{Quot.sound} (93 of the
+120 named declarations use no axioms at all), we prove the following. Properties are reductions:
+their bearers embed into the domain because proofs are irrelevant, a guarantee that fails for
+type-valued families. Having no properties is the unique maximum of the refinement order.
+Undifferentiated types are exactly the subsingletons. The undifferentiated states form a
+constructive spectrum of truth values whose extremes, $\Empty$ and $\Unit$, are up to isomorphism
+the unique initial and terminal types. This realizes in core Lean the objects-and-arrows part of
+Lawvere's categorical reading of Hegel's \emph{nothing} and \emph{being}, and refines it
+constructively. The spectrum does not collapse without excluded middle, yet has no exhibitable
+interior. The outward and refinement orders are exact opposites on truth values, but only
+one-directionally on domains. Negation exchanges the extremes exactly and the interior lossily.
+The forced arrow $\Empty \to \Unit$ is the unique arrow fixed by negation. As an application, we
+mechanize incompatibility semantics over an intuitionistic base: entailment defined from
+incompatibility is exactly refinement into double negation, which makes precise an informal
+diagnosis of why the Brandom--Aker semantics is classical. An automated audit enforces the
+premise-free discipline.
+\end{abstract}
+
+% ===========================================================================
+\section{Introduction}\label{sec:intro}
+% ===========================================================================
+
+A venerable thesis holds that to determine something is to exclude: \emph{omnis determinatio est
+negatio}~\cite{spinoza-ep50,hegel-sol}. On this view a property is a reduction of what is possible.
+To say that $x$ is even is to say that it cannot be odd; to say that $x = 1$ is to say that
+$x \neq 2$. Before any property is assigned, everything remains possible, so the state of having no
+properties is the state of maximal possibility. Pressed further, the thesis meets a puzzle as old
+as Hegel's \emph{Science of Logic}: the wholly indeterminate seems to admit two opposite
+presentations, as pure being and as pure nothing. Lawvere proposed a categorical reading of this
+opposition, with \emph{nothing} as an initial object, \emph{being} as a terminal object, and
+\emph{becoming} as the passage $0 \to X \to 1$
+through any object~\cite{lawvere1991,lawvere1992,lawvere1994,lawvere1996,nlab-unity,nlab-being}.
+
+Formal treatments of metaphysical theses usually proceed by \emph{embedding} a theory in a prover
+and \emph{postulating} its axioms~\cite{fitelson2007,oppenheimer2011,benzmuller2014,kirchner2019,kirchner2024}.
+This paper takes the opposite route. We ask how far the thesis above can be \emph{derived} from
+the way a proof assistant already encodes properties, with nothing added. Lean~4~\cite{demoura2021lean4}
+encodes a property of a domain $\alpha$ as a predicate $P : \alpha \to \Prop$. The bearers of $P$
+form the subtype $\sub{x : \alpha}{P\,x}$, and negation is defined by $\neg p := p \to \FF$. We show
+that these constructs alone yield the whole picture sketched above, in a precise and constructive
+form.
+
+\paragraph{Discipline.} The development uses only core Lean: no Mathlib~\cite{mathlib2020}. It
+never uses \lean{Classical.choice}, and therefore neither excluded middle nor any choice
+principle. Every declaration depends on at most Lean's built-in axioms \lean{propext}
+(propositional extensionality) and \lean{Quot.sound} (from which function extensionality is
+derived). Of the 120 named declarations, 93 depend on no axioms at all. No premise is stated in
+prose. Each defined notion is a one-line abbreviation of a core construct, accompanied by a lemma,
+proved by \lean{rfl}, certifying its unfolding. An automated audit (Section~\ref{sec:method})
+rejects any dependence outside this footprint.
+
+\paragraph{Contributions.}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{A premise-free derivation} (Sections~\ref{sec:reductions}--\ref{sec:spectrum}) of
+  five claims. (i) Properties are reductions, and this is not true by definition: it holds for
+  $\Prop$-valued families because proofs are irrelevant, and fails for $\Type$-valued ones.
+  (ii) Having no properties is the unique maximum of refinement. (iii) Being undifferentiated is
+  equivalent to being a subsingleton. (iv) The undifferentiated states form a spectrum of truth
+  values whose extremes are $\Empty \cong \FF$ and $\Unit \cong \TT$. (v) These extremes are, up
+  to isomorphism, exactly the initial and the terminal types.
+\item \textbf{A constructive refinement of Lawvere's nothing/being opposition}
+  (Sections~\ref{sec:exchange} and~\ref{sec:becoming}). The spectrum does not collapse to its
+  extremes without excluded middle, yet no interior point can be exhibited. Initiality yields an
+  isomorphism to $\Empty$ outright, but terminality yields one to $\Unit$ only given a point. The
+  outward order (what a type maps to) and the refinement order are exact opposites on truth
+  values, but only one-directionally on domains. Negation exchanges the extremes exactly and the
+  interior lossily. The arrow $\Empty \to \Unit$ is the unique arrow that negation fixes, and its
+  direction is what selects $(\FF, \TT)$ among the pairs negation swaps. Every type lies on the
+  forced maps $\Empty \to X \to \Unit$.
+\item \textbf{A mechanized diagnosis of incompatibility semantics} (Section~\ref{sec:brandom}).
+  Over an intuitionistic base, entailment defined from incompatibility, in the manner of Brandom
+  and Aker~\cite{brandom2008}, is exactly refinement into double negation. It agrees with
+  refinement if and only if double-negation elimination holds. This turns into a theorem
+  Peregrin's informal diagnosis that the classicality of the Brandom--Aker semantics comes from
+  its method rather than from incompatibility~\cite{peregrin2011}.
+\item \textbf{A reusable audit} (Section~\ref{sec:method}) that mechanically enforces the
+  premise-free discipline, together with a claim-to-statement mapping.
+\end{enumerate}
+
+\paragraph{What we do not claim.} No individual theorem here is new mathematics. Each is standard,
+or an immediate consequence of standard facts, in type theory, topos theory, or intuitionistic
+logic (Section~\ref{sec:related}). The overall shape of the picture is Lawvere's. What is new is
+the derivation of the picture from a kernel's own encoding, its constructive sharpening, and its
+machine-checked status. One interpretive step remains outside the formal system: reading the
+subtype of a predicate as the \emph{possibilities it leaves open}. We isolate this step in a single
+definition and return to it in Section~\ref{sec:limits}.
+
+\paragraph{Artifact.} The development consists of seven modules, \texttt{00}--\texttt{06},
+corresponding to Sections~\ref{sec:reductions}--\ref{sec:brandom}. It is checked with Lean
+v4.37.1 and has no dependencies. Each formal statement below is followed by the Lean
+declaration that proves it and its axiom footprint. Appendix~\ref{app:inventory} lists every
+declaration. The source is available at \texttt{[repository URL]}.
+
+% ===========================================================================
+\section{Lean's encoding of properties}\label{sec:lean}
+% ===========================================================================
+
+We recall the features of Lean's type theory~\cite{carneiro2019,demoura2021lean4} that the
+development rests on.
+
+\paragraph{Universes and $\Prop$.} Types live in a hierarchy $\Sort\,0, \Sort\,1, \ldots$, where
+$\Prop := \Sort\,0$ and $\Type\,u := \Sort\,(u+1)$. $\Prop$ is impredicative: a proposition
+quantifying over objects at any level is again in $\Prop$. Results below are
+\emph{universe-polymorphic}, stated for an arbitrary level $u$. No statement ranges over all levels
+at once, since Lean has no type of all universe levels.
+
+\paragraph{Proof irrelevance.} Any two proofs $h_1, h_2 : p$ of a proposition $p : \Prop$ are
+\emph{definitionally} equal. This is a rule of the kernel, not an axiom. It is the source of the
+asymmetry between properties and structure in Section~\ref{sec:reductions}.
+
+\paragraph{Properties and subtypes.} A property of $\alpha : \Sort\,u$ is a predicate
+$P : \alpha \to \Prop$. Its bearers form the subtype $\sub{x : \alpha}{P\,x}$, whose elements are
+pairs of an $x$ and a proof of $P\,x$, with projection $\val$.
+
+\paragraph{Negation, $\Empty$, $\Unit$.} $\FF$ is the inductive proposition with no constructors,
+and $\neg p := p \to \FF$. $\Empty : \Type$ has no constructors. $\Unit : \Type$ has one, and
+Lean's definitional eta for unit-like types makes any two of its elements definitionally equal.
+$\Empty.\elim : \Empty \to C$ is the eliminator into any $C$. $\PLift\,p$ lifts a proposition to a
+type.
+
+\paragraph{Truncation and quotients.} $\Nonempty\,\alpha : \Prop$ asserts that $\alpha$ is
+inhabited without providing an inhabitant. $\Quot\,r$ is the quotient of a type by a relation $r$.
+
+\paragraph{Axioms.} Lean's kernel provides three axioms. \lean{propext} identifies logically
+equivalent propositions. \lean{Quot.sound} identifies related elements in a quotient, and function
+extensionality (\lean{funext}) is derived from it. \lean{Classical.choice} extracts an element from
+$\Nonempty\,\alpha$, and excluded middle is derived from it. We use the first two only, and only
+where stated.
+
+\paragraph{The defined notions.} Table~\ref{tab:defs} lists every notion the development
+introduces. Each is a one-line abbreviation of a core construct, and each except the structure
+$\mathsf{Iso}$ comes with an unfolding lemma proved by \lean{rfl}. Isomorphism is
+$\mathsf{Iso}\,A\,B$, a pair of mutually inverse functions, which we write $A \cong B$. Core Lean
+has no equivalence type.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Notion & Definition & Unfolding lemma\\
+\midrule
+$\Pot\,P$ & $\sub{x}{P\,x}$ & \lean{potential_def}\\
+$P \refines Q$ & $\forall x,\ P\,x \to Q\,x$ & \lean{refines_def}\\
+$\Inc\,\Gamma$ & $\forall x,\ \neg\,\forall P,\ \Gamma\,P \to P\,x$ & \lean{incompat_def}\\
+$\Out\,X\,Y$ & $\forall r : \Prop,\ (Y \to r) \to (X \to r)$ & \lean{outward_def}\\
+$\Ini\,A$ & $\forall X,\ \exists f : A \to X,\ \forall g\,a,\ g\,a = f\,a$ & \lean{isInitial_def}\\
+$\Ter\,T$ & $\forall X,\ \exists f : X \to T,\ \forall g\,x,\ g\,x = f\,x$ & \lean{isTerminal_def}\\
+$P \ient Q$ & $\forall R,\ \Inc\{Q,R\} \to \Inc\{P,R\}$ & \lean{incompatEntails_def}\\
+$\mathsf{AnyThing}$ & $\Sigma\,\alpha : \Type\,u,\ \alpha$ & \lean{anyThing_def}\\
+\bottomrule
+\end{tabular}
+\caption{The defined notions. $\Gamma : (\alpha \to \Prop) \to \Prop$ is a collection of
+predicates, and $\{Q, R\}$ abbreviates $\lambda S.\ S = Q \lor S = R$. Uniqueness in $\Ini$ and
+$\Ter$ is pointwise, so it needs no function extensionality
+(Section~\ref{sec:exchange}).}\label{tab:defs}
+\end{table}
+
+\paragraph{The interpretive step.} We read $\Pot\,P$ as \emph{the possibilities that $P$ leaves
+open}, and $\refines$ as \emph{excludes at least as much as}. This reading is the one point where
+the development makes contact with its philosophical subject matter. Formally it is only a name.
+
+% ===========================================================================
+\section{Properties are reductions}\label{sec:reductions}
+% ===========================================================================
+
+\begin{theorem}[Properties reduce]\label{thm:reduce}
+For every $P : \alpha \to \Prop$, the projection $\val : \Pot\,P \to \alpha$ is injective.
+\leanref{\lean{potential_val_injective}}{\noax}
+\end{theorem}
+
+\begin{proof}
+Two elements with equal first components have proofs of the same proposition as second
+components, and these are definitionally equal.
+\end{proof}
+
+Theorem~\ref{thm:reduce} is not true by definition. Its analogue for type-valued families fails.
+
+\begin{proposition}[Structure need not reduce]\label{prop:sigma}
+The first projection $\Sigma\,(\_ : \Unit),\ \mathsf{Bool} \to \Unit$ is not injective.
+\leanref{\lean{sigma_unit_bool_fst_not_injective}}{\noax}
+\end{proposition}
+
+A $\Prop$-valued family can therefore only \emph{remove} possibilities, while a $\Type$-valued
+family can \emph{add} distinctions. Lean's division between $\Prop$ and $\Type$ is exactly the
+division between property and structure.
+
+\begin{proposition}[Strict reduction, and its converse]\label{prop:strict}
+If $\neg P\,a$ for some $a : \alpha$, then $\val : \Pot\,P \to \alpha$ is not surjective. If $\val$
+is surjective, then $P = \lambda\_.\,\TT$.
+\leanref{\lean{potential_val_not_surjective_of_not}, \lean{pred_eq_true_of_val_surjective}}{\noax; \ax{propext}, \ax{Quot.sound}}
+\end{proposition}
+
+\begin{remark}\label{rem:witnessed}
+The converse of the first statement, ``if $\val$ is not surjective then some $a$ has $\neg P\,a$'',
+is not constructively provable. Reduction is \emph{witnessed} by an excluded inhabitant. It is
+never inferred from a failure of surjectivity.
+\end{remark}
+
+\begin{proposition}[Refinement is embedding]\label{prop:embed}
+$P \refines Q$ if and only if there is a map $\Pot\,P \to \Pot\,Q$ commuting with $\val$. Moreover,
+$(\lambda x.\ Q\,x \land P\,x) \refines Q$: assigning a further property refines.
+\leanref{\lean{refines_iff_exists_map}, \lean{refines_and_left}}{\noax}
+\end{proposition}
+
+\paragraph{Exclusion is derived.} Incompatibility of a collection of predicates is defined from
+$\neg$ (Table~\ref{tab:defs}), with no further structure. Its expected laws are theorems, not
+postulates.
+
+\begin{proposition}\label{prop:incompat}
+(i) $\Inc$ is monotone: if $\Gamma \subseteq \Delta$ then $\Inc\,\Gamma \to \Inc\,\Delta$.
+(ii) The empty collection is coherent, $\neg\,\Inc\,\emptyset$, if and only if
+$\neg\neg\,\Nonempty\,\alpha$.
+\leanref{\lean{Incompat.mono}, \lean{not_incompat_empty_iff}}{\noax}
+\end{proposition}
+
+Part (ii) is the first appearance of double negation. Constructively, the state with no
+properties is coherent exactly when the domain is not refutably empty, which is weaker than being
+inhabited.
+
+% ===========================================================================
+\section{No properties is the maximum}\label{sec:maximal}
+% ===========================================================================
+
+\begin{theorem}[Unique maximum]\label{thm:top}
+Every $P$ refines $\lambda\_.\,\TT$. Any $Q$ refined by every predicate equals $\lambda\_.\,\TT$.
+The potential of $\lambda\_.\,\TT$ is the whole domain: $\Pot(\lambda\_.\,\TT) \cong \alpha$.
+\leanref{\lean{refines_true}, \lean{eq_true_of_forall_refines}, \lean{potential_true_iso}}{\noax; \ax{propext}, \ax{Quot.sound}; \noax}
+\end{theorem}
+
+The maximum is relative to a domain, and through universe polymorphism to a level.
+$\mathsf{AnyThing}.\{u\} := \Sigma\,\alpha : \Type\,u,\ \alpha$ collects every inhabitant of every
+type at level $u$. Every predicate on such a type extends to it
+(\lean{AnyThing.extend_of}, \noax). But $\mathsf{AnyThing}.\{u\}$ lives at level $u+1$, and no
+domain lies above all levels.
+
+\begin{proposition}[``Excludes nothing'' at the level of claims]\label{prop:claimtop}
+For $q : \Prop$: $\big(\forall p,\ (q \to p \to \FF) \to \neg p\big) \leftrightarrow \neg\neg q$.
+\leanref{\lean{forall_imp_false_imp_not_iff_not_not}}{\noax}
+\end{proposition}
+
+Constructively, a claim that excludes nothing coherent is determined only up to double negation.
+It is not thereby $\TT$. The maximum at the level of claims is thus $\neg\neg$-dense rather than
+unique, in contrast to Theorem~\ref{thm:top}.
+
+% ===========================================================================
+\section{Undifferentiation is subsingletonhood}\label{sec:subsingleton}
+% ===========================================================================
+
+\begin{theorem}\label{thm:subsingleton}
+For $\alpha : \Sort\,u$, the following are equivalent:
+(i) every $f : \alpha \to \alpha$ equals the identity;
+(ii) for every predicate $P$ and all $x, y$, $P\,x \to P\,y$, so no property distinguishes two
+inhabitants;
+(iii) $\forall x\,y : \alpha,\ x = y$, that is, $\alpha$ is a subsingleton.
+\leanref{\lean{forall_eq_id_iff_subsingleton}, \lean{forall_pred_imp_iff_subsingleton}, \lean{subsingleton_iff_forall_eq}}{\ax{Quot.sound}; \noax; \noax}
+\end{theorem}
+
+The equivalence of (ii) and (iii) is Leibniz's identity of indiscernibles, internal to the type
+theory. Core Lean already provides axiom-free subsingleton instances for $\Empty$, for $\Unit$,
+and, by proof irrelevance, for every $p : \Prop$.
+
+Note what (ii) does \emph{not} say. Subsingletons bear no \emph{distinguishing} properties, but
+they do bear predicates. $\Unit$ bears all of $\Prop$ (Theorem~\ref{thm:extremes}), and $\Empty$
+bears exactly one.
+
+\begin{proposition}[Erasing distinctions]\label{prop:erase}
+Let $U_\alpha := \Quot\,(\lambda\_\,\_.\,\TT)$ be $\alpha$ with all inhabitants identified. Then
+$U_\alpha$ is a subsingleton, $U_\alpha \to \Nonempty\,\alpha$, and $U_\alpha$ is empty if and only
+if $\alpha$ is.
+\leanref{\lean{quot_total_subsingleton}, \lean{nonempty_of_quot_total}, \lean{quot_total_imp_false_iff}}{\ax{Quot.sound}; \noax; \noax}
+\end{proposition}
+
+The map $\Nonempty\,\alpha \to U_\alpha$ would require \lean{Classical.choice}. Undifferentiated
+\emph{types} therefore reach the truth values in one direction only. This is why the spectrum of
+the next section lives in $\Prop$.
+
+% ===========================================================================
+\section{The spectrum and its extremes}\label{sec:spectrum}
+% ===========================================================================
+
+We call $\Prop$ the \emph{spectrum} of undifferentiated states. Each $p : \Prop$ is a subsingleton,
+and $\Nonempty\,\alpha$ is the state into which a domain $\alpha$ collapses once its distinctions are
+erased.
+
+\begin{theorem}[The extremes]\label{thm:extremes}
+$\FF \cong \Empty$ and $\TT \cong \Unit$, and $\FF \to p \to \TT$ for every $p$. If $\alpha$ is
+empty then $\Nonempty\,\alpha = \FF$; if $\alpha$ is inhabited then $\Nonempty\,\alpha = \TT$.
+Every predicate on $\Empty$ holds everywhere, and any two such predicates are equal
+(\emph{vacuous totality}). Every predicate on $\Unit$ is constant (\emph{integral totality}).
+$(\Unit \to \Prop) \cong \Prop$, and $\Pot(\lambda\_ : \Unit.\ p) \cong \PLift\,p$.
+\leanref{\lean{false_iso_empty}, \lean{true_iso_unit}, \lean{false_imp_and_imp_true}, \lean{nonempty_eq_false}, \lean{nonempty_eq_true}, \lean{empty_forall_pred}, \lean{empty_pred_eq}, \lean{unit_pred_eq_const}, \lean{unit_pred_iso_prop}, \lean{unit_potential_iso_plift}}{see App.~\ref{app:inventory}}
+\end{theorem}
+
+On $\Empty$ the top and bottom predicates coincide, so it is \emph{trivial}. $\Unit$ is
+\emph{non-trivial}: its reductions are exactly the points of the spectrum. Reducing $\Unit$ by
+$p$ yields the state $p$.
+
+\begin{theorem}[The spectrum is constructively open]\label{thm:open}
+\begin{align*}
+&\big(\forall p : \Prop,\ p = \FF \lor p = \TT\big) \leftrightarrow \big(\forall p : \Prop,\ p \lor \neg p\big),\\
+&\neg\,(p \neq \FF \land p \neq \TT),\qquad \neg\neg\,(p = \FF \lor p = \TT).
+\end{align*}
+\leanref{\lean{eq_false_or_eq_true_iff_em}, \lean{not_ne_false_and_ne_true}, \lean{not_not_eq_false_or_eq_true}}{\ax{propext}}
+\end{theorem}
+
+Without excluded middle the spectrum does not collapse to its two extremes. Yet no state can be
+exhibited that is neither. The interior is \emph{undecided}, not a third value.
+
+% ===========================================================================
+\section{Prior and posterior: initiality, two orders, and exchange}\label{sec:exchange}
+% ===========================================================================
+
+We call $\Empty$ the \emph{prior} and $\Unit$ the \emph{posterior}, and make the names precise as
+initiality and terminality. To avoid function extensionality, $\Ini$ and $\Ter$ state uniqueness
+pointwise (Table~\ref{tab:defs}). With \lean{funext} this is equivalent to uniqueness as equality
+of maps (\lean{isInitial_iff_unique_eq}, \lean{isTerminal_iff_unique_eq}, \ax{Quot.sound}).
+
+\begin{theorem}[Initiality and terminality characterize the extremes]\label{thm:charact}
+For $A, T : \Sort\,u$ and test types at any level:
+\begin{enumerate}[label=(\roman*),nosep]
+\item $\Ini\,A \leftrightarrow (A \to \FF)$, and $\Ini\,A$ yields $A \cong \Empty$; conversely
+  $A \cong \Empty$ implies $\Ini\,A$.
+\item $\Ter\,T \leftrightarrow \Nonempty\,T \land \mathrm{Subsingleton}\,T$, and $\Ter\,T$ yields
+  $\Nonempty\,(T \cong \Unit)$, or $T \cong \Unit$ given a point $t : T$; conversely $T \cong \Unit$
+  implies $\Ter\,T$.
+\item On the spectrum, $\Ini\,p \leftrightarrow \neg p$ and $\Ter\,p \leftrightarrow p$.
+\end{enumerate}
+\leanref{\lean{isInitial_iff}, \lean{isoEmptyOfIsInitial}, \lean{isTerminal_iff}, \lean{nonempty_iso_unit_of_isTerminal}, \lean{isoUnitOfIsTerminal}, \lean{isInitial_prop_iff}, \lean{isTerminal_prop_iff}}{\noax}
+\end{theorem}
+
+So the prior is not merely \emph{an} initial type: initiality \emph{identifies} it up to
+isomorphism, and likewise for the posterior. The two halves are not symmetric. Initiality yields
+the isomorphism to $\Empty$ directly, because there is nothing to construct. Terminality yields
+only its existence: building $\Unit \to T$ requires a point of $T$, and extracting one from
+$\Nonempty\,T$ would require choice. Constructively, the posterior is \emph{known to be} a point
+before one is \emph{given}.
+
+\subsection{Two opposite orders}
+
+The refinement order of Section~\ref{sec:maximal} has $\TT$ (that is, $\Unit$) as its maximum. A
+second order measures what a type maps \emph{to}. $\Out\,X\,Y$ holds when $X$ maps to every
+proposition that $Y$ maps to; we read it as ``$X$ is outwardly at least as open as $Y$''.
+
+\begin{theorem}[The outward order]\label{thm:outward}
+\begin{enumerate}[label=(\roman*),nosep]
+\item $\Out\,X\,Y \leftrightarrow (X \to \Nonempty\,Y)$.
+\item On the spectrum, $\Out\,p\,q \leftrightarrow (p \to q)$: the outward order is exactly reverse
+  implication. $\FF$ is its top, and $\TT$ is its bottom.
+\item $(\forall q : \Prop,\ \Out\,X\,q) \leftrightarrow (X \to \FF)$: the outward maxima are exactly
+  the empty types. $\Empty$ is outward-above every type, and every type is outward-above $\Unit$.
+\end{enumerate}
+\leanref{\lean{outward_iff}, \lean{outward_prop_iff}, \lean{outward_false}, \lean{outward_true}, \lean{forall_outward_iff}, \lean{outward_empty}, \lean{outward_unit}}{\noax}
+\end{theorem}
+
+Test propositions, rather than test types, are essential here. With type-valued targets, turning
+$\Nonempty\,Y$ into a map would require choice.
+
+\begin{theorem}[The orders on domains]\label{thm:domains}
+If $P \refines Q$ then every map $\Pot\,Q \to Z$ yields a map $\Pot\,P \to Z$, for any $Z$; in
+particular $\Out(\Pot\,P)(\Pot\,Q)$. Conversely,
+$\Out(\Pot\,P)(\Pot\,Q) \leftrightarrow \big((\exists x,\ P\,x) \to \exists x,\ Q\,x\big)$, and the
+outward order does not reflect refinement.
+\leanref{\lean{refines_precomp}, \lean{outward_of_refines}, \lean{outward_potential_iff}, \lean{not_forall_outward_imp_refines}}{\noax}
+\end{theorem}
+
+On domains, refinement implies the reversed outward order, but the outward order sees only
+\emph{whether} something remains, not \emph{which} inhabitants. On $\mathsf{Bool}$, the predicates
+$x = \mathsf{true}$ and $x = \mathsf{false}$ are outwardly equivalent, yet neither refines the
+other. The two orders are exact opposites only after distinctions are erased, that is, on the
+spectrum. So the prior and the posterior are the maxima of two orders, $\Empty$ outwardly and
+$\Unit$ by refinement, and these orders are opposite precisely at the undifferentiated level.
+
+\subsection{Exchange and the fixed arrow}
+
+Negation swaps the extremes: $\neg\FF = \TT$ and $\neg\TT = \FF$ (core \lean{not_false_eq_true},
+\lean{not_true_eq_false}). In the interior it is lossy. Core Lean gives
+$\neg\neg\neg p \leftrightarrow \neg p$, and
+$(\forall p,\ \neg\neg p = p) \leftrightarrow (\forall p,\ p \lor \neg p)$
+(\lean{not_not_eq_iff_em}, \ax{propext}). Negation also carries refinement into the outward
+order: $(p \to q) \to \Out\,(\neg q)\,(\neg p)$ (\lean{outward_not_of_imp}, \noax).
+
+Negation acts on arrows contravariantly, by modus tollens
+$\mathsf{mt} : (p \to q) \to \neg q \to \neg p$. Call $(p, q)$ \emph{swapped} if $\neg q = p$ and
+$\neg p = q$.
+
+\begin{theorem}[The arrow is the exchange's fixed arrow]\label{thm:fixed}
+\begin{enumerate}[label=(\roman*),nosep]
+\item $(p, q)$ is swapped if and only if $q = \neg p$ and $\neg\neg p = p$.
+\item $(p, q)$ is swapped \emph{and} $p \to q$ if and only if $p = \FF$ and $q = \TT$.
+\item $(\neg\TT \to \neg\FF) = (\FF \to \TT)$, so $\mathsf{mt}$ sends the arrow to itself.
+\item $(\TT, \FF)$ is also swapped, but $\neg(\TT \to \FF)$.
+\end{enumerate}
+\leanref{\lean{swapped_iff}, \lean{swapped_with_arrow_iff}, \lean{mt_false_true}, \lean{true_false_swapped_no_arrow}}{\noax; \ax{propext}}
+\end{theorem}
+
+\begin{proof}[Proof of (ii)]
+From $p \to q$ and $\neg p = q$ we get $p \to \neg p$, hence $\neg p$, hence $q$. Then $p = \FF$ and
+$q = \TT$ by \lean{propext}.
+\end{proof}
+
+Without the arrow, the swapped pairs are all $(p, \neg p)$ with $p$ stable under double negation.
+Constructively this is a whole family, not just the extremes. The arrow is what singles the
+extremes out. On the spectrum it is the unique arrow that the exchange fixes, and its direction is
+what distinguishes prior from posterior among the swapped pairs.
+
+The same holds on types, with the exchange $X \mapsto (X \to \Empty)$. We have
+$(\Empty \to \Empty) \cong \Unit$ and $(\Unit \to \Empty) \cong \Empty$, and precomposition with
+$\Empty.\elim : \Empty \to \Unit$, transported along these isomorphisms, is again $\Empty.\elim$
+(\lean{precomp_elim_eq_elim}, \ax{Quot.sound}). At the level of types the fixedness is forced by
+the uniqueness of maps out of $\Empty$; the uniqueness statement proper is
+Theorem~\ref{thm:fixed}(ii). The arrow is also the inclusion of the posterior's full reduction:
+$\Pot(\lambda\_ : \Unit.\ \FF) \cong \Empty$, and $\val$ composed with this isomorphism is
+$\Empty.\elim$ (\lean{false_potential_iso_empty}, \lean{val_comp_iso_eq_empty_elim}).
+
+% ===========================================================================
+\section{Becoming: every type lies between the extremes}\label{sec:becoming}
+% ===========================================================================
+
+\begin{theorem}[Factorization]\label{thm:factor}
+For every $X : \Sort\,u$ there are maps $f : \Empty \to X$ and $g : X \to \Unit$, each unique
+pointwise, whose composite agrees pointwise with $\Empty.\elim : \Empty \to \Unit$. Moreover,
+$\Nonempty\,(X \cong \Empty) \leftrightarrow (X \to \FF)$ and
+$\Nonempty\,(X \cong \Unit) \leftrightarrow \Nonempty\,X \land \mathrm{Subsingleton}\,X$. On the
+spectrum, $\PLift\,p \cong \Empty$ exactly when $\neg p$ and $\PLift\,p \cong \Unit$ exactly when
+$p$, and
+$\neg\big(\neg\,\Nonempty(\PLift\,p \cong \Empty) \land \neg\,\Nonempty(\PLift\,p \cong \Unit)\big)$.
+\leanref{\lean{factorization}, \lean{nonempty_iso_empty_iff}, \lean{nonempty_iso_unit_iff}, \lean{plift_iso_empty_iff}, \lean{plift_iso_unit_iff}, \lean{not_neither_plift}}{\noax}
+\end{theorem}
+
+This is the objects-and-arrows content of Lawvere's \emph{becoming}~\cite{lawvere1991,nlab-unity}.
+Every type is an intermediate stage on the forced passage from nothing to being. It collapses onto
+the prior exactly when empty, and onto the posterior exactly when it is an inhabited subsingleton.
+The last clause is the type-level form of Theorem~\ref{thm:open}, and it needs no
+\lean{propext}.
+
+% ===========================================================================
+\section{Application: incompatibility semantics}\label{sec:brandom}
+% ===========================================================================
+
+Brandom and Aker define entailment from incompatibility: $P$ entails $Q$ when everything
+incompatible with $Q$ is incompatible with $P$~\cite{brandom2008}. The resulting logic is
+classical. Peregrin has argued that the logic most naturally arising from incompatibility is
+intuitionistic, and that the classicality of the Brandom--Aker semantics is due to its method,
+not to incompatibility~\cite{peregrin2011}. Our knowledge of this argument comes from secondary
+summaries. With $\Inc$ derived from Lean's $\neg$, the question can be settled exactly over an
+intuitionistic base.
+
+\begin{theorem}[Incompatibility]\label{thm:incompat}
+$\Inc\{Q, R\} \leftrightarrow \forall x,\ \neg(Q\,x \land R\,x)$; it is symmetric in $Q$ and $R$;
+and $\Inc\{Q, R\} \leftrightarrow R \refines \neg Q$, so $\neg Q$ is the weakest predicate
+incompatible with $Q$.
+\leanref{\lean{incompat_pair_iff}, \lean{incompat_pair_comm}, \lean{incompat_pair_iff_refines_not}}{\noax}
+\end{theorem}
+
+Symmetry is Restall's condition for double-negation introduction~\cite{restall2000,simonelli}. The
+weakest incompatible predicate is the Brandom--Aker ``minimal incompatible'' negation; here it is
+Lean's own $\neg$.
+
+\begin{theorem}[Incompatibility entailment is refinement into $\neg\neg$]\label{thm:ient}
+\begin{enumerate}[label=(\roman*),nosep]
+\item $P \ient Q \leftrightarrow P \refines \neg\neg Q$.
+\item $\ient$ is a preorder extending $\refines$. If $Q$ is $\neg\neg$-stable, $P \ient Q$ implies
+  $P \refines Q$.
+\item $P \ient Q \leftrightarrow P \ient \neg\neg Q \leftrightarrow \neg\neg P \ient Q$.
+\item $\ient$ and $\refines$ agree on all predicates over $\mathsf{PUnit}$ if and only if
+  $\forall p,\ \neg\neg p \to p$.
+\end{enumerate}
+\leanref{\lean{incompatEntails_iff}, \lean{incompatEntails_refl}, \lean{incompatEntails_trans}, \lean{incompatEntails_of_refines}, \lean{refines_of_incompatEntails}, \lean{incompatEntails_not_not_right}, \lean{incompatEntails_not_not_left}, \lean{incompatEntails_eq_refines_iff_dne}}{\noax}
+\end{theorem}
+
+\begin{proof}[Proof of (i)]
+For ($\Rightarrow$), take $R := \neg Q$, which is incompatible with $Q$; then $\neg Q$ is
+incompatible with $P$, which says $P \refines \neg\neg Q$. For ($\Leftarrow$), if $R$ is
+incompatible with $Q$, $P\,x$ and $R\,x$ give $\neg\neg Q\,x$ and $\neg Q\,x$.
+\end{proof}
+
+Theorem~\ref{thm:ient} locates the classicality precisely. It enters at the step that defines
+entailment from incompatibility, and it enters exactly as double negation. On an intuitionistic
+base that definition sees only the $\neg\neg$-shadow of refinement, so it cannot distinguish a
+property from its double negation. It coincides with refinement exactly when double-negation
+elimination holds.
+
+Algebraically, (i) is an immediate consequence of the self-adjointness of Heyting negation,
+$\neg Q \le \neg P \iff P \le \neg\neg Q$, since by Yoneda $P \ient Q$ says $\neg Q \le \neg P$. The
+contribution is the identification of the Brandom--Aker definition with this fact, and its
+mechanization, not the algebra. We have not found it stated in this form for incompatibility
+semantics, but we make no priority claim pending a fuller search of that literature.
+
+% ===========================================================================
+\section{Method: enforcing the discipline}\label{sec:method}
+% ===========================================================================
+
+\paragraph{Axiom audit.} A Lean meta-program walks every declaration originating in the project's
+modules. It computes each declaration's axiom dependencies with Lean's \lean{collectAxioms}, and
+fails unless every dependency lies in $\{\lean{propext}, \lean{Quot.sound}\}$ and no \lean{axiom}
+is declared. The check is transitive through the whole dependency chain, including core
+library lemmas.
+
+\paragraph{Source scan.} Independently, a script strips comments and rejects the tokens
+\lean{sorry}, \lean{admit}, \lean{axiom}, \lean{Classical}, \lean{native_decide}, \lean{decide},
+\lean{unsafe}, \lean{opaque}, \lean{partial}, \lean{implemented_by}, \lean{extern}, and any import
+from outside the project.
+
+\paragraph{Canary test.} Both checks were confirmed to fail when a theorem proved by
+\lean{Classical.em} was temporarily added.
+
+\paragraph{Transparent definitions.} Each defined notion is accompanied by an unfolding lemma
+proved by \lean{rfl} (Table~\ref{tab:defs}). The kernel thereby certifies that every name is
+exactly its core expansion, and these lemmas pass through the audit like everything else.
+
+\paragraph{Claim-to-statement mapping.} A separate document pairs each informal claim with the
+exact Lean statement that formalizes it and grades the fit. Claims whose formal content turned out
+weaker or different from their first wording were reworded. Examples: ``bears no properties''
+became ``bears no \emph{distinguishing} properties''; ``the arrow is the exchange'' became ``the
+arrow is the exchange's fixed arrow''.
+
+\paragraph{Footprint.} Of 120 named declarations (95 theorems, 24 definitions, 1 structure), 93
+depend on no axioms, 16 only on \lean{Quot.sound}, 9 only on \lean{propext}, 2 on both, and none on
+\lean{Classical.choice} (Appendix~\ref{app:inventory}). \lean{Quot.sound} enters through
+function extensionality and, in Proposition~\ref{prop:erase}, through the quotient itself.
+\lean{propext} enters only where a statement is phrased as an \emph{equality} of propositions or
+predicates.
+
+% ===========================================================================
+\section{Related work}\label{sec:related}
+% ===========================================================================
+
+\paragraph{Determination as negation.} Spinoza's dictum~\cite{spinoza-ep50} and Hegel's account
+of determinateness~\cite{hegel-sol} are the philosophical antecedents of
+Section~\ref{sec:reductions}. Johnson's determinables and determinates~\cite{johnson1921} match its
+examples: determinates under a common determinable, such as even and odd under parity, exclude one
+another. Our contribution is to show that this structure need not be postulated. It is Lean's
+$\neg$ acting on $\Prop$-valued predicates, with proof irrelevance making properties restrict
+rather than enrich.
+
+\paragraph{Lawvere and the nLab.} Lawvere proposed reading the initial and terminal objects as
+\emph{nothing} and \emph{being}. In a topos they are linked by the adjoint pair of modalities
+$\emptyset \dashv 1$, and \emph{becoming} is the passage
+$0 \to X \to 1$~\cite{lawvere1991,lawvere1992,lawvere1994,lawvere1996}. This reading is
+summarized on the nLab~\cite{nlab-unity,nlab-being}. Schreiber's account of the \emph{Science of
+Logic} in cohesive homotopy type theory~\cite{schreiber2013,nlab-sol} and associated forum
+discussions~\cite{nforum-sol} extend it into a dictionary that reads being as the unit type and
+nothing as the empty type; that dictionary is a proposal, not settled text. The overall shape of
+our Sections~\ref{sec:spectrum}--\ref{sec:becoming} is Lawvere's. We realize its objects and
+arrows in core Lean, prove that initiality and terminality identify the extremes, and add the
+constructive refinements listed in Section~\ref{sec:intro}. We do not formalize the adjoint
+modality itself. Core Lean has no category theory, and Mathlib's would be the natural setting.
+
+\paragraph{Type and topos theory.} Every individual theorem has a standard counterpart:
+\begin{itemize}[nosep]
+\item Subtypes of proposition-valued families are embeddings, and terminal types are contractible
+  in homotopy type theory~\cite{hottbook}.
+\item $\Prop$ is Lean's subobject classifier, the subobjects of $1$ are the truth values, and a
+  topos is Boolean if and only if $\Omega \cong 1 + 1$~\cite{johnstone2002}.
+\item Double negation and the regular elements of a Heyting algebra go back to
+  Glivenko~\cite{glivenko1929}.
+\end{itemize}
+Mathlib provides counterparts (\lean{Subtype.val_injective}, \lean{Trunc}, and
+\lean{CategoryTheory.Limits.}\allowbreak\lean{IsInitial}), which we avoid in order to stay within core Lean.
+
+\paragraph{Computational metaphysics.} Formal metaphysics in provers has mostly proceeded by
+embedding a theory and postulating its axioms. Examples include Fitelson and Zalta's work on
+object theory~\cite{fitelson2007}, Oppenheimer and Zalta's computationally discovered
+simplification of the ontological argument~\cite{oppenheimer2011}, Benzm{\"u}ller and Woltzenlogel
+Paleo's automation of G{\"o}del's ontological argument~\cite{benzmuller2014}, and the embedding of
+object theory in Isabelle/HOL~\cite{kirchner2019,kirchner2024}; see also~\cite{stanford-cm}. Our
+approach differs in kind. No metaphysical axiom is added, and each thesis is a theorem about the
+prover's own encoding. The cost is that the philosophical reading sits outside the formal system
+(Section~\ref{sec:limits}).
+
+\paragraph{Incompatibility semantics.} Beyond Brandom and Aker~\cite{brandom2008}, the technical
+literature on incompatibility semantics is analytical rather than mechanized. It includes
+Restall's characterization of double-negation introduction~\cite{restall2000}, Berto's account of
+negation as a modality~\cite{berto2015}, Simonelli's defence of symmetry~\cite{simonelli},
+Ferm{\"u}ller\'s critical analyses~\cite{fermuller2009,fermuller2022}, and Peregrin's
+diagnosis~\cite{peregrin2011}. We are not aware of a previous proof-assistant formalization.
+
+% ===========================================================================
+\section{Limits}\label{sec:limits}
+% ===========================================================================
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{The interpretive step.} Defining $\Pot\,P := \sub{x}{P\,x}$ removes the interpretive
+  premise from the formal chain, but not from the argument. That the theorems concern
+  \emph{potential}, rather than merely subtypes, is a reading of the definitions. The paper's
+  thesis is that Lean's encoding of properties is faithful to properties as such; the theorems
+  show what follows if it is.
+\item \textbf{No absolute maximum.} Results are universe-polymorphic schemata, and no domain lies
+  above all levels.
+\item \textbf{One-directional results.} Undifferentiated types reach the spectrum in one direction
+  only (Proposition~\ref{prop:erase}). The terminal isomorphism needs a point
+  (Theorem~\ref{thm:charact}). Reduction is witnessed, not inferred (Remark~\ref{rem:witnessed}).
+  These are consequences of working without choice, not gaps.
+\item \textbf{Lawvere's modality is not formalized}, only its objects and arrows.
+\item \textbf{Incompatibility is treated semantically only.} Brandom's pragmatic and normative
+  apparatus is not modelled.
+\end{itemize}
+
+% ===========================================================================
+\section{Conclusion}\label{sec:conclusion}
+% ===========================================================================
+
+A metaphysics of determination as negation, culminating in a nothing/being duality of the kind
+Lawvere proposed, can be derived from a proof assistant's built-in encoding of properties rather
+than axiomatized. Properties restrict because proofs are irrelevant. Having no properties is the
+unique maximum. Undifferentiation is subsingletonhood. The undifferentiated states are the truth
+values, with the empty and unit types as their extremes, identified uniquely by initiality and
+terminality and joined by the one arrow that negation fixes. Working constructively shows where
+this picture is exact and where it weakens: at the extremes it is exact, while in the undecided
+interior, and wherever a point or a choice would be needed, it weakens in precisely describable
+ways. The same discipline, applied to incompatibility semantics, shows that defining entailment
+from incompatibility sees exactly the double-negation shadow of refinement.
+
+\paragraph{Acknowledgements.} [To be completed. Disclose here any use of AI assistance in
+developing the formalization or preparing the manuscript, as required by arXiv and the target
+venue.]
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\section{Declaration inventory}\label{app:inventory}
+
+Table~\ref{tab:inventory} is generated from the Lean environment by
+\texttt{scripts/Inventory.lean} and \texttt{paper/gen\_inventory.py}. Compiler-generated
+auxiliaries are omitted. ``---'' means the declaration depends on no axioms.
+
+{\small
+\input{inventory.tex}
+}
+
+\end{document}

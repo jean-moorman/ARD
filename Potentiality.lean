@@ -1,0 +1,7 @@
+import Potentiality.«00_PropertiesAreReductionsOfPotential»
+import Potentiality.«01_UndifferentiatedIsMaximalPotential»
+import Potentiality.«02_SubsingletonsAreUndifferentiatedAndOnlyMapToSelf»
+import Potentiality.«03_EmptinessAndTheUnitArePriorAndPosteriorPotential»
+import Potentiality.«04_PriorAndPosteriorAreExchanged»
+import Potentiality.«05_IncompatibilityEntailmentIsDoubleNegatedRefinement»
+import Potentiality.«06_EveryTypeLiesBetweenEmptyAndUnit»

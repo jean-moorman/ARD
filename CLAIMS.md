@@ -1,0 +1,493 @@
+# Framework claims → Lean statements
+
+Each row pairs a framework claim with the Lean declaration(s) that formalize it.
+All declarations live in namespace `Potentiality`; `./scripts/audit.sh` checks that every one
+uses at most `propext` and `Quot.sound`, with no `Classical`.
+
+**Fit legend**
+
+- **Exact**: the Lean statement says what the claim says.
+- **Partial**: the Lean statement covers part of the claim, or only under a stated restriction.
+- **Differs**: the Lean statement establishes something different from the claim as worded.
+- **Missing**: no Lean statement.
+
+**Global scope of every row.** A *property* is a predicate `P : α → Prop` on a fixed domain
+`α : Sort u`. *Potential* is `Potential P := {x // P x}` (`potential_def`). Results are
+universe-polymorphic: they hold at every level `u`, but no statement ranges over all levels at
+once.
+
+**Schema.** Constructive: a spectrum of undifferentiated states, one per `p : Prop`, with
+`False ≅ Empty` and `True ≅ Unit` as the extremes. *Prior* means initial; *posterior* means
+terminal.
+
+---
+
+## Revised outline (agreed wording)
+
+**00 — Properties are reductions of potential.**
+A property `P` on a domain `α` leaves open `Potential P`, which embeds into `α`. It strictly
+reduces `α` when it excludes an inhabitant, and a property that excludes nothing is no
+property. Exclusion is Lean's own `¬`. The state with no properties is coherent exactly when
+the domain is not refutably empty (`¬¬ Nonempty α`).
+
+**01 — To have no properties is the state of maximal potential.**
+On every domain, `fun _ => True` is the unique maximum under refinement, and its potential is
+the whole domain. This holds for each domain and each universe level; there is no domain above
+all levels. At the level of claims, "excludes nothing" determines a claim only up to double
+negation (`¬¬ q`).
+
+**02 — Subsingletons bear no distinguishing properties, since they support only the identity map.**
+Supporting only the identity map, having no property that distinguishes two inhabitants, and
+being a subsingleton are equivalent. Empty and Unit are subsingletons. Erasing all distinctions
+from a domain yields a subsingleton, which maps to the truth value `Nonempty α`.
+
+**03 — Empty is trivial / vacuously total; Unit is non-trivial / integrally total.**
+Every predicate holds throughout Empty and all of them coincide; every predicate on Unit is
+constant, and Unit's predicates are all of `Prop`. The undifferentiated states form a spectrum,
+one per truth value, with `Empty ≅ False` (prior) and `Unit ≅ True` (posterior) as its extremes.
+Constructively the spectrum does not collapse to its extremes (that would be excluded middle),
+yet no state is provably neither: the interior is undecided, not a third value.
+
+**04 — Prior and posterior are exchanged.**
+Empty is initial and Unit is terminal, and up to isomorphism only they are: initial means
+empty, terminal means inhabited subsingleton. They are the maxima of two orders that are exact
+opposites on the spectrum: Unit by refinement, Empty outwardly. On domains, refinement implies
+the reversed outward order but not conversely, because the outward order sees only whether
+something remains. Negation exchanges Empty and Unit exactly; in the interior of the spectrum
+the exchange loses information. On the spectrum, the arrow Empty → Unit is the unique arrow
+fixed by the exchange; its direction is what distinguishes prior from posterior among the pairs
+the exchange swaps.
+
+**05 — Entailment defined from incompatibility is refinement into double negation.**
+Incompatibility of two properties is symmetric, and `¬ Q` is the weakest property incompatible
+with `Q`. Defining entailment from incompatibility ("everything incompatible with `Q` is
+incompatible with `P`") yields exactly refinement into `¬¬ Q`. It coincides with refinement iff
+double-negation elimination holds, and it cannot distinguish a property from its double
+negation: the classicality of incompatibility-defined entailment enters exactly as `¬¬`.
+
+**06 — Every type lies between Empty and Unit.**
+Every type `X` lies on the forced maps `Empty → X → Unit`, whose composite is the arrow. `X`
+collapses onto the prior iff it is empty, and onto the posterior iff it is an inhabited
+subsingleton. On the spectrum, no state is provably collapsed onto neither.
+
+---
+
+## 00 — Properties are reductions of potential
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| A property reduces its domain | `potential_val_injective` | Exact | `Subtype.val : Potential P → α` is injective. Uses no axioms; relies on definitional proof irrelevance. |
+| The reduction is not true by definition | `sigma_unit_bool_fst_not_injective` | Exact | The same claim fails for `Type`-valued families, so it depends on `P` being `Prop`-valued. |
+| Excluding something strictly reduces | `potential_val_not_surjective_of_not` | Exact | `¬ P a` → `val` is not surjective. |
+| A property that reduces nothing is no property | `pred_eq_true_of_val_surjective` | Exact | `val` surjective → `P = fun _ => True`. |
+| Not being onto means something is excluded | none | Missing (by design) | The converse "not surjective → `∃ a, ¬ P a`" is not constructively provable. "Reduction" is witnessed by an excluded inhabitant, never inferred from a failure of surjectivity. |
+| Assigning a further property reduces further | `refines_and_left` | Exact | `fun x => Q x ∧ P x` refines `Q`. |
+| The order on states is "excludes at least as much" | `refines_def`, `refines_iff_exists_map` | Exact | Pointwise implication ⇔ an embedding of potentials that commutes with `val`. |
+| Exclusion is native, not postulated | `incompat_def`, `Incompat.mono` | Exact | Built from `¬ p := p → False`. Persistence is a theorem. |
+| The no-property state is coherent iff the domain is not refutably empty | `not_incompat_empty_iff` | Exact | `¬ Incompat (fun _ => False) ↔ ¬¬ Nonempty α`. |
+
+## 01 — To have no properties is the state of maximal potential
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| The no-property state is above every state | `refines_true`, `exists_map_potential_true` | Exact | Every `P` refines `fun _ => True`. |
+| It is the *unique* maximum | `eq_true_of_forall_refines` | Exact | Uses `propext` and `funext`. |
+| Its potential is the whole domain | `potential_true_iso`, `potential_true_val_surjective` | Exact | `{x : α // True} ≅ α`. |
+| This holds per domain and per universe level | `anyThing_def`, `AnyThing.extend_of` | Exact | Every predicate on a `Type u` extends to `Σ α : Type u, α`. See known limit 1. |
+| At the level of claims, "excludes nothing" determines a claim only up to `¬¬` | `forall_imp_false_imp_not_iff_not_not` | Exact | `(∀ p, (q → p → False) → ¬ p) ↔ ¬¬ q`. |
+
+## 02 — Subsingletons bear no distinguishing properties, since they support only the identity map
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Empty and Unit support only the identity map | `forall_eq_id_iff_subsingleton` + core `instSubsingletonEmpty`, `instSubsingletonPUnit` | Exact | — |
+| They bear no distinguishing properties | `forall_pred_imp_iff_subsingleton` | Exact | No predicate separates two inhabitants. They still bear predicates: Unit bears all of `Prop` (`unit_pred_iso_prop`), Empty exactly one (`empty_pred_eq`). |
+| "Since": only the identity ⇔ no distinguishing property | `forall_eq_id_iff_subsingleton`, `forall_pred_imp_iff_subsingleton` | Exact, stronger | Both are equivalent to `Subsingleton`, so the "since" holds in both directions. |
+| Empty and Unit are the extremes of the subsingleton spectrum, not all of it | `eq_false_or_eq_true_iff_em` (03) | Exact | "Every subsingleton is Empty or Unit" ⇔ excluded middle, which the constructive schema does not assume. |
+| Erasing distinctions yields a subsingleton that maps to `Nonempty α` | `quot_total_subsingleton`, `nonempty_of_quot_total`, `quot_total_imp_false_iff` | Exact | See known limit 2 for the reverse direction. |
+
+## 03 — Empty is trivial / vacuously total; Unit is non-trivial / integrally total
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Empty is vacuously total | `empty_forall_pred` | Exact | Every predicate holds of every inhabitant (there are none). |
+| Empty is trivial | `empty_pred_eq` | Exact | Any two predicates on Empty are equal, so ⊤ = ⊥. |
+| Unit is integrally total | `unit_pred_eq_const` | Exact | Every predicate on Unit is constant: no property holds of a proper part. |
+| Unit is non-trivial | `unit_pred_iso_prop` | Exact | Unit's predicates are all of `Prop`. |
+| Unit's reductions are the spectrum | `unit_potential_iso_plift` | Exact | `Potential (fun _ : Unit => p) ≅ PLift p`. |
+| Empty and Unit are the extremes | `false_iso_empty`, `true_iso_unit`, `false_imp_and_imp_true` | Exact | `False → p → True` for every `p`. |
+| Prior is initial, posterior is terminal | `isInitial_empty`, `isTerminal_unit` (04) | Exact | Exactly one map `Empty → X` and exactly one map `X → Unit`, for every `X`. |
+| Initiality and terminality identify the extremes uniquely | `isInitial_iff`, `isoEmptyOfIsInitial`, `isTerminal_iff`, `nonempty_iso_unit_of_isTerminal` (04) | Exact | A type is initial iff it is empty, and then it is isomorphic to `Empty`; it is terminal iff it is an inhabited subsingleton, and then it is isomorphic to `Unit`. No axioms. |
+| On the spectrum, prior = refuted and posterior = proved | `isInitial_prop_iff`, `isTerminal_prop_iff` (04) | Exact | `IsInitial p ↔ ¬ p` and `IsTerminal p ↔ p`. No axioms. |
+| A domain's undifferentiated state is an extreme when decided | `nonempty_eq_false`, `nonempty_eq_true` | Exact | Empty domain ↦ `False`; inhabited domain ↦ `True`. |
+| The spectrum does not collapse constructively | `eq_false_or_eq_true_iff_em` | Exact | Collapsing it to the two extremes ⇔ excluded middle. |
+| The interior is undecided, not a third value | `not_ne_false_and_ne_true`, `not_not_eq_false_or_eq_true` | Exact | No `p` is provably neither extreme, and `¬¬ (p = False ∨ p = True)` holds. |
+
+## 04 — Prior and posterior are exchanged
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Empty is initial, Unit is terminal | `isInitial_empty`, `isTerminal_unit`; `exists_unique_map_from_empty`, `exists_unique_map_to_unit` | Exact | `IsInitial`/`IsTerminal` state uniqueness pointwise and use no axioms; with `funext` they are equivalent to uniqueness as equality of maps (`isInitial_iff_unique_eq`, `isTerminal_iff_unique_eq`). |
+| Only Empty is initial, only Unit is terminal, up to isomorphism | `isInitial_iff`, `isoEmptyOfIsInitial`, `isInitial_of_iso_empty`, `isTerminal_iff`, `isoUnitOfIsTerminal`, `nonempty_iso_unit_of_isTerminal`, `isTerminal_of_iso_unit` | Exact | See known limit 5 for why the terminal isomorphism is stated with `Nonempty`. |
+| The two orders are exact opposites on the spectrum | `outward_prop_iff`; also `unit_fun_iso`, `nonempty_fun_empty_iff` | Exact | `Outward p q ↔ (p → q)`: on `Prop`, the outward order is exactly reverse implication. |
+| Unit is maximal by refinement, Empty outwardly | `outward_false`, `outward_true`, `forall_outward_iff`, `outward_empty`, `outward_unit`; `refines_true` (01) | Exact | `Outward X Y` means `X` maps to every proposition `Y` maps to (`outward_iff`: ⇔ `X → Nonempty Y`). Each extreme is the other order's minimum. The outward maxima are exactly the empty types. |
+| On domains, refinement implies the reversed outward order | `refines_precomp`, `outward_of_refines`, `outward_potential_true`, `outward_potential_false` | Exact | `fun _ => True` is the outward minimum among potentials; `fun _ => False` is outward-maximal. |
+| …but not conversely | `outward_potential_iff`, `not_forall_outward_imp_refines` | Exact | On potentials the outward order is `(∃ x, P x) → ∃ x, Q x`: it sees only inhabitation (counterexample on `Bool`). |
+| The arrow Empty → Unit is forced | `empty_to_unit_eq_elim` | Exact | It is unique: `Empty.elim`. |
+| It has a direction | `unit_to_empty_imp_false` | Exact | There is no map back. |
+| It passes through every state | `comp_eq_empty_elim` | Exact | Every composite `Empty → PLift p → Unit` equals it. |
+| It is Unit's full reduction, included back | `false_potential_iso_empty`, `val_comp_iso_eq_empty_elim` | Exact | — |
+| Negation exchanges Empty and Unit | core `not_false_eq_true`, `not_true_eq_false`; `empty_fun_empty_iso_unit`, `unit_fun_empty_iso_empty` | Exact | On `Prop` by `¬`; on types by `X ↦ (X → Empty)`, up to isomorphism. |
+| The exchange is exact at the extremes | `not_not_eq_iff_em`; core `not_not_not` | Exact | See known limit 3 for the interior. |
+| The exchange carries one order into the other | `outward_not_of_imp`; core `not_true_eq_false` | Exact | `p → q` gives `Outward (¬q) (¬p)`. Negation sends the refinement maximum `True` to the outward maximum `False`. |
+| The arrow is the unique arrow fixed by the exchange | `swapped_with_arrow_iff`, `mt_false_true`, `precomp_elim_eq_elim` | Exact | Negation acts on arrows by core `mt`. Among pairs it swaps, only `(False, True)` carries an arrow. On types, `X ↦ (X → Empty)` sends `Empty → Unit` to itself up to isomorphism. |
+| Its direction distinguishes prior from posterior | `swapped_iff`, `true_false_swapped_no_arrow` | Exact | The swapped pairs are all `(p, ¬p)` with `¬¬p = p`; `(True, False)` is swapped too but has no arrow. |
+
+## 05 — Entailment defined from incompatibility is refinement into `¬¬` (extension)
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Incompatibility of two predicates is "no inhabitant has both" | `incompat_pair_iff` | Exact | `∀ x, ¬ (Q x ∧ R x)`. |
+| Incompatibility is symmetric | `incompat_pair_comm` | Exact | — |
+| `¬` is the weakest incompatible predicate | `incompat_pair_iff_refines_not` | Exact | `R` is incompatible with `Q` iff `R` refines `fun x => ¬ Q x`. |
+| Entailment from incompatibility is refinement into `¬¬` | `incompatEntails_def`, `incompatEntails_iff` | Exact | `IncompatEntails P Q ↔ Refines P (fun x => ¬¬ Q x)`. |
+| It is a preorder that extends refinement | `incompatEntails_refl`, `incompatEntails_trans`, `incompatEntails_of_refines` | Exact | — |
+| It agrees with refinement exactly on `¬¬`-stable targets | `refines_of_incompatEntails`, `incompatEntails_eq_refines_iff_dne` | Exact | They agree on all predicates iff `∀ p, ¬¬ p → p`. |
+| It sees only the `¬¬`-shadow | `incompatEntails_not_not_left`, `incompatEntails_not_not_right` | Exact | It cannot tell `P` from `¬¬P` or `Q` from `¬¬Q`. |
+
+## 06 — Every type lies between Empty and Unit (extension)
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Every type lies on `Empty → X → Unit` | `factorization` | Exact | Both maps exist, are unique pointwise, and compose to `Empty.elim`. |
+| `X` collapses onto the prior iff it is empty | `nonempty_iso_empty_iff` | Exact | — |
+| `X` collapses onto the posterior iff it is an inhabited subsingleton | `nonempty_iso_unit_iff` | Exact | — |
+| On truth values: `PLift p` is the prior iff `¬ p`, the posterior iff `p` | `plift_iso_empty_iff`, `plift_iso_unit_iff` | Exact | — |
+| No truth value is provably collapsed onto neither | `not_neither_plift` | Exact | Without `propext`, unlike `not_ne_false_and_ne_true`. |
+
+---
+
+## Known limits
+
+These rows are stated exactly, but the result is weaker than a classical or set-theoretic
+reading might expect. They are consequences of Lean's foundations, not open work.
+
+1. **No absolute maximum (01).** Maximality holds per domain and per universe level. Lean has no
+   universe containing every `Type u`, so no single domain sits above all levels.
+2. **Subsingleton types reach the spectrum in one direction only (02).** `Quot (fun _ _ : α => True)`
+   maps to `Nonempty α`, but the map back needs `Classical.choice`. The spectrum lives in `Prop`.
+3. **The exchange is lossy in the interior (04).** `¬¬¬p = ¬p` (core `not_not_not`), but
+   `¬¬p = p` for every `p` is equivalent to excluded middle (`not_not_eq_iff_em`).
+4. **Reduction is witnessed, not inferred (00).** "Not surjective → something is excluded" is not
+   constructively provable.
+5. **The terminal isomorphism exists but is built from a point (04).** `IsTerminal T` gives
+   `Nonempty T`, a proposition; building an actual `Iso T Unit` needs an actual point `t : T`
+   (`isoUnitOfIsTerminal h t`). Without one, the result is `Nonempty (Iso T Unit)`. Extracting a
+   point from `Nonempty T` would need `Classical.choice`. The initial case has no such limit:
+   `isoEmptyOfIsInitial` builds the isomorphism directly.
+
+## Resolved items
+
+1. **04, "of maximal potential"**: closed by the outward-order theorems.
+2. **04, "arrow as exchange"**: closed by `swapped_with_arrow_iff`; the arrow is the exchange's fixed arrow.
+3. **02, "do not bear properties"**: reworded to "bear no *distinguishing* properties".
+4. **01, claim-level maximum**: stated as "determines a claim only up to `¬¬`".
+5. **00, coherence of the empty domain**: the `¬¬ Nonempty α` condition is stated.
+6. **03, "prior/posterior"**: prior means initial, posterior means terminal. Both
+   characterizations are proved without axioms: initial ⇔ empty ⇔ isomorphic to `Empty`, and
+   terminal ⇔ inhabited subsingleton ⇔ isomorphic to `Unit`.
+
+---
+
+# Part II — Distinction (modules 05–09)
+
+Declarations live in namespace `Distinction`. Wording decisions W1–W3 were approved on
+2026-12-19; every row below is **Exact** under the approved wording.
+
+**Status.** Modules 05–09 and `Distinction.Counting` use **no axioms**. The only axiom in the
+library is `Quot.sound`, confined to `Distinction/Extensional.lean`: eight statements that
+assert *equality of functions* (exactly what `funext` provides), each the equality form of an
+axiom-free extensional theorem in 05–09. No added structure remains: the weights of 08 are pairs
+of self-relational covers (18). The approved wording changes are recorded under "Wording
+decisions" at the end of this part.
+
+**`Seg a`** (module `Distinction.Counting`) is `Potential (· < a)`, the naturals below `a`;
+`Embeds A B` says some injective map `A → B` exists. The pigeonhole principle
+(`le_of_embeds_seg`) is proved without axioms.
+
+**`Code`** is the syntax of types built from `Empty` by `→` alone: `empty | arrow a b`, with
+`size` counting symbols and `eval` giving the denoted type. `Code.ExtEq` is agreement at every
+input.
+
+## 05 — Empty → Empty is the shortest code path to the unit, and the unique shortest route to it, through Empty's only valid map (the identity)
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Empty's only map is the identity | `empty_endo_eq_id`, `empty_endo_ext_unique` | Exact | Every `f : Empty → Empty` agrees with `id`, and any two agree, pointwise. |
+| Through it, Empty → Empty is the unit | `outward_empty_endo_iff`, `outward_to_empty_endo`; equality form `empty_endo_isTerminal`, `empty_fun_empty_iso_unit_id` (Extensional) | Exact | Extensionally it has exactly one element, `id`; with `funext` it is terminal and `≅ Unit`, sending `id` to `()`. |
+| It is the shortest code path to the unit, not merely to a subsingleton | `eval_empty_subsingleton` | Exact (W1) | `empty` itself (size 1) is already a subsingleton, so the claim is about the *inhabited* subsingleton. |
+| It is the shortest code path to the unit | `not_nonempty_eval_of_size_lt_three`, `nonempty_eval_iff_of_size_le_three` | Exact | No code of size below 3 is inhabited; among codes of size at most 3, exactly `arrow empty empty` is. |
+| It is the unique shortest route to the unit | `nonempty_eval_iff_of_size_le_three` | Exact (W1) | Longer codes also reach the unit, e.g. `arrow empty (arrow empty empty)`. |
+| It is the first reduction of potentiality | `outward_empty_endo_iff`, `outward_to_empty_endo`; `forall_outward_iff` (04) | Exact, in the outward order | One self-application takes `Empty`, the outward maximum, to `Empty → Empty`, the outward minimum. It is not a reduction in 00's sense (a subtype). |
+
+## 06 — The ends of potentiality are the minimal binary: non-reinforcing mode / outward map vs. reinforcing mode / inward map
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Everything built from Empty by → is undifferentiated | `eval_extEq`; equality form `Code.eval_subsingleton` (Extensional) | Exact | Every code denotes an extensional subsingleton. |
+| It is exactly two-valued: the ends | `decideEval`, `toEval`, `eval_imp_false`, `value_eq_true_iff_nonempty`, `value_eq_false_iff_imp_false`, `isoEmptyOfValueFalse`, `isInitial_eval_iff`, `maps_into_eval_of_value_true`; equality forms `Code.isoUnitOfValueTrue`, `Code.isTerminal_eval_iff` (Extensional) | Exact | Each code denotes either a type `≅ Empty` or an inhabited extensional subsingleton, decided by a computed `Bool`, with no excluded middle. |
+| The binary is genuinely two | `not_iso_empty_unit`; `value` of `empty` and `arrow empty empty` | Exact | Both ends occur and are not isomorphic. |
+| `→` acts as Boolean implication on the ends | `value`, `value_arrow_eq_false_iff` | Exact | The only empty arrow type is from an inhabited code to an empty one. |
+| Non-reinforcing mode: leaving an undifferentiated state (`Empty →`) | `value_arrow_empty`, `nonempty_empty_fun`, `subsingleton_fun_apply_eq`, `not_exists_empty_fun_eq`, `exists_unit_bool_ne` | Exact | `Empty → B` is inhabited whatever `B` is. A map out of a subsingleton creates no distinctions in its image; out of `Empty` it reaches nothing; out of an inhabited subsingleton it is a genuine choice. |
+| Reinforcing mode: returning to an undifferentiated state (`→ Unit`) | `value_arrow_unitCode`, `nonempty_fun_unit`, `fun_subsingleton_apply_eq`, `fun_subsingleton_eq_apply`, `fun_unit_surjective_iff` | Exact | `B → Unit` is inhabited whatever `B` is. A map into a subsingleton erases every distinction of its source, and any two such maps agree. |
+| On the binary, the exchange is exact | `neg`, `value_neg`, `value_neg_neg`, `value_neg_ne` | Exact | `neg c := arrow c empty` flips the value, is an exact involution, and has no fixed value. Contrast `Potentiality.not_not_eq_iff_em`. |
+| The exchange has no fixed point in `Prop` either | `not_iff_not_self`, `not_surjective_pred` | Exact | `¬ (p ↔ ¬ p)`, and Cantor's theorem for predicates as a corollary (Lawvere's fixed-point argument). |
+
+## 07 — The exchange of potentiality is mediation: the binary modes are reconciled by a register switch
+
+Registers on `Prop`: **isometric** = the refinement order (`p → q`); the **outward** order
+(`Outward`). By `outward_prop_iff` (04), each is the reverse of the other. On ends carrying
+weight, the outward order is the support of the radial register (see 08 and W2).
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| A reversal-crossing carries one register into the other | `ReversalCrossing`, `reversalCrossing_def` | Exact (definition) | `(p → q) → Outward (f q) (f p)`. |
+| Crossing is reversal | `reversalCrossing_iff` | Exact | Carrying isometric into outward ⇔ reversing implication. |
+| Negation is one example | `reversalCrossing_not`, `reversalCrossing_imp` | Exact | Every `(· → r)` is a reversal-crossing; negation is `r = False`. |
+| The exchange is self-paired | `imp_comm_iff` | Exact | `(· → r)` is its own Galois partner. |
+| Mediation: two crossings return to the register | `comp_monotone`, `imp_imp_of`, `imp_imp_imp_iff` | Exact | Two reversal-crossings compose to a map preserving each register; `(· → r)` twice is inflationary and stabilizes at the third application. |
+| The register switch reconciles the two modes | `outward_true_image`, `outward_image_false`, `not_true_iff`, `not_false_iff` | Exact | A crossing sends `True` (target of the reinforcing mode) to the outward top of its image, and `False` (source of the non-reinforcing mode) to the outward bottom. Negation swaps them. |
+
+## 08 — Potentiality is in tension at the ½,0 weld: radial collapse to ½ and isometric collapse to zero, as the unique fixed point of the exchange
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| The exchange has no fixed truth value | `not_iff_not_self` (06) | Exact | The collapse cannot happen at the level of truth values. |
+| Its unique fixed cell is the arrow `False → True` | `Potentiality.swapped_with_arrow_iff` (04) | Exact | — |
+| The exchange swaps the arrow's ends | `endProp`, `not_endProp_iff` | Exact | Negation acts on the ends as `!` on `Bool`. |
+| Each end carries a cover | `Weight`, `xch`; `NumberTheory.IsCover`, `NumberTheory.cover_index_unique`, `NumberTheory.natIsoCarry`, `NumberTheory.foldCarry_unique` (18) | Exact | A weight assigns each end a natural; by 18 the naturals are exactly the covers built by carrying from `Empty`, up to isomorphism. `xch` is induced by `not_endProp_iff`. |
+| Radial view: ratio; isometric view: difference | `Radial`, `Isometric`, `radial_scale`, `isometric_translate`, `radial_xch`, `isometric_xch` | Exact (definitions) | Radial is invariant under scaling, isometric under translation; the exchange preserves both. |
+| Radial view is isomorphism of cross-readings of covers | `NumberTheory.radial_iff_iso_cross_count` (18), `NumberTheory.radial_iff_iso_cross` (17) | Exact | `Radial w v` ⇔ `count (w false) × count (v true) ≅ count (w true) × count (v false)`. |
+| Radial collapse to ½ | `radial_fixed_iff`, `radial_fixed_iff_half`, `radial_fixed_iff_one`, `radial_fixed_unique`, `NumberTheory.radial_fixed_closed`, `NumberTheory.radial_fixed_iff_iso_count_ends` (18) | Exact | The fixed weights are exactly those whose prior share is half the total (ratio 1); equivalently, the two ends' covers are isomorphic. Any two are related, and anything related to a fixed weight with positive ends is fixed, so apart from the degenerate zero weight they form one class. |
+| Isometric collapse to zero | `isometric_fixed_iff`, `isometric_fixed_iff_zero`, `isometric_fixed_unique`, `isometric_fixed_iff_embeds_ends`, `isometric_fixed_iff_refines` | Exact | The fixed weights are exactly those in the class of zero; equivalently, each end embeds in (refines) the other. |
+| The two collapses are one fixed point | `radial_fixed_iff_isometric_fixed`, `nonempty_iso_seg_iff_embeds` | Exact | Both are the weights with equal ends; for covers, mutual embedding already gives an isomorphism. |
+| The zero weight is radially degenerate | `radial_zero` | Exact | Zero lies on every ray; isometrically it *is* the fixed class. |
+| The refinement register sees how much | `refines_lt_iff`, `embeds_iff_refines`, `embeds_seg_iff` | Exact | Refinement between ends is `a ≤ b`, i.e. embedding of their covers. |
+| The outward order sees only whether | `outward_lt_iff`, `outward_lt_scale`, `outward_two_one`, `not_refines_two_one` | Exact | Outward between ends is `0 < a → 0 < b`, unchanged by scaling. |
+| The outward order is the support of the radial register | `radial_pos_iff`, `outward_ends_of_radial_fixed`, `outward_ends_w12`, `not_radial_fixed_w12`, `not_iso_ends_w12` | Exact (W2) | Weights with positive posterior on one ray have the same support, and a radially fixed weight has outward-equivalent ends, but weight `1, 2` also has outward-equivalent ends without being fixed. The radial register itself is isomorphism of cross-readings (row above). |
+| Maps are strictly finer than the outward order | `embeds_of_iso`, `outward_of_embeds`, `not_embeds_seg_two_one` | Exact | `Iso → Embeds → Outward`; `Seg 2` does not embed in `Seg 1` (pigeonhole). |
+
+## 09 — Self-relation has six forward couplings and a return flow
+
+`X` is a piece of becoming and `Y` the rest of becoming. Internal self-relation is `X → X`;
+external self-relation is `X → Y`. The return flow is `Unit → Unit`.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Forcedness of a coupling | `Forced`, `forced_def` | Exact (definition) | A map exists and any two agree pointwise. |
+| Empty → Empty, Empty → X, X → Unit, Empty → Unit are forced | `forced_empty_empty`, `forced_empty`, `forced_unit`, `forced_empty_unit` | Exact | For every `X`. |
+| Internal self-relation X → X | `nonempty_internal`, `forced_internal_iff` | Exact | Always inhabited by `id`; forced iff `X` is a subsingleton. |
+| External self-relation X → Y is the free forward coupling | `not_forced_unit_empty`, `not_forced_unit_bool` | Exact | It can be empty, or have several maps. |
+| Forced couplings absorb the external one | `path_from_empty`, `path_to_unit` | Exact | `Empty → X → Y` agrees with `Empty → Y`; `X → Y → Unit` with `X → Unit`. |
+| The return flow Unit → Unit | `forced_unit_unit`, `unit_endo_ext_eq_id`, `empty_endo_eq_id`; equality form `unit_endo_iso_empty_endo` (Extensional) | Exact | Forced; like `Empty → Empty`, it has exactly one element up to pointwise agreement, `id`. |
+| Unit → Unit is not itself Unit → Empty (W3) | `not_iso_unit_endo_unit_fun_empty` | Exact (W3) | They are not even isomorphic: `Unit → Unit` contains `id`, `Unit → Empty` contains nothing. The approved claim is the reduction row below. |
+| Content reduces the ambient potential that hosts it | `unitEndoReduce`, `unitEndoUnreduce`, `reduce_unreduce`, `unreduce_reduce_ext`; equality form `unit_endo_potential_iso_plift` (Extensional) | Exact | Reducing `Unit → Unit` by a property `p` yields `p` itself. |
+| Fully reduced, the return flow is Unit → Empty | `unit_endo_false_potential_iso`, `Potentiality.unit_to_empty_imp_false` | Exact | Reducing `Unit → Unit` by `False` yields a type `≅ Unit → Empty`. There is no *map* `Unit → Empty`: the return reaches it by reduction, not by a map. |
+| In the binary | `value_couplings`, `value_unit_to_empty`, `value_arrow_eq_false_iff` (06) | Exact | The forced couplings, the internal one and the return flow are inhabited; `Unit → Empty` is not; the external coupling is empty exactly when `X` is inhabited and `Y` is empty. |
+
+## Wording decisions (approved 2026-12-19)
+
+None needed new Lean.
+
+- **W1 (05).** "Empty → Empty is the shortest code path to the unit, and the unique shortest
+  route to it, through Empty's only valid map (the identity)."
+- **W2 (07, 08).** "The outward order is the support of the radial register; the radial register
+  itself compares cross-readings of covers through isomorphism."
+- **W3 (09).** "The return flow Unit → Unit, fully reduced, is Unit → Empty: content reduces the
+  ambient potential that hosts it, and the return reaches Unit → Empty by reduction, not by a
+  map."
+
+---
+
+# Part III — NumberTheory (modules 15–26)
+
+Declarations live in namespace `NumberTheory`, with isomorphism combinators in
+`NumberTheory/Isos.lean` (namespace `Potentiality.Iso`). Every declaration in 15–26 and in
+`Isos` uses no axioms: each arithmetic identity is built as an explicit isomorphism, whose fields
+are pointwise, so neither `funext` nor any `div`/`mod` lemma is needed.
+
+**Discipline.** Titles say "is". In Lean each such claim is an *isomorphism* between a
+self-relational construction and a segment `Seg n`, together with the statement that the
+isomorphism class determines the number.
+
+## 15 — Carrying self-relation is counting
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| The carry adjoins one point | `carry` | Exact (definition) | `carry X := X ⊕ Unit`. |
+| The carry is the granular coupling with a section | `coupling`, `carrySection`, `carry_coupling_section` | Exact | The adjoined point is a section of `carry X → Unit`. |
+| The section and the passage are faithful | `carry_section_injective`, `carry_passage_injective` | Exact | — |
+| The carried point is new | `carry_passage_ne_section` | Exact | No content passes to the adjoined point. |
+| Carrying once more is one more | `segSuccIso` | Exact | `Seg (n + 1) ≅ carry (Seg n)`. |
+| Iterated carrying from Empty is counting | `count`, `countIsoSeg`, `nonempty_iso_count_iff` | Exact | `count n ≅ Seg n`, and counts are isomorphic iff equal. `Nat` is used as the index; deriving `Nat` itself is module 18. |
+| The carry is the granular coupling *as a faithful section of content/the passage* | `coupling`, `carrySection`, `passage`, `carry_coupling_section`, `carry_section_injective`, `carry_passage_injective`, `carry_passage_ne_section` | Exact (reading confirmed 2026-12-19) | The coupling `carry X → Unit` has a faithful section (the adjoined point), and content passes faithfully into the carry, never to the adjoined point. |
+
+## 16 — Composing self-relation is addition
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Composing two covers is adding | `segAddIso` | Exact | `Seg (m + n) ≅ Seg m ⊕ Seg n`, built by carrying. |
+| Composition determines the sum | `nonempty_iso_sum_seg_iff` | Exact | `Seg a ⊕ Seg b ≅ Seg c ↔ a + b = c`. |
+| Laws of addition come from composition | `add_comm_of_iso` | Exact | Commutativity from swapping the two sides. |
+
+## 17 — Reading self-relation is multiplication
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Reading one cover against another is multiplying | `segMulIso` | Exact | `Seg (a * b) ≅ Seg a × Seg b`, built from composition and carrying. |
+| Reading determines the product | `nonempty_iso_prod_seg_iff` | Exact | `Seg a × Seg b ≅ Seg c × Seg d ↔ a * b = c * d`. |
+| Laws of multiplication come from reading | `mul_comm_of_iso` | Exact | Commutativity from swapping the two readings. |
+| The radial pairing | `radial_iff_iso_cross` | Exact | Same ratio ⇔ the cross-readings of the ends are isomorphic. Closes the open item in 08. |
+
+## 18 — The covers of self-relation are the naturals
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| `Nat` is a fixed point of the carry | `natIsoCarry` | Exact | `Nat ≅ carry Nat`: every natural is the adjoined point or the carry of another. |
+| It is the initial one | `carryMap`, `foldCarry`, `foldCarry_hom`, `foldCarry_unique` | Exact | Every carry-structure receives a map from `Nat` commuting with the carry, unique up to pointwise agreement. |
+| Covers are classified by naturals | `IsCover`, `isCover_def`, `isCover_count`, `isCover_seg`, `cover_index_unique` | Exact | Every natural names a cover; a cover names only one natural. |
+| Every natural lies in a cover | `mem_cover`; `Distinction.refines_lt_iff` | Exact | Covers sit in `Nat` as reductions `Potential (· < n)` and grow with `n`. |
+| The weights of 08 are pairs of covers | `radial_iff_iso_cross_count`, `radial_fixed_iff_iso_count_ends`, `countProdIsoSeg` | Exact | Removes the "added structure" of 08. |
+
+## 19 — The degree spectrum of self-relation are the integers
+
+A weight `w` is read as the difference `w false − w true`; `Isometric` (same difference) is
+equality of integers. The integers are a setoid, not a quotient type.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| `Isometric` is an equivalence on all weights | `isometric_refl`, `isometric_symm`, `isometric_trans` | Exact | Transitivity is cancellation of addition. |
+| Integers are differences of covers | `isometric_iff_iso_cross_sum` | Exact | `Isometric w v ↔ Seg (w false) ⊕ Seg (v true) ≅ Seg (w true) ⊕ Seg (v false)`: the composition counterpart of the radial pairing. |
+| Integer arithmetic | `mkW`, `zadd`, `zneg`, `zmul`, `zadd_congr`, `zneg_congr`, `zmul_congr`, `zmul_comm`, `zmul_zneg_left`, `zadd_zneg` | Exact | Sum, negation and product respect equality; every integer has an additive inverse; product is commutative and absorbs negation. |
+| The exchange is negation; its only fixed integer is zero | `zneg`, `zneg_fixed_iff_zero` | Exact | `zneg := xch`. This is the isometric collapse of 08. |
+| The naturals embed | `zofNat`, `zofNat_iso_iff`, `zofNat_add`, `zofNat_mul` | Exact | Faithfully, additively and multiplicatively. |
+| Every integer is a natural or the exchange of one | `exists_zofNat_or_zneg` | Exact | — |
+| The integers form a commutative ring | `zadd_comm_pt`, `zadd_assoc_pt`, `zmul_assoc_pt`, `zmul_zadd_pt`, `zadd_zero_pt`, `zmul_one_pt`, `zmul_comm`, `zadd_zneg` | Exact | The laws hold pointwise, hence up to `Isometric`. |
+| The integers are ordered | `zle`, `zle_def`, `zle_refl`, `zle_trans`, `zle_antisymm`, `zle_total`, `zle_congr`, `zle_zadd_right`, `zle_zero_zmul` | Exact | `zle w v` is `w false − w true ≤ v false − v true`: a total order up to `Isometric`, compatible with addition, with products of nonnegatives nonnegative. |
+| The exchange reverses the integer order | `zle_zneg` | Exact | Negation is order-reversing: a reversal-crossing in the sense of 07. |
+
+## 20 — The ratios of the covers of self-relation are the fractionals
+
+Scope: the nonnegative fractionals (`Frac`) and the full rationals (`SFrac`), both as setoids.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Finite cancellation | `cancel_seg`, `cancel_cover`, `not_cancel_seg_zero` | Exact | For covers, `A × Seg c ≅ B × Seg c` with `0 < c` gives `A ≅ B`; `c = 0` must be excluded. |
+| `Radial` is an equivalence on nonzero weights | `radial_refl`, `radial_symm`, `radial_trans`, `not_radial_trans_zero` | Exact | Transitive through any nonzero weight; not through the zero weight, which lies on every ray. |
+| Nonzero weights up to `Radial` are the fractionals and one point at infinity | `radial_post_zero`, `radial_post_zero_closed`, `radial_scale_iff`, `Frac.toWeight` | Exact | Weights with positive posterior are fractions; those with zero posterior form a single class. |
+| The fractionals | `Frac`, `Frac.Eqv`, `Frac.eqv_iff`, `Frac.eqv_refl`, `Frac.eqv_symm`, `Frac.eqv_trans` | Exact | Pairs with positive denominator, up to cross-multiplication: the setoid of nonnegative rationals. |
+| Their arithmetic | `Frac.add`, `Frac.mul`, `Frac.add_congr`, `Frac.mul_congr`, `Frac.inv`, `Frac.mul_inv` | Exact | Sum and product are well defined on classes; every nonzero fraction has an inverse. |
+| The naturals embed | `Frac.ofNat`, `Frac.ofNat_eqv_iff`, `Frac.ofNat_add`, `Frac.ofNat_mul` | Exact | Faithfully, additively and multiplicatively. |
+| The exchange is the reciprocal | `Frac.inv_toWeight`, `Frac.eqv_inv_iff` | Exact | The inverse of a fraction is the exchange of its weight; a fraction is fixed by it iff it is `1` (prior share ½, as in 08). |
+| The fractionals are the ratios of covers | `Frac.eqv_iff_iso_cross` | Exact | Two fractions are equal iff the cross-readings of their covers are isomorphic. |
+| No quotient is used | — | Note | Equality in Lean's `Quot` needs `Quot.sound`; the fractionals are kept as a setoid so that every statement is axiom-free. |
+| The full rationals | `SFrac`, `SFrac.Eqv`, `SFrac.eqv_def`, `SFrac.eqv_refl`, `SFrac.eqv_symm`, `SFrac.eqv_trans`, `isometric_scale`, `isometric_of_scale` | Exact | An integer numerator over a positive natural denominator, equal when cross-multiplication gives equal integers. Transitivity is cancellation of a positive scaling inside `Isometric`. |
+| They form a field | `SFrac.add`, `SFrac.mul`, `SFrac.neg`, `SFrac.add_congr`, `SFrac.mul_congr`, `SFrac.neg_congr`, `SFrac.add_comm`, `SFrac.mul_comm`, `SFrac.add_assoc`, `SFrac.mul_assoc`, `SFrac.mul_add`, `SFrac.add_zero`, `SFrac.mul_one`, `SFrac.zero_ne_one`, `SFrac.add_neg`, `SFrac.exists_mul_inv`, `SFrac.eqv_of_eq`, `SFrac.eqv_of_scaled` | Exact | Every field axiom, up to equality of fractions: the operations respect equality; `+` and `·` are associative and commutative; `·` distributes over `+`; `0` and `1` are identities and differ; negatives exist, and inverses of nonzero elements. |
+| They form an ordered field | `SFrac.le`, `SFrac.le_def`, `SFrac.le_refl`, `SFrac.le_trans`, `SFrac.le_antisymm`, `SFrac.le_total`, `SFrac.le_congr`, `SFrac.add_le_add_right`, `SFrac.mul_nonneg`, `SFrac.zero_le_one` | Exact | `≤` is a total order up to equality, respects equality, is compatible with addition, and products of nonnegatives are nonnegative. |
+| The exchange reverses the order | `SFrac.neg_le_neg` | Exact | — |
+| The exchange on the full rationals is negation; its only fixed point is zero | `SFrac.neg_fixed_iff`, `SFrac.eqv_zero_iff` | Exact | On the nonnegative fractionals the exchange is the reciprocal with fixed point `1` (`Frac.eqv_inv_iff`); on the full rationals it is negation with fixed point `0`. |
+| They contain the integers and the nonnegative fractionals | `SFrac.ofInt`, `SFrac.ofInt_eqv_iff`, `SFrac.ofFrac`, `SFrac.ofFrac_eqv_iff` | Exact | Both embeddings are faithful. |
+
+## 21 — Reading back self-relation is division with remainder
+
+Outside Paper II's scope (left to the sequel).
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Division with remainder, computed | `divModAux`, `div_mod_exists` | Exact | `a = b * q + r` with `r < b`, by recursion on `a`: each step adjoins one to the remainder, carrying into the quotient when it reaches `b`. |
+| Quotient and remainder are unique | `div_mod_unique`, `lt_mul_succ` | Exact | — |
+| Reading back: every cover is whole readings by `Seg b` and a smaller remainder | `segDivIso`, `cover_division`, `cover_division_unique` | Exact | `Seg a ≅ (Seg b × Seg q) ⊕ Seg r` with `r < b`, uniquely. Division is the inverse of reading. |
+| Divisibility is having remainder zero, and is decidable | `Divides`, `divides_def`, `divides_iff_rem_zero`, `divides_zero_iff`, `decDivides` | Exact | — |
+| Divisibility lemmas | `divides_refl`, `divides_trans`, `divides_mul_right`, `divides_add`, `divides_of_add_left` | Exact | — |
+| Core `div`/`mod` is not used | — | Note | Its lemmas carry axioms, some `Classical.choice`. |
+
+## 22 — The indecomposable self-covers of self-relation are the primes
+
+Outside Paper II's scope (left to the sequel).
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Indecomposable covers | `Decomposable`, `IndecomposableCover`, `indecomposableCover_def`, `iso_seg_prod_iff`, `decomposable_iff` | Exact (definition) | `Seg n` is decomposable if it is a reading `Seg a × Seg b` with `1 < a`, `1 < b`; indecomposable if `1 < n` and every reading has a trivial factor. A reading of `Seg n` is exactly a factorization `n = a * b`. |
+| The indecomposable self-covers are the primes | `IsPrime`, `isPrime_def`, `indecomposable_iff_prime` | Exact | — |
+| The ends are neither prime nor composite | `seg_zero_imp_false`, `seg_one_iso_unit`, `ends_not_decomposable`, `ends_not_indecomposable` | Exact | `Seg 0` is empty (the prior); `Seg 1 ≅ Unit` (the posterior); neither is decomposable or indecomposable. |
+| The covers built by carrying behave the same | `count_indecomposable_iff_prime` | Exact | Indecomposability of `count n` (15) is primality of `n`. |
+| Primality is decidable without excluded middle | `decBoundedExists`, `decDecomp`, `decIsPrime`, `prime_or_decomposable`, `not_prime_of_decomp`, `prime_of_not_bounded` | Exact | `decIsPrime` computes the decision by bounded search; every `n > 1` is prime or decomposable, and not both. |
+| The binary read against itself is the first decomposable cover | `prime_of_lt_four`, `prime_two`, `prime_three`, `decomposable_four`, `not_decomposable_lt_four` | Exact | `Seg 4 ≅ Seg 2 × Seg 2`; no cover of size below 4 is decomposable. |
+| Every cover of size at least 2 has an indecomposable factor | `exists_prime_dvd` | Exact | — |
+| Every cover of positive size is a reading of indecomposable covers | `prodL`, `AllPrime`, `exists_prime_factorization`, `segProd`, `segProdIso`, `exists_indecomposable_reading` | Exact | Existence of prime factorization, as numbers and as readings of covers. |
+| There are infinitely many indecomposable covers | `fact`, `fact_pos`, `divides_fact`, `not_prime_dvd_succ`, `exists_prime_gt` | Exact | For every `n` there is a prime dividing `n! + 1` and exceeding `n`. |
+| A prime has no divisor strictly between 1 and itself | `prime_no_mid_divisor` | Exact | — |
+| Euclid's lemma | `euclid_aux`, `prime_dvd_mul` | Exact | `p ∣ a * b → p ∣ a ∨ p ∣ b` for prime `p`, by descent: dividing `p` by a smaller witness leaves a smaller witness (21). |
+| An indecomposable cover dividing a reading divides one of its factors | `indecomposable_dvd_reading` | Exact | Cover form of Euclid's lemma. |
+| A prime dividing a product of primes is one of them | `prime_dvd_prime`, `not_prime_dvd_one`, `MemL`, `prime_dvd_prodL` | Exact | — |
+| Factorization is unique | `eraseL`, `indicator`, `countL`, `prodL_erase`, `allPrime_erase`, `count_erase`, `factorization_unique` | Exact | Two lists of primes with the same product contain every number equally often (same multiplicities). No permutation predicate is proved; core's bridge `List.perm_iff_count` uses `Classical.choice`. List membership, erasure and counting are defined directly, not taken from core's list library. |
+| The fundamental theorem of arithmetic | `fundamental_theorem` | Exact | Existence and uniqueness together. |
+| Readings by indecomposable covers are unique | `reading_unique` | Exact | Two readings of a cover by indecomposable covers use the same covers with the same multiplicities. |
+
+## 23 — The readings of self-relation are the factorials
+
+Outside Paper II's scope (sequel). Self-isomorphisms are compared **pointwise** (`Agree`), since
+equality of isomorphisms would need `funext`; `SIso RA RB` is an isomorphism between types
+carrying the relations `RA` and `RB`.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Isomorphisms up to a relation | `Agree`, `PairRel`, `SIso`, `SIso.comp`, `SIso.symm`, `SIso.ofIso`, `SIso.toIso`, `SIso.ofIsoPair`, `SIso.pairLeft` | Exact (definitions) | Composition needs only transitivity of the end relations. |
+| Removing the adjoined point from a self-isomorphism | `pickV`, `pick`, `pick_left`, `removePt` | Exact | The gap left by the adjoined point is closed by where the adjoined point goes. |
+| Extending and swapping back | `decStep`, `decFun`, `decInvStep`, `decInvFun`, `decInv_dec`, `dec_decInv`, `extendSwap` | Exact | Needs decidable equality on `X`; built with `ite` and axiom-free `ite_eq_left/right`. |
+| A self-isomorphism of `carry X` is where the adjoined point goes and a self-isomorphism of `X` | `autCarry`, `removePt_extendSwap`, `extendSwap_removePt`, `removePt_resp`, `extendSwap_resp` | Exact | Up to pointwise agreement. |
+| The self-isomorphisms of `count n` and of `Seg n` number `n!` | `decEqCount`, `countFactIso`, `autCount`, `autConj`, `autSeg` | Exact | They correspond exactly to `Seg (fact n)`, up to pointwise agreement. |
+| `n!` is the only such size | `aut_size_unique` | Exact | Any correspondence of the self-isomorphisms of `Seg n` with `Seg m` forces `m = fact n`. |
+
+## 24 — The doubled register hosts mediation
+
+Outside Paper II's scope (sequel). A **mediation** is a square root of the exchange: an operation
+that, applied twice, is negation. This module is a first, rational version of the outline's
+"the minimal host for mediation is the complex register".
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Every square is nonnegative | `zle_zero_zmul_self`, `SFrac.sq_nonneg` | Exact | For integers and rationals. |
+| `−1` is negative | `SFrac.neg_one_not_nonneg` | Exact | — |
+| The exchange has no square root among the rationals | `SFrac.no_sqrt_neg_one`, `SFrac.no_mediation` | Exact | No rational squares to `−1`, and no rational `r` has `r · (r · p) = −p` for every `p`. |
+| The doubled register | `GQ`, `GQ.Eqv`, `GQ.eqv_def`, `GQ.eqv_refl`, `GQ.eqv_symm`, `GQ.eqv_trans`, `GQ.add`, `GQ.mul`, `GQ.neg` | Exact (definitions) | Pairs of rationals, compared componentwise; product `(a, b)(c, d) = (ac − bd, ad + bc)`. |
+| It hosts a mediation | `GQ.rotate`, `GQ.rotate_rotate`, `GQ.rotate_congr` | Exact | The quarter turn `(a, b) ↦ (−b, a)` applied twice is negation, by definition. |
+| `i` is the mediation | `GQ.i`, `GQ.mul_i_eqv_rotate`, `GQ.mul_congr_right`, `GQ.mul_i_mul_i`, `GQ.i_mul_i` | Exact | Multiplying by `i` is the quarter turn; twice is negation; `i · i = −1`. |
+| The rationals embed, without gaining a mediation | `GQ.ofRat`, `GQ.ofRat_eqv_iff`, `GQ.i_not_rat`, `GQ.no_rat_sqrt_neg_one` | Exact | `i` is not an embedded rational, and no embedded rational squares to `−1`. |
+| Identities used | `SFrac.zero_mul`, `SFrac.one_mul`, `SFrac.zero_add`, `SFrac.neg_zero` | Exact | — |
+| Minimality: the only square roots of `−1` are `±i` | `GQ.sq_eqv_neg_one_iff` (26) | Exact | Proved in module 26. |
+| Minimality over the reals (the outline's claim) | — | Missing | Needs the reals (halving tower). |
+
+## 25 — The doubled register is a field
+
+Outside Paper II's scope (sequel). All laws hold up to componentwise equality of Gaussian
+rationals.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Rational identities used | `SFrac.neg_add`, `SFrac.neg_mul_left`, `SFrac.neg_mul_right`, `SFrac.neg_neg`, `SFrac.add_mul`, `SFrac.add_add_add_comm`, `SFrac.mul_zero`, `SFrac.mul_left_comm`, `SFrac.regroup`, `SFrac.re_assoc`, `SFrac.im_assoc` | Exact | — |
+| Squares and sums of squares vanish only at zero | `SFrac.mul_key`, `SFrac.eq_of_sq_sum`, `SFrac.zmul_self_zero`, `SFrac.sq_eqv_zero`, `SFrac.le_add_of_nonneg`, `SFrac.eqv_zero_of_add_left`, `SFrac.eqv_zero_of_add_right` | Exact | `a² + b² = 2ab` forces `a = b` for naturals. |
+| The Gaussian rationals are a commutative ring | `GQ.zero`, `GQ.one`, `GQ.add_congr`, `GQ.neg_congr`, `GQ.mul_congr`, `GQ.add_comm`, `GQ.add_assoc`, `GQ.add_zero`, `GQ.add_neg`, `GQ.mul_comm`, `GQ.mul_assoc`, `GQ.mul_one`, `GQ.mul_add`, `GQ.zero_ne_one` | Exact | — |
+| Every nonzero element has an inverse: the conjugate over the norm | `GQ.norm`, `GQ.norm_eqv_zero`, `GQ.conj`, `GQ.mul_conj`, `GQ.exists_mul_inv` | Exact | The norm `a² + b²` vanishes only at zero; `z · conj z` is the norm; the inverse is `conj z` scaled by a rational inverse of the norm. Inverses are given as existence (the rational inverse of module 20 is existential). |
+
+## 26 — The doubled register has exactly two mediations
+
+Outside Paper II's scope (sequel).
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Every integer is `±m` | `Signed`, `exists_signed`, `signed_mul`, `signed_eq_zero`, `eqv_zero_of_signed_zero` | Exact | — |
+| A product is zero only if a factor is | `zmul_eqv_zero`, `SFrac.mul_eqv_zero` | Exact | For integers and rationals. |
+| `x + x = 0` only for `x = 0`; `x² = 1` only for `x = ±1` | `SFrac.add_self_eqv_zero`, `SFrac.sq_eqv_one`, `SFrac.neg_mul_neg` | Exact | — |
+| The square roots of `−1` are exactly `±i` | `GQ.neg_i_mul_neg_i`, `GQ.sq_eqv_neg_one_iff` | Exact | The doubled register hosts exactly two mediations. |
+

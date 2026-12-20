@@ -1,0 +1,1090 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\emergencystretch=3em
+
+% ---------------------------------------------------------------------------
+% Notation (shared with the companion paper where possible)
+% ---------------------------------------------------------------------------
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\Prop}{\mathsf{Prop}}
+\newcommand{\Sort}{\mathsf{Sort}}
+\newcommand{\Type}{\mathsf{Type}}
+\newcommand{\Empty}{\mathsf{Empty}}
+\newcommand{\Unit}{\mathsf{Unit}}
+\newcommand{\Bool}{\mathsf{Bool}}
+\newcommand{\Nat}{\mathsf{Nat}}
+\newcommand{\TT}{\mathsf{True}}
+\newcommand{\FF}{\mathsf{False}}
+\newcommand{\Nonempty}{\mathsf{Nonempty}}
+\newcommand{\PLift}{\mathsf{PLift}}
+\newcommand{\Pot}{\mathsf{Potential}}
+\newcommand{\Out}{\mathsf{Outward}}
+\newcommand{\Ini}{\mathsf{IsInitial}}
+\newcommand{\Ter}{\mathsf{IsTerminal}}
+\newcommand{\Code}{\mathsf{Code}}
+\newcommand{\cempty}{\mathsf{empty}}
+\newcommand{\carrow}{\mathsf{arrow}}
+\newcommand{\eval}{\mathsf{eval}}
+\newcommand{\cvalue}{\mathsf{value}}
+\newcommand{\csize}{\mathsf{size}}
+\newcommand{\Seg}{\mathsf{Seg}}
+\newcommand{\Emb}{\mathsf{Embeds}}
+\newcommand{\Forced}{\mathsf{Forced}}
+\newcommand{\carry}{\mathsf{carry}}
+\newcommand{\cnt}{\mathsf{count}}
+\newcommand{\Rad}{\mathsf{Radial}}
+\newcommand{\Iso}{\mathsf{Isometric}}
+\newcommand{\xch}{\mathsf{xch}}
+\newcommand{\RC}{\mathsf{ReversalCrossing}}
+\newcommand{\val}{\mathsf{val}}
+\newcommand{\refines}{\sqsubseteq}
+\newcommand{\sub}[2]{\{#1 \mid #2\}}
+\newcommand{\ax}[1]{\textup{\textsc{#1}}}
+\newcommand{\noax}{\ax{no axioms}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{fact}[theorem]{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Each formal statement is followed by the Lean name(s) and axiom footprint.
+\newcommand{\leanref}[2]{\par\smallskip{\small\raggedright\noindent Lean: #1\quad[#2]\par}}
+
+\title{The Structure of Distinction from a Proof Assistant's Encoding of Properties:\\
+From a Minimal Binary and the Fixed Point of Its Exchange\\
+to the Fundamental Theorem of Arithmetic, in Core Lean}
+
+\author{[Jean Moorman]\\ {\small [Unaffiliated]} \\ {\small \texttt{[jeanmmoorman@gmail.com]}}}
+
+\date{[12/19/2026]}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+A companion paper derived a small metaphysics of determination as negation from the way the
+Lean~4 proof assistant encodes properties: a property is a $\Prop$-valued predicate, its bearers
+form a subtype, and negation is implication into the empty proposition. Here we continue the
+derivation from the same starting point, using only the type formers Lean builds in alongside
+that encoding, and obtain a structure of \emph{distinction}. We prove
+the following, in core Lean. The shortest construction from the empty type alone that is
+inhabited is $\Empty \to \Empty$, the only inhabited one of its size; with function
+extensionality it is isomorphic to the unit. The types
+built from $\Empty$ by the function arrow are exactly two-valued, and decidably so without
+excluded middle: a Boolean fragment inside a logic that is not Boolean, on which negation is an
+exact involution on values, whereas on propositions it has no fixed point. Order-reversing maps carry the
+refinement order into the outward order, and two of them compose back into a map preserving
+both. Counting, addition and multiplication arise as isomorphisms of types built by adjoining
+points, with the naturals as the initial fixed point of that construction. With these, the
+exchange of the two ends of the arrow $\FF \to \TT$ has a unique fixed point, apart from the
+degenerate zero weight. It reads as prior share $1/2$ (ratio $1$) in the scale-invariant view and
+as difference $0$ in the translation-invariant view, and both say that the two ends carry
+isomorphic finite types. The outward order sees only the
+support of this fixed point; comparison through maps locates it exactly. With cancellation, the
+isometric view yields the standard construction of the integers, on which the exchange is
+negation with fixed point $0$; the radial view yields the nonnegative rationals, on which it is
+the reciprocal with fixed point $1$; and together they yield the standard setoid construction of
+the rationals, which satisfies the ordered-field axioms and whose order the exchange
+reverses. A piece of
+becoming has six forward couplings and one return flow, whose full reduction is isomorphic to
+$\Unit \to \Empty$, a type with no elements: the return reaches it by reduction, not by a map.
+Finally, reading back, the inverse of reading, is division with remainder, computed and unique.
+With it, the indecomposable finite types built by adjoining points are exactly the primes,
+primality is decidable by a computed search without excluded middle, Euclid's lemma holds by
+descent, and every positive natural factors into primes, any two factorizations having the same
+multiplicities: the fundamental theorem of arithmetic.
+Of the 433 named declarations, 425 use no axioms; the other 8 use only \lean{Quot.sound}, each
+being the function-extensionality form of an axiom-free pointwise statement. None of the 433
+uses \lean{propext} or classical logic; one fact cited from the companion paper does use
+\lean{propext}.
+\end{abstract}
+
+% ===========================================================================
+\section{Introduction}\label{sec:intro}
+% ===========================================================================
+
+The companion paper~\cite{paperI} asked how much of the thesis \emph{determination is negation}
+can be derived, with nothing postulated, from the way Lean~4~\cite{demoura2021lean4} already
+encodes properties. Its answer was: properties are reductions, having no properties is the
+maximum, undifferentiated types are the subsingletons, and the undifferentiated states form a
+constructive spectrum whose extremes $\Empty$ and $\Unit$ are, up to isomorphism, the unique
+initial and terminal types. Negation exchanges the extremes, and the forced arrow $\Empty \to
+\Unit$ is the unique arrow it fixes. This realizes the objects-and-arrows part of Lawvere's
+reading of Hegel's \emph{nothing} and \emph{being}~\cite{lawvere1991,lawvere1996,nlab-unity}.
+
+This paper asks what happens when that structure is made to \emph{relate to itself}. We start
+from the same place and add nothing to it. The empty type relates to itself through the function
+arrow; types built that way relate to one another; the two orders of the companion paper relate
+through order-reversing maps; the ends of the fixed arrow carry finite types, which relate
+through maps. Each step uses only constructs that Lean's kernel already provides, and each yields
+a precise theorem.
+
+\paragraph{The emphasis of this paper.} The point is not that these structures \emph{can} be
+modelled in Lean; almost anything can. The point is that they are \emph{read off} Lean's own
+encoding. Section~\ref{sec:kernel} lists every kernel construct the derivation uses, and every
+definition we add. We add definitions, never axioms; each is displayed where it is
+introduced, and those whose names carry interpretive weight are certified by unfolding lemmas
+proved by \lean{rfl}. The derived structure is therefore a property of the encoding and its type
+formers, not of postulates of ours.
+
+\paragraph{Contributions.}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{The first reduction} (Section~\ref{sec:first}). Among types built from $\Empty$ by
+  $\to$, the shortest inhabited one is $\Empty \to \Empty$, the only inhabited one of its size;
+  with function extensionality it is isomorphic to the unit. One self-application takes the outward-greatest type to an outward-least one.
+\item \textbf{The minimal binary} (Section~\ref{sec:binary}). Every type built from $\Empty$ by
+  $\to$ is either isomorphic to $\Empty$ or an inhabited extensional subsingleton, decided by a
+  computed Boolean, without excluded middle; $\to$ acts as Boolean implication. Leaving an
+  undifferentiated state and returning to one are the two modes of this binary. On it negation is
+  an exact involution on values; on $\Prop$ it has no fixed point, which yields Cantor's
+  theorem.
+\item \textbf{Reversal-crossings} (Section~\ref{sec:crossings}). A map carries the refinement
+  order into the outward order exactly when it reverses implication. Negation is an instance.
+  Two crossings compose back into a map preserving each order. Every crossing sends $\TT$, the
+  inward mode's target, to the outward top of its image; negation sends it to $\FF$, the
+  outward mode's source and the outward top of all propositions.
+\item \textbf{Counting from self-relation} (Section~\ref{sec:counting}). Adjoining a point to a
+  type (a section of its map to $\Unit$, which is unique up to pointwise agreement) generates
+  finite types. Placing them side by side
+  is addition, reading one against another is multiplication, and the naturals are the initial
+  fixed point of adjoining a point. Every identity is an explicit isomorphism; no division or
+  remainder is used.
+\item \textbf{The fixed point of the exchange} (Section~\ref{sec:fixed}). Negation's unique fixed
+  arrow $\FF \to \TT$ has two ends. Weighting each end by a finite type, the exchange fixes
+  exactly the weights with equal ends: by share, those of prior share $1/2$ (ratio $1$), which
+  apart from the zero weight form one class in the scale-invariant view; by difference, the class
+  of $0$. Both are the condition that the two ends' types are isomorphic. The outward order sees
+  only the support of this condition; maps see it exactly. With cancellation, the isometric view
+  yields the standard construction of the integers (the exchange is negation, fixing $0$), the
+  radial view the nonnegative rationals (the exchange is the reciprocal, fixing $1$), and
+  together the standard setoid construction of the rationals, which satisfies the ordered-field
+  axioms and whose order the exchange reverses.
+\item \textbf{Couplings} (Section~\ref{sec:couplings}). For a type $X$ and another type $Y$, the
+  maps $\Empty \to \Empty$, $\Empty \to X$, $X \to \Unit$ and $\Empty \to \Unit$ are forced; $X
+  \to X$ always contains the identity and is forced exactly when $X$ is undifferentiated; $X \to
+  Y$ is free. The return flow $\Unit \to \Unit$ is forced, and fully reduced it is isomorphic to
+  $\Unit \to \Empty$, which has no elements: the return reaches it by reduction, not by a map.
+\item \textbf{Division and the primes} (Section~\ref{sec:primes}). Division with remainder is
+  reading back: for $b > 0$, every cover $\Seg\,a$ is whole readings by $\Seg\,b$ plus a smaller
+  remainder cover, uniquely. The indecomposable covers are exactly the primes; primality is
+  decidable by a computed bounded search; the first decomposable cover is $\Seg\,2 \times
+  \Seg\,2$, the binary read against itself; there are infinitely many primes; Euclid's lemma
+  holds by descent; and factorization into primes exists and is unique, in the sense that any
+  two factorizations have the same multiplicities.
+\end{enumerate}
+
+\paragraph{What we do not claim.} As in the companion paper, no individual theorem is new
+mathematics; Section~\ref{sec:related} gives the standard counterparts. What is new is the
+derivation of this structure from a kernel's encoding of properties, together with the type
+formers the kernel builds in beside it ($\to$, $\oplus$, $\times$, $\Nat$, $\Bool$;
+Section~\ref{sec:kernel}), its constructive sharpening, and its fully machine-checked, nearly
+axiom-free status. In particular, our constructions of the integers and the rationals are the
+standard ones (Section~\ref{sec:related}); what is new about them is the path to them and the
+reading of the exchange on them. The number $1/2$ appears
+here as the fixed share of an exchange of two ends; nothing in this paper concerns the Riemann
+zeta function or its critical line. Several section titles use the vocabulary of the framework
+that motivated the work (``potential'', ``register'', ``coupling''). In each case the claim we
+prove is the formal statement that follows, and the vocabulary is a reading of it.
+
+\paragraph{Artifact.} The development has two libraries: \texttt{Distinction} (modules D05--D09,
+with a counting module and a module isolating every use of function extensionality) and
+\texttt{NumberTheory} (modules N15--N22 and an isomorphism toolkit). Both are checked with Lean
+v4.37.1, depend only on Lean's core and the companion development, and are covered by the same
+audit. Appendix~\ref{app:claims} maps each claim to its theorem;
+Appendix~\ref{app:inventory} lists every declaration with its axioms. The source is available at
+\texttt{[repository URL]}.
+
+% ===========================================================================
+\section{What Lean already provides}\label{sec:kernel}
+% ===========================================================================
+
+Every structure in this paper is assembled from the constructs in Table~\ref{tab:kernel}, all
+of which belong to Lean's kernel or its core library. None of them was introduced for this work.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}p{0.36\textwidth}p{0.56\textwidth}@{}}
+\toprule
+Lean construct & Role in the derivation \\
+\midrule
+$P : \alpha \to \Prop$ (a $\Prop$-valued $\Pi$-type) & a property~\cite{paperI} \\
+$\sub{x : \alpha}{P\,x}$ (subtype) & its potential: the bearers it leaves open~\cite{paperI} \\
+definitional proof irrelevance & properties only reduce, never add distinctions~\cite{paperI} \\
+$\Empty$ (inductive, no constructors) & the prior; $\neg p := p \to \FF$ \\
+$A \to B$ ($\Pi$-type) & self-relation and coupling \\
+$\Unit$ (one constructor, definitional $\eta$) & the posterior; the target of returning \\
+$\Nonempty\,X$ (propositional truncation) & what the outward order sees \\
+$A \oplus B$ (\lean{Sum}) & adjoining a point; composing \\
+$A \times B$ (\lean{Prod}) & reading one finite type against another \\
+$\Nat$ (inductive) & shown to be the initial fixed point of adjoining a point \\
+$\Bool$ & indexes the two ends of the fixed arrow \\
+\bottomrule
+\end{tabular}
+\caption{The kernel constructs the derivation uses. Everything else is defined from these.}
+\label{tab:kernel}
+\end{table}
+
+\paragraph{What we add.} We add definitions, not axioms. The main ones are \lean{Code} (the
+syntax of types built from
+$\Empty$ by $\to$, an inductive type), \lean{Code.value}, \lean{Code.ExtEq},
+\lean{ReversalCrossing}, \lean{Seg}, \lean{Embeds}, \lean{carry}, \lean{count},
+\lean{IsCover}, \lean{Weight}, \lean{Radial}, \lean{Isometric}, \lean{Forced}, the integer
+operations \lean{zadd}, \lean{zneg} and \lean{zmul}, the structures \lean{Frac} and
+\lean{SFrac} with their relations, and \lean{Divides}, \lean{IsPrime},
+\lean{IndecomposableCover} with the list functions of Section~\ref{sec:primes}. The
+definitions whose names carry interpretive weight come with unfolding lemmas proved by
+\lean{rfl} (\lean{reversalCrossing_def}, \lean{embeds_def}, \lean{isCover_def},
+\lean{radial_def}, \lean{isometric_def}, \lean{forced_def}, \lean{Frac.eqv_iff},
+\lean{SFrac.eqv_def}, \lean{divides_def}, \lean{isPrime_def}, \lean{indecomposableCover_def}). The others are displayed where they are introduced or are auxiliary,
+such as the operations on fractions and the explicit isomorphisms of
+Section~\ref{sec:counting}; all are listed in Appendix~\ref{app:inventory}. Declaring an inductive type such as \lean{Code} is a definitional extension:
+it adds no axiom, and the audit confirms that no declaration depends on one.
+
+\paragraph{What we use from the companion paper.} Three facts, stated here with their Lean names
+in namespace \lean{Potentiality}.
+
+\begin{fact}[the outward order~\cite{paperI}]\label{fact:outward}
+Let $\Out\,X\,Y :\equiv \forall r : \Prop,\ (Y \to r) \to (X \to r)$: $X$ maps to every
+proposition $Y$ maps to. Then $\Out\,X\,Y \iff (X \to \Nonempty\,Y)$, and on propositions
+$\Out\,p\,q \iff (p \to q)$. So on $\Prop$ the outward order and the refinement order
+(implication) are exact opposites.
+\leanref{\lean{outward_iff}, \lean{outward_prop_iff}}{\noax}
+\end{fact}
+
+\begin{fact}[initial and terminal~\cite{paperI}]\label{fact:iniTer}
+A type is initial iff it is empty, and terminal iff it is an inhabited subsingleton.
+\leanref{\lean{isInitial_iff}, \lean{isTerminal_iff}}{\noax}
+\end{fact}
+
+\begin{fact}[the fixed arrow~\cite{paperI}]\label{fact:fixedArrow}
+Among pairs $(p, q)$ of propositions swapped by negation ($\neg q = p$ and $\neg p = q$), those
+carrying an arrow $p \to q$ are exactly $(\FF, \TT)$.
+\leanref{\lean{swapped_with_arrow_iff}}{\ax{propext}}
+\end{fact}
+
+% ===========================================================================
+\section{The first reduction: $\Empty \to \Empty$}\label{sec:first}
+% ===========================================================================
+
+The empty type has one way to relate to itself.
+
+\begin{proposition}\label{prop:emptyEndo}
+Every map $f : \Empty \to \Empty$ agrees with the identity at every input, and any two such maps
+agree at every input.
+\leanref{\lean{empty_endo_eq_id}, \lean{empty_endo_ext_unique}}{\noax}
+\end{proposition}
+
+With function extensionality, $\Empty \to \Empty$ is terminal and isomorphic to $\Unit$, the
+isomorphism sending the identity to the point. These are equality forms
+(Section~\ref{sec:method}):
+\leanref{\lean{empty_endo_isTerminal}, \lean{empty_fun_empty_iso_unit_id}}{\lean{Quot.sound}}
+\smallskip\noindent In the outward order, the self-application is a reduction from top to bottom.
+
+\begin{proposition}\label{prop:firstReductionOutward}
+$\Out\,(\Empty \to \Empty)\,Y \iff \Nonempty\,Y$ for every $Y$, and $\Out\,X\,(\Empty \to
+\Empty)$ for every $X$. By contrast, $\Empty$ is outward-above every type~\cite{paperI}.
+\leanref{\lean{outward_empty_endo_iff}, \lean{outward_to_empty_endo}}{\noax}
+\end{proposition}
+
+To say \emph{shortest}, we make the construction syntactic.
+
+\begin{definition}
+$\Code$ is the inductive type with constructors $\cempty$ and $\carrow\,a\,b$. Its denotation is
+$\eval\,\cempty = \Empty$ and $\eval\,(\carrow\,a\,b) = \eval\,a \to \eval\,b$; its size counts
+symbols, $\csize\,\cempty = 1$ and $\csize\,(\carrow\,a\,b) = \csize\,a + \csize\,b + 1$.
+\leanref{\lean{Code}, \lean{Code.eval}, \lean{Code.size}}{\noax}
+\end{definition}
+
+\begin{theorem}[the first reduction]\label{thm:shortest}
+No code of size below $3$ denotes an inhabited type. Among codes of size at most $3$, a code
+denotes an inhabited type iff it is $\carrow\,\cempty\,\cempty$.
+\leanref{\lean{not_nonempty_eval_of_size_lt_three}, \lean{nonempty_eval_iff_of_size_le_three}}{\noax}
+\end{theorem}
+
+\begin{remark}
+The theorem is about the \emph{inhabited} subsingleton. The code $\cempty$, of size $1$, already
+denotes a subsingleton (\lean{eval_empty_subsingleton}). The route is unique among shortest
+routes only: $\carrow\,\cempty\,(\carrow\,\cempty\,\cempty)$ also denotes an inhabited type.
+\end{remark}
+
+% ===========================================================================
+\section{The minimal binary}\label{sec:binary}
+% ===========================================================================
+
+Closing $\Empty$ under $\to$ produces nothing new beyond two values.
+
+\begin{definition}
+$\cvalue : \Code \to \Bool$ is given by $\cvalue\,\cempty = \mathsf{false}$ and
+$\cvalue\,(\carrow\,a\,b) = \lnot\,\cvalue\,a \lor \cvalue\,b$, Boolean implication.
+Extensional equality $\mathsf{ExtEq}_c$ on $\eval\,c$ is agreement at every input.
+\leanref{\lean{Code.value}, \lean{Code.ExtEq}}{\noax}
+\end{definition}
+
+\begin{theorem}[the minimal binary]\label{thm:binary}
+For every code $c$:
+\begin{enumerate}[label=(\roman*)]
+\item any two elements of $\eval\,c$ are extensionally equal;
+\item if $\cvalue\,c = \mathsf{true}$ there is an element of $\eval\,c$, every type maps into
+  $\eval\,c$, and any two such maps agree extensionally;
+\item if $\cvalue\,c = \mathsf{false}$ then $\eval\,c$ is empty and isomorphic to $\Empty$;
+\item $\cvalue\,c = \mathsf{true} \iff \Nonempty\,(\eval\,c)$, and $\cvalue\,c = \mathsf{false}
+  \iff (\eval\,c \to \FF)$.
+\end{enumerate}
+The case distinction is computed by a function, not obtained from excluded middle.
+\leanref{\lean{eval_extEq}, \lean{decideEval}, \lean{toEval}, \lean{maps_into_eval_of_value_true},
+\lean{eval_imp_false}, \lean{isoEmptyOfValueFalse}, \lean{value_eq_true_iff_nonempty},
+\lean{value_eq_false_iff_imp_false}}{\noax}
+\end{theorem}
+
+With function extensionality, case (ii) is an isomorphism to $\Unit$ and $\eval\,c$ is terminal
+exactly when $\cvalue\,c = \mathsf{true}$ (\lean{Code.isoUnitOfValueTrue},
+\lean{Code.isTerminal_eval_iff}; \lean{Quot.sound}). Without it, $\eval\,c$ is initial exactly
+when $\cvalue\,c = \mathsf{false}$ (\lean{isInitial_eval_iff}, \noax).
+
+\begin{proposition}
+Both values occur: $\cvalue\,\cempty = \mathsf{false}$ by definition, while the code
+$\carrow\,\cempty\,\cempty$ has value $\mathsf{true}$. Moreover $\Empty$ and $\Unit$ are not
+isomorphic. The only empty arrow type is
+from an inhabited code to an empty one:
+\[
+\cvalue\,(\carrow\,a\,b) = \mathsf{false} \iff \cvalue\,a = \mathsf{true} \wedge \cvalue\,b = \mathsf{false}.
+\]
+\leanref{\lean{value_arrow_empty}, \lean{not_iso_empty_unit}, \lean{value_arrow_eq_false_iff}}{\noax}
+\end{proposition}
+
+Theorem~\ref{thm:binary} is a Boolean fragment inside a logic that is not Boolean. The companion
+paper showed that collapsing the spectrum of propositions to $\{\FF, \TT\}$ is equivalent to
+excluded middle~\cite{paperI}. The types generated from $\Empty$ alone never leave the two
+extremes, and they do so constructively.
+
+\paragraph{The two modes.} The binary has two ways of being inhabited regardless of the other
+end: leaving an undifferentiated state (out of $\Empty$), and returning to one (into $\Unit$).
+
+\begin{proposition}[non-reinforcing and reinforcing modes]\label{prop:modes}
+\begin{enumerate}[label=(\roman*)]
+\item $\cvalue\,(\carrow\,\cempty\,b) = \mathsf{true}$ for every $b$, and
+  $\cvalue\,(\carrow\,b\,u) = \mathsf{true}$ for every $b$, where $u = \carrow\,\cempty\,\cempty$.
+\item A map out of a subsingleton creates no distinctions in its image; a map out of $\Empty$
+  reaches no point of its target; but leaving an inhabited subsingleton is a choice: two maps
+  $\Unit \to \Bool$ differ.
+\item A map into a subsingleton erases every distinction of its source, and any two such maps
+  agree; a map into $\Unit$ reaches its point iff its source is inhabited.
+\end{enumerate}
+\leanref{\lean{value_arrow_empty}, \lean{value_arrow_unitCode},
+\lean{subsingleton_fun_apply_eq}, \lean{not_exists_empty_fun_eq}, \lean{exists_unit_bool_ne},
+\lean{fun_subsingleton_apply_eq}, \lean{fun_subsingleton_eq_apply},
+\lean{fun_unit_surjective_iff}}{\noax}
+\end{proposition}
+
+\paragraph{The exchange on the binary.} Negation of a code is $\mathsf{neg}\,c := \carrow\,c\,
+\cempty$.
+
+\begin{theorem}\label{thm:negBinary}
+On codes, negation flips the value, is an exact involution on values, and has no fixed value.
+On propositions, negation has no fixed point: $\lnot (p \leftrightarrow \lnot p)$. Consequently
+no $f : \alpha \to (\alpha \to \Prop)$ reaches every predicate.
+\leanref{\lean{value_neg}, \lean{value_neg_neg}, \lean{value_neg_ne}, \lean{not_iff_not_self},
+\lean{not_surjective_pred}}{\noax}
+\end{theorem}
+
+The contrast is sharp: on $\Prop$, negation is an exact involution iff excluded middle holds
+\cite{paperI}, while on the binary it is exact outright. The last clause is Cantor's theorem for
+predicates, obtained by Lawvere's diagonal argument from the absence of a fixed
+point~\cite{lawvere1969}.
+
+% ===========================================================================
+\section{Two registers and reversal-crossings}\label{sec:crossings}
+% ===========================================================================
+
+On $\Prop$ there are two orders: refinement ($p \to q$) and the outward order
+(Fact~\ref{fact:outward}). We call them the \emph{isometric} and the \emph{outward} register.
+
+\begin{definition}
+$\RC\,f :\equiv \forall p\,q,\ (p \to q) \to \Out\,(f\,q)\,(f\,p)$: $f$ carries the isometric
+register into the outward one.
+\leanref{\lean{ReversalCrossing}, \lean{reversalCrossing_def}}{\noax}
+\end{definition}
+
+\begin{theorem}[reversal-crossings]\label{thm:crossings}
+\begin{enumerate}[label=(\roman*)]
+\item $\RC\,f \iff \forall p\,q,\ (p \to q) \to (f\,q \to f\,p)$: crossing is reversal.
+\item For every $r$, $(\cdot \to r)$ is a reversal-crossing; negation is the case $r = \FF$.
+\item $(\cdot \to r)$ is its own Galois partner: $(p \to (q \to r)) \iff (q \to (p \to r))$.
+\item Two reversal-crossings compose to a map preserving each register. For $(\cdot \to r)$,
+  applying it twice is inflationary, and applying it three times is equivalent to applying
+  it once.
+\item A reversal-crossing sends $\TT$ to the outward top of its image and $\FF$ to the outward
+  bottom.
+\end{enumerate}
+\leanref{\lean{reversalCrossing_iff}, \lean{reversalCrossing_imp}, \lean{reversalCrossing_not},
+\lean{imp_comm_iff}, \lean{comp_monotone}, \lean{imp_imp_of}, \lean{imp_imp_imp_iff},
+\lean{outward_true_image}, \lean{outward_image_false}}{\noax}
+\end{theorem}
+
+Clause (iv) is the sense in which the exchange is \emph{mediation}: crossing twice returns to
+the register one started in. Clause (v) is the sense in which a crossing \emph{reconciles} the
+two modes of Section~\ref{sec:binary}: it sends $\TT$, the target of returning, to the outward
+top of what it reaches. For negation this is $\FF$, the source of leaving, which is the outward
+top of all propositions (\lean{outward_false}, \lean{not_true_iff}). A general crossing need
+not send $\TT$ to $\FF$: the constant map to $\TT$ is a reversal-crossing.
+
+% ===========================================================================
+\section{Counting from self-relation}\label{sec:counting}
+% ===========================================================================
+
+The fixed point of Section~\ref{sec:fixed} needs counting. We derive it from the same
+constructs, as isomorphisms of finite types.
+
+\begin{definition}
+$\Seg\,a := \Pot\,(\cdot < a)$, the naturals below $a$. $\Emb\,A\,B$ says some injective map
+$A \to B$ exists. $\carry\,X := X \oplus \Unit$ adjoins one point to $X$, and $\cnt\,0 =
+\Empty$, $\cnt\,(n+1) = \carry\,(\cnt\,n)$.
+\leanref{\lean{Seg}, \lean{Embeds}, \lean{embeds_def}, \lean{carry}, \lean{count}}{\noax}
+\end{definition}
+
+\begin{theorem}[pigeonhole and its consequences]\label{thm:pigeonhole}
+An injective map $\Seg\,a \to \Seg\,b$ forces $a \le b$. Hence $\Emb\,(\Seg\,a)\,(\Seg\,b) \iff a
+\le b$, $\Seg\,a \cong \Seg\,b \iff a = b$, and mutual embedding of segments already gives an
+isomorphism.
+\leanref{\lean{le_of_embeds_seg}, \lean{embeds_seg_iff}, \lean{nonempty_iso_seg_iff},
+\lean{nonempty_iso_seg_iff_embeds}}{\noax}
+\end{theorem}
+
+\begin{proposition}[the carry]\label{prop:carry}
+The adjoined point is a section of the map $\carry\,X \to \Unit$, which is unique up to
+pointwise agreement. The section and the
+passage $X \to \carry\,X$ are both injective, and no element of $X$ passes to the adjoined point.
+\leanref{\lean{carry_coupling_section}, \lean{forced_unit}, \lean{carry_section_injective},
+\lean{carry_passage_injective}, \lean{carry_passage_ne_section}}{\noax}
+\end{proposition}
+
+\begin{theorem}[counting, addition, multiplication]\label{thm:arith}
+\begin{enumerate}[label=(\roman*)]
+\item $\Seg\,(n+1) \cong \carry\,(\Seg\,n)$ and $\cnt\,n \cong \Seg\,n$; two counts are
+  isomorphic iff they carried the same number of times.
+\item $\Seg\,(m+n) \cong \Seg\,m \oplus \Seg\,n$, and $\Seg\,a \oplus \Seg\,b \cong \Seg\,c \iff a
+  + b = c$.
+\item $\Seg\,(a \cdot b) \cong \Seg\,a \times \Seg\,b$, and $\Seg\,a \times \Seg\,b \cong
+  \Seg\,c \times \Seg\,d \iff a b = c d$.
+\item Commutativity of $+$ and $\cdot$ follows from swapping the two sides of $\oplus$ and
+  $\times$.
+\end{enumerate}
+\leanref{\lean{segSuccIso}, \lean{countIsoSeg}, \lean{nonempty_iso_count_iff}, \lean{segAddIso},
+\lean{nonempty_iso_sum_seg_iff}, \lean{segMulIso}, \lean{nonempty_iso_prod_seg_iff},
+\lean{add_comm_of_iso}, \lean{mul_comm_of_iso}}{\noax}
+\end{theorem}
+
+\begin{theorem}[the covers are the naturals]\label{thm:naturals}
+$\Nat \cong \carry\,\Nat$. For every $A$ with $a : \carry\,A \to A$ there is a map $\Nat \to A$
+commuting with the carry, and every map commuting with the carry agrees with it pointwise. Every
+natural $n$ names the cover $\cnt\,n$, and a type isomorphic to $\cnt\,m$ and to $\cnt\,n$ has
+$m = n$.
+\leanref{\lean{natIsoCarry}, \lean{foldCarry_hom}, \lean{foldCarry_unique}, \lean{IsCover},
+\lean{isCover_count}, \lean{cover_index_unique}}{\noax}
+\end{theorem}
+
+\begin{remark}[why no division]\label{rem:noDivision}
+The obvious route to (iii) pairs indices by quotient and remainder. In Lean v4.37.1, the core
+lemmas for that route carry axioms: \lean{Nat.div_add_mod} and \lean{Nat.add_mul_div_right}
+depend on \lean{propext}, and \lean{Nat.div_lt_of_lt_mul} and \lean{Nat.mul_add_div} on
+\lean{Classical.choice}. Building (i)--(iii) by recursion, with each step an explicit
+isomorphism whose fields are pointwise, avoids all of them and also avoids function
+extensionality. Division and remainder reappear only as the inverse of the pairing, which we build
+directly in Section~\ref{sec:primes}.
+\end{remark}
+
+% ===========================================================================
+\section{The fixed point of the exchange}\label{sec:fixed}
+% ===========================================================================
+
+Negation has no fixed proposition (Theorem~\ref{thm:negBinary}); its unique fixed arrow is $\FF
+\to \TT$ (Fact~\ref{fact:fixedArrow}). The fixed point therefore lives on that arrow.
+
+\begin{proposition}\label{prop:ends}
+Index the ends of $\FF \to \TT$ by $\Bool$ ($\mathsf{false} \mapsto \FF$, $\mathsf{true} \mapsto
+\TT$). Then $\lnot\,(\mathrm{end}\,b) \iff \mathrm{end}\,(\lnot b)$: negation acts on the ends as
+Boolean negation.
+\leanref{\lean{endProp}, \lean{not_endProp_iff}}{\noax}
+\end{proposition}
+
+\begin{definition}
+A weight $w : \Bool \to \Nat$ assigns each end a natural, hence (Theorem~\ref{thm:naturals}) a
+cover. The exchange acts by $\xch\,w := w \circ \lnot$. Two views compare weights:
+\[
+\Rad\,w\,v :\equiv w_0 v_1 = w_1 v_0, \qquad \Iso\,w\,v :\equiv w_0 + v_1 = w_1 + v_0,
+\]
+writing $w_0, w_1$ for $w\,\mathsf{false}, w\,\mathsf{true}$. The first is the \emph{radial}
+view (same ratio), the second the \emph{isometric} view (same difference).
+\leanref{\lean{Weight}, \lean{xch}, \lean{Radial}, \lean{Isometric}, \lean{radial_def},
+\lean{isometric_def}}{\noax}
+\end{definition}
+
+\begin{proposition}
+The radial view is invariant under scaling by a positive factor, and every weight is radially
+related to its scalings; the isometric view is invariant under translation; the exchange
+preserves both. Through covers, the radial view is an isomorphism of cross-readings:
+$\Rad\,w\,v \iff \cnt\,w_0 \times \cnt\,v_1 \cong \cnt\,w_1 \times \cnt\,v_0$.
+\leanref{\lean{radial_scale_iff}, \lean{radial_scale}, \lean{isometric_translate}, \lean{radial_xch},
+\lean{isometric_xch}, \lean{radial_iff_iso_cross}, \lean{radial_iff_iso_cross_count}}{\noax}
+\end{proposition}
+
+\begin{theorem}[the fixed point]\label{thm:fixed}
+For every weight $w$:
+\begin{enumerate}[label=(\roman*)]
+\item $\Rad\,w\,(\xch\,w) \iff w_0 = w_1 \iff \Iso\,w\,(\xch\,w)$: the two views fix the same
+  weights.
+\item Radially, these are the weights whose prior share is half the total, $2 w_0 = w_0 + w_1$,
+  equivalently those on the ray of $(1,1)$. Isometrically, they are the class of $(0,0)$.
+\item In each view any two fixed weights are related. Isometrically the fixed weights are one
+  class, that of $(0,0)$. Radially, anything related to a fixed weight with positive ends is
+  fixed, so the fixed weights with positive ends form one class; the zero weight is fixed but
+  degenerate, item (v).
+\item Through covers, the fixed point is the isomorphism of the two ends' covers, $\cnt\,w_0
+  \cong \cnt\,w_1$; isometrically it is mutual embedding of the ends.
+\item The zero weight lies on every ray: radially degenerate, isometrically the fixed class.
+\end{enumerate}
+\leanref{\lean{radial_fixed_iff}, \lean{isometric_fixed_iff},
+\lean{radial_fixed_iff_isometric_fixed}, \lean{radial_fixed_iff_half}, \lean{radial_fixed_iff_one},
+\lean{isometric_fixed_iff_zero}, \lean{radial_fixed_unique}, \lean{radial_fixed_closed},
+\lean{isometric_fixed_unique},
+\lean{radial_fixed_iff_iso_count_ends}, \lean{radial_fixed_iff_iso_ends},
+\lean{isometric_fixed_iff_embeds_ends}, \lean{radial_zero}}{\noax}
+\end{theorem}
+
+The theorem has a short slogan: by share the fixed point is $1/2$ (by ratio, $1$), by
+difference it is $0$, and these are one condition read in two views. The arithmetic behind (i) needs injectivity of $n
+\mapsto n^2$; core Lean's lemma for it, \lean{Nat.mul_self_inj}, depends on
+\lean{Classical.choice}, so we prove it directly from trichotomy.
+
+\paragraph{What each register sees.} An end of weight $a$ hosts the potential $\Seg\,a$. The
+registers of Section~\ref{sec:crossings} see different things about it.
+
+\begin{theorem}[support and amount]\label{thm:registersSee}
+\begin{enumerate}[label=(\roman*)]
+\item Refinement sees how much: $(\cdot < a) \refines (\cdot < b) \iff a \le b \iff
+  \Emb\,(\Seg\,a)\,(\Seg\,b)$.
+\item The outward order sees only whether: $\Out\,(\Seg\,a)\,(\Seg\,b) \iff (0 < a \to 0 < b)$,
+  unchanged by scaling by a positive factor. Each of the weights $2$ and $1$ is outward-above
+  the other, but refinement separates them.
+\item Maps are strictly finer: $\Seg\,a \cong \Seg\,b \Rightarrow \Emb \Rightarrow \Out$, and
+  $\Seg\,2$ does not embed in $\Seg\,1$.
+\item Weights with positive posterior on one ray have the same support. A radially fixed weight has outward-equivalent
+  ends, but so does the weight $(1,2)$, which is not fixed, and whose ends are not isomorphic.
+\end{enumerate}
+\leanref{\lean{refines_lt_iff}, \lean{embeds_iff_refines}, \lean{outward_lt_iff},
+\lean{outward_lt_scale}, \lean{outward_two_one}, \lean{not_refines_two_one}, \lean{embeds_of_iso},
+\lean{outward_of_embeds}, \lean{not_embeds_seg_two_one}, \lean{radial_pos_iff},
+\lean{outward_ends_of_radial_fixed}, \lean{outward_ends_w12}, \lean{not_radial_fixed_w12},
+\lean{not_iso_ends_w12}}{\noax}
+\end{theorem}
+
+So the outward order is the \emph{support} of the radial register, not the register itself. It
+cannot locate the fixed point; comparing the ends through maps locates it exactly. This repeats,
+one level up, the companion paper's finding that the outward order sees only
+inhabitation~\cite{paperI}.
+
+\paragraph{Ratios: the fractionals.} Theorem~\ref{thm:fixed}(iii) compares fixed weights only.
+To compare arbitrary weights by ratio, the radial view must be transitive, and that needs
+cancellation.
+
+\begin{theorem}[finite cancellation]\label{thm:cancel}
+For covers $A$ and $B$ and $c > 0$, $A \times \Seg\,c \cong B \times \Seg\,c$ implies $A \cong B$.
+The hypothesis $c > 0$ is needed: $\Seg\,1 \times \Seg\,0 \cong \Seg\,2 \times \Seg\,0$ while
+$\Seg\,1 \not\cong \Seg\,2$.
+\leanref{\lean{cancel_seg}, \lean{cancel_cover}, \lean{not_cancel_seg_zero}}{\noax}
+\end{theorem}
+
+\begin{theorem}[the fractionals]\label{thm:fractionals}
+\begin{enumerate}[label=(\roman*)]
+\item $\Rad$ is reflexive and symmetric, and transitive through every nonzero weight. It is not
+  transitive through the zero weight, which lies on every ray. Weights with zero posterior are
+  pairwise related, and anything related to one with positive prior also has zero posterior:
+  they form a single class.
+\item Let a fraction be a pair $(n, d)$ of naturals with $d > 0$, read as the weight with $n$ on
+  the prior end and $d$ on the posterior end, and let two fractions be equal when their weights
+  are radially related, i.e.\ $n d' = d n'$. This is an equivalence. The sum $(n d' + d n', d d')$
+  and the product $(n n', d d')$ respect it, the naturals embed as $(n, 1)$ faithfully,
+  additively and multiplicatively, and every fraction with $n > 0$ has the inverse $(d, n)$.
+\item The inverse of a fraction agrees pointwise with the exchange of its weight, and a
+  fraction is fixed by it iff it equals $1$.
+\item Two fractions are equal iff the cross-readings of their covers are isomorphic.
+\end{enumerate}
+\leanref{\lean{radial_refl}, \lean{radial_symm}, \lean{radial_trans}, \lean{not_radial_trans_zero},
+\lean{radial_post_zero}, \lean{radial_post_zero_closed}, \lean{Frac}, \lean{Frac.Eqv},
+\lean{Frac.eqv_iff}, \lean{Frac.eqv_refl}, \lean{Frac.eqv_symm}, \lean{Frac.eqv_trans},
+\lean{Frac.add_congr}, \lean{Frac.mul_congr}, \lean{Frac.ofNat_eqv_iff}, \lean{Frac.ofNat_add},
+\lean{Frac.ofNat_mul}, \lean{Frac.mul_inv}, \lean{Frac.inv_toWeight}, \lean{Frac.eqv_inv_iff},
+\lean{Frac.eqv_iff_iso_cross}}{\noax}
+\end{theorem}
+
+So nonzero weights up to the radial view are the nonnegative fractionals together with one point
+at infinity, and on them the exchange is the reciprocal. Its fixed fraction is $1$, which is the
+prior share $1/2$ of Theorem~\ref{thm:fixed}: the same fixed point in the reading by ratio of the
+ends rather than by share of the total. We keep the fractionals as a setoid, a type with an
+equivalence relation, rather than a quotient type: proving equalities in Lean's \lean{Quot}
+requires \lean{Quot.sound}, and the setoid keeps every statement axiom-free. The rearrangements
+in these proofs are done by hand; Lean's \lean{ac_rfl} tactic produces proofs that depend on
+\lean{Classical.choice}.
+
+\paragraph{Differences and signed ratios: the integers and the full rationals.} The isometric
+view reads a weight as the difference $w_0 - w_1$.
+
+\begin{theorem}[the integers]\label{thm:integers}
+\begin{enumerate}[label=(\roman*)]
+\item $\Iso$ is an equivalence on all weights; its transitivity is cancellation of addition.
+\item $\Iso\,w\,v \iff \Seg\,w_0 \oplus \Seg\,v_1 \cong \Seg\,w_1 \oplus \Seg\,v_0$: integers are
+  differences of covers, as fractions are ratios of covers.
+\item Sum, negation and product of integers respect $\Iso$; every integer has an additive
+  inverse; the product is commutative and absorbs negation.
+\item Negation is the exchange $\xch$, and its only fixed integer is $0$.
+\item The naturals embed as $(n, 0)$ faithfully, additively and multiplicatively, and every
+  integer is a natural or the exchange of one.
+\end{enumerate}
+The integers form an ordered commutative ring up to $\Iso$, and negation reverses the order
+(Theorem~\ref{thm:intRing} in Appendix~\ref{app:field}).
+\leanref{\lean{isometric_refl}, \lean{isometric_symm}, \lean{isometric_trans},
+\lean{isometric_iff_iso_cross_sum}, \lean{zadd_congr}, \lean{zneg_congr}, \lean{zmul_congr},
+\lean{zadd_zneg}, \lean{zmul_comm}, \lean{zmul_zneg_left}, \lean{zneg_fixed_iff_zero},
+\lean{zofNat_iso_iff}, \lean{zofNat_add}, \lean{zofNat_mul}, \lean{exists_zofNat_or_zneg}}{\noax}
+\end{theorem}
+
+\begin{theorem}[the full rationals]\label{thm:rationals}
+Let a signed fraction be an integer numerator $n$ over a positive natural denominator $d$, and
+let $(n, d)$ and $(n', d')$ be equal when $n d' = n' d$ as integers.
+\begin{enumerate}[label=(\roman*)]
+\item This is an equivalence; its transitivity is cancellation of a positive scaling inside
+  $\Iso$.
+\item Sum, product and negation respect it; every element has a negative and every nonzero
+  element an inverse.
+\item The exchange acts as negation, its only fixed point is $0$, and it reverses the order of
+  Theorem~\ref{thm:ratOrder}.
+\item The integers, as $(n, 1)$, and the nonnegative fractionals embed faithfully.
+\end{enumerate}
+Up to this equality, the signed fractions satisfy every axiom of an ordered field
+(Theorems~\ref{thm:ratField} and~\ref{thm:ratOrder} in Appendix~\ref{app:field}).
+\leanref{\lean{SFrac}, \lean{SFrac.Eqv}, \lean{SFrac.eqv_refl}, \lean{SFrac.eqv_symm},
+\lean{SFrac.eqv_trans}, \lean{isometric_of_scale},
+\lean{SFrac.add_congr}, \lean{SFrac.mul_congr}, \lean{SFrac.neg_congr}, \lean{SFrac.add_neg},
+\lean{SFrac.exists_mul_inv}, \lean{SFrac.neg_fixed_iff}, \lean{SFrac.neg_le_neg},
+\lean{SFrac.ofInt_eqv_iff}, \lean{SFrac.ofFrac_eqv_iff}}{\noax}
+\end{theorem}
+
+The exchange of the two ends thus takes three forms, each with a unique fixed point: on the
+integers it is negation, fixing $0$; on the nonnegative fractionals it is the reciprocal,
+fixing $1$; and on shares of a total it is $s \mapsto 1 - s$, fixing $1/2$
+(Theorem~\ref{thm:fixed}). These are one exchange read in different views. On the ordered
+rationals the exchange also reverses the order, so it is a reversal-crossing in the sense of
+Section~\ref{sec:crossings}, now on numbers rather than propositions.
+
+% ===========================================================================
+\section{Six forward couplings and a return flow}\label{sec:couplings}
+% ===========================================================================
+
+Let $X$ be a type (a piece of becoming) and $Y$ another (the rest). Call $X \to X$ its
+\emph{internal} and $X \to Y$ its \emph{external} self-relation.
+
+\begin{definition}
+$\Forced\,A\,B :\equiv \exists f : A \to B,\ \forall g : A \to B,\ \forall a,\ g\,a = f\,a$.
+\leanref{\lean{Forced}, \lean{forced_def}}{\noax}
+\end{definition}
+
+\begin{theorem}[forward couplings]\label{thm:forward}
+\begin{enumerate}[label=(\roman*)]
+\item $\Empty \to \Empty$, $\Empty \to X$, $X \to \Unit$ and $\Empty \to \Unit$ are forced, for
+  every $X$.
+\item $X \to X$ always contains the identity, and is forced iff $X$ is a subsingleton.
+\item $X \to Y$ is not forced in general: $\Unit \to \Empty$ has no map and $\Unit \to \Bool$
+  has two different ones.
+\item The forced couplings absorb the external one: $\Empty \to X \to Y$ agrees with $\Empty \to
+  Y$, and $X \to Y \to \Unit$ with $X \to \Unit$.
+\end{enumerate}
+\leanref{\lean{forced_empty_empty}, \lean{forced_empty}, \lean{forced_unit},
+\lean{forced_empty_unit}, \lean{nonempty_internal}, \lean{forced_internal_iff},
+\lean{not_forced_unit_empty}, \lean{not_forced_unit_bool}, \lean{path_from_empty},
+\lean{path_to_unit}}{\noax}
+\end{theorem}
+
+\begin{theorem}[the return flow]\label{thm:return}
+\begin{enumerate}[label=(\roman*)]
+\item $\Unit \to \Unit$ is forced; every map in it agrees with the identity pointwise.
+\item $\Unit \to \Unit$ is not isomorphic to $\Unit \to \Empty$.
+\item Reducing $\Unit \to \Unit$ by a property $p$ yields $p$: the reduction and its inverse
+  compose to the identity exactly in one direction and pointwise in the other.
+\item Reducing $\Unit \to \Unit$ by $\FF$ yields a type isomorphic to $\Unit \to \Empty$, while
+  no map $\Unit \to \Empty$ exists.
+\end{enumerate}
+\leanref{\lean{forced_unit_unit}, \lean{unit_endo_ext_eq_id},
+\lean{not_iso_unit_endo_unit_fun_empty}, \lean{unitEndoReduce}, \lean{unitEndoUnreduce},
+\lean{reduce_unreduce}, \lean{unreduce_reduce_ext}, \lean{unit_endo_false_potential_iso},
+\lean{unit_to_empty_imp_false}}{\noax}
+\end{theorem}
+
+The content of (iii)--(iv) is that a property reduces the potential that hosts it, and that the
+return to $\Unit \to \Empty$ happens by reduction, which the companion paper identified with
+determination, and not by any map. In the binary, all six forward couplings except the external
+one, and the return flow, have value $\mathsf{true}$, while $\Unit \to \Empty$ has value
+$\mathsf{false}$ (\lean{value_couplings}, \lean{value_unit_to_empty}, \noax).
+
+% ===========================================================================
+\section{Reading back: division and the primes}\label{sec:primes}
+% ===========================================================================
+
+Reading one finite type against another is multiplication (Theorem~\ref{thm:arith}). Reading
+back, the inverse, is division with remainder. We build it directly, since core Lean's division
+lemmas carry axioms (Remark~\ref{rem:noDivision}), and then use it to reach the primes and the
+fundamental theorem of arithmetic.
+
+\begin{theorem}[division with remainder]\label{thm:division}
+Let $b > 0$.
+\begin{enumerate}[label=(\roman*)]
+\item For every $a$ a function computes $(q, r)$ with $a = b q + r$ and $r < b$. It works by
+  recursion on $a$: each step adjoins one to the remainder, and carries into the quotient when
+  the remainder reaches $b$.
+\item If $b q + r = b q' + r'$ with $r, r' < b$, then $q = q'$ and $r = r'$.
+\item Every cover is whole readings by $\Seg\,b$ and a smaller remainder cover:
+  $\Seg\,a \cong (\Seg\,b \times \Seg\,q) \oplus \Seg\,r$ for some $q$ and $r < b$, and these $q$
+  and $r$ are unique.
+\item $b$ divides $a$ iff the remainder is $0$; hence divisibility is decidable.
+\end{enumerate}
+\leanref{\lean{divModAux}, \lean{div_mod_exists}, \lean{div_mod_unique}, \lean{segDivIso},
+\lean{cover_division}, \lean{cover_division_unique}, \lean{Divides}, \lean{divides_def},
+\lean{divides_iff_rem_zero}, \lean{decDivides}}{\noax}
+\end{theorem}
+
+\begin{definition}
+$n$ is prime when $1 < n$ and every factorization $n = a b$ has $a = 1$ or $b = 1$. The cover
+$\Seg\,n$ is \emph{decomposable} when $\Seg\,n \cong \Seg\,a \times \Seg\,b$ for some $1 < a$ and
+$1 < b$, and \emph{indecomposable} when $1 < n$ and every isomorphism $\Seg\,n \cong \Seg\,a
+\times \Seg\,b$ has $a = 1$ or $b = 1$.
+\leanref{\lean{IsPrime}, \lean{isPrime_def}, \lean{Decomposable}, \lean{IndecomposableCover},
+\lean{indecomposableCover_def}}{\noax}
+\end{definition}
+
+\begin{theorem}[the primes]\label{thm:primes}
+\begin{enumerate}[label=(\roman*)]
+\item $\Seg\,n \cong \Seg\,a \times \Seg\,b$ iff $n = a b$. Hence the indecomposable covers are
+  exactly the primes, also for the covers $\cnt\,n$ built by carrying. The two ends, $\Seg\,0$
+  (empty) and $\Seg\,1 \cong \Unit$, are neither decomposable nor indecomposable.
+\item Primality is decidable: a function computes, by bounded search, whether $n$ is prime.
+  Every $n > 1$ is prime or decomposable, and not both.
+\item $2$ and $3$ are prime. The first decomposable cover is $\Seg\,4 \cong \Seg\,2 \times
+  \Seg\,2$, the binary read against itself: no cover of size below $4$ is decomposable.
+\item Every $n > 1$ has a prime divisor, and every $n > 0$ is a product of a list of primes;
+  correspondingly, every cover of positive size is isomorphic to a reading of indecomposable
+  covers.
+\item For every $n$ there is a prime $p > n$ dividing $n! + 1$.
+\end{enumerate}
+\leanref{\lean{iso_seg_prod_iff}, \lean{indecomposable_iff_prime}, \lean{decomposable_iff},
+\lean{count_indecomposable_iff_prime}, \lean{seg_zero_imp_false}, \lean{seg_one_iso_unit},
+\lean{ends_not_decomposable}, \lean{ends_not_indecomposable}, \lean{decBoundedExists},
+\lean{decDecomp}, \lean{decIsPrime}, \lean{prime_or_decomposable}, \lean{not_prime_of_decomp},
+\lean{prime_two}, \lean{prime_three}, \lean{decomposable_four},
+\lean{not_decomposable_lt_four}, \lean{exists_prime_dvd}, \lean{exists_prime_factorization},
+\lean{segProdIso}, \lean{exists_indecomposable_reading}, \lean{fact}, \lean{divides_fact},
+\lean{not_prime_dvd_succ}, \lean{exists_prime_gt}}{\noax}
+\end{theorem}
+
+\begin{theorem}[Euclid's lemma]\label{thm:euclid}
+If a prime $p$ divides $a b$, it divides $a$ or $b$. In cover form: if $\Seg\,n \cong \Seg\,a
+\times \Seg\,b$ and $p$ divides $n$, with $\Seg\,p$ indecomposable, then $p$ divides $a$ or $b$.
+\leanref{\lean{prime_no_mid_divisor}, \lean{euclid_aux}, \lean{prime_dvd_mul},
+\lean{indecomposable_dvd_reading}}{\noax}
+\end{theorem}
+
+The proof is by descent. Whether $p$ divides $a$ is decided by the remainder. If it does not,
+reduce $a$ modulo $p$ to a witness $0 < r < p$ with $p \mid r b$. Dividing $p$ by a witness
+$1 < r$ leaves a remainder $0 < s < r$, nonzero because $p$ is prime, which is again a witness;
+the witnesses descend to $1$, where $p \mid b$.
+
+\begin{theorem}[the fundamental theorem of arithmetic]\label{thm:fta}
+\begin{enumerate}[label=(\roman*)]
+\item A prime dividing the product of a list of primes is one of them.
+\item Two lists of primes with the same product contain every number equally often: they
+  have the same multiplicities.
+\item Every $n > 0$ is the product of a list of primes, and any two such lists contain every
+  number equally often.
+\item Two readings of a cover by indecomposable covers use the same covers with the same
+  multiplicities.
+\end{enumerate}
+\leanref{\lean{prime_dvd_prime}, \lean{not_prime_dvd_one}, \lean{prime_dvd_prodL},
+\lean{prodL_erase}, \lean{count_erase}, \lean{factorization_unique}, \lean{fundamental_theorem},
+\lean{reading_unique}}{\noax}
+\end{theorem}
+
+Membership, removal of one occurrence, and counting occurrences are defined for lists of
+naturals directly (\lean{MemL}, \lean{eraseL}, \lean{countL}), so that no lemma of core Lean's
+list library, whose proofs may use axioms, enters. Uniqueness is proved by taking the first prime
+of one list, finding it in the other by (i), cancelling it from both products, and recursing.
+
+% ===========================================================================
+\section{Method: keeping the derivation axiom-free}\label{sec:method}
+% ===========================================================================
+
+The audit of the companion paper~\cite{paperI} now covers three libraries. It builds the
+project, scans the comment-stripped sources for escape hatches (\lean{sorry}, \lean{Classical},
+\lean{native_decide}, \lean{decide}, \lean{unsafe}, \lean{opaque}, \lean{extern},
+\lean{implemented_by}, imports outside the project), and computes, with Lean's
+\lean{collectAxioms}, the axioms of every declaration in the three libraries. It fails unless
+each set is contained in $\{\lean{propext}, \lean{Quot.sound}\}$. A deliberately planted classical
+theorem makes both checks fail.
+
+\paragraph{Extensional and equality forms.} Function extensionality is derived in Lean from
+\lean{Quot.sound}. Every statement in this paper that asserts the \emph{equality} of two
+functions therefore depends on it, and on nothing else. We state each such claim twice: as
+pointwise agreement, which needs no axiom, inside its module; and as an equality, in a separate
+module, \lean{Distinction.Extensional}, which is the only place the axiom occurs. The bridge
+between the two is \lean{Code.eq_of_extEq}. This mirrors the status of function
+extensionality in intensional type theory~\cite{hottbook}: our results hold without it,
+extensionally, and with it, literally.
+
+\paragraph{Avoided core lemmas.} Several core arithmetic lemmas that one would naturally reach
+for carry axioms (Remark~\ref{rem:noDivision} and Section~\ref{sec:fixed}). We replaced each with
+a direct proof: injectivity of squaring and of doubling, left cancellation of addition,
+associativity of multiplication, and the pigeonhole principle are all proved in the development
+without axioms. For the same reason we do not use the \lean{ac_rfl} tactic, whose proofs depend
+on \lean{Classical.choice}, nor \lean{omega}, whose proofs do too. Two order lemmas,
+\lean{Nat.le_of_add_le_add_left} and \lean{Nat.exists_eq_add_of_le}, depend on \lean{propext};
+we use a direct proof and \lean{Nat.le.dest} instead.
+
+\paragraph{Footprint.} The modules this paper covers contain 433 named declarations: 329 theorems, 101
+definitions and three inductive types (\lean{Code} and the structures \lean{Frac} and
+\lean{SFrac}); the counts include the structures' field projections. Of these, 425 depend on no
+axioms. The remaining 8 depend only on \lean{Quot.sound}, and all 8 are in
+\lean{Distinction.Extensional}. No named declaration in these modules depends on \lean{propext},
+on \lean{Classical.choice}, or on any axiom we declared. (Three injectivity lemmas that Lean
+generates automatically for \lean{Code}, \lean{Frac} and \lean{SFrac} depend on
+\lean{propext}; none of our declarations uses them.) Of the facts used from the companion
+development, one, Fact~\ref{fact:fixedArrow}, depends on \lean{propext}.
+
+% ===========================================================================
+\section{Related work}\label{sec:related}
+% ===========================================================================
+
+\paragraph{The companion paper.} This paper presupposes~\cite{paperI} and uses its outward
+order, its characterization of initial and terminal types, and its fixed arrow.
+
+\paragraph{Lawvere.} Lawvere read Hegel's nothing and being as initial and terminal objects and
+becoming as the passage $0 \to X \to 1$~\cite{lawvere1991,lawvere1992,lawvere1994,lawvere1996};
+see also~\cite{nlab-unity,nlab-being}. Section~\ref{sec:couplings} works inside this picture and
+refines it: of the maps around $X$, exactly the ones touching $0$ or $1$ are forced, and the
+return from $1$ to $0$ is by reduction, not by a map. Lawvere's diagonal argument~\cite{lawvere1969}
+is the source of the Cantor corollary in Theorem~\ref{thm:negBinary}.
+
+\paragraph{Heyting algebras and double negation.} Theorem~\ref{thm:binary} is the type-level form
+of a standard fact: in any Heyting algebra, the subalgebra generated by $\bot$ under $\to$ is the
+two-element Boolean algebra. Theorem~\ref{thm:crossings} collects standard properties of
+antitone maps and of $(\cdot \to r)$, whose double application is a closure operator; for
+$r = \bot$ this is the double-negation operator of Glivenko~\cite{glivenko1929}. Background is
+in~\cite{troelstra1988,johnstone2002}.
+
+\paragraph{Arithmetic as isomorphism.} Proving arithmetic identities by explicit bijections is
+classical combinatorics~\cite{stanley2011}; reading $+$ and $\times$ as $\oplus$ and $\times$ of
+finite sets is the starting point of categorification~\cite{baezdolan2001}. That $\Nat$ is the
+initial fixed point of $X \mapsto X \oplus 1$ is Lambek's lemma applied to Dedekind's
+characterization of the naturals~\cite{lambek1968,dedekind1888}. The rational and integer
+constructions by cross-multiplication and by differences underlie the radial and isometric views
+of Section~\ref{sec:fixed}.
+
+\paragraph{The integers and the rationals.} Our integers are pairs of naturals up to equal
+difference, the construction now usually called the Grothendieck group of $(\Nat, +)$~\cite{lang2002}.
+Our rationals are integer-over-positive-natural pairs up to cross-multiplication, kept as a
+setoid; this is exactly how the standard rationals of the Coq proof assistant are defined, also
+without axioms~\cite{coqQArith}, and it is the usual starting point of constructive
+analysis~\cite{bishop1985}. Lean's Mathlib instead uses a normalized representation and classical
+logic~\cite{mathlib2020}. We add nothing to these constructions as constructions. What we add is
+that they are reached from the structure of distinction, with their equality relations being
+the isometric and radial views of the exchange, and that the exchange becomes negation and
+reciprocal on them, each with a unique fixed point.
+
+\paragraph{Division and the primes.} Division with remainder, Euclid's lemma, the infinitude of
+primes and the fundamental theorem of arithmetic are classical and have been formalized in
+general-purpose libraries such as Mathlib~\cite{mathlib2020}. Our proofs are the textbook ones,
+with two adjustments for the axiom-free setting: primality is decided by an explicit bounded
+search, and Euclid's lemma
+is proved by descent on a witness rather than through B\'ezout's identity. What is particular to
+this paper is again the path: division appears as reading back, the primes as the
+indecomposable covers, and the first decomposable cover as the binary read against itself.
+
+\paragraph{Computational metaphysics.} Most mechanized metaphysics embeds a theory in a
+higher-order prover and adds its axioms~\cite{fitelson2007,benzmuller2014,kirchner2024}. As in
+the companion paper, we do the opposite: nothing is postulated, and the audit enforces it.
+
+\paragraph{Determinables.} The binary of Section~\ref{sec:binary}, with its two modes, and the
+reading of properties as reductions continue the theme of determination as negation that runs
+from Spinoza~\cite{spinoza-ep50} through Hegel~\cite{hegel-sol} to Johnson's determinables and
+determinates~\cite{johnson1921}.
+
+% ===========================================================================
+\section{Limits}\label{sec:limits}
+% ===========================================================================
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Interpretation.} The theorems are about Lean's types. Reading them as claims about
+  potential, registers or becoming is an interpretation. We have kept it outside the formal
+  system, in prose and in names, and every interpretive name is an abbreviation with an
+  \lean{rfl} unfolding lemma.
+\item \textbf{Universes.} As in~\cite{paperI}, results hold at each universe level separately.
+\item \textbf{Function extensionality.} Eight statements need it (Section~\ref{sec:method}); each
+  has an axiom-free pointwise form.
+\item \textbf{Added syntax and indexing.} $\Code$ is a new inductive type, a conservative
+  extension. The ends of the fixed arrow are indexed by $\Bool$, and weights by $\Nat$;
+  Theorem~\ref{thm:naturals} identifies $\Nat$ with the covers built by carrying, but the order
+  $<$ used in $\Seg$ is core's.
+\item \textbf{The rationals as a setoid.} The integers and the rationals are setoids, not
+  quotient types (Theorems~\ref{thm:integers} and~\ref{thm:rationals}): every ordered-field
+  axiom holds up to equality of fractions, but we do not form the quotient, since proving
+  equalities in Lean's \lean{Quot} needs \lean{Quot.sound}.
+\item \textbf{One half.} The fixed share $1/2$ is the fixed point of exchanging two ends. It
+  carries no claim about analysis or number theory beyond what is stated.
+\end{enumerate}
+
+% ===========================================================================
+\section{Conclusion}\label{sec:conclusion}
+% ===========================================================================
+
+Starting from nothing but Lean's encoding of properties, the companion paper derived a spectrum
+of undifferentiated states with two extremes and an exchange. Here, adding only Lean's other
+built-in type formers, we made that structure relate to itself. This yields more than one might
+expect from so little. The empty type's self-relation is the
+first inhabited construction. Closing it under self-relation gives a Boolean binary inside a
+non-Boolean logic. The two orders are carried into one another by reversal, and reversal twice
+is mediation. Self-relation by adjoining points gives counting, addition, multiplication and the
+naturals. The exchange of the two ends of the fixed arrow then has exactly one fixed point,
+which is $1/2$ in one view and $0$ in the other, and which only comparison through maps can see.
+With cancellation, the same exchange becomes negation on the integers and the reciprocal on the
+fractionals, and the rationals it lives on form an ordered field. Reading back is division with
+remainder, and with it the indecomposable covers turn out to be the primes, with unique
+factorization. All of it is checked by Lean,
+and almost none of it needs an axiom.
+
+\paragraph{Future work.} The development continues the same method beyond the fundamental
+theorem: the reals as the limit of a halving tower, a complex register as the minimal host of
+mediation, and factorials as counts of self-isomorphisms. We leave these to a sequel.
+
+\paragraph{Acknowledgements.} [To be completed, including any disclosure of AI assistance
+required by arXiv and the target venue.]
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+
+% ===========================================================================
+\section{Claims and statements}\label{app:claims}
+% ===========================================================================
+
+\begin{longtable}{@{}p{0.47\textwidth}p{0.47\textwidth}@{}}
+\caption{Each claim of the framework, in its approved wording, and the theorem that formalizes it.
+The repository file \texttt{CLAIMS.md} gives the full table with notes.}\label{tab:claims}\\
+\toprule Claim & Formal statement \\ \midrule\endfirsthead
+\toprule Claim & Formal statement \\ \midrule\endhead
+\bottomrule\endlastfoot
+D05: $\Empty \to \Empty$ is the shortest code path to the unit, and the unique shortest route to
+it, through $\Empty$'s only endomap (the identity). & Proposition~\ref{prop:emptyEndo},
+Theorem~\ref{thm:shortest} \\
+D05: it is the first reduction of potentiality. & Proposition~\ref{prop:firstReductionOutward} \\
+D06: the ends of potentiality are the minimal binary. & Theorem~\ref{thm:binary} \\
+D06: non-reinforcing mode (leaving, $\Empty \to$) and reinforcing mode (returning, $\to \Unit$).
+& Proposition~\ref{prop:modes} \\
+D06: the exchange is exact on the binary and has no fixed point in $\Prop$. &
+Theorem~\ref{thm:negBinary} \\
+D07: the exchange of potentiality is mediation; the modes are reconciled by a register switch. &
+Theorem~\ref{thm:crossings} \\
+D08: radial collapse to $1/2$ and isometric collapse to $0$ are the unique fixed point of the
+exchange. & Theorem~\ref{thm:fixed} \\
+D08: the outward order is the support of the radial register; the radial register compares
+cross-readings of covers through isomorphism. & Theorem~\ref{thm:registersSee} \\
+D09: six forward couplings. & Theorem~\ref{thm:forward} \\
+D09: the return flow $\Unit \to \Unit$, fully reduced, is $\Unit \to \Empty$, reached by
+reduction, not by a map. & Theorem~\ref{thm:return} \\
+N15--N18: carrying is counting; composing is addition; reading is multiplication; the covers
+are the naturals. & Theorems~\ref{thm:arith} and~\ref{thm:naturals} \\
+N19: the degree spectrum of self-relation are the integers. & Theorems~\ref{thm:integers}
+and~\ref{thm:intRing} \\
+N20: the ratios of the covers of self-relation are the fractionals. &
+Theorems~\ref{thm:cancel}, \ref{thm:fractionals}, \ref{thm:rationals}, \ref{thm:ratField}
+and~\ref{thm:ratOrder} \\
+N21: reading back self-relation is division with remainder. & Theorem~\ref{thm:division} \\
+N22: the indecomposable self-covers of self-relation are the primes; factorization into them is
+unique. & Theorems~\ref{thm:primes}, \ref{thm:euclid} and~\ref{thm:fta} \\
+\end{longtable}
+
+% ===========================================================================
+\section{The integers and the rationals as ordered structures}\label{app:field}
+% ===========================================================================
+
+This appendix records the algebraic laws behind Theorems~\ref{thm:integers}
+and~\ref{thm:rationals}. They are standard; we include them to show that the structures reached
+in Section~\ref{sec:fixed} satisfy the ordered-ring and ordered-field axioms of the standard
+constructions of the integers and the rationals, without axioms. We do not compare them with
+Lean's core \lean{Int}.
+
+\begin{theorem}[the integers as an ordered ring]\label{thm:intRing}
+Addition is commutative and associative, multiplication is associative and distributes over
+addition, and $(0,0)$ and $(1,0)$ are identities; these hold pointwise, hence up to $\Iso$.
+With $w \le v :\equiv w_0 + v_1 \le v_0 + w_1$, the order is reflexive, transitive and total; it
+is antisymmetric up to $\Iso$ and respects $\Iso$; it is compatible with addition; products of
+nonnegative integers are nonnegative; and negation reverses it.
+\leanref{\lean{zadd_comm_pt}, \lean{zadd_assoc_pt}, \lean{zmul_assoc_pt}, \lean{zmul_zadd_pt},
+\lean{zadd_zero_pt}, \lean{zmul_one_pt}, \lean{zmul_comm}, \lean{zle}, \lean{zle_def},
+\lean{zle_refl}, \lean{zle_trans}, \lean{zle_total}, \lean{zle_antisymm}, \lean{zle_congr},
+\lean{zle_zadd_right}, \lean{zle_zero_zmul}, \lean{zle_zneg}}{\noax}
+\end{theorem}
+
+\begin{theorem}[the rationals as a field]\label{thm:ratField}
+Up to equality of signed fractions: sum and product are associative and commutative; product
+distributes over sum; $0$ and $1$ are identities and $0 \ne 1$; every element has a negative and
+every nonzero element an inverse; and sum, product and negation respect equality.
+\leanref{\lean{SFrac.add_assoc}, \lean{SFrac.add_comm}, \lean{SFrac.mul_assoc},
+\lean{SFrac.mul_comm}, \lean{SFrac.mul_add}, \lean{SFrac.add_zero}, \lean{SFrac.mul_one},
+\lean{SFrac.zero_ne_one}, \lean{SFrac.add_neg}, \lean{SFrac.exists_mul_inv},
+\lean{SFrac.add_congr}, \lean{SFrac.mul_congr}, \lean{SFrac.neg_congr}}{\noax}
+\end{theorem}
+
+\begin{theorem}[the rationals as an ordered field]\label{thm:ratOrder}
+Let $p \le q$ compare the cross-multiplied numerators as integers. It is reflexive, transitive
+and total, antisymmetric up to equality, and respects equality; it is compatible with addition;
+products of nonnegative elements are nonnegative; and $0 \le 1$.
+\leanref{\lean{SFrac.le}, \lean{SFrac.le_def}, \lean{SFrac.le_refl}, \lean{SFrac.le_trans},
+\lean{SFrac.le_total}, \lean{SFrac.le_antisymm}, \lean{SFrac.le_congr},
+\lean{SFrac.add_le_add_right}, \lean{SFrac.mul_nonneg}, \lean{SFrac.zero_le_one}}{\noax}
+\end{theorem}
+
+\paragraph{Proof method.} Most laws hold on the nose: the two sides' numerators agree at every
+component and their denominators are equal, so equality follows from a lemma
+(\lean{SFrac.eqv_of_eq}) and a polynomial identity on naturals. Distributivity is off by a
+factor of the first denominator, handled by a second lemma (\lean{SFrac.eqv_of_scaled}). The
+order respects equality by scaling both comparisons to a common denominator and cancelling
+(\lean{zle_scale}, \lean{zle_of_scale}). Every rearrangement is written out, because
+\lean{omega} and \lean{ac_rfl} produce proofs that depend on \lean{Classical.choice}, and
+\lean{Nat.add_mul}, \lean{Nat.mul_assoc}, \lean{Nat.le_of_add_le_add_left} and
+\lean{Nat.exists_eq_add_of_le} depend on \lean{propext}.
+
+% ===========================================================================
+\section{Declaration inventory}\label{app:inventory}
+% ===========================================================================
+
+\small
+\input{inventory}
+
+\end{document}

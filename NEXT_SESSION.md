@@ -1,0 +1,192 @@
+# Plan for the next session
+
+Written 2026-12-19 at the end of the session that built `Distinction/` and `NumberTheory/` and
+drafted Paper II. Read this first, then `CLAIMS.md`.
+
+## 0. Where things stand
+
+### Lean (all in `~/ARD`, Lean v4.37.1, core only, no Mathlib, not a git repository)
+
+| Library | Modules | Role |
+|---|---|---|
+| `Potentiality/` | 00–06 | Paper I: properties as reductions … the fixed arrow; Brandom application; becoming |
+| `Distinction/` | 05–09, `Counting`, `Extensional` | Paper II, part 1: first reduction, minimal binary, reversal-crossings, fixed point of the exchange (½ share / 0 difference), couplings |
+| `NumberTheory/` | `Isos`, 15–26 | Paper II, part 2: carry/counting, addition, multiplication, naturals (initial carry-algebra), integers (ordered ring), fractionals and rationals (ordered field, as setoids), division with remainder, primes, Euclid's lemma, fundamental theorem of arithmetic; (23–26, sequel) factorials as counts of self-isomorphisms, Gaussian rationals as a field hosting exactly two mediations |
+
+- Audit: `./scripts/audit.sh` passes, **1028 declarations**, axioms ⊆ {`propext`, `Quot.sound`}.
+  In `Distinction` and `NumberTheory` the only axiom anywhere is `Quot.sound`, in the eight
+  equality-of-functions statements of `Distinction/Extensional.lean`. Nothing uses `propext`.
+- Module numbering in `NumberTheory` follows **build order** (decided this session): 19 integers,
+  20 fractionals, 21 division, 22 primes. The original outline's 22–24 (reals, complex register,
+  factorials) now start at 23.
+- `CLAIMS.md`: every row in Parts II–III is **Exact**. The only non-Exact row anywhere is Part I's
+  "Missing (by design)" (not-onto ⇒ something excluded is not constructively provable).
+
+### Papers
+
+- **Paper I** (`paper/`): near-final draft on `Potentiality/`. Not yet posted. Placeholders and
+  `VERIFY` references remain (see `paper/README.md`).
+- **Paper II** (`paper2/`): 29 pages, builds cleanly with Tectonic. Covers D05–D09 and N15–N22,
+  i.e. from the first reduction of potentiality to the fundamental theorem of arithmetic.
+  433 declarations, 425 axiom-free, 8 `Quot.sound` (all in `Extensional`).
+  - A first independent statement audit (whole paper) was run and **all confirmed findings fixed**
+    (wording narrowed; three lemmas added: `radial_scale_iff`, `radial_fixed_closed`,
+    `radial_post_zero_closed`).
+  - A second independent audit, of Section 9 (division and primes), the abstract, the
+    contributions, the related-work paragraph, the footprint and the N21/N22 claims rows, was run
+    and **all its findings fixed**: `decIsPrime` (primality decidable as data),
+    `not_prime_of_decomp`, `ends_not_(in)decomposable`, `count_indecomposable_iff_prime` added;
+    `exists_prime_gt` strengthened; "unique up to order" narrowed to "same multiplicities" (no
+    permutation predicate is proved); footprint says "no *named* declaration uses `propext`"
+    (three auto-generated `injEq` lemmas do).
+
+### Commands
+
+```sh
+cd ~/ARD
+./scripts/audit.sh                                   # build + source scan + axiom audit
+lake env lean scripts/InventoryII.lean > paper2/inventory.tsv
+python3 -I paper2/gen_inventory.py paper2/inventory.tsv paper2/inventory.tex
+cd paper2 && ~/.local/opt/tectonic-0.17.0/tectonic -X compile main.tex --outdir build --keep-logs --keep-intermediates
+grep -ciE undefined build/main.log                   # must be 0
+```
+
+Checking that every Lean name cited in a file resolves (used after every CLAIMS/paper edit):
+extract the backticked names (CLAIMS.md) or `\lean{...}` names (main.tex), write
+`import Potentiality / import Distinction / import NumberTheory / open Potentiality Distinction
+Distinction.Code NumberTheory` plus one `#check @name` per name to a scratch file, run
+`lake env lean`, and grep for `unknown`. Only words/keywords (e.g. `Classical`, `omega`,
+`native_decide`, module names) may remain unresolved.
+
+---
+
+## 1. (Done) Section 9 audit
+
+Processed in the previous session; see "Papers" above. Optional follow-up: prove that equal
+counts imply a permutation (hand-made `Perm` predicate) so the paper can say "unique up to order"
+again.
+
+## 2. Finish Paper I and post it (blocks Paper II)
+
+1. Fill placeholders: author, affiliation, email, date, repository URL, acknowledgements
+   (including any AI-assistance disclosure required by arXiv/venue). These are the user's to
+   supply.
+2. Verify every `% VERIFY` entry in `paper/refs.bib` against primary sources; most urgent per
+   `paper/README.md`: Peregrin, Fermüller–Hafner, Kirchner 2024, the Lawvere entries. Search the
+   Peregrin/Restall/Berto literature before keeping the "not found in this form" sentence.
+3. Visual check of the PDF. Needs a renderer: the user runs `! sudo apt-get install
+   poppler-utils`, then `Read` the PDF pages.
+4. Consider one more independent statement audit of Paper I (it had a claim-to-statement table
+   but no independent audit like Paper II's).
+5. Decide arXiv category (cs.LO is the safest framing; first-time submitters may need an
+   endorsement) and possibly PhilArchive for the philosophical reading. Posting is the user's
+   action.
+
+## 3. Finish Paper II
+
+1. After task 1: one final independent audit of the **whole** paper (the first audit predates
+   Sections 7.x additions on integers/rationals and all of Section 9; Appendix B also had no
+   independent check).
+2. Fill `paperI` in `paper2/refs.bib` once Paper I has an arXiv identifier; fill placeholders.
+3. Verify the new `VERIFY` references: Lawvere 1969, Baez–Dolan 2001, Lambek 1968, Stanley 2011,
+   Troelstra–van Dalen 1988, Dedekind 1888, Lang 2002, Coq `QArith`, Bishop–Bridges 1985.
+   Confirm specifically that Coq's `QArith` defines `Q` as integer over positive denominator with
+   setoid equality `Qeq`.
+4. Consider length (29 pages). Options: move more of Sections 6–7 to appendices, or tighten
+   Section 2's table and the Related-work section. Keep the main line: first reduction → binary →
+   registers → fixed point → couplings → arithmetic → fundamental theorem.
+5. Visual PDF check (same renderer as above).
+6. Re-run `CLAIMS.md` sync: every theorem in the paper should appear in a CLAIMS row and vice
+   versa for the covered modules.
+
+## 4. Lean: the sequel (Paper III), in build order
+
+Discipline for every new module (see also "Conventions" below): core Lean only; no axioms beyond
+`propext` and `Quot.sound`, preferably none; no `Classical`, `omega`, `ac_rfl`, `decide`,
+`simp`-heavy proofs without checking their footprint; check each core lemma with
+`#print axioms` before use (many `Nat` lemmas carry `propext`, several carry `Classical.choice`);
+pointwise `Iso` fields to avoid `funext`; setoids instead of quotient types.
+
+### 23 — Factorials as counts of self-isomorphisms (DONE)
+- `NumberTheory/23_TheReadingsOfSelfRelationAreTheFactorials.lean`, 48 declarations, no axioms.
+  Self-isomorphisms are counted up to pointwise agreement (`Agree`), via `SIso` (isomorphisms of
+  types carrying relations). Key step `autCarry`: a self-isomorphism of `carry X` is where the
+  adjoined point goes plus a self-isomorphism of `X`. Results `autCount`, `autSeg`,
+  `aut_size_unique`. Lesson: in Lean 4.37 `Decidable` is a structure; do not re-type `match` on
+  decisions in `show`; define steps with `@ite` and use `ite_eq_left/right`.
+
+### 24 — Gaussian rationals as a first complex register (DONE)
+- `NumberTheory/24_TheDoubledRegisterHostsMediation.lean`, 33 declarations, no axioms.
+  Squares are nonnegative, `−1` is negative, so no rational mediation (`SFrac.no_mediation`).
+  `GQ` pairs; `rotate (a, b) := (−b, a)` squares to negation by definition; `mul i` is `rotate`;
+  `i · i = −1`; `i` is not rational.
+- **24b (DONE):** module 25 (`25_TheDoubledRegisterIsAField`, 40 declarations): every field
+  law for `GQ` up to componentwise equality, inverse = conjugate over the norm
+  (`GQ.exists_mul_inv`, existential because the rational inverse is). Module 26
+  (`26_TheDoubledRegisterHasExactlyTwoMediations`, 12 declarations): the square roots of `−1`
+  are exactly `±i` (`GQ.sq_eqv_neg_one_iff`), via the zero-product property and `x² = 1 ⇒ x = ±1`.
+  All axiom-free. Useful pattern: register `instance : Trans Eqv Eqv Eqv := ⟨eqv_trans⟩` and a
+  local infix to write setoid `calc` chains.
+- Optional: a computed rational inverse (a function, not just existence), giving `GQ.inv` as data.
+
+### 27+ — The reals as the limit of the halving tower (largest)
+- Staging:
+  1. Dyadic rationals (denominators `2^k`) as the halving tower; show they are dense in the
+     rationals in the order sense.
+  2. Constructive reals as regular Cauchy sequences of rationals/dyadics with an explicit modulus
+     (Bishop–Bridges style), equality as a setoid (no quotient).
+  3. Field operations and order respecting the setoid; apartness instead of decidable equality.
+  4. Completeness (regular sequences of reals converge) and the Archimedean property.
+- Expect several modules; keep each axiom-free and audited.
+
+### Later — Complex register over the reals; outline modules 12–14
+- Complex numbers as pairs of reals; "minimal host for mediation" as a precise statement to be
+  agreed with the user before formalizing.
+- Module 12 (self-doubling): user's reading — each pole of the minimal binary (outward vs
+  refinement order) has a presentation in its own register and one in the other, giving the
+  binary applied to itself. Needs a formal definition agreed with the user. Possibly related to
+  `decomposable_four` (`Seg 4 ≅ Seg 2 × Seg 2`).
+- Module 13 (octonionic cap): only after 12. Feasible pieces: Cayley–Dickson doubling over the
+  integers; an explicit sedenion zero divisor (a finite integer computation); octonion norm
+  multiplicativity (eight-square identity; heavy). Hurwitz's theorem is out of reach. Agree with
+  the user which property "closes at the cap" means.
+- Module 14 ("self-relational closure must carry"): relate to module 15's carry; needs a
+  definition from the user.
+
+### Optional strengthenings
+- Compare the setoid integers with core `Int` (check core `Int` lemma axioms first); same for
+  rationals vs a normalized representation.
+- Bézout/gcd constructively (not needed for the fundamental theorem, but natural).
+- Automate the CLAIMS/paper name check as `scripts/check_names.sh`.
+- Initialise git (user's decision) so the Lean development and papers are versioned.
+
+## 5. Paper III outline (draft)
+
+*Title (working):* Number from Self-Relation, Continued: Factorials, the Complex Register, and the
+Reals from a Proof Assistant's Encoding of Properties.
+1. Recap of Papers I–II (Lean-native foundation; arithmetic up to the fundamental theorem).
+2. Factorials as counts of self-isomorphisms.
+3. The doubled register: Gaussian rationals, `i² = −1`, the exchange's square root.
+4. The halving tower and the constructive reals.
+5. The complex register over the reals; the minimal-host statement.
+6. (If agreed) self-doubling and the octonionic cap.
+7. Method, footprint, limits, related work (Bishop–Bridges; constructive reals in Coq/Lean/Agda;
+   Cayley–Dickson; Hurwitz).
+
+## Conventions to keep
+
+- **Claims discipline**: every framework claim gets a `CLAIMS.md` row with Lean names and a fit
+  verdict (Exact / Partial / Differs / Missing). Wording changes that turn rows Exact are proposed
+  to the user and recorded as approved (as with W1–W3).
+- **Lean-native naming**: docstrings state the Lean fact; framework vocabulary lives in module
+  titles, `CLAIMS.md` and the papers' prose. Definitions with interpretive names get `rfl`
+  unfolding lemmas.
+- **Equality forms needing `funext`** go in a separate file (as `Distinction/Extensional.lean`),
+  with an axiom-free pointwise form in the main module.
+- **Independent audits** (fresh agent, no context, read-only) before any paper is considered
+  final; verify their counterexamples before acting.
+- **Framing**: the ½ is the fixed *share* of the exchange (ratio 1); nothing concerns the
+  Riemann zeta function. Do not add RH-adjacent framing.
+- **Novelty**: individual theorems are standard; the contribution is the derivation path from
+  Lean's encoding, the constructive sharpening, and the near-axiom-free, audited status. Say so in
+  every paper.

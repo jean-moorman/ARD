@@ -1,0 +1,13 @@
+import NumberTheory.Isos
+import NumberTheory.«15_CarryingSelfRelationIsCounting»
+import NumberTheory.«16_ComposingSelfRelationIsAddition»
+import NumberTheory.«17_ReadingSelfRelationIsMultiplication»
+import NumberTheory.«18_TheCoversOfSelfRelationAreTheNaturals»
+import NumberTheory.«19_TheDegreeSpectrumOfSelfRelationAreTheIntegers»
+import NumberTheory.«20_TheRatiosOfTheCoversOfSelfRelationAreTheFractionals»
+import NumberTheory.«21_ReadingBackSelfRelationIsDivisionWithRemainder»
+import NumberTheory.«22_TheIndecomposableSelfCoversOfSelfRelationAreThePrimes»
+import NumberTheory.«23_TheReadingsOfSelfRelationAreTheFactorials»
+import NumberTheory.«24_TheDoubledRegisterHostsMediation»
+import NumberTheory.«25_TheDoubledRegisterIsAField»
+import NumberTheory.«26_TheDoubledRegisterHasExactlyTwoMediations»

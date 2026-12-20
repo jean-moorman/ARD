@@ -1,0 +1,198 @@
+# ARD — working instructions
+
+ARD derives a small metaphysics of *determination as negation*, the structure of *distinction*,
+and then arithmetic, **from Lean 4's built-in encoding of properties and nothing else**. Every
+claim of the framework is a Lean theorem whose axiom footprint is checked by machine, and every
+theorem is paired with the prose claim it formalizes. These instructions are the standard for all
+work in this repository.
+
+Read `NEXT_SESSION.md` (the current plan) and `CLAIMS.md` (the claim-to-theorem map) before doing
+anything else.
+
+---
+
+## 1. The axiom-free standard (non-negotiable)
+
+### Foundations
+- **Core Lean only**, at the version pinned in `lean-toolchain` (v4.37.1). No Mathlib, Batteries,
+  or any other dependency. No imports outside `Potentiality`, `Distinction`, `NumberTheory`.
+- **Axioms:** every declaration's `#print axioms` must be contained in {`propext`, `Quot.sound`},
+  and **preferably empty**. Never `Classical.choice`. Never declare an `axiom`.
+- **Constructive schema.** No excluded middle and no double-negation elimination unless proved as
+  an explicit hypothesis-to-conclusion theorem (e.g. "X is equivalent to excluded middle").
+  Decisions are *computed*: produce `Decidable` data or an explicit search, never a classical case
+  split.
+- **No placeholders.** No `sorry`, `admit`, stub definitions, "TODO" proofs, or statements that
+  are claimed but not proved. A claim that is not yet proved is recorded as **Missing** in
+  `CLAIMS.md`, never asserted.
+- **No escape hatches:** `native_decide`, `decide` (the source scan rejects the token),
+  `implemented_by`, `extern`, `unsafe`, `opaque`, `partial`.
+
+### Tactics and lemmas that carry axioms (check before use)
+- `omega`, `ac_rfl` → `Classical.choice`. `by_cases` may fall back to classical decidability; use
+  `cases Nat.decEq a b` / `cases d x y` instead.
+- `simp` and `decide`: avoid. Prefer `rw`, `show`, `exact`, explicit terms.
+- Known axiom-carrying core lemmas: `Nat.mul_self_inj`, `Nat.div_lt_of_lt_mul`,
+  `Nat.mul_add_div` (`Classical.choice`); `Nat.add_mul`, `Nat.mul_assoc`, `Nat.mul_left_comm`,
+  `Nat.mul_right_comm`, `Nat.add_left_cancel`, `Nat.add_right_cancel`,
+  `Nat.le_of_add_le_add_left`, `Nat.exists_eq_add_of_le`, `Nat.div_add_mod`, `Nat.mod_add_div`,
+  most `div`/`mod` lemmas, `List.count_cons`, `List.perm_iff_count` (`propext` or worse).
+  Axiom-free replacements already exist in the project: `mul_assoc'`, `mul_left_comm'`,
+  `mul_right_comm'`, `add_mul'`, `add_left_cancel'`, `mul_self_inj'`, `add_self_inj'`,
+  `le_of_add_le_add_left'`, `mul_mul_mul_comm'`; use `Nat.le.dest` for `≤`-witnesses.
+- **Before relying on any core lemma, run `#print axioms` on it.**
+
+### Structural conventions
+- **Function extensionality.** An equality of functions needs `funext`, hence `Quot.sound`. State
+  the claim pointwise (axiom-free) in the main module; put the equality form in a separate,
+  clearly labelled file (as `Distinction/Extensional.lean`). `Iso` fields are pointwise, so
+  isomorphisms built by hand avoid `funext`.
+- **Setoids, not quotients.** Equality in `Quot` needs `Quot.sound`; integers and rationals are
+  types with an equivalence relation (`Isometric`, `SFrac.Eqv`, …). Self-isomorphisms are compared
+  by pointwise agreement (`Agree`), with `SIso` for isomorphisms between such setoids.
+- **Lean-native naming.** Docstrings state the Lean fact in Lean's terms. Framework vocabulary
+  ("potential", "register", "reinforcing", "mediation") lives only in module titles, `CLAIMS.md`
+  and paper prose. A definition whose name carries interpretive weight gets an unfolding lemma
+  proved by `rfl` (`foo_def`).
+- **No prose premises.** Theorems are about Lean's types. Interpretation is a reading, kept out of
+  the formal system; it may appear in names and prose only.
+- **Module numbering follows build order.** Each module imports only lower-numbered modules.
+  Files are named `NN_TitleInTheFrameworksWords.lean` (titles chosen with the user).
+
+---
+
+## 2. Claims discipline: prose and Lean side by side
+
+`CLAIMS.md` is the contract between the framework's prose and the Lean code.
+
+- **Every framework claim gets a row:** the claim in the framework's words, the exact Lean
+  declaration names, a **fit verdict**, and notes.
+  - **Exact**: the Lean statements say what the claim says.
+  - **Partial**: they cover part of it, or only under a stated restriction.
+  - **Differs**: Lean proves something different (including a refutation).
+  - **Missing**: no Lean statement yet.
+- **When Lean proves something different from the user's wording, say so plainly** (with the
+  counterexample or the refuting theorem), propose the closest true wording, and mark the row
+  Exact **only after the user approves** the rewording. Record approvals (e.g. "W1–W3 approved
+  2026-12-19").
+- **Ask the user for definitions** of framework terms before formalizing them; record a
+  user-confirmed reading as such. Do not guess a meaning and then present it as the user's claim.
+- **Prefer strengthening the Lean** to weakening the prose when the stronger statement is true
+  and cheap to prove; otherwise narrow the wording.
+- **Every cited name must resolve.** After any edit to `CLAIMS.md` or a paper, run the name check
+  (§5).
+- **Framing.** The ½ of module 08 is the fixed *share* of the exchange (ratio 1). Nothing here
+  concerns the Riemann zeta function; do not introduce RH-adjacent framing.
+- **Novelty, stated honestly.** Individual theorems are standard (Lawvere; Heyting algebras;
+  categorification; Coq `QArith`; textbook number theory). The contribution is the derivation path
+  from Lean's encoding, the constructive sharpening, and the audited, near-axiom-free status. Every
+  paper says so.
+
+---
+
+## 3. Independent audits
+
+Before any paper (or a substantially new section of one) is considered final, run an
+**independent statement audit**:
+
+1. Launch a fresh `general-purpose` agent with **no conversation context**, instructed to be
+   **read-only** and adversarial, with a scratch directory for its Lean files.
+2. Give it the scope (sections, abstract, contributions, footprint, claims-table rows) and the
+   paper path; tell it each formal statement carries `\leanref{names}{footprint}`.
+3. It classifies each claim **OK / OVERCLAIM / MISMATCH / FOOTPRINT** against the exact Lean types,
+   checks definitions' unfoldings (Prop vs data; pointwise vs equality; hypotheses such as `b > 0`
+   or nonzero), checks counts against the generated inventory, and gives **compilable
+   counterexamples** for failures.
+4. **Verify every finding yourself** (compile its counterexamples) before acting. Then fix: prove
+   the stronger statement if cheap, else narrow the wording; sync `CLAIMS.md`; regenerate the
+   inventory; rebuild; rerun the name check.
+
+---
+
+## 4. Workflow for a new module
+
+1. Agree the claim and its formal reading with the user.
+2. `#print axioms` every core lemma you intend to use.
+3. Write the module (next number in build order); add it to the library root file.
+4. `lake build <Library>`; fix errors (see pitfalls, §6).
+5. `./scripts/audit.sh` from a clean build; confirm the new declarations' footprint
+   (`lake env lean scripts/InventoryII.lean | grep NN_`).
+6. Add the module's table to `CLAIMS.md`; run the name check.
+7. If the module is in a paper's scope: update the paper, regenerate its inventory, rebuild,
+   rerun the name check; otherwise confirm the paper's inventory is unchanged.
+8. Update `NEXT_SESSION.md`.
+
+---
+
+## 5. Commands
+
+```sh
+cd ~/ARD
+lake build                                            # all three libraries
+./scripts/audit.sh                                    # build + source scan + axiom audit (must PASS)
+rm -rf .lake/build/lib/lean/{Potentiality,Distinction,NumberTheory}*   # force a clean rebuild
+
+# Paper II inventory (declarations, kinds, axioms) and appendix table
+lake env lean scripts/InventoryII.lean > paper2/inventory.tsv
+python3 -I paper2/gen_inventory.py paper2/inventory.tsv paper2/inventory.tex
+
+# Build a paper (Tectonic runs BibTeX); must report 0 undefined and no overfull boxes
+cd paper2 && ~/.local/opt/tectonic-0.17.0/tectonic -X compile main.tex --outdir build --keep-logs --keep-intermediates
+grep -ciE undefined build/main.log
+```
+
+**Name check** (after every `CLAIMS.md` or paper edit): collect the backticked names (CLAIMS.md)
+or `\lean{...}` names (papers), write a scratch Lean file with
+`import Potentiality`, `import Distinction`, `import NumberTheory`,
+`open Potentiality Distinction Distinction.Code NumberTheory` and one `#check @name` per name,
+run `lake env lean` on it, and grep for `unknown`. Only plain words and keywords (`Classical`,
+`omega`, variable letters, module names) may remain.
+
+---
+
+## 6. Lean 4.37 pitfalls met in this project
+
+- `fun e => nomatch e, next` parses the comma into `nomatch`; parenthesize: `(fun e => nomatch e)`.
+- `Decidable` is a structure; re-typing a `match` on a decision inside `show` is not accepted as
+  definitionally equal. Define case splits with `@ite (T) (p) (d x y) a b` and use the axiom-free
+  `ite_eq_left` / `ite_eq_right` (`if_pos`/`if_neg`/`dif_pos` are deprecated names).
+- `rw` may leave a goal that needs a trailing `rfl` (definitions are not unfolded at reducible
+  transparency).
+- `Nat.le.intro` takes its witness implicitly: `refine Nat.le.intro (k := …) ?_`.
+- Dotted constructors (`.inl`, `.inr`) need an expected type; write `Sum.inl` in `show`/`@ite _`.
+- Structural recursion with dependent `match h : …` is fragile; prefer helper functions on values
+  (e.g. `pickV`) and lemmas about them.
+
+---
+
+## 7. Directory reference
+
+| Path | Contents |
+|---|---|
+| `lakefile.toml`, `lean-toolchain`, `lake-manifest.json` | Lake project: libraries `Potentiality`, `Distinction`, `NumberTheory`; Lean v4.37.1; no dependencies |
+| `Potentiality/00–06` | Paper I: properties are reductions; no properties is the maximum; subsingletons; the spectrum of truth values; prior/posterior, the two orders, the fixed arrow; incompatibility semantics; every type between `Empty` and `Unit` |
+| `Distinction/05–09` | Paper II part 1: first reduction (`Empty → Empty`); the minimal binary (`Code`); reversal-crossings; the fixed point of the exchange (share ½ / difference 0); six forward couplings and the return flow |
+| `Distinction/Counting.lean` | `Seg`, `Embeds`, the pigeonhole principle |
+| `Distinction/Extensional.lean` | the only `Quot.sound` uses: equality forms of axiom-free pointwise theorems |
+| `NumberTheory/Isos.lean` | isomorphism combinators (`refl`, `trans`, `sumCongr`, `prodCongr`, distributivity, …) |
+| `NumberTheory/15–18` | carrying is counting; composing is addition; reading is multiplication; the naturals as the initial carry-algebra |
+| `NumberTheory/19–20` | integers (ordered commutative ring) and rationals (ordered field), as setoids |
+| `NumberTheory/21–22` | division with remainder; primes, Euclid's lemma, the fundamental theorem of arithmetic |
+| `NumberTheory/23–26` | (sequel) factorials as counts of self-isomorphisms; Gaussian rationals: mediation (`i`), a field, exactly two mediations `±i` |
+| `CLAIMS.md` | claim-to-theorem map with fit verdicts (Parts I–III) |
+| `NEXT_SESSION.md` | current plan and project status |
+| `RELATED_WORK.md` | literature notes |
+| `scripts/audit.sh` | build + `scan_sources.py` (forbidden tokens, comments stripped) + `Audit.lean` (axioms ⊆ {propext, Quot.sound} for every declaration) |
+| `scripts/Inventory.lean`, `scripts/InventoryII.lean` | per-declaration kind and axioms, for Paper I and Paper II |
+| `paper/` | Paper I (`main.tex`, `refs.bib`, `inventory.*`, `gen_inventory.py`, `README.md` with checklist) |
+| `paper2/` | Paper II, from the first reduction to the fundamental theorem of arithmetic (same layout) |
+
+`paper/build`, `paper2/build` and `.lake/` are build outputs and are not committed.
+
+---
+
+## 8. Collaboration
+
+- The user decides framework wording, definitions and scope; propose, do not impose.
+- Commit or push only when the user asks. Never commit build outputs or secrets.
+- Papers are posted by the user; Paper I must be posted before Paper II.

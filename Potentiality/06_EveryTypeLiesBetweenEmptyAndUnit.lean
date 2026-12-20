@@ -1,0 +1,54 @@
+import Potentiality.«05_IncompatibilityEntailmentIsDoubleNegatedRefinement»
+
+/-!
+# 06 — Every type lies on `Empty → X → Unit`
+
+* For every `X` there are maps `Empty → X` and `X → Unit`, each unique pointwise, and their
+  composite agrees pointwise with `Empty.elim : Empty → Unit` (`factorization`).
+* The first map is an isomorphism iff `X` is empty (`nonempty_iso_empty_iff`); the second is an
+  isomorphism iff `X` is an inhabited subsingleton (`nonempty_iso_unit_iff`).
+* On `Prop`: `PLift p ≅ Empty` iff `¬ p`, and `PLift p ≅ Unit` iff `p`. No `PLift p` is
+  provably isomorphic to neither (`not_neither_plift`).
+
+No axioms are used in this module.
+-/
+
+namespace Potentiality
+
+universe u
+
+/-- Every `X` lies on `Empty → X → Unit`: both maps exist, are unique pointwise, and compose
+to `Empty.elim` pointwise. -/
+theorem factorization (X : Sort u) :
+    ∃ (f : Empty → X) (g : X → Unit),
+      (∀ e, g (f e) = (Empty.elim e : Unit)) ∧
+      (∀ f' : Empty → X, ∀ e, f' e = f e) ∧
+      (∀ g' : X → Unit, ∀ x, g' x = g x) :=
+  ⟨Empty.elim, fun _ => (), (fun e => nomatch e), (fun _ e => nomatch e), fun _ _ => rfl⟩
+
+/-- `X ≅ Empty` iff `X` is empty. -/
+theorem nonempty_iso_empty_iff (X : Sort u) : Nonempty (Iso X Empty) ↔ (X → False) :=
+  ⟨fun ⟨i⟩ x => (nomatch i.toFun x),
+   fun h => ⟨isoEmptyOfIsInitial ((isInitial_iff.{u, 0} X).2 h)⟩⟩
+
+/-- `X ≅ Unit` iff `X` is an inhabited subsingleton. -/
+theorem nonempty_iso_unit_iff (X : Sort u) :
+    Nonempty (Iso X Unit) ↔ Nonempty X ∧ Subsingleton X :=
+  ⟨fun ⟨i⟩ => (isTerminal_iff.{u, 0} X).1 (isTerminal_of_iso_unit i),
+   fun h => nonempty_iso_unit_of_isTerminal ((isTerminal_iff.{u, 0} X).2 h)⟩
+
+/-- `PLift p ≅ Empty` iff `¬ p`. -/
+theorem plift_iso_empty_iff (p : Prop) : Nonempty (Iso (PLift p) Empty) ↔ ¬ p :=
+  (nonempty_iso_empty_iff _).trans ⟨fun h hp => h ⟨hp⟩, fun h ⟨hp⟩ => h hp⟩
+
+/-- `PLift p ≅ Unit` iff `p`. -/
+theorem plift_iso_unit_iff (p : Prop) : Nonempty (Iso (PLift p) Unit) ↔ p :=
+  (nonempty_iso_unit_iff _).trans
+    ⟨fun ⟨⟨⟨hp⟩⟩, _⟩ => hp, fun hp => ⟨⟨⟨hp⟩⟩, ⟨fun ⟨_⟩ ⟨_⟩ => rfl⟩⟩⟩
+
+/-- No `PLift p` is provably isomorphic to neither `Empty` nor `Unit`. -/
+theorem not_neither_plift (p : Prop) :
+    ¬ (¬ Nonempty (Iso (PLift p) Empty) ∧ ¬ Nonempty (Iso (PLift p) Unit)) :=
+  fun ⟨h₁, h₂⟩ => h₁ ((plift_iso_empty_iff p).2 fun hp => h₂ ((plift_iso_unit_iff p).2 hp))
+
+end Potentiality

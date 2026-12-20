@@ -1,0 +1,13 @@
+# Lake / Lean build outputs
+/.lake/
+*.olean
+*.ilean
+
+# Paper build outputs
+/paper/build/
+/paper2/build/
+
+# Editor and OS clutter
+.DS_Store
+*~
+*.swp
