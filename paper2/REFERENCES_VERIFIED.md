@@ -32,6 +32,17 @@ the primary text.
 | Related work, computational metaphysics | `kirchner2024` → `kirchner2022thesis` (the full work). |
 | Bibliography | `schreiber2013` removed (no longer cited). |
 
+## Claim checks of the remaining citations (2026-12-20)
+
+| Where | Citation | Check | Result |
+|---|---|---|---|
+| Intro, Table 1, Facts 2.1–2.3, Props/Thms citing the companion paper (l. 125–131, 230–232, 266, 274, 279, 305, 377, 411, 604, 843, 883, 954) | `paperI` | Each attributed result against Paper I's current statements and Lean: outward order (`outward_iff`, `outward_potential_iff`), initial/terminal characterization (`isInitial_iff`, `isTerminal_iff`), fixed arrow (`swapped_with_arrow_iff`, now also on types), Empty outward-above every type (`outward_empty`), collapse ⇔ EM (`eq_false_or_eq_true_iff_em`), exact involution ⇔ EM (`not_not_eq_iff_em`), per-universe results. | All supported. |
+| Method, function extensionality | `hottbook` | Book HoTT §2.9 "Π-types and the function extensionality axiom": funext is an axiom of intensional type theory. | Pinpoint §2.9 added; "where it is an axiom" made explicit. |
+| Related work, rationals | `mathlib2020` | Was: "Mathlib uses a normalized representation and classical logic". Core Lean 4.37.1 now has `Rat` (`Init/Data/Rat/Basic.lean`: `num`, `den`, `den_nz`, `reduced` coprime) †; `#print axioms Rat.add` = `[propext, Classical.choice, Quot.sound]` †. | Reworded to the checked fact: Lean's own `Rat`, in core and used by Mathlib, is normalized, and even its addition depends on `Classical.choice`. |
+| Related work, division and primes | `mathlib2020` | Mathlib formalizes division with remainder, Euclid's lemma, infinitude of primes and unique factorization. | Supported (standard library content). |
+| Related work, Theorem 4.2 | none (was "a standard fact") | The fact needs a nontrivial algebra (in the one-element algebra ⊥ = ⊤). | Reworded as an immediate computation for nontrivial Heyting algebras (⊥→⊥ = ⊤, ⊤→⊥ = ⊥, x→⊤ = ⊤); no citation needed. |
+| Related work, determinables | `spinoza-ep50`, `hegel-sol`, `johnson1921` | "The theme … runs from Spinoza through Hegel to Johnson." | Supported (see Paper I log). |
+
 ## Still needing library access
 
 Lang (Grothendieck group location); Troelstra–van Dalen vol. II ch. 13 §4 page and vol. I
