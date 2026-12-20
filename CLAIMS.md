@@ -536,10 +536,24 @@ Not a framework claim; listed so that every cited name resolves and the method i
 | Claim | Lean | Fit | Notes |
 |---|---|---|---|
 | Commutative rings up to a relation, and their derived laws | `Ring.CRing`, `Ring.CRing.zero_add`, `Ring.CRing.one_mul`, `Ring.CRing.add_left_comm`, `Ring.CRing.mul_left_comm`, `Ring.CRing.add_mul`, `Ring.CRing.mul_zero`, `Ring.CRing.zero_mul`, `Ring.CRing.neg_unique`, `Ring.CRing.neg_neg`, `Ring.CRing.neg_zero`, `Ring.CRing.neg_add`, `Ring.CRing.neg_mul_left`, `Ring.CRing.neg_mul_right`, `Ring.CRing.neg_mul_neg`, `Ring.CRing.eqv_of_add_neg_eqv_zero` | Exact (definition and lemmas) | A structure bundling the operations, the relation and the laws. |
-| Ring expressions and their evaluation | `Ring.Expr`, `Ring.v`, `Ring.eval`, `Ring.env` | Exact (definitions) | Variables, `0`, `1`, `+`, `·`, `−`; `Ring.env` reads variable values from a list. |
+| Ring expressions and their evaluation | `Ring.Expr`, `Ring.v`, `Ring.numeral`, `Ring.eval`, `Ring.env` | Exact (definitions) | Variables, numerals (`n` read as `1 + ⋯ + 1`), `+`, `·`, `−`; `Ring.env` reads variable values from a list. |
 | The check: flatten to signed monomials, sort, cancel | `Ring.norm`, `Ring.sortP`, `Ring.cancel`, `Ring.check` | Exact (definitions) | Computed by the kernel (`rfl`); structural recursion only. |
 | Soundness: a successful check proves the identity in every commutative ring up to a relation | `Ring.eqv_of_check` | Exact | Only soundness is proved. A false identity fails to typecheck (tested: `a · b = a + b`). |
 | Instances | `SFrac.cring`, `GQ.cring`, `Q5.cring` (30) | Exact | Rationals, Gaussian rationals, `ℚ(√5)`. |
+
+### Rational tools for the limit step (`NumberTheory/RationalTools.lean`, 2026-12-20)
+
+Infrastructure for Paper IV (stage 0). No axioms.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Sign and magnitude of an integer, computed | `SFrac.signMag`, `SFrac.ofSignMag`, `SFrac.isometric_signMag`, `SFrac.sm`, `SFrac.eqv_signMag`, `SFrac.zneg_zneg_pt` | Exact | `a − b` as `±m` by structural recursion, without subtraction; every rational is `±m/d`. |
+| Order: decidable `≤`, strict order | `SFrac.decLe`, `SFrac.lt`, `SFrac.lt_def`, `SFrac.le_of_lt`, `SFrac.lt_irrefl`, `SFrac.lt_of_lt_of_le`, `SFrac.lt_of_le_of_lt`, `SFrac.lt_congr`, `SFrac.lt_or_le`, `SFrac.add_le_add`, `SFrac.neg_nonpos`, `SFrac.nonpos_of_neg_nonneg`, `SFrac.eqv_zero_of_nonneg_of_neg_nonneg` | Exact | `lt p q := ¬ q ≤ p`; comparison is decided. |
+| Order and addition | `SFrac.sub_add_cancel`, `SFrac.add_sub_cancel`, `SFrac.le_add_of_sub_le`, `SFrac.le_of_add_le_add_right`, `SFrac.add_le_add_left`, `SFrac.add_lt_add_right`, `SFrac.add_lt_add_left`, `SFrac.lt_add_of_pos`, `SFrac.sub_pos_of_lt` | Exact | Cancellation and strict monotonicity of addition. |
+| Absolute value | `SFrac.abs`, `SFrac.abs_def`, `SFrac.abs_nonneg`, `SFrac.abs_cases`, `SFrac.abs_unique`, `SFrac.abs_congr`, `SFrac.abs_neg`, `SFrac.le_abs`, `SFrac.neg_le_abs`, `SFrac.abs_le`, `SFrac.abs_add_le`, `SFrac.abs_mul` | Exact | The unique nonnegative `±p`; triangle inequality; multiplicative. |
+| A computed inverse | `SFrac.invOf`, `SFrac.inv`, `SFrac.inv_def`, `SFrac.mul_inv`, `SFrac.inv_congr` | Exact | A function (module 20 gave only existence); `p · inv p = 1` for `p ≠ 0`; respects equality on nonzero rationals; `inv 0 = 0`. |
+| Numerals in the normalizer | `SFrac.eval_numeral` | Exact | The normalizer's numeral `n` evaluates to the rational `n`. |
+| The Archimedean property and the dyadics | `two_pow_pos`, `le_two_pow`, `SFrac.le_ofNat_num`, `SFrac.dyadic`, `SFrac.dyadic_nonneg`, `SFrac.dyadic_pos`, `SFrac.dyadic_add_dyadic`, `SFrac.dyadic_le` | Exact | Every rational is below a natural; `1/2ⁿ⁺¹ + 1/2ⁿ⁺¹ = 1/2ⁿ`; below every positive rational lies a dyadic `1/2ᵈ`. |
 
 ## Registers and mediation: readings confirmed by the author (2026-12-20)
 
@@ -559,6 +573,13 @@ Not a framework claim; listed so that every cited name resolves and the method i
   `scaleAddress(¼) = √φ`, the geometric mean of `1` and `φ`; and `i` is the geometric mean of
   `φ` and `ψ` (`φψ = −1`), whose arithmetic mean is `½` (`φ + ψ = 1`). Not yet formalized: needs
   `ℚ(√5)` for `φ, ψ`, and the reals for `scaleAddress` itself.
+- **The halving tower (author's reading, 2026-12-20):** one tower with two presentations, isometric
+  (the dyadic rationals `k/2ⁿ`, each level halving the last) and radial (the powers `φ^(k/2ⁿ)`, each
+  level taking square roots); `scaleAddress` is expected to carry one presentation to the other.
+  Not yet formalized; the formal statement is to be agreed before Paper IV's modules.
+- **Apartness and approximate splitting (author's decision, 2026-12-20):** from the reals on, where
+  equality is not decidable, distinctions are witnessed by apartness, and case splits use
+  approximate splitting (`a < b → x < b ∨ a < x`), each where necessary.
 - **Approved wording (2026-12-20):** mediating the isometric binary (√φ) "forces leaving `ℚ`";
   `i` "forces leaving the line". "The continuum" is reserved for the limit step (completing the
   tower of mediations), not for any single mediator.
@@ -612,4 +633,29 @@ componentwise.
 | Gaussian-rational facts used | `SFrac.decEqv`, `SFrac.five_ne_zero`, `GQ.decEqv`, `GQ.zero_mul`, `GQ.mul_zero`, `GQ.zero_add`, `GQ.neg_zero`, `GQ.add_self_eqv_zero`, `GQ.mul_eqv_zero`, `GQ.no_five_sq_eqv_neg_one` | Exact | Equality is decided by computation; a product is zero only if a factor is (by the inverse of 25, after deciding whether the first factor is zero); `5v² = −1` has no solution (`√5` irrational, squares nonnegative). |
 | Adjoining `i` hosts the radial mediator of the golden binary | `Q5i.mid_phi_psi_i`, `Q5i.mid_phi_psi_neg_i` | Exact | `i · i = φ · ψ` and `(−i)(−i) = φ · ψ`. |
 | …and `±i` are the only geometric means of `φ` and `ψ` in `ℚ(√5, i)` | `Q5i.mid_phi_psi_iff` | Exact | `z = u + v√5` with `z² = −1` forces `uv = 0`; `v = 0` gives `u = ±i` (26); `u = 0` gives `5v² = −1`, impossible. |
+
+---
+
+# Part IV — The limit step (modules 31–)
+
+Paper IV: the reals as the limit of the halving tower, `scaleAddress`, and the complex register.
+Decisions recorded in Part III ("Registers and mediation") and `NEXT_SESSION.md`: regular
+sequences with dyadic modulus, compared with Dedekind cuts; apartness and approximate splitting
+where necessary; the halving tower has an isometric and a radial presentation.
+
+## 31 — Halving self-relation is the dyadic tower
+
+**Title approved by the author 2026-12-20; the claims (each level halves the last; `½` is the first
+halving; the dyadics are dense in `ℚ`) are the author's.** The isometric presentation of the halving
+tower. No axioms.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| The levels of the tower | `SFrac.dyad`, `SFrac.AtLevel`, `SFrac.atLevel_def`, `SFrac.IsDyadic`, `SFrac.isDyadic_def`, `SFrac.dyadic_eq_dyad`, `SFrac.atLevel_dyad`, `SFrac.atLevel_congr`, `SFrac.dyad_congr`, `two_pow_add` | Exact (definitions) | Level `n` is the rationals `k/2ⁿ`; dyadic = at some level. |
+| Each level halves the last | `SFrac.dyad_eqv_double`, `SFrac.atLevel_succ`, `SFrac.atLevel_mono`, `SFrac.half_mul_dyad`, `SFrac.dyadic_add_dyadic` (RationalTools) | Exact | Every level lies in the next; halving carries level `n` into level `n + 1`; the step `1/2ⁿ⁺¹` is half the step `1/2ⁿ`. |
+| The tower is generated by mediation | `SFrac.ofInt_zadd`, `SFrac.dyad_eqv_mul`, `SFrac.mid_consecutive`, `nat_even_or_odd`, `SFrac.int_even_or_odd`, `SFrac.atLevel_succ_cases` | Exact | Every point of level `n + 1` is a point of level `n` or the arithmetic mean (isometric mediator, 29) of two consecutive points of level `n`. |
+| `½` is the first halving | `SFrac.half_first_halving` | Exact | `½` is the arithmetic mean of `0` and `1` (the level-`0` points), lies at level `1`, and not at level `0`. |
+| The dyadics form a ring containing the integers, closed under halving | `SFrac.isDyadic_dyad`, `SFrac.isDyadic_congr`, `SFrac.isDyadic_ofInt`, `SFrac.isDyadic_neg`, `SFrac.dyad_add`, `SFrac.dyad_mul`, `SFrac.isDyadic_add`, `SFrac.isDyadic_mul`, `SFrac.isDyadic_half_mul` | Exact | Closed under `+`, `−`, `·`, halving; the integers are level `0`. |
+| The tower does not exhaust the rationals | `SFrac.three_not_dvd_two_pow`, `SFrac.third`, `SFrac.not_isDyadic_third` | Exact | `1/3` is at no level. |
+| The dyadics are dense in the rationals | `SFrac.exists_dyad_near_nat`, `SFrac.exists_dyad_near`, `SFrac.exists_dyadic_between` | Exact | Every rational is within `1/2ⁿ` of a point of level `n`; between any `p < q` lies a dyadic. |
 

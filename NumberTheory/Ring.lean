@@ -13,7 +13,8 @@ nothing (`check e₁ e₂ = true`, computed by the kernel), the two expressions 
 check is also complete for identities of commutative rings, but that is not needed.
 
 Usage: `Ring.eqv_of_check K (Ring.env K [a, b, c]) e₁ e₂ rfl`, where `e₁`, `e₂` are written with
-`v 0, v 1, v 2` and `+`, `*`, `-`, and their evaluations unfold to the goal's two sides.
+`v 0, v 1, v 2`, numerals, and `+`, `*`, `-`, and their evaluations unfold to the goal's two
+sides. A numeral `n` is `1 + ⋯ + 1` (`numeral`); `0` and `1` evaluate to the ring's `0` and `1`.
 
 No axioms.
 -/
@@ -136,8 +137,13 @@ instance : Add Expr := ⟨Expr.add⟩
 instance : Mul Expr := ⟨Expr.mul⟩
 instance : Neg Expr := ⟨Expr.neg⟩
 instance : Sub Expr := ⟨fun a b => Expr.add a (Expr.neg b)⟩
-instance : OfNat Expr 0 := ⟨Expr.zero⟩
-instance : OfNat Expr 1 := ⟨Expr.one⟩
+/-- The numeral `n` as an expression: `0`, `1`, and `n + 1 = n + 1` above. -/
+def numeral : Nat → Expr
+  | 0 => Expr.zero
+  | 1 => Expr.one
+  | n + 2 => Expr.add (numeral (n + 1)) Expr.one
+
+instance (n : Nat) : OfNat Expr n := ⟨numeral n⟩
 
 /-- The `n`-th variable. -/
 def v (n : Nat) : Expr := Expr.var n

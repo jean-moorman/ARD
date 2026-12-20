@@ -1,6 +1,7 @@
 import NumberTheory.Isos
 import NumberTheory.Ring
 import NumberTheory.RingInstances
+import NumberTheory.RationalTools
 import NumberTheory.«15_CarryingSelfRelationIsCounting»
 import NumberTheory.«16_ComposingSelfRelationIsAddition»
 import NumberTheory.«17_ReadingSelfRelationIsMultiplication»
@@ -17,3 +18,4 @@ import NumberTheory.«27_RelatingCoversIsExponentiation»
 import NumberTheory.«28_DecidingPotentialIsCountingIt»
 import NumberTheory.«29_EachRegisterHostsTheOthersMediator»
 import NumberTheory.«30_TheGoldenBinaryIsWhereTheExchangesAgree»
+import NumberTheory.«31_HalvingSelfRelationIsTheDyadicTower»

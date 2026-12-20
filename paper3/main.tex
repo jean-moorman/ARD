@@ -682,8 +682,8 @@ fails to typecheck.
 
 \begin{remark}[limits of the normalizer]\label{rem:normLimits}
 Only soundness is proved. Expressions are written by hand, since a tactic that reads them off the
-goal would need Lean's metaprogramming library, which the development does not import; numerals
-other than $0$ and $1$ are written as sums or treated as variables; hypotheses are substituted by
+goal would need Lean's metaprogramming library, which the development does not import; a numeral $n$
+is read as $1 + \dots + 1$ (\lean{Ring.numeral}), and other constants are treated as variables; hypotheses are substituted by
 congruence after the identity is proved. The check has no coefficients: like terms are not
 merged, only opposite pairs cancel. We expect, but have not proved, that this suffices for every
 identity of commutative rings.
