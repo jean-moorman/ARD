@@ -527,6 +527,19 @@ equality of predicates would need `funext` and `propext`.
 | With every proposition decided, all properties of a cover are counted | `predCountOfDecidable` | Partial | Needs decisions as **data** (`(p : Prop) → Decidable p`). The Prop-level converse (from `∀ p, p ∨ ¬p` to a counting) would need choice to turn the disjunctions into data, so "counted iff excluded middle" holds only in this asymmetric form. |
 | The properties of the empty cover are counted outright | `predCountZero` | Exact | They correspond to `Seg 1 = Seg (2 ^ 0)`, with no hypothesis; so `0 < n` is needed above. |
 
+## Infrastructure: a normalizer for commutative rings up to a relation (2026-12-20)
+
+Not a framework claim; listed so that every cited name resolves and the method is recorded.
+`NumberTheory/Ring.lean` (no imports) and `NumberTheory/RingInstances.lean`. No axioms.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Commutative rings up to a relation, and their derived laws | `Ring.CRing`, `Ring.CRing.zero_add`, `Ring.CRing.one_mul`, `Ring.CRing.add_left_comm`, `Ring.CRing.mul_left_comm`, `Ring.CRing.add_mul`, `Ring.CRing.mul_zero`, `Ring.CRing.zero_mul`, `Ring.CRing.neg_unique`, `Ring.CRing.neg_neg`, `Ring.CRing.neg_zero`, `Ring.CRing.neg_add`, `Ring.CRing.neg_mul_left`, `Ring.CRing.neg_mul_right`, `Ring.CRing.neg_mul_neg`, `Ring.CRing.eqv_of_add_neg_eqv_zero` | Exact (definition and lemmas) | A structure bundling the operations, the relation and the laws. |
+| Ring expressions and their evaluation | `Ring.Expr`, `Ring.v`, `Ring.eval`, `Ring.env` | Exact (definitions) | Variables, `0`, `1`, `+`, `·`, `−`; `Ring.env` reads variable values from a list. |
+| The check: flatten to signed monomials, sort, cancel | `Ring.norm`, `Ring.sortP`, `Ring.cancel`, `Ring.check` | Exact (definitions) | Computed by the kernel (`rfl`); structural recursion only. |
+| Soundness: a successful check proves the identity in every commutative ring up to a relation | `Ring.eqv_of_check` | Exact | Only soundness is proved. A false identity fails to typecheck (tested: `a · b = a + b`). |
+| Instances | `SFrac.cring`, `GQ.cring`, `Q5.cring` (30) | Exact | Rationals, Gaussian rationals, `ℚ(√5)`. |
+
 ## Registers and mediation: readings confirmed by the author (2026-12-20)
 
 - **Registers.** The two orders of the minimal binary live in two registers: the **outward**
@@ -538,7 +551,8 @@ equality of predicates would need `funext` and `propext`.
 - **Two presentations of a mediator, both defined in Lean:** the *point* mediator (the fixed
   point of the exchange swapping a pair: arithmetic mean isometrically, geometric mean radially)
   and the *operation* mediator (a square root of an exchange). That they are two presentations of
-  the same content is to be proved later; `mid_map` / `mid_of_map` (29) are a first step.
+  the same content is proved for any pair (`mid_iff_opMediator`, 29: `m` mediates `{a, b}` iff
+  acting by `m` twice is acting by `op a b`); relating them through `scaleAddress` is open.
 - **`scaleAddress(s) = exp(2 log φ · s) = φ^(2s)`**: classically the one-parameter group
   isomorphism `(ℝ, +) ≅ (ℝ_{>0}, ×)`, normalized so that one full systole (`s = 1`) is `φ²`. So
   `scaleAddress(¼) = √φ`, the geometric mean of `1` and `φ`; and `i` is the geometric mean of
@@ -560,7 +574,8 @@ above are the author's.
 | …and radially | `SFrac.radSwap_fixed_iff` | Exact | Given an inverse `y` of `m`, `(a · b) · y ~ m` iff `m · m ~ a · b`. The radial swap is stated through a supplied inverse, since rational inverses are existential (20). |
 | Operation mediator: a square root of an exchange | `OpMediator`, `opMediator_def` | Exact (definition) | Respects the relation, and applied twice is the exchange. |
 | The two registers' mediators correspond under a map from one operation to the other | `mid_map`, `mid_of_map` | Exact | A map sending `op₁` to `op₂` (e.g. sums to products, as `scaleAddress` does) carries point mediators forward, and back if it reflects the relation. |
-| The point and operation mediators are two presentations of the same content (on `{1, −1}`) | `GQ.mul_neg_one`, `GQ.neg_one_eqv`, `GQ.mid_one_neg_one_iff_opMediator`, `GQ.opMediator_mul_iff` | Partial | In the doubled register, `m` is a point mediator of `1` and `−1` exactly when multiplying by `m` is an operation mediator of negation (reading approved by the author 2026-12-20); hence the scalings squaring to negation are exactly `±i`. Partial: proved for `{1, −1}` and scalings in `GQ`; the general statement (other pairs, other registers, through `scaleAddress`) is open. |
+| The point and operation mediators are two presentations of the same content, for any pair | `mid_iff_opMediator`, `opMediator_congr`, `SFrac.radMid_iff_opMediator`, `SFrac.isoMid_iff_opMediator`, `GQ.radMid_iff_opMediator`, `GQ.isoMid_iff_opMediator` | Exact | For any associative operation with a unit: `m` is a point mediator of `{a, b}` iff acting by `m` twice is acting by `op a b`. Radially: `m` is a geometric mean of `a, b` iff multiplying by `m` is a square root of multiplying by `ab` (the author's statement, 2026-12-20); isometrically: `m` is an arithmetic mean iff translating by `m` is a square root of translating by `a + b`. Proved for the rationals and the Gaussian rationals. The relation through `scaleAddress` (carrying one register's presentation to the other's) remains open. |
+| …on `{1, −1}`, where multiplying by `ab = −1` is the exchange (negation) itself | `GQ.mul_neg_one`, `GQ.neg_one_eqv`, `GQ.mid_one_neg_one_iff_opMediator`, `GQ.opMediator_mul_iff` | Exact | In the doubled register, `m` is a point mediator of `1` and `−1` exactly when multiplying by `m` is an operation mediator of negation (reading approved by the author 2026-12-20); hence the scalings squaring to negation are exactly `±i`. |
 | In a linear order a point mediator is unique | `fixed_unique_of_antitone`, `SFrac.isoSwap_antitone`, `SFrac.isoMid_unique` | Exact | An order-reversing map has at most one fixed point; so the arithmetic mean of two rationals is unique. |
 | The refinement register cannot host its own mediator | `not_iff_not_self` (06), `no_opMediator_not` | Exact | Negation has no fixed point in `Prop`, and no map `Prop → Prop` respecting `↔` squares to negation (proved constructively). |
 | The isometric register cannot host its own mediator; the radial register hosts it | `add_self_ne_add_self_succ`, `no_int_mid_zero_one`, `SFrac.half`, `SFrac.add_half_half`, `SFrac.mid_zero_one_half` | Exact | No integer is the arithmetic mean of `0` and `1`; among the ratios, `½` is. |
@@ -581,7 +596,8 @@ componentwise.
 | Claim | Lean | Fit | Notes |
 |---|---|---|---|
 | `√5` is irrational, so the pairs are a genuine extension | `prime_five`, `mul_mul_self_comm`, `prime_sq_step`, `no_sq_eq_prime_sq_aux`, `no_sq_eq_prime_sq`, `SFrac.no_sq_eqv_prime`, `SFrac.five`, `SFrac.no_sq_eqv_five` | Exact | No rational squares to any prime (descent through Euclid's lemma); `5` is prime by the computed decision `decIsPrime` of 22, evaluated by `rfl`. |
-| `ℚ(√5)` as pairs | `Q5`, `Q5.Eqv`, `Q5.eqv_def`, `Q5.eqv_refl`, `Q5.eqv_symm`, `Q5.eqv_trans`, `Q5.ofRat`, `Q5.ofRat_eqv_iff`, `Q5.one`, `Q5.add`, `Q5.neg`, `Q5.mul`, `Q5.sqrt5`, `Q5.sqrt5_sq` | Exact (definitions) | `(a + b√5)(c + d√5) = (ac + 5bd) + (ad + bc)√5`; `√5 · √5 = 5`. Ring laws are not proved here (not needed). |
+| `ℚ(√5)` as pairs | `Q5`, `Q5.Eqv`, `Q5.eqv_def`, `Q5.eqv_refl`, `Q5.eqv_symm`, `Q5.eqv_trans`, `Q5.ofRat`, `Q5.ofRat_eqv_iff`, `Q5.one`, `Q5.add`, `Q5.neg`, `Q5.mul`, `Q5.sqrt5`, `Q5.sqrt5_sq` | Exact (definitions) | `(a + b√5)(c + d√5) = (ac + 5bd) + (ad + bc)√5`; `√5 · √5 = 5`.  |
+| `ℚ(√5)` is a commutative ring | `Q5.zero`, `Q5.add_congr`, `Q5.neg_congr`, `Q5.mul_congr`, `Q5.add_assoc`, `Q5.add_comm`, `Q5.add_zero`, `Q5.add_neg`, `Q5.mul_comm`, `Q5.mul_one`, `Q5.mul_assoc`, `Q5.mul_add`, `Q5.cring` | Exact | Up to componentwise equality; the multiplicative laws are proved by the normalizer (`Ring.eqv_of_check`), with `5` as a variable. Inverses (a field) are not proved. |
 | The golden pair | `Q5.phi`, `Q5.psi`, `Q5.phi_sq`, `Q5.psi_sq` | Exact | `φ = (1 + √5)/2`, `ψ = (1 − √5)/2`, both roots of `x² = x + 1`. |
 | `φ + ψ = 1` | `Q5.phi_add_psi` | Exact | — |
 | `φψ = −1` | `Q5.phi_mul_psi` | Exact | — |

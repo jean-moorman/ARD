@@ -31,10 +31,17 @@ point (`fixed_unique_of_antitone`); so arithmetic means of rationals are unique
   register `i` is (`GQ.mid_one_neg_one_i`), and the quarter turn is a square root of negation
   (`GQ.opMediator_rotate`), which no rational scaling is (`SFrac.no_scalar_opMediator`).
 
-**The two presentations agree on `{1, −1}`.** In the doubled register, `m` is a point mediator
-of `1` and `−1` exactly when multiplying by `m` is an operation mediator of negation
-(`GQ.mid_one_neg_one_iff_opMediator`); so the scalings that square to negation are exactly `i`
-and `−i` (`GQ.opMediator_mul_iff`).
+**The two presentations are one.** For an associative operation with a unit, `m` is a point
+mediator of `a` and `b` exactly when acting by `m` twice is acting by `op a b`
+(`mid_iff_opMediator`): multiplying by a geometric mean twice is multiplying by `a · b`
+(`SFrac.radMid_iff_opMediator`, `GQ.radMid_iff_opMediator`), and translating by an arithmetic
+mean twice is translating by `a + b` (`SFrac.isoMid_iff_opMediator`,
+`GQ.isoMid_iff_opMediator`).
+
+**On `{1, −1}`, where multiplying by `a · b` is the exchange itself.** In the doubled register,
+`m` is a point mediator of `1` and `−1` exactly when multiplying by `m` is an operation mediator
+of negation (`GQ.mid_one_neg_one_iff_opMediator`); so the scalings that square to negation are
+exactly `i` and `−i` (`GQ.opMediator_mul_iff`).
 
 **The registers are not exchanged over the rationals.** No map from the rationals that turns sums
 into products, respecting equality, reaches `2` (`SFrac.no_exp_reaches_two`): halves exist for
@@ -94,6 +101,26 @@ theorem fixed_unique_of_antitone {X : Sort u} {eqv le : X → X → Prop}
     (hx : eqv (e x) x) (hy : eqv (e y) y) : eqv x y :=
   (total x y).elim (fun h => antisymm h (congr hy hx (anti h)))
     (fun h => antisymm (congr hx hy (anti h)) h)
+
+/-- For an associative operation with a unit, `m` is a point mediator of `a` and `b` exactly
+when acting by `m` is an operation mediator of acting by `op a b`: acting by `m` twice is acting
+by `op a b`. -/
+theorem mid_iff_opMediator {X : Sort u} {eqv : X → X → Prop} {op : X → X → X} {e : X}
+    (refl : ∀ x, eqv x x) (trans : ∀ {x y z}, eqv x y → eqv y z → eqv x z)
+    (symm : ∀ {x y}, eqv x y → eqv y x)
+    (congr : ∀ {x x' y y'}, eqv x x' → eqv y y' → eqv (op x y) (op x' y'))
+    (assoc : ∀ x y z, eqv (op (op x y) z) (op x (op y z))) (unit : ∀ x, eqv (op x e) x)
+    (a b m : X) : Mid eqv op a b m ↔ OpMediator eqv (op (op a b)) (op m) :=
+  ⟨fun h => ⟨fun hxy => congr (refl m) hxy,
+     fun z => trans (symm (assoc m m z)) (congr h (refl z))⟩,
+   fun h => trans (congr (refl m) (symm (unit m))) (trans (h.2 e) (unit _))⟩
+
+/-- Operation mediators depend only on the exchange up to pointwise agreement. -/
+theorem opMediator_congr {X : Sort u} {eqv : X → X → Prop}
+    (trans : ∀ {x y z}, eqv x y → eqv y z → eqv x z)
+    {e e' m : X → X} (he : ∀ x, eqv (e x) (e' x)) (h : OpMediator eqv e m) :
+    OpMediator eqv e' m :=
+  ⟨h.1, fun x => trans (h.2 x) (he x)⟩
 
 /-! ## The refinement register: negation has no square root -/
 
@@ -180,6 +207,18 @@ theorem radSwap_fixed_iff {a b m y : SFrac} (hy : mul m y ≈q one) :
    fun h =>
     eqv_trans (mul_congr (eqv_symm h) (eqv_refl y))
       (eqv_trans (mul_assoc _ _ _) (eqv_trans (mul_congr (eqv_refl m) hy) (mul_one _)))⟩
+
+/-- Isometrically: `m` is an arithmetic mean of `a` and `b` exactly when translating by `m`
+twice is translating by `a + b`. -/
+theorem isoMid_iff_opMediator (a b m : SFrac) :
+    Mid Eqv add a b m ↔ OpMediator Eqv (add (add a b)) (add m) :=
+  mid_iff_opMediator eqv_refl eqv_trans eqv_symm add_congr add_assoc add_zero a b m
+
+/-- Radially: `m` is a geometric mean of `a` and `b` exactly when multiplying by `m` twice is
+multiplying by `a · b`. -/
+theorem radMid_iff_opMediator (a b m : SFrac) :
+    Mid Eqv mul a b m ↔ OpMediator Eqv (mul (mul a b)) (mul m) :=
+  mid_iff_opMediator eqv_refl eqv_trans eqv_symm mul_congr mul_assoc mul_one a b m
 
 end SFrac
 
@@ -273,7 +312,20 @@ theorem mid_one_neg_one_i : Mid Eqv mul one (ofRat (SFrac.neg SFrac.one)) i :=
 theorem opMediator_rotate : OpMediator Eqv neg rotate :=
   ⟨rotate_congr, fun _ => eqv_refl _⟩
 
-/-! ## The two presentations agree on `{1, −1}` -/
+/-! ## The two presentations agree -/
+
+/-- In the doubled register, `m` is a geometric mean of `a` and `b` exactly when multiplying by
+`m` twice is multiplying by `a · b`. -/
+theorem radMid_iff_opMediator (a b m : GQ) :
+    Mid Eqv mul a b m ↔ OpMediator Eqv (mul (mul a b)) (mul m) :=
+  mid_iff_opMediator eqv_refl eqv_trans eqv_symm mul_congr mul_assoc mul_one a b m
+
+/-- In the doubled register, `m` is an arithmetic mean of `a` and `b` exactly when translating by
+`m` twice is translating by `a + b`. -/
+theorem isoMid_iff_opMediator (a b m : GQ) :
+    Mid Eqv add a b m ↔ OpMediator Eqv (add (add a b)) (add m) :=
+  mid_iff_opMediator eqv_refl eqv_trans eqv_symm add_congr add_assoc add_zero a b m
+
 
 /-- Multiplying by `−1` is negation. -/
 theorem mul_neg_one (z : GQ) : Eqv (mul (ofRat (SFrac.neg SFrac.one)) z) (neg z) :=

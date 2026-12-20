@@ -1,4 +1,5 @@
 import NumberTheory.«29_EachRegisterHostsTheOthersMediator»
+import NumberTheory.RingInstances
 
 /-!
 # 30 — The golden binary is where the exchanges agree
@@ -33,6 +34,11 @@ pairs are a genuine extension of the rationals. Moreover
   (`Q5.no_mid_one_phi`). The binary `{1, φ}` lies in `Q5`, but its radial mediator does not.
   The obstruction is the norm: `N(φ) = φψ = −1`, and a square's norm is a rational square. In
   the proof, `x² = φ` for `x = (a, b)` gives `(a² − 5b²)² = −1` (via `SFrac.sq_sub_eqv`).
+
+`ℚ(√5)` is a commutative ring up to componentwise equality (`Q5.cring`). Its laws, and the ring
+identities above (`SFrac.sq_add_eqv`, `SFrac.sq_sub_eqv`, `SFrac.mul_sq_sq`, and the identities
+inside `SFrac.no_golden_root` and `Q5.no_sqrt_phi`), are proved by the normalizer of
+`NumberTheory.Ring`.
 
 No axioms.
 -/
@@ -113,42 +119,23 @@ theorem no_sq_eqv_five (x : SFrac) : ¬ mul x x ≈q five := no_sq_eqv_prime pri
 /-- `(p + q)² = (p² + q²) + (pq + pq)`. -/
 theorem sq_add_eqv (p q : SFrac) :
     mul (add p q) (add p q) ≈q add (add (mul p p) (mul q q)) (add (mul p q) (mul p q)) :=
-  calc mul (add p q) (add p q)
-        ≈q add (mul p (add p q)) (mul q (add p q)) := add_mul _ _ _
-    _ ≈q add (add (mul p p) (mul p q)) (add (mul q p) (mul q q)) :=
-        add_congr (mul_add _ _ _) (mul_add _ _ _)
-    _ ≈q add (add (mul p p) (mul p q)) (add (mul q q) (mul p q)) :=
-        add_congr (eqv_refl _) (eqv_trans (add_congr (mul_comm _ _) (eqv_refl _)) (add_comm _ _))
-    _ ≈q add (add (mul p p) (mul q q)) (add (mul p q) (mul p q)) := add_add_add_comm _ _ _ _
+  Ring.eqv_of_check cring (Ring.env cring [p, q]) ((Ring.v 0 + Ring.v 1) * (Ring.v 0 + Ring.v 1))
+    ((Ring.v 0 * Ring.v 0 + Ring.v 1 * Ring.v 1) + (Ring.v 0 * Ring.v 1 + Ring.v 0 * Ring.v 1)) rfl
 
 /-- `(p − q)² = (p + q)² − 2(pq + pq)`. -/
 theorem sq_sub_eqv (p q : SFrac) :
     mul (add p (neg q)) (add p (neg q)) ≈q
       add (mul (add p q) (add p q))
         (neg (add (add (mul p q) (mul p q)) (add (mul p q) (mul p q)))) :=
-  let T := add (mul p p) (mul q q)
-  let U := add (mul p q) (mul p q)
-  calc mul (add p (neg q)) (add p (neg q))
-        ≈q add (add (mul p p) (mul (neg q) (neg q))) (add (mul p (neg q)) (mul p (neg q))) :=
-          sq_add_eqv _ _
-    _ ≈q add T (add (neg (mul p q)) (neg (mul p q))) :=
-          add_congr (add_congr (eqv_refl _) (neg_mul_neg _ _))
-            (add_congr (neg_mul_right _ _) (neg_mul_right _ _))
-    _ ≈q add T (neg U) := add_congr (eqv_refl _) (eqv_symm (neg_add _ _))
-    _ ≈q add T (add zero (neg U)) := add_congr (eqv_refl _) (eqv_symm (zero_add _))
-    _ ≈q add T (add (add U (neg U)) (neg U)) :=
-          add_congr (eqv_refl _) (add_congr (eqv_symm (add_neg U)) (eqv_refl _))
-    _ ≈q add T (add U (add (neg U) (neg U))) := add_congr (eqv_refl _) (add_assoc _ _ _)
-    _ ≈q add (add T U) (add (neg U) (neg U)) := eqv_symm (add_assoc _ _ _)
-    _ ≈q add (add T U) (neg (add U U)) := add_congr (eqv_refl _) (eqv_symm (neg_add _ _))
-    _ ≈q add (mul (add p q) (add p q)) (neg (add U U)) :=
-          add_congr (eqv_symm (sq_add_eqv p q)) (eqv_refl _)
+  Ring.eqv_of_check cring (Ring.env cring [p, q]) ((Ring.v 0 - Ring.v 1) * (Ring.v 0 - Ring.v 1))
+    ((Ring.v 0 + Ring.v 1) * (Ring.v 0 + Ring.v 1) -
+      ((Ring.v 0 * Ring.v 1 + Ring.v 0 * Ring.v 1) + (Ring.v 0 * Ring.v 1 + Ring.v 0 * Ring.v 1)))
+    rfl
 
 /-- `(a a)(b b) = (a b)(a b)`. -/
 theorem mul_sq_sq (a b : SFrac) : mul (mul a a) (mul b b) ≈q mul (mul a b) (mul a b) :=
-  calc mul (mul a a) (mul b b) ≈q mul a (mul a (mul b b)) := mul_assoc _ _ _
-    _ ≈q mul a (mul b (mul a b)) := mul_congr (eqv_refl _) (mul_left_comm _ _ _)
-    _ ≈q mul (mul a b) (mul a b) := eqv_symm (mul_assoc _ _ _)
+  Ring.eqv_of_check cring (Ring.env cring [a, b]) ((Ring.v 0 * Ring.v 0) * (Ring.v 1 * Ring.v 1))
+    ((Ring.v 0 * Ring.v 1) * (Ring.v 0 * Ring.v 1)) rfl
 
 /-- `a − b = c` iff `a = c + b`. -/
 theorem add_neg_eqv_iff (a b c : SFrac) : add a (neg b) ≈q c ↔ a ≈q add c b :=
@@ -180,32 +167,17 @@ theorem exchanges_agree_iff (x : SFrac) :
 
 /-- `φ` is irrational: no rational solves `x² = x + 1`, since `(2x − 1)² = 5` would follow. -/
 theorem no_golden_root (r : SFrac) : ¬ mul r r ≈q add r one := fun h => by
-  let p := add r r
-  let P := add p p
-  let F := add (add one one) (add one one)
-  have hpp : mul p p ≈q add P F :=
-    calc mul p p ≈q add (add (mul r r) (mul r r)) (add (mul r r) (mul r r)) := sq_add_eqv r r
-      _ ≈q add (add (add r one) (add r one)) (add (add r one) (add r one)) :=
-          add_congr (add_congr h h) (add_congr h h)
-      _ ≈q add (add p (add one one)) (add p (add one one)) :=
-          add_congr (add_add_add_comm _ _ _ _) (add_add_add_comm _ _ _ _)
-      _ ≈q add P F := add_add_add_comm _ _ _ _
-  have hsq : mul (add p (neg one)) (add p (neg one)) ≈q five :=
-    calc mul (add p (neg one)) (add p (neg one))
-          ≈q add (add (mul p p) (mul (neg one) (neg one)))
-              (add (mul p (neg one)) (mul p (neg one))) := sq_add_eqv _ _
-      _ ≈q add (add (add P F) one) (add (neg p) (neg p)) :=
-          add_congr (add_congr hpp (eqv_trans (neg_mul_neg _ _) (mul_one _)))
-            (add_congr (eqv_trans (neg_mul_right _ _) (neg_congr (mul_one _)))
-              (eqv_trans (neg_mul_right _ _) (neg_congr (mul_one _))))
-      _ ≈q add (add P (add F one)) (neg P) :=
-          add_congr (add_assoc _ _ _) (eqv_symm (neg_add _ _))
-      _ ≈q add (add (add F one) P) (neg P) := add_congr (add_comm _ _) (eqv_refl _)
-      _ ≈q add (add F one) (add P (neg P)) := add_assoc _ _ _
-      _ ≈q add (add F one) zero := add_congr (eqv_refl _) (add_neg P)
-      _ ≈q add F one := add_zero _
-      _ ≈q five := (rfl : add F one ≈q five)
-  exact no_sq_eqv_five _ hsq
+  -- `(2r − 1)² = 5 + 4 (r² − (r + 1))`, a ring identity.
+  have e : mul (add (add r r) (neg one)) (add (add r r) (neg one)) ≈q
+      add (add (add (add (add one one) one) one) one)
+        (mul (add (add (add one one) one) one) (add (mul r r) (neg (add r one)))) :=
+    Ring.eqv_of_check cring (Ring.env cring [r])
+      ((Ring.v 0 + Ring.v 0 - 1) * (Ring.v 0 + Ring.v 0 - 1))
+      ((1 + 1 + 1 + 1 + 1) + (1 + 1 + 1 + 1) * (Ring.v 0 * Ring.v 0 - (Ring.v 0 + 1))) rfl
+  have e0 : add (mul r r) (neg (add r one)) ≈q zero :=
+    eqv_trans (add_congr h (eqv_refl _)) (add_neg _)
+  exact no_sq_eqv_five _ (eqv_trans e (eqv_trans (add_congr (eqv_refl _)
+    (eqv_trans (mul_congr (eqv_refl _) e0) (mul_zero _))) (add_zero _)))
 
 /-- No rational is a point where the two exchanges `x ↦ 1 − x` and `x ↦ −1/x` agree. -/
 theorem no_exchanges_agree (x : SFrac) : ¬ mul x (add one (neg x)) ≈q neg one := fun h =>
@@ -265,6 +237,97 @@ def psi : Q5 := ⟨SFrac.half, SFrac.neg SFrac.half⟩
 
 theorem sqrt5_sq : Eqv (mul sqrt5 sqrt5) (ofRat SFrac.five) := ⟨rfl, rfl⟩
 
+/-! ### `ℚ(√5)` is a commutative ring
+
+Each law is a pair of rational identities, proved by the normalizer (`Ring.eqv_of_check`), with
+`5` as one more variable. -/
+
+def zero : Q5 := ofRat SFrac.zero
+
+section Laws
+
+open Ring (v env eqv_of_check)
+
+theorem add_congr {z z' w w' : Q5} (hz : Eqv z z') (hw : Eqv w w') : Eqv (add z w) (add z' w') :=
+  ⟨SFrac.add_congr hz.1 hw.1, SFrac.add_congr hz.2 hw.2⟩
+
+theorem neg_congr {z w : Q5} (h : Eqv z w) : Eqv (neg z) (neg w) :=
+  ⟨SFrac.neg_congr h.1, SFrac.neg_congr h.2⟩
+
+theorem mul_congr {z z' w w' : Q5} (hz : Eqv z z') (hw : Eqv w w') : Eqv (mul z w) (mul z' w') :=
+  ⟨SFrac.add_congr (SFrac.mul_congr hz.1 hw.1)
+      (SFrac.mul_congr (SFrac.eqv_refl _) (SFrac.mul_congr hz.2 hw.2)),
+   SFrac.add_congr (SFrac.mul_congr hz.1 hw.2) (SFrac.mul_congr hz.2 hw.1)⟩
+
+theorem add_assoc (z w u : Q5) : Eqv (add (add z w) u) (add z (add w u)) :=
+  ⟨SFrac.add_assoc _ _ _, SFrac.add_assoc _ _ _⟩
+
+theorem add_comm (z w : Q5) : Eqv (add z w) (add w z) :=
+  ⟨SFrac.add_comm _ _, SFrac.add_comm _ _⟩
+
+theorem add_zero (z : Q5) : Eqv (add z zero) z := ⟨SFrac.add_zero _, SFrac.add_zero _⟩
+
+theorem add_neg (z : Q5) : Eqv (add z (neg z)) zero := ⟨SFrac.add_neg _, SFrac.add_neg _⟩
+
+theorem mul_comm (z w : Q5) : Eqv (mul z w) (mul w z) :=
+  ⟨eqv_of_check SFrac.cring (env SFrac.cring
+      [z.re, z.im, w.re, w.im, SFrac.five])
+      (v 0 * v 2 + v 4 * (v 1 * v 3)) (v 2 * v 0 + v 4 * (v 3 * v 1)) rfl,
+   eqv_of_check SFrac.cring (env SFrac.cring
+      [z.re, z.im, w.re, w.im, SFrac.five])
+      (v 0 * v 3 + v 1 * v 2) (v 2 * v 1 + v 3 * v 0) rfl⟩
+
+theorem mul_one (z : Q5) : Eqv (mul z one) z :=
+  ⟨eqv_of_check SFrac.cring (env SFrac.cring
+      [z.re, z.im, SFrac.five]) (v 0 * 1 + v 2 * (v 1 * 0)) (v 0) rfl,
+   eqv_of_check SFrac.cring (env SFrac.cring
+      [z.re, z.im, SFrac.five]) (v 0 * 0 + v 1 * 1) (v 1) rfl⟩
+
+theorem mul_assoc (z w u : Q5) : Eqv (mul (mul z w) u) (mul z (mul w u)) :=
+  ⟨eqv_of_check SFrac.cring (env SFrac.cring
+      [z.re, z.im, w.re, w.im, u.re, u.im, SFrac.five])
+      ((v 0 * v 2 + v 6 * (v 1 * v 3)) * v 4 + v 6 * ((v 0 * v 3 + v 1 * v 2) * v 5))
+      (v 0 * (v 2 * v 4 + v 6 * (v 3 * v 5)) + v 6 * (v 1 * (v 2 * v 5 + v 3 * v 4))) rfl,
+   eqv_of_check SFrac.cring (env SFrac.cring
+      [z.re, z.im, w.re, w.im, u.re, u.im, SFrac.five])
+      ((v 0 * v 2 + v 6 * (v 1 * v 3)) * v 5 + (v 0 * v 3 + v 1 * v 2) * v 4)
+      (v 0 * (v 2 * v 5 + v 3 * v 4) + v 1 * (v 2 * v 4 + v 6 * (v 3 * v 5))) rfl⟩
+
+theorem mul_add (z w u : Q5) : Eqv (mul z (add w u)) (add (mul z w) (mul z u)) :=
+  ⟨eqv_of_check SFrac.cring (env SFrac.cring
+      [z.re, z.im, w.re, w.im, u.re, u.im, SFrac.five])
+      (v 0 * (v 2 + v 4) + v 6 * (v 1 * (v 3 + v 5)))
+      ((v 0 * v 2 + v 6 * (v 1 * v 3)) + (v 0 * v 4 + v 6 * (v 1 * v 5))) rfl,
+   eqv_of_check SFrac.cring (env SFrac.cring
+      [z.re, z.im, w.re, w.im, u.re, u.im, SFrac.five])
+      (v 0 * (v 3 + v 5) + v 1 * (v 2 + v 4))
+      ((v 0 * v 3 + v 1 * v 2) + (v 0 * v 5 + v 1 * v 4)) rfl⟩
+
+end Laws
+
+/-- `ℚ(√5)` as a commutative ring up to componentwise equality. -/
+def cring : Ring.CRing Q5 where
+  eqv := Eqv
+  zero := zero
+  one := one
+  add := add
+  mul := mul
+  neg := neg
+  refl := eqv_refl
+  symm := eqv_symm
+  trans := eqv_trans
+  add_congr := add_congr
+  mul_congr := mul_congr
+  neg_congr := neg_congr
+  add_assoc := add_assoc
+  add_comm := add_comm
+  add_zero := add_zero
+  add_neg := add_neg
+  mul_assoc := mul_assoc
+  mul_comm := mul_comm
+  mul_one := mul_one
+  mul_add := mul_add
+
 /-- `φ + ψ = 1`. -/
 theorem phi_add_psi : Eqv (add phi psi) one := ⟨rfl, rfl⟩
 
@@ -295,46 +358,30 @@ theorem no_mid_phi_psi (m : Q5) : ¬ Mid Eqv mul phi psi m := fun h =>
 
 /-- `√φ` is not in `ℚ(√5)`: no element squares to `φ`. -/
 theorem no_sqrt_phi (x : Q5) : ¬ Eqv (mul x x) phi := fun h => by
+  -- With `p = a² + 5b²` and `s = ab + ba`: `(a² − 5b²)² = p² − 5s²`, a ring identity; and
+  -- `x² = φ` makes `p = s = ½`, so `(a² − 5b²)² = ¼ − 5/4 = −1`.
   let a := x.re
   let b := x.im
-  let p := SFrac.mul a a
-  let q := SFrac.mul SFrac.five (SFrac.mul b b)
-  let s := SFrac.mul a b
-  have hR : SFrac.add p q ≈q SFrac.half := h.1
-  have hI : SFrac.add s s ≈q SFrac.half :=
-    SFrac.eqv_trans (SFrac.add_congr (SFrac.eqv_refl _) (SFrac.mul_comm _ _)) h.2
-  have hpq : SFrac.mul p q ≈q SFrac.mul SFrac.five (SFrac.mul s s) :=
-    SFrac.eqv_trans (SFrac.mul_left_comm _ _ _)
-      (SFrac.mul_congr (SFrac.eqv_refl _) (SFrac.mul_sq_sq a b))
-  have hU : SFrac.add (SFrac.add (SFrac.mul p q) (SFrac.mul p q))
-      (SFrac.add (SFrac.mul p q) (SFrac.mul p q)) ≈q
-      SFrac.mul SFrac.five (SFrac.mul SFrac.half SFrac.half) :=
-    calc SFrac.add (SFrac.add (SFrac.mul p q) (SFrac.mul p q))
-          (SFrac.add (SFrac.mul p q) (SFrac.mul p q))
-          ≈q SFrac.add (SFrac.add (SFrac.mul SFrac.five (SFrac.mul s s))
-              (SFrac.mul SFrac.five (SFrac.mul s s)))
-            (SFrac.add (SFrac.mul SFrac.five (SFrac.mul s s))
-              (SFrac.mul SFrac.five (SFrac.mul s s))) :=
-            SFrac.add_congr (SFrac.add_congr hpq hpq) (SFrac.add_congr hpq hpq)
-      _ ≈q SFrac.add (SFrac.mul SFrac.five (SFrac.add (SFrac.mul s s) (SFrac.mul s s)))
-            (SFrac.mul SFrac.five (SFrac.add (SFrac.mul s s) (SFrac.mul s s))) :=
-            SFrac.add_congr (SFrac.eqv_symm (SFrac.mul_add _ _ _))
-              (SFrac.eqv_symm (SFrac.mul_add _ _ _))
-      _ ≈q SFrac.mul SFrac.five (SFrac.add (SFrac.add (SFrac.mul s s) (SFrac.mul s s))
-            (SFrac.add (SFrac.mul s s) (SFrac.mul s s))) := SFrac.eqv_symm (SFrac.mul_add _ _ _)
-      _ ≈q SFrac.mul SFrac.five (SFrac.mul (SFrac.add s s) (SFrac.add s s)) :=
-            SFrac.mul_congr (SFrac.eqv_refl _)
-              (SFrac.eqv_trans (SFrac.eqv_symm (SFrac.sq_add_eqv s s)) (SFrac.eqv_refl _))
-      _ ≈q SFrac.mul SFrac.five (SFrac.mul SFrac.half SFrac.half) :=
-            SFrac.mul_congr (SFrac.eqv_refl _) (SFrac.mul_congr hI hI)
-  have hD : SFrac.mul (SFrac.add p (SFrac.neg q)) (SFrac.add p (SFrac.neg q)) ≈q
-      SFrac.neg SFrac.one :=
-    SFrac.eqv_trans (SFrac.sq_sub_eqv p q)
-      (SFrac.eqv_trans (SFrac.add_congr (SFrac.mul_congr hR hR) (SFrac.neg_congr hU))
-        (rfl : SFrac.add (SFrac.mul SFrac.half SFrac.half)
-            (SFrac.neg (SFrac.mul SFrac.five (SFrac.mul SFrac.half SFrac.half))) ≈q
-          SFrac.neg SFrac.one))
-  exact SFrac.no_sqrt_neg_one _ hD
+  let p := SFrac.add (SFrac.mul a a) (SFrac.mul SFrac.five (SFrac.mul b b))
+  let s := SFrac.add (SFrac.mul a b) (SFrac.mul b a)
+  let d := SFrac.add (SFrac.mul a a) (SFrac.neg (SFrac.mul SFrac.five (SFrac.mul b b)))
+  have e : SFrac.mul d d ≈q
+      SFrac.add (SFrac.mul p p) (SFrac.neg (SFrac.mul SFrac.five (SFrac.mul s s))) :=
+    Ring.eqv_of_check SFrac.cring (Ring.env SFrac.cring [a, b, SFrac.five])
+      ((Ring.v 0 * Ring.v 0 - Ring.v 2 * (Ring.v 1 * Ring.v 1)) *
+        (Ring.v 0 * Ring.v 0 - Ring.v 2 * (Ring.v 1 * Ring.v 1)))
+      ((Ring.v 0 * Ring.v 0 + Ring.v 2 * (Ring.v 1 * Ring.v 1)) *
+          (Ring.v 0 * Ring.v 0 + Ring.v 2 * (Ring.v 1 * Ring.v 1)) -
+        Ring.v 2 * ((Ring.v 0 * Ring.v 1 + Ring.v 1 * Ring.v 0) *
+          (Ring.v 0 * Ring.v 1 + Ring.v 1 * Ring.v 0))) rfl
+  have hp : p ≈q SFrac.half := h.1
+  have hs : s ≈q SFrac.half := h.2
+  exact SFrac.no_sqrt_neg_one d (SFrac.eqv_trans e (SFrac.eqv_trans
+    (SFrac.add_congr (SFrac.mul_congr hp hp)
+      (SFrac.neg_congr (SFrac.mul_congr (SFrac.eqv_refl _) (SFrac.mul_congr hs hs))))
+    (rfl : SFrac.add (SFrac.mul SFrac.half SFrac.half)
+        (SFrac.neg (SFrac.mul SFrac.five (SFrac.mul SFrac.half SFrac.half))) ≈q
+      SFrac.neg SFrac.one)))
 
 /-- `1` and `φ` have no geometric mean in `ℚ(√5)`. -/
 theorem no_mid_one_phi (m : Q5) : ¬ Mid Eqv mul one phi m := fun h =>

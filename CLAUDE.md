@@ -162,6 +162,10 @@ run `lake env lean` on it, and grep for `unknown`. Only plain words and keywords
 - Dotted constructors (`.inl`, `.inr`) need an expected type; write `Sum.inl` in `show`/`@ite _`.
 - Structural recursion with dependent `match h : …` is fragile; prefer helper functions on values
   (e.g. `pickV`) and lemmas about them.
+- A `match` with an overlapping catch-all pattern (`| _, _ => …` after specific cases) can make the
+  match compiler use `Classical.choice`; write disjoint, exhaustive patterns.
+- For ring identities in setoid rings (`SFrac`, `GQ`, `Q5`), use the normalizer
+  (`Ring.eqv_of_check K (Ring.env K [vars]) e₁ e₂ rfl`) instead of hand-written chains.
 
 ---
 
@@ -175,10 +179,12 @@ run `lake env lean` on it, and grep for `unknown`. Only plain words and keywords
 | `Distinction/Counting.lean` | `Seg`, `Embeds`, the pigeonhole principle |
 | `Distinction/Extensional.lean` | the only `Quot.sound` uses: equality forms of axiom-free pointwise theorems |
 | `NumberTheory/Isos.lean` | isomorphism combinators (`refl`, `trans`, `sumCongr`, `prodCongr`, distributivity, …) |
+| `NumberTheory/Ring.lean`, `NumberTheory/RingInstances.lean` | axiom-free normalizer for commutative rings up to a relation (`Ring.eqv_of_check … rfl`); instances for `SFrac`, `GQ` (and `Q5.cring` in module 30) |
 | `NumberTheory/15–18` | carrying is counting; composing is addition; reading is multiplication; the naturals as the initial carry-algebra |
 | `NumberTheory/19–20` | integers (ordered commutative ring) and rationals (ordered field), as setoids |
 | `NumberTheory/21–22` | division with remainder; primes, Euclid's lemma, the fundamental theorem of arithmetic |
 | `NumberTheory/23–26` | (sequel) factorials as counts of self-isomorphisms; Gaussian rationals: mediation (`i`), a field, exactly two mediations `±i` |
+| `NumberTheory/27–30` | (sequel) exponentiation; deciding potential is counting it; registers and mediators (point and operation, bridged); the golden binary, `ℚ(√5)`, `ℚ(√5, i)` |
 | `CLAIMS.md` | claim-to-theorem map with fit verdicts (Parts I–III) |
 | `NEXT_SESSION.md` | current plan and project status |
 | `RELATED_WORK.md` | literature notes |

@@ -1,4 +1,6 @@
 import NumberTheory.Isos
+import NumberTheory.Ring
+import NumberTheory.RingInstances
 import NumberTheory.«15_CarryingSelfRelationIsCounting»
 import NumberTheory.«16_ComposingSelfRelationIsAddition»
 import NumberTheory.«17_ReadingSelfRelationIsMultiplication»

@@ -13,7 +13,7 @@ drafted Paper II. Read this first, then `CLAIMS.md`.
 | `Distinction/` | 05–09, `Counting`, `Extensional` | Paper II, part 1: first reduction, minimal binary, reversal-crossings, fixed point of the exchange (½ share / 0 difference), couplings |
 | `NumberTheory/` | `Isos`, 15–26 | Paper II, part 2: carry/counting, addition, multiplication, naturals (initial carry-algebra), integers (ordered ring), fractionals and rationals (ordered field, as setoids), division with remainder, primes, Euclid's lemma, fundamental theorem of arithmetic; (23–26, sequel) factorials as counts of self-isomorphisms, Gaussian rationals as a field hosting exactly two mediations |
 
-- Audit: `./scripts/audit.sh` passes, **1261 declarations** (2026-12-20, after modules 27–30), axioms ⊆ {`propext`, `Quot.sound`}.
+- Audit: `./scripts/audit.sh` passes, **1450 declarations** (2026-12-20, after modules 27–30 and the normalizer), axioms ⊆ {`propext`, `Quot.sound`}.
   In `Distinction` and `NumberTheory` the only axiom anywhere is `Quot.sound`, in the eight
   equality-of-functions statements of `Distinction/Extensional.lean`. Nothing uses `propext`.
 - Module numbering in `NumberTheory` follows **build order** (decided this session): 19 integers,
@@ -219,6 +219,25 @@ pointwise `Iso` fields to avoid `funext`; setoids instead of quotient types.
   the title), `Q5i` = `ℚ(√5, i)` with `Q5i.mid_phi_psi_i` / `_neg_i`.
 - Done: `Q5i.mid_phi_psi_iff`, the geometric means of φ, ψ are exactly `±i` (`Q5i` rebuilt as
   `u + v√5` over `GQ` to reuse 25–26; `GQ.mul_eqv_zero`, `GQ.no_five_sq_eqv_neg_one`).
+
+### Bridge and normalizer (DONE 2026-12-20)
+- **Bridge (module 29):** `mid_iff_opMediator`: for any associative operation with a unit, `m`
+  is a point mediator of `{a, b}` iff acting by `m` twice is acting by `op a b`; instances
+  `SFrac/GQ.radMid_iff_opMediator` (geometric mean ⇔ multiplying by `m` is a square root of
+  multiplying by `ab`) and `SFrac/GQ.isoMid_iff_opMediator`. Open: the relation through
+  `scaleAddress`.
+- **Normalizer:** `NumberTheory/Ring.lean` (generic `Ring.CRing`, `Ring.Expr`, `Ring.check`,
+  soundness `Ring.eqv_of_check`, no axioms) and `NumberTheory/RingInstances.lean`
+  (`SFrac.cring`, `GQ.cring`). Usage:
+  `Ring.eqv_of_check K (Ring.env K [a, b]) (e₁ : Ring.Expr) e₂ rfl`, where `e₁`, `e₂` use
+  `Ring.v 0, Ring.v 1, +, *, -, 0, 1` and evaluate definitionally to the goal's sides. Module 30
+  now uses it (`sq_add_eqv`, `sq_sub_eqv`, `mul_sq_sq`, `no_golden_root`, `no_sqrt_phi`) and
+  proves `Q5.cring` (ℚ(√5) a commutative ring) with it.
+- Normalizer limits: no numerals beyond `0`, `1` (write `1 + 1 + …`, or treat a constant such as
+  `SFrac.five` as a variable); no hypotheses (substitute them by congruence afterwards); the user
+  writes the reified expressions by hand (no `import Lean`, so no reification tactic).
+- Pitfall: a `match` with an overlapping catch-all (`| _, _ => …`) can make the match compiler
+  use `Classical.choice`; write disjoint patterns.
 
 ### 31+ — The reals as the limit of the halving tower (largest)
 - Staging:
