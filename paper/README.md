@@ -33,17 +33,20 @@ python3 -I paper/gen_inventory.py paper/inventory.tsv paper/inventory.tex
 ```
 
 If the counts change, update the numbers in the abstract, Section 1 ("Discipline") and
-Section 10 ("Footprint"). They currently read 120 declarations: 95 theorems, 24 definitions and
-1 structure. Of these, 93 use no axioms, 16 use only `Quot.sound`, 9 only `propext`, and 2 both.
+Section 10 ("Footprint"). They currently read 134 declarations: 108 theorems, 25 definitions and
+1 structure. Of these, 105 use no axioms, 17 use only `Quot.sound`, 10 only `propext`, and 2 both.
 
 ## Before submission
 
 - [x] Author, affiliation, email, date and repository URL filled in (2026-12-19; author to confirm).
-- [ ] Acknowledgements: AI-assistance disclosure drafted; author to approve or rewrite.
+- [x] Acknowledgements: AI-assistance disclosure approved by the author (2026-12-20).
 - [x] Every `refs.bib` entry checked against its primary record; see `REFERENCES_VERIFIED.md`.
       Remaining gaps needing library access are listed there and noted in `refs.bib` comments.
 - [x] Reworded Section 9 framing (Contribution 3, Section 9 opening, the "not found in this form"
       sentence) and the reattribution of *becoming* to the nLab: approved by the author 2026-12-20.
+- [x] Independent statement audit (2026-12-20): 13 findings, all confirmed and fixed (14 new
+      lemmas, wording narrowed where needed). Wording changes approved by the
+      author 2026-12-20.
 - [ ] Optional: check Hlobil--Brandom 2024 and Peregrin 2014 for prior statements of
       Theorem 9.2(i)/(iv).
 - [ ] Read through `build/main.pdf` for layout problems the log cannot catch.

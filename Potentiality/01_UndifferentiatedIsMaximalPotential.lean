@@ -64,4 +64,11 @@ theorem AnyThing.extend_of {α : Type u} (P : α → Prop) (x : α) :
     AnyThing.extend P (AnyThing.of x) ↔ P x :=
   ⟨fun ⟨_, e, hp⟩ => AnyThing.of_injective e ▸ hp, fun hp => ⟨x, rfl, hp⟩⟩
 
+/-- `AnyThing.of x` is the pair `⟨α, x⟩`. -/
+theorem anyThing_of_def {α : Type u} (x : α) : AnyThing.of x = (⟨α, x⟩ : AnyThing.{u}) := rfl
+
+/-- `AnyThing.extend P s` holds iff `s` is `AnyThing.of x` for some `x` with `P x`. -/
+theorem anyThing_extend_def {α : Type u} (P : α → Prop) (s : AnyThing.{u}) :
+    AnyThing.extend P s = ∃ x : α, s = AnyThing.of x ∧ P x := rfl
+
 end Potentiality

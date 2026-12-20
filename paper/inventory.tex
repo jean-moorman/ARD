@@ -14,6 +14,7 @@
 \lean{Iso.toFun} & def & ---\\
 \lean{Potential} & def & ---\\
 \lean{Refines} & def & ---\\
+\lean{exists_not_of_not_surjective_imp_wem} & theorem & ---\\
 \lean{incompat_def} & theorem & ---\\
 \lean{not_incompat_empty_iff} & theorem & ---\\
 \lean{potential_def} & theorem & ---\\
@@ -25,6 +26,7 @@
 \lean{refines_def} & theorem & ---\\
 \lean{refines_iff_exists_map} & theorem & ---\\
 \lean{sigma_unit_bool_fst_not_injective} & theorem & ---\\
+\lean{sigma_unit_unit_fst_injective} & theorem & ---\\
 \midrule
 \multicolumn{3}{@{}l}{\textbf{Module 01: No properties is maximal}}\\
 \lean{AnyThing} & def & ---\\
@@ -33,6 +35,8 @@
 \lean{AnyThing.of} & def & ---\\
 \lean{AnyThing.of_injective} & theorem & ---\\
 \lean{anyThing_def} & theorem & ---\\
+\lean{anyThing_extend_def} & theorem & ---\\
+\lean{anyThing_of_def} & theorem & ---\\
 \lean{eq_true_of_forall_refines} & theorem & \texttt{propext, Quot.sound}\\
 \lean{exists_map_potential_true} & theorem & ---\\
 \lean{forall_imp_false_imp_not_iff_not_not} & theorem & ---\\
@@ -44,6 +48,7 @@
 \lean{forall_pred_imp_iff_subsingleton} & theorem & ---\\
 \lean{nonempty_of_quot_total} & theorem & ---\\
 \lean{quot_total_imp_false_iff} & theorem & ---\\
+\lean{quot_total_of_nonempty_prop} & theorem & ---\\
 \lean{quot_total_subsingleton} & theorem & \texttt{Quot.sound}\\
 \lean{subsingleton_iff_forall_eq} & theorem & ---\\
 \midrule
@@ -57,6 +62,7 @@
 \lean{nonempty_eq_true} & theorem & \texttt{propext}\\
 \lean{not_ne_false_and_ne_true} & theorem & \texttt{propext}\\
 \lean{not_not_eq_false_or_eq_true} & theorem & \texttt{propext}\\
+\lean{stable_eq_false_or_true_imp_wem} & theorem & \texttt{propext}\\
 \lean{true_iso_unit} & def & ---\\
 \lean{unit_potential_iso_plift} & def & ---\\
 \lean{unit_pred_eq_const} & theorem & \texttt{Quot.sound}\\
@@ -66,6 +72,7 @@
 \lean{IsInitial} & def & ---\\
 \lean{IsTerminal} & def & ---\\
 \lean{Outward} & def & ---\\
+\lean{bool_outward_equiv_not_refines} & theorem & ---\\
 \lean{comp_eq_empty_elim} & theorem & \texttt{Quot.sound}\\
 \lean{empty_fun_empty_iso_unit} & def & \texttt{Quot.sound}\\
 \lean{empty_to_unit_eq_elim} & theorem & \texttt{Quot.sound}\\
@@ -87,6 +94,7 @@
 \lean{isTerminal_unit} & theorem & ---\\
 \lean{isoEmptyOfIsInitial} & def & ---\\
 \lean{isoUnitOfIsTerminal} & def & ---\\
+\lean{isoUnitOfIsTerminalProp} & def & ---\\
 \lean{mt_false_true} & theorem & \texttt{propext}\\
 \lean{nonempty_fun_empty_iff} & theorem & ---\\
 \lean{nonempty_iso_unit_of_isTerminal} & theorem & ---\\
@@ -96,6 +104,7 @@
 \lean{outward_empty} & theorem & ---\\
 \lean{outward_false} & theorem & ---\\
 \lean{outward_iff} & theorem & ---\\
+\lean{outward_imp_refines_iff_subsingleton} & theorem & ---\\
 \lean{outward_not_of_imp} & theorem & ---\\
 \lean{outward_of_refines} & theorem & ---\\
 \lean{outward_potential_false} & theorem & ---\\
@@ -110,6 +119,8 @@
 \lean{swapped_iff} & theorem & ---\\
 \lean{swapped_with_arrow_iff} & theorem & \texttt{propext}\\
 \lean{true_false_swapped_no_arrow} & theorem & \texttt{propext}\\
+\lean{type_swapped_with_arrow_iso_empty} & theorem & ---\\
+\lean{type_swapped_with_arrow_iso_unit} & theorem & \texttt{Quot.sound}\\
 \lean{unit_fun_empty_iso_empty} & def & \texttt{Quot.sound}\\
 \lean{unit_fun_iso} & def & \texttt{Quot.sound}\\
 \lean{unit_to_empty_imp_false} & theorem & ---\\
@@ -119,7 +130,9 @@
 \lean{IncompatEntails} & def & ---\\
 \lean{incompatEntails_def} & theorem & ---\\
 \lean{incompatEntails_eq_refines_iff_dne} & theorem & ---\\
+\lean{incompatEntails_eq_refines_iff_dne_of_point} & theorem & ---\\
 \lean{incompatEntails_iff} & theorem & ---\\
+\lean{incompatEntails_imp_refines_iff_stable} & theorem & ---\\
 \lean{incompatEntails_not_not_left} & theorem & ---\\
 \lean{incompatEntails_not_not_right} & theorem & ---\\
 \lean{incompatEntails_of_refines} & theorem & ---\\
@@ -137,4 +150,5 @@
 \lean{not_neither_plift} & theorem & ---\\
 \lean{plift_iso_empty_iff} & theorem & ---\\
 \lean{plift_iso_unit_iff} & theorem & ---\\
+\lean{prop_iso_empty_or_unit_iff_em} & theorem & ---\\
 \end{longtable}

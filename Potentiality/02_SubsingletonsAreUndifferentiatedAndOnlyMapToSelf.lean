@@ -51,4 +51,8 @@ theorem quot_total_imp_false_iff {α : Sort u} :
     (Quot (fun _ _ : α => True) → False) ↔ (α → False) :=
   ⟨fun h a => h (Quot.mk _ a), fun h t => (nonempty_of_quot_total t).elim h⟩
 
+/-- For a proposition `α`, `Nonempty α` gives an element of `Quot (fun _ _ : α => True)`. -/
+theorem quot_total_of_nonempty_prop {α : Prop} (h : Nonempty α) : Quot (fun _ _ : α => True) :=
+  Quot.mk _ (h.elim id)
+
 end Potentiality

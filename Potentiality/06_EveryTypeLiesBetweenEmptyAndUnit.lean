@@ -51,4 +51,13 @@ theorem not_neither_plift (p : Prop) :
     ¬ (¬ Nonempty (Iso (PLift p) Empty) ∧ ¬ Nonempty (Iso (PLift p) Unit)) :=
   fun ⟨h₁, h₂⟩ => h₁ ((plift_iso_empty_iff p).2 fun hp => h₂ ((plift_iso_unit_iff p).2 hp))
 
+/-- Every proposition is isomorphic to `Empty` or to `Unit` iff excluded middle holds. -/
+theorem prop_iso_empty_or_unit_iff_em :
+    (∀ X : Prop, Nonempty (Iso X Empty) ∨ Nonempty (Iso X Unit)) ↔ ∀ p : Prop, p ∨ ¬ p :=
+  ⟨fun h p => (h p).elim (fun e => Or.inr ((nonempty_iso_empty_iff p).1 e))
+                         (fun u => Or.inl (((nonempty_iso_unit_iff p).1 u).1.elim id)),
+   fun em X => (em X).elim
+     (fun hx => Or.inr ((nonempty_iso_unit_iff X).2 ⟨⟨hx⟩, ⟨fun _ _ => rfl⟩⟩))
+     (fun hn => Or.inl ((nonempty_iso_empty_iff X).2 hn))⟩
+
 end Potentiality

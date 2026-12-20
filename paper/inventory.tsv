@@ -7,6 +7,7 @@ Potentiality.«00_PropertiesAreReductionsOfPotential»	Iso.right_inv	theorem	non
 Potentiality.«00_PropertiesAreReductionsOfPotential»	Iso.toFun	def	none
 Potentiality.«00_PropertiesAreReductionsOfPotential»	Potential	def	none
 Potentiality.«00_PropertiesAreReductionsOfPotential»	Refines	def	none
+Potentiality.«00_PropertiesAreReductionsOfPotential»	exists_not_of_not_surjective_imp_wem	theorem	none
 Potentiality.«00_PropertiesAreReductionsOfPotential»	incompat_def	theorem	none
 Potentiality.«00_PropertiesAreReductionsOfPotential»	not_incompat_empty_iff	theorem	none
 Potentiality.«00_PropertiesAreReductionsOfPotential»	potential_def	theorem	none
@@ -18,12 +19,15 @@ Potentiality.«00_PropertiesAreReductionsOfPotential»	refines_and_left	theorem	
 Potentiality.«00_PropertiesAreReductionsOfPotential»	refines_def	theorem	none
 Potentiality.«00_PropertiesAreReductionsOfPotential»	refines_iff_exists_map	theorem	none
 Potentiality.«00_PropertiesAreReductionsOfPotential»	sigma_unit_bool_fst_not_injective	theorem	none
+Potentiality.«00_PropertiesAreReductionsOfPotential»	sigma_unit_unit_fst_injective	theorem	none
 Potentiality.«01_UndifferentiatedIsMaximalPotential»	AnyThing	def	none
 Potentiality.«01_UndifferentiatedIsMaximalPotential»	AnyThing.extend	def	none
 Potentiality.«01_UndifferentiatedIsMaximalPotential»	AnyThing.extend_of	theorem	none
 Potentiality.«01_UndifferentiatedIsMaximalPotential»	AnyThing.of	def	none
 Potentiality.«01_UndifferentiatedIsMaximalPotential»	AnyThing.of_injective	theorem	none
 Potentiality.«01_UndifferentiatedIsMaximalPotential»	anyThing_def	theorem	none
+Potentiality.«01_UndifferentiatedIsMaximalPotential»	anyThing_extend_def	theorem	none
+Potentiality.«01_UndifferentiatedIsMaximalPotential»	anyThing_of_def	theorem	none
 Potentiality.«01_UndifferentiatedIsMaximalPotential»	eq_true_of_forall_refines	theorem	propext, Quot.sound
 Potentiality.«01_UndifferentiatedIsMaximalPotential»	exists_map_potential_true	theorem	none
 Potentiality.«01_UndifferentiatedIsMaximalPotential»	forall_imp_false_imp_not_iff_not_not	theorem	none
@@ -33,6 +37,7 @@ Potentiality.«02_SubsingletonsAreUndifferentiatedAndOnlyMapToSelf»	forall_eq_i
 Potentiality.«02_SubsingletonsAreUndifferentiatedAndOnlyMapToSelf»	forall_pred_imp_iff_subsingleton	theorem	none
 Potentiality.«02_SubsingletonsAreUndifferentiatedAndOnlyMapToSelf»	nonempty_of_quot_total	theorem	none
 Potentiality.«02_SubsingletonsAreUndifferentiatedAndOnlyMapToSelf»	quot_total_imp_false_iff	theorem	none
+Potentiality.«02_SubsingletonsAreUndifferentiatedAndOnlyMapToSelf»	quot_total_of_nonempty_prop	theorem	none
 Potentiality.«02_SubsingletonsAreUndifferentiatedAndOnlyMapToSelf»	quot_total_subsingleton	theorem	Quot.sound
 Potentiality.«02_SubsingletonsAreUndifferentiatedAndOnlyMapToSelf»	subsingleton_iff_forall_eq	theorem	none
 Potentiality.«03_EmptinessAndTheUnitArePriorAndPosteriorPotential»	empty_forall_pred	theorem	none
@@ -44,6 +49,7 @@ Potentiality.«03_EmptinessAndTheUnitArePriorAndPosteriorPotential»	nonempty_eq
 Potentiality.«03_EmptinessAndTheUnitArePriorAndPosteriorPotential»	nonempty_eq_true	theorem	propext
 Potentiality.«03_EmptinessAndTheUnitArePriorAndPosteriorPotential»	not_ne_false_and_ne_true	theorem	propext
 Potentiality.«03_EmptinessAndTheUnitArePriorAndPosteriorPotential»	not_not_eq_false_or_eq_true	theorem	propext
+Potentiality.«03_EmptinessAndTheUnitArePriorAndPosteriorPotential»	stable_eq_false_or_true_imp_wem	theorem	propext
 Potentiality.«03_EmptinessAndTheUnitArePriorAndPosteriorPotential»	true_iso_unit	def	none
 Potentiality.«03_EmptinessAndTheUnitArePriorAndPosteriorPotential»	unit_potential_iso_plift	def	none
 Potentiality.«03_EmptinessAndTheUnitArePriorAndPosteriorPotential»	unit_pred_eq_const	theorem	Quot.sound
@@ -51,6 +57,7 @@ Potentiality.«03_EmptinessAndTheUnitArePriorAndPosteriorPotential»	unit_pred_i
 Potentiality.«04_PriorAndPosteriorAreExchanged»	IsInitial	def	none
 Potentiality.«04_PriorAndPosteriorAreExchanged»	IsTerminal	def	none
 Potentiality.«04_PriorAndPosteriorAreExchanged»	Outward	def	none
+Potentiality.«04_PriorAndPosteriorAreExchanged»	bool_outward_equiv_not_refines	theorem	none
 Potentiality.«04_PriorAndPosteriorAreExchanged»	comp_eq_empty_elim	theorem	Quot.sound
 Potentiality.«04_PriorAndPosteriorAreExchanged»	empty_fun_empty_iso_unit	def	Quot.sound
 Potentiality.«04_PriorAndPosteriorAreExchanged»	empty_to_unit_eq_elim	theorem	Quot.sound
@@ -72,6 +79,7 @@ Potentiality.«04_PriorAndPosteriorAreExchanged»	isTerminal_prop_iff	theorem	no
 Potentiality.«04_PriorAndPosteriorAreExchanged»	isTerminal_unit	theorem	none
 Potentiality.«04_PriorAndPosteriorAreExchanged»	isoEmptyOfIsInitial	def	none
 Potentiality.«04_PriorAndPosteriorAreExchanged»	isoUnitOfIsTerminal	def	none
+Potentiality.«04_PriorAndPosteriorAreExchanged»	isoUnitOfIsTerminalProp	def	none
 Potentiality.«04_PriorAndPosteriorAreExchanged»	mt_false_true	theorem	propext
 Potentiality.«04_PriorAndPosteriorAreExchanged»	nonempty_fun_empty_iff	theorem	none
 Potentiality.«04_PriorAndPosteriorAreExchanged»	nonempty_iso_unit_of_isTerminal	theorem	none
@@ -81,6 +89,7 @@ Potentiality.«04_PriorAndPosteriorAreExchanged»	outward_def	theorem	none
 Potentiality.«04_PriorAndPosteriorAreExchanged»	outward_empty	theorem	none
 Potentiality.«04_PriorAndPosteriorAreExchanged»	outward_false	theorem	none
 Potentiality.«04_PriorAndPosteriorAreExchanged»	outward_iff	theorem	none
+Potentiality.«04_PriorAndPosteriorAreExchanged»	outward_imp_refines_iff_subsingleton	theorem	none
 Potentiality.«04_PriorAndPosteriorAreExchanged»	outward_not_of_imp	theorem	none
 Potentiality.«04_PriorAndPosteriorAreExchanged»	outward_of_refines	theorem	none
 Potentiality.«04_PriorAndPosteriorAreExchanged»	outward_potential_false	theorem	none
@@ -95,6 +104,8 @@ Potentiality.«04_PriorAndPosteriorAreExchanged»	refines_precomp	def	none
 Potentiality.«04_PriorAndPosteriorAreExchanged»	swapped_iff	theorem	none
 Potentiality.«04_PriorAndPosteriorAreExchanged»	swapped_with_arrow_iff	theorem	propext
 Potentiality.«04_PriorAndPosteriorAreExchanged»	true_false_swapped_no_arrow	theorem	propext
+Potentiality.«04_PriorAndPosteriorAreExchanged»	type_swapped_with_arrow_iso_empty	theorem	none
+Potentiality.«04_PriorAndPosteriorAreExchanged»	type_swapped_with_arrow_iso_unit	theorem	Quot.sound
 Potentiality.«04_PriorAndPosteriorAreExchanged»	unit_fun_empty_iso_empty	def	Quot.sound
 Potentiality.«04_PriorAndPosteriorAreExchanged»	unit_fun_iso	def	Quot.sound
 Potentiality.«04_PriorAndPosteriorAreExchanged»	unit_to_empty_imp_false	theorem	none
@@ -102,7 +113,9 @@ Potentiality.«04_PriorAndPosteriorAreExchanged»	val_comp_iso_eq_empty_elim	the
 Potentiality.«05_IncompatibilityEntailmentIsDoubleNegatedRefinement»	IncompatEntails	def	none
 Potentiality.«05_IncompatibilityEntailmentIsDoubleNegatedRefinement»	incompatEntails_def	theorem	none
 Potentiality.«05_IncompatibilityEntailmentIsDoubleNegatedRefinement»	incompatEntails_eq_refines_iff_dne	theorem	none
+Potentiality.«05_IncompatibilityEntailmentIsDoubleNegatedRefinement»	incompatEntails_eq_refines_iff_dne_of_point	theorem	none
 Potentiality.«05_IncompatibilityEntailmentIsDoubleNegatedRefinement»	incompatEntails_iff	theorem	none
+Potentiality.«05_IncompatibilityEntailmentIsDoubleNegatedRefinement»	incompatEntails_imp_refines_iff_stable	theorem	none
 Potentiality.«05_IncompatibilityEntailmentIsDoubleNegatedRefinement»	incompatEntails_not_not_left	theorem	none
 Potentiality.«05_IncompatibilityEntailmentIsDoubleNegatedRefinement»	incompatEntails_not_not_right	theorem	none
 Potentiality.«05_IncompatibilityEntailmentIsDoubleNegatedRefinement»	incompatEntails_of_refines	theorem	none
@@ -118,3 +131,4 @@ Potentiality.«06_EveryTypeLiesBetweenEmptyAndUnit»	nonempty_iso_unit_iff	theor
 Potentiality.«06_EveryTypeLiesBetweenEmptyAndUnit»	not_neither_plift	theorem	none
 Potentiality.«06_EveryTypeLiesBetweenEmptyAndUnit»	plift_iso_empty_iff	theorem	none
 Potentiality.«06_EveryTypeLiesBetweenEmptyAndUnit»	plift_iso_unit_iff	theorem	none
+Potentiality.«06_EveryTypeLiesBetweenEmptyAndUnit»	prop_iso_empty_or_unit_iff_em	theorem	none

@@ -76,4 +76,12 @@ theorem not_ne_false_and_ne_true (p : Prop) : ¬ (p ≠ False ∧ p ≠ True) :=
 theorem not_not_eq_false_or_eq_true (p : Prop) : ¬¬ (p = False ∨ p = True) :=
   fun h => not_ne_false_and_ne_true p ⟨fun e => h (Or.inl e), fun e => h (Or.inr e)⟩
 
+/-- If every proposition `p` with `(¬¬p) = p` equals `False` or `True`, then every proposition is
+refuted or doubly refuted (weak excluded middle). -/
+theorem stable_eq_false_or_true_imp_wem
+    (h : ∀ p : Prop, (¬¬ p) = p → p = False ∨ p = True) : ∀ q : Prop, ¬ q ∨ ¬¬ q :=
+  fun q => (h (¬ q) (propext not_not_not)).elim
+    (fun e => Or.inr fun hn => cast e hn)
+    (fun e => Or.inl (cast e.symm trivial))
+
 end Potentiality

@@ -91,4 +91,24 @@ theorem not_incompat_empty_iff {α : Sort u} :
   ⟨fun hn he => hn fun x _ => he ⟨x⟩,
    fun hnn hinc => hnn fun ⟨x⟩ => hinc x fun _ hf => hf.elim⟩
 
+/-- If, for every predicate on every type, a non-surjective `Subtype.val` yields a point where the
+predicate fails, then every proposition is refuted or doubly refuted (weak excluded middle). -/
+theorem exists_not_of_not_surjective_imp_wem
+    (h : ∀ (α : Type) (P : α → Prop), ¬ (∀ y : α, ∃ s : Potential P, s.val = y) → ∃ a, ¬ P a) :
+    ∀ p : Prop, ¬ p ∨ ¬¬ p :=
+  fun p =>
+    let P : Bool → Prop := fun b => Bool.rec (¬ p) p b
+    have hns : ¬ ∀ y : Bool, ∃ s : Potential P, s.val = y := fun hs =>
+      let ⟨⟨_, hp⟩, e1⟩ := hs true
+      let ⟨⟨_, hnp⟩, e2⟩ := hs false
+      (Eq.subst (motive := P) e2 hnp : ¬ p) (Eq.subst (motive := P) e1 hp : p)
+    match h Bool P hns with
+    | ⟨true, hn⟩ => Or.inl hn
+    | ⟨false, hn⟩ => Or.inr hn
+
+/-- A `Type`-valued family whose first projection is injective: `Σ _ : Unit, Unit`. -/
+theorem sigma_unit_unit_fst_injective :
+    ∀ a b : (Σ _ : Unit, Unit), a.1 = b.1 → a = b :=
+  fun ⟨(), ()⟩ ⟨(), ()⟩ _ => rfl
+
 end Potentiality

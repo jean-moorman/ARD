@@ -295,4 +295,45 @@ theorem precomp_elim_eq_elim :
       = (Empty.elim : Empty → Unit) :=
   empty_to_unit_eq_elim _
 
+/-- A terminal proposition is isomorphic to `Unit`, with no point supplied. -/
+def isoUnitOfIsTerminalProp.{w} {T : Prop} (h : IsTerminal.{0, w} T) : Iso T Unit :=
+  have hT : T := ((isTerminal_iff T).1 h).1.elim id
+  ⟨fun _ => (), fun _ => hT, fun _ => rfl, fun () => rfl⟩
+
+/-- The outward order on potentials implies refinement for all predicates on `α` iff `α` is a
+subsingleton. -/
+theorem outward_imp_refines_iff_subsingleton {α : Sort u} :
+    (∀ P Q : α → Prop, Outward (Potential P) (Potential Q) → Refines P Q) ↔ Subsingleton α :=
+  ⟨fun h => ⟨fun x y =>
+      (h (· = x) (· = y)
+        ((outward_potential_iff _ _).2 fun _ => ⟨y, rfl⟩) x rfl).symm.symm⟩,
+   fun ⟨hs⟩ P Q ho x hx =>
+     let ⟨y, hy⟩ := (outward_potential_iff P Q).1 ho ⟨x, hx⟩
+     hs y x ▸ hy⟩
+
+/-- On `Bool`, `(· = true)` and `(· = false)` are outward-equivalent and neither refines the other. -/
+theorem bool_outward_equiv_not_refines :
+    Outward (Potential (· = true)) (Potential (· = false)) ∧
+    Outward (Potential (· = false)) (Potential (· = true)) ∧
+    ¬ Refines (· = true) (· = false) ∧ ¬ Refines (· = false) (· = true) :=
+  ⟨fun _ g _ => g ⟨false, rfl⟩, fun _ g _ => g ⟨true, rfl⟩,
+   fun h => Bool.noConfusion (h true rfl), fun h => Bool.noConfusion (h false rfl)⟩
+
+/-- If `X ↦ (X → Empty)` swaps `X` and `Y` up to isomorphism and there is a map `X → Y`, then
+`X ≅ Empty`. -/
+theorem type_swapped_with_arrow_iso_empty {X Y : Type}
+    (_i : Iso (Y → Empty) X) (j : Iso (X → Empty) Y) (f : X → Y) :
+    Nonempty (Iso X Empty) :=
+  ⟨⟨fun x => j.invFun (f x) x, (fun e => nomatch e),
+    (fun x => nomatch (j.invFun (f x) x)), (fun e => nomatch e)⟩⟩
+
+/-- Under the same hypotheses, `Y ≅ Unit`. -/
+theorem type_swapped_with_arrow_iso_unit {X Y : Type}
+    (_i : Iso (Y → Empty) X) (j : Iso (X → Empty) Y) (f : X → Y) :
+    Nonempty (Iso Y Unit) :=
+  have hx : X → Empty := fun x => j.invFun (f x) x
+  ⟨⟨fun _ => (), fun _ => j.toFun hx,
+    fun y => (congrArg j.toFun (funext fun x => nomatch hx x : hx = j.invFun y)).trans (j.right_inv y),
+    fun () => rfl⟩⟩
+
 end Potentiality

@@ -51,6 +51,11 @@ The resulting rewordings of Contribution 3, the opening of Section 9, the "not f
 sentence, and the attribution of *becoming* (0 → X → 1) to the nLab rather than Lawvere were
 approved by the author on 2026-12-20.
 
+**Reframed 2026-12-20 (approved by the author).** The reading of *becoming* as 0 → X → 1 was
+reached independently of the nLab. Both papers now present it as the author's reading of Hegel's
+*becoming* and cite the nLab for priority ("the same reading appears on the nLab"), not as its
+source.
+
 ## Section 9 prior-art search (summary)
 
 - **States the result for Brandom–Aker, informally:** Brandom–Aker themselves, *Between Saying and

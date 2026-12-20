@@ -101,4 +101,19 @@ theorem incompatEntails_eq_refines_iff_dne :
        ((incompatEntails_iff _ _).2 fun _ hnn' => hnn') PUnit.unit hnn,
    fun dne _ _ h => refines_of_incompatEntails (fun _ => dne _) h⟩
 
+/-- On any inhabited `α`, `IncompatEntails` implies `Refines` for all predicates iff
+`∀ p, ¬¬p → p`. -/
+theorem incompatEntails_eq_refines_iff_dne_of_point {α : Sort u} (a : α) :
+    (∀ P Q : α → Prop, IncompatEntails P Q → Refines P Q) ↔ ∀ p : Prop, ¬¬ p → p :=
+  ⟨fun h p hnn => h (fun _ => ¬¬ p) (fun _ => p)
+      ((incompatEntails_iff _ _).2 fun _ h' => h') a hnn,
+   fun dne _ _ h => refines_of_incompatEntails (fun _ => dne _) h⟩
+
+/-- For a fixed `Q`, `IncompatEntails P Q` implies `Refines P Q` for every `P` iff `Q` is
+`¬¬`-stable pointwise. -/
+theorem incompatEntails_imp_refines_iff_stable {α : Sort u} (Q : α → Prop) :
+    (∀ P : α → Prop, IncompatEntails P Q → Refines P Q) ↔ ∀ x, ¬¬ Q x → Q x :=
+  ⟨fun h => h (fun x => ¬¬ Q x) ((incompatEntails_not_not_left Q Q).1 (incompatEntails_refl Q)),
+   fun hQ _ h => refines_of_incompatEntails hQ h⟩
+
 end Potentiality

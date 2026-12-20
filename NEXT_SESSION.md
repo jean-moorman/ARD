@@ -13,7 +13,7 @@ drafted Paper II. Read this first, then `CLAIMS.md`.
 | `Distinction/` | 05–09, `Counting`, `Extensional` | Paper II, part 1: first reduction, minimal binary, reversal-crossings, fixed point of the exchange (½ share / 0 difference), couplings |
 | `NumberTheory/` | `Isos`, 15–26 | Paper II, part 2: carry/counting, addition, multiplication, naturals (initial carry-algebra), integers (ordered ring), fractionals and rationals (ordered field, as setoids), division with remainder, primes, Euclid's lemma, fundamental theorem of arithmetic; (23–26, sequel) factorials as counts of self-isomorphisms, Gaussian rationals as a field hosting exactly two mediations |
 
-- Audit: `./scripts/audit.sh` passes, **1028 declarations**, axioms ⊆ {`propext`, `Quot.sound`}.
+- Audit: `./scripts/audit.sh` passes, **1049 declarations** (2026-12-20), axioms ⊆ {`propext`, `Quot.sound`}.
   In `Distinction` and `NumberTheory` the only axiom anywhere is `Quot.sound`, in the eight
   equality-of-functions statements of `Distinction/Extensional.lean`. Nothing uses `propext`.
 - Module numbering in `NumberTheory` follows **build order** (decided this session): 19 integers,
@@ -69,7 +69,7 @@ again.
 ## 2. Finish Paper I and post it (blocks Paper II)
 
 **Progress 2026-12-19.** Placeholders filled (author, "Unaffiliated", email, December 18, 2026,
-repository URL); AI-assistance acknowledgement drafted (awaiting author approval). Every `refs.bib`
+repository URL); AI-assistance acknowledgement approved by the author 2026-12-20 (both papers). Every `refs.bib`
 entry verified against its primary record: see `paper/REFERENCES_VERIFIED.md`. Main corrections:
 Peregrin 2011 was misdescribed (now cited only for his negation-constraint account; new
 `peregrin2008` carries the "almost inescapably classical" diagnosis); Brandom–Aker App. 4 §2.3
@@ -78,10 +78,29 @@ mechanization); *becoming* as 0 → X → 1 is the nLab's reading, not Lawvere's
 dropped; Glivenko narrowed (Frink 1962, Rasiowa–Sikorski 1963 added); Spinoza/Hegel phrasing
 fixed; Lean 4 reference manual added; "kernel provides three axioms" corrected. The Section 9 /
 Contribution 3 rewording and the *becoming* reattribution were **approved by the author
-2026-12-20**. Still awaiting: approval of the drafted acknowledgement.
-**Carry over to Paper II:** `paper2/main.tex` l. 887 repeats the Lawvere *becoming*
-misattribution, and `paper2/refs.bib` has the old (uncorrected) copies of the shared entries.
-Remaining items below: 3 (visual check), 4 (audit), 5 (category), plus library-access gaps.
+2026-12-20**.
+**Paper II references (2026-12-20):** done; see `paper2/REFERENCES_VERIFIED.md`. Shared entries
+synced from Paper I; own entries verified (Lambek reworded: his Lemma 2.2 is the terminal-coalgebra
+form; Dedekind §126 for initiality; Troelstra–van Dalen vol. II added for Heyting algebras; Coq
+QArith URL was dead, now Rocq stdlib 9.1.0). Placeholders filled as in Paper I. *Becoming*
+credited to Hegel (Science of Logic, Book I, Sect. I, ch. 1, C); the 0 → X → 1 reading is the
+author's own, reached independently, with the nLab cited for priority in both papers (approved
+2026-12-20).
+**Independent statement audit of Paper I (2026-12-20).** 13 findings, all verified by compiling
+the auditor's checks, all fixed. 14 lemmas added to `Potentiality/00–06` (all axiom-free except
+`stable_eq_false_or_true_imp_wem` [propext] and `type_swapped_with_arrow_iso_unit` [Quot.sound]):
+type-level uniqueness of the fixed arrow; agreement with refinement ⇔ DNE on any inhabited
+domain, and ⇔ ¬¬-stability per target; outward ⇒ refines ⇔ subsingleton; the Bool example;
+Lean witnesses for the negative claims (converse of strict reduction ⇒ WEM; all stable props
+extreme ⇒ WEM; every prop ≅ Empty or Unit ⇔ EM); Prop cases of the "needs choice" claims
+(`isoUnitOfIsTerminalProp`, `quot_total_of_nonempty_prop`); `rfl` lemmas for `AnyThing.of/extend`.
+Paper I now 134 declarations (108 theorems, 25 definitions, 1 structure; 105 axiom-free, 17
+Quot.sound, 10 propext, 2 both). **Wording changes approved by the author 2026-12-20:** "agrees with
+refinement iff DNE" → "on any inhabited domain" (Contribution 3, §9, Thm 9.2(iv), CLAIMS 05
+outline); "does not collapse without EM" → "collapses exactly when EM holds"; "terminality gives
+Unit only given a point" and "Nonempty α → U_α needs choice" restricted to types; "fails for
+Type-valued families" → "can fail"; Thm 7.4(iii) reworded.
+Remaining items below: 3 (visual check), 5 (category), plus library-access gaps.
 
 
 1. Fill placeholders: author, affiliation, email, date, repository URL, acknowledgements
