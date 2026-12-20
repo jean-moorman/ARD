@@ -42,6 +42,7 @@ keyword names remain unresolved: `Classical`, `ac_rfl`, `collectAxioms`, `extern
 
 ## Before submission
 
+- [x] Plain-text arXiv abstract: `arxiv_abstract.txt` (ASCII, under arXiv's 1920-character limit).
 - [ ] Post Papers I and II first; then add their arXiv identifiers to `paperI` and `paperII` in
       `refs.bib`.
 - [x] NEW `refs.bib` entries verified 2026-12-20; see `REFERENCES_VERIFIED.md`. Two citing
