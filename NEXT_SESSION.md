@@ -5,7 +5,7 @@ drafted Paper II. Read this first, then `CLAIMS.md`.
 
 ## 0. Where things stand
 
-### Lean (all in `~/ARD`, Lean v4.37.1, core only, no Mathlib, not a git repository)
+### Lean (all in `~/ARD`, Lean v4.37.1, core only, no Mathlib; git, remote github.com/jean-moorman/ARD)
 
 | Library | Modules | Role |
 |---|---|---|
@@ -67,6 +67,22 @@ counts imply a permutation (hand-made `Perm` predicate) so the paper can say "un
 again.
 
 ## 2. Finish Paper I and post it (blocks Paper II)
+
+**Progress 2026-12-19.** Placeholders filled (author, "Unaffiliated", email, December 18, 2026,
+repository URL); AI-assistance acknowledgement drafted (awaiting author approval). Every `refs.bib`
+entry verified against its primary record: see `paper/REFERENCES_VERIFIED.md`. Main corrections:
+Peregrin 2011 was misdescribed (now cited only for his negation-constraint account; new
+`peregrin2008` carries the "almost inescapably classical" diagnosis); Brandom–Aker App. 4 §2.3
+already note the ¬¬p failure informally (now cited; novelty narrowed to exact 9.2(i), (iv) and the
+mechanization); *becoming* as 0 → X → 1 is the nLab's reading, not Lawvere's; Schreiber 2013
+dropped; Glivenko narrowed (Frink 1962, Rasiowa–Sikorski 1963 added); Spinoza/Hegel phrasing
+fixed; Lean 4 reference manual added; "kernel provides three axioms" corrected. The Section 9 /
+Contribution 3 rewording and the *becoming* reattribution were **approved by the author
+2026-12-20**. Still awaiting: approval of the drafted acknowledgement.
+**Carry over to Paper II:** `paper2/main.tex` l. 887 repeats the Lawvere *becoming*
+misattribution, and `paper2/refs.bib` has the old (uncorrected) copies of the shared entries.
+Remaining items below: 3 (visual check), 4 (audit), 5 (category), plus library-access gaps.
+
 
 1. Fill placeholders: author, affiliation, email, date, repository URL, acknowledgements
    (including any AI-assistance disclosure required by arXiv/venue). These are the user's to

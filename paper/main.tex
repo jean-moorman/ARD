@@ -58,9 +58,9 @@
 A Premise-Free, Constructive Lean Formalization and a\\
 Constructive Refinement of Lawvere's Nothing/Being Opposition}
 
-\author{[Jean Moorman]\\ {\small [Unaffiliated]} \\ {\small \texttt{[jeanmmoorman@gmail.com]}}}
+\author{Jean Moorman\\ {\small Unaffiliated} \\ {\small \texttt{jeanmmoorman@gmail.com}}}
 
-\date{[12/18/2026]}
+\date{December 18, 2026}
 
 \begin{document}
 
@@ -93,19 +93,21 @@ premise-free discipline.
 \section{Introduction}\label{sec:intro}
 % ===========================================================================
 
-A venerable thesis holds that to determine something is to exclude: \emph{omnis determinatio est
-negatio}~\cite{spinoza-ep50,hegel-sol}. On this view a property is a reduction of what is possible.
+A venerable thesis holds that to determine something is to exclude: \emph{determinatio negatio est}, in Spinoza's
+phrase~\cite{spinoza-ep50}, which Hegel restated as \emph{omnis determinatio est
+negatio}~\cite{hegel-sol}. On this view a property is a reduction of what is possible.
 To say that $x$ is even is to say that it cannot be odd; to say that $x = 1$ is to say that
 $x \neq 2$. Before any property is assigned, everything remains possible, so the state of having no
 properties is the state of maximal possibility. Pressed further, the thesis meets a puzzle as old
 as Hegel's \emph{Science of Logic}: the wholly indeterminate seems to admit two opposite
 presentations, as pure being and as pure nothing. Lawvere proposed a categorical reading of this
-opposition, with \emph{nothing} as an initial object, \emph{being} as a terminal object, and
-\emph{becoming} as the passage $0 \to X \to 1$
-through any object~\cite{lawvere1991,lawvere1992,lawvere1994,lawvere1996,nlab-unity,nlab-being}.
+opposition, with \emph{nothing} as an initial object and \emph{being} as a terminal
+object~\cite[p.~7]{lawvere1991}\cite[pp.~28--29]{lawvere1992}. The nLab reads the opposition as
+an adjoint pair and calls the passage $0 \to X \to 1$ through any object
+\emph{becoming}~\cite{nlab-unity,nlab-being}.
 
 Formal treatments of metaphysical theses usually proceed by \emph{embedding} a theory in a prover
-and \emph{postulating} its axioms~\cite{fitelson2007,oppenheimer2011,benzmuller2014,kirchner2019,kirchner2024}.
+and \emph{postulating} its axioms~\cite{fitelson2007,oppenheimer2011,benzmuller2014,kirchner2019,kirchner2022thesis}.
 This paper takes the opposite route. We ask how far the thesis above can be \emph{derived} from
 the way a proof assistant already encodes properties, with nothing added. Lean~4~\cite{demoura2021lean4}
 encodes a property of a domain $\alpha$ as a predicate $P : \alpha \to \Prop$. The bearers of $P$
@@ -143,9 +145,11 @@ rejects any dependence outside this footprint.
 \item \textbf{A mechanized diagnosis of incompatibility semantics} (Section~\ref{sec:brandom}).
   Over an intuitionistic base, entailment defined from incompatibility, in the manner of Brandom
   and Aker~\cite{brandom2008}, is exactly refinement into double negation. It agrees with
-  refinement if and only if double-negation elimination holds. This turns into a theorem
-  Peregrin's informal diagnosis that the classicality of the Brandom--Aker semantics comes from
-  its method rather than from incompatibility~\cite{peregrin2011}.
+  refinement if and only if double-negation elimination holds. This makes exact two informal
+  observations: Brandom and Aker's, that intuitionistic consequence escapes
+  incompatibility-entailment exactly at the classical inferences~\cite[pp.~171--172]{brandom2008},
+  and Peregrin's, that this definition of entailment leads ``almost inescapably'' to classical
+  logic~\cite[p.~107]{peregrin2008}.
 \item \textbf{A reusable audit} (Section~\ref{sec:method}) that mechanically enforces the
   premise-free discipline, together with a claim-to-statement mapping.
 \end{enumerate}
@@ -162,14 +166,16 @@ definition and return to it in Section~\ref{sec:limits}.
 corresponding to Sections~\ref{sec:reductions}--\ref{sec:brandom}. It is checked with Lean
 v4.37.1 and has no dependencies. Each formal statement below is followed by the Lean
 declaration that proves it and its axiom footprint. Appendix~\ref{app:inventory} lists every
-declaration. The source is available at \texttt{[repository URL]}.
+declaration. The source is available at \url{https://github.com/jean-moorman/ARD}.
 
 % ===========================================================================
 \section{Lean's encoding of properties}\label{sec:lean}
 % ===========================================================================
 
-We recall the features of Lean's type theory~\cite{carneiro2019,demoura2021lean4} that the
-development rests on.
+We recall the features of Lean's type theory~\cite{carneiro2019,demoura2021lean4,leanref} that
+the development rests on. Carneiro's account describes Lean~3; for the Lean~4 features used below
+(eta for unit-like types, and function extensionality from quotients) we follow the reference
+manual~\cite{leanref}.
 
 \paragraph{Universes and $\Prop$.} Types live in a hierarchy $\Sort\,0, \Sort\,1, \ldots$, where
 $\Prop := \Sort\,0$ and $\Type\,u := \Sort\,(u+1)$. $\Prop$ is impredicative: a proposition
@@ -194,7 +200,8 @@ type.
 \paragraph{Truncation and quotients.} $\Nonempty\,\alpha : \Prop$ asserts that $\alpha$ is
 inhabited without providing an inhabitant. $\Quot\,r$ is the quotient of a type by a relation $r$.
 
-\paragraph{Axioms.} Lean's kernel provides three axioms. \lean{propext} identifies logically
+\paragraph{Axioms.} Lean's core library declares three axioms of mathematical content (a fourth,
+\texttt{sorryAx}, only marks incomplete proofs). \lean{propext} identifies logically
 equivalent propositions. \lean{Quot.sound} identifies related elements in a quotient, and function
 extensionality (\lean{funext}) is derived from it. \lean{Classical.choice} extracts an element from
 $\Nonempty\,\alpha$, and excluded middle is derived from it. We use the first two only, and only
@@ -501,7 +508,8 @@ $\neg\big(\neg\,\Nonempty(\PLift\,p \cong \Empty) \land \neg\,\Nonempty(\PLift\,
 \leanref{\lean{factorization}, \lean{nonempty_iso_empty_iff}, \lean{nonempty_iso_unit_iff}, \lean{plift_iso_empty_iff}, \lean{plift_iso_unit_iff}, \lean{not_neither_plift}}{\noax}
 \end{theorem}
 
-This is the objects-and-arrows content of Lawvere's \emph{becoming}~\cite{lawvere1991,nlab-unity}.
+This is the objects-and-arrows content of the nLab's reading of \emph{becoming} as the passage
+$0 \to X \to 1$~\cite{nlab-unity}.
 Every type is an intermediate stage on the forced passage from nothing to being. It collapses onto
 the prior exactly when empty, and onto the posterior exactly when it is an inhabited subsingleton.
 The last clause is the type-level form of Theorem~\ref{thm:open}, and it needs no
@@ -512,12 +520,16 @@ The last clause is the type-level form of Theorem~\ref{thm:open}, and it needs n
 % ===========================================================================
 
 Brandom and Aker define entailment from incompatibility: $P$ entails $Q$ when everything
-incompatible with $Q$ is incompatible with $P$~\cite{brandom2008}. The resulting logic is
-classical. Peregrin has argued that the logic most naturally arising from incompatibility is
-intuitionistic, and that the classicality of the Brandom--Aker semantics is due to its method,
-not to incompatibility~\cite{peregrin2011}. Our knowledge of this argument comes from secondary
-summaries. With $\Inc$ derived from Lean's $\neg$, the question can be settled exactly over an
-intuitionistic base.
+incompatible with $Q$ is incompatible with $P$~\cite[p.~121]{brandom2008}. The resulting logic is
+classical~\cite[p.~139]{brandom2008}. They observe that intuitionistic consequence is not captured
+by this definition, and that it fails exactly at the classical inferences that are not
+intuitionistically valid, such as $\neg\neg p \vdash p$~\cite[pp.~171--172]{brandom2008}.
+Peregrin locates the cause in the definition itself, which he says ``leads us, almost
+inescapably, into the realm of classical logic''~\cite[p.~107]{peregrin2008}.
+In a later paper he attributes the contrast with Koslow's intuitionistic, inference-based approach
+to the constraints that approach places on negation~\cite[pp.~164--166]{peregrin2011}. With
+$\Inc$ derived from Lean's $\neg$, the question can be settled exactly over an intuitionistic
+base.
 
 \begin{theorem}[Incompatibility]\label{thm:incompat}
 $\Inc\{Q, R\} \leftrightarrow \forall x,\ \neg(Q\,x \land R\,x)$; it is symmetric in $Q$ and $R$;
@@ -526,7 +538,10 @@ incompatible with $Q$.
 \leanref{\lean{incompat_pair_iff}, \lean{incompat_pair_comm}, \lean{incompat_pair_iff_refines_not}}{\noax}
 \end{theorem}
 
-Symmetry is Restall's condition for double-negation introduction~\cite{restall2000,simonelli}. The
+Brandom and Aker restrict attention to symmetric incompatibility~\cite[p.~123]{brandom2008}. In
+compatibility frames, symmetry is exactly the condition for double-negation
+introduction~\cite[Thm.~1.10]{restall2000}; Simonelli argues that incompatibility must be
+symmetric~\cite{simonelli}. The
 weakest incompatible predicate is the Brandom--Aker ``minimal incompatible'' negation; here it is
 Lean's own $\neg$.
 
@@ -557,8 +572,11 @@ elimination holds.
 Algebraically, (i) is an immediate consequence of the self-adjointness of Heyting negation,
 $\neg Q \le \neg P \iff P \le \neg\neg Q$, since by Yoneda $P \ient Q$ says $\neg Q \le \neg P$. The
 contribution is the identification of the Brandom--Aker definition with this fact, and its
-mechanization, not the algebra. We have not found it stated in this form for incompatibility
-semantics, but we make no priority claim pending a fuller search of that literature.
+mechanization, not the algebra. Brandom and Aker already note the failure of
+$\neg\neg p \vdash p$ informally~\cite[pp.~171--172]{brandom2008}. We have not found the exact
+characterization (i), or the equivalence (iv) with double-negation elimination, stated for
+incompatibility semantics, but we make no priority claim, since parts of that literature have
+not been checked.
 
 % ===========================================================================
 \section{Method: enforcing the discipline}\label{sec:method}
@@ -601,33 +619,40 @@ predicates.
 
 \paragraph{Determination as negation.} Spinoza's dictum~\cite{spinoza-ep50} and Hegel's account
 of determinateness~\cite{hegel-sol} are the philosophical antecedents of
-Section~\ref{sec:reductions}. Johnson's determinables and determinates~\cite{johnson1921} match its
+Section~\ref{sec:reductions}. Johnson's determinables and determinates~\cite[ch.~XI]{johnson1921} match its
 examples: determinates under a common determinable, such as even and odd under parity, exclude one
 another. Our contribution is to show that this structure need not be postulated. It is Lean's
 $\neg$ acting on $\Prop$-valued predicates, with proof irrelevance making properties restrict
 rather than enrich.
 
 \paragraph{Lawvere and the nLab.} Lawvere proposed reading the initial and terminal objects as
-\emph{nothing} and \emph{being}. In a topos they are linked by the adjoint pair of modalities
-$\emptyset \dashv 1$, and \emph{becoming} is the passage
-$0 \to X \to 1$~\cite{lawvere1991,lawvere1992,lawvere1994,lawvere1996}. This reading is
-summarized on the nLab~\cite{nlab-unity,nlab-being}. Schreiber's account of the \emph{Science of
-Logic} in cohesive homotopy type theory~\cite{schreiber2013,nlab-sol} and associated forum
-discussions~\cite{nforum-sol} extend it into a dictionary that reads being as the unit type and
+\emph{non-being} and (pure) \emph{being}, opposed through adjointness as the two adjoint inclusions
+of the trivial level~\cite[p.~7]{lawvere1991}\cite[pp.~28--29]{lawvere1992}. His general account
+of a unity of opposites as an adjoint situation is developed
+in~\cite{lawvere1994,lawvere1996}. Lawvere's own \emph{becoming} is a different notion (categories
+of Becoming, and the codiscrete objects as ``pure Becoming''~\cite[pp.~5--7]{lawvere1991}). The
+nLab writes the opposition as the adjoint pair of modalities $\emptyset \dashv \ast$ and, as its
+own suggestion, calls the passage $0 \to X \to 1$ \emph{becoming}~\cite{nlab-unity,nlab-being}.
+The nLab's page on the \emph{Science of Logic}~\cite{nlab-sol} and associated forum
+discussions~\cite{nforum-sol} extend this into a dictionary that reads being as the unit type and
 nothing as the empty type; that dictionary is a proposal, not settled text. The overall shape of
-our Sections~\ref{sec:spectrum}--\ref{sec:becoming} is Lawvere's. We realize its objects and
+our Sections~\ref{sec:spectrum}--\ref{sec:becoming} is Lawvere's, with the nLab's reading of
+becoming. We realize its objects and
 arrows in core Lean, prove that initiality and terminality identify the extremes, and add the
 constructive refinements listed in Section~\ref{sec:intro}. We do not formalize the adjoint
 modality itself. Core Lean has no category theory, and Mathlib's would be the natural setting.
 
 \paragraph{Type and topos theory.} Every individual theorem has a standard counterpart:
 \begin{itemize}[nosep]
-\item Subtypes of proposition-valued families are embeddings, and terminal types are contractible
-  in homotopy type theory~\cite{hottbook}.
+\item Subtypes of proposition-valued families are embeddings~\cite[Lemma~3.5.1,
+  Def.~4.6.1]{hottbook}, and a type is contractible exactly when it is an inhabited mere
+  proposition, equivalently equivalent to $\mathbf{1}$~\cite[Lemma~3.11.3]{hottbook}.
 \item $\Prop$ is Lean's subobject classifier, the subobjects of $1$ are the truth values, and a
   topos is Boolean if and only if $\Omega \cong 1 + 1$~\cite{johnstone2002}.
-\item Double negation and the regular elements of a Heyting algebra go back to
-  Glivenko~\cite{glivenko1929}.
+\item Glivenko proved that the double negation of a classical propositional tautology is
+  intuitionistically provable~\cite{glivenko1929}; the algebraic form, in which the regular elements
+  $\neg\neg a = a$ of a Heyting algebra (more generally, of a pseudocomplemented semilattice) form
+  a Boolean algebra, is due to later work~\cite{frink1962,rasiowa1963}.
 \end{itemize}
 Mathlib provides counterparts (\lean{Subtype.val_injective}, \lean{Trunc}, and
 \lean{CategoryTheory.Limits.}\allowbreak\lean{IsInitial}), which we avoid in order to stay within core Lean.
@@ -637,17 +662,20 @@ embedding a theory and postulating its axioms. Examples include Fitelson and Zal
 object theory~\cite{fitelson2007}, Oppenheimer and Zalta's computationally discovered
 simplification of the ontological argument~\cite{oppenheimer2011}, Benzm{\"u}ller and Woltzenlogel
 Paleo's automation of G{\"o}del's ontological argument~\cite{benzmuller2014}, and the embedding of
-object theory in Isabelle/HOL~\cite{kirchner2019,kirchner2024}; see also~\cite{stanford-cm}. Our
+object theory in Isabelle/HOL~\cite{kirchner2019,kirchner2022thesis,kirchner2024}; see also~\cite{stanford-cm}. Our
 approach differs in kind. No metaphysical axiom is added, and each thesis is a theorem about the
 prover's own encoding. The cost is that the philosophical reading sits outside the formal system
 (Section~\ref{sec:limits}).
 
 \paragraph{Incompatibility semantics.} Beyond Brandom and Aker~\cite{brandom2008}, the technical
 literature on incompatibility semantics is analytical rather than mechanized. It includes
-Restall's characterization of double-negation introduction~\cite{restall2000}, Berto's account of
-negation as a modality~\cite{berto2015}, Simonelli's defence of symmetry~\cite{simonelli},
-Ferm{\"u}ller\'s critical analyses~\cite{fermuller2009,fermuller2022}, and Peregrin's
-diagnosis~\cite{peregrin2011}. We are not aware of a previous proof-assistant formalization.
+Restall's frame correspondences for double-negation introduction and elimination~\cite{restall2000},
+Berto's account of negation as a modality~\cite{berto2015}, Simonelli's defence of
+symmetry~\cite{simonelli}, the critical analyses of Ferm{\"u}ller~\cite{fermuller2009} and of
+Ferm{\"u}ller and Hafner~\cite{fermuller2022}, and Peregrin's
+analyses~\cite{peregrin2008,peregrin2011}. Ferm{\"u}ller and Hafner observe that defining the
+connectives from negation and conjunction cannot separate classical from intuitionistic
+validity~\cite{fermuller2022}, a point related to, but different from, ours. We are not aware of a previous proof-assistant formalization.
 
 % ===========================================================================
 \section{Limits}\label{sec:limits}
@@ -685,9 +713,12 @@ interior, and wherever a point or a choice would be needed, it weakens in precis
 ways. The same discipline, applied to incompatibility semantics, shows that defining entailment
 from incompatibility sees exactly the double-negation shadow of refinement.
 
-\paragraph{Acknowledgements.} [To be completed. Disclose here any use of AI assistance in
-developing the formalization or preparing the manuscript, as required by arXiv and the target
-venue.]
+\paragraph{Acknowledgements.} The Lean development and the manuscript were prepared with the
+assistance of Anthropic's Claude, a large language model, used through Claude Code to draft and
+revise Lean proofs and prose, to search the literature, and to run independent statement audits.
+Every formal statement was checked by the Lean kernel, and its axiom footprint by the automated
+audit described in Section~\ref{sec:method}. The author reviewed all of the content and takes
+full responsibility for it.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

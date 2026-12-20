@@ -38,13 +38,12 @@ Section 10 ("Footprint"). They currently read 120 declarations: 95 theorems, 24 
 
 ## Before submission
 
-- [ ] Fill in the author, affiliation, email, date and repository URL placeholders.
-- [ ] Complete the acknowledgements, including any disclosure of AI assistance required by
-      arXiv and the target venue.
-- [ ] Check every `refs.bib` entry marked `% VERIFY` against its primary source. Most urgent:
-      Peregrin (primary text not read; the paper relies on secondary summaries of his
-      argument), Fermüller–Hafner (co-author's given name), Kirchner 2024 (venue), and the
-      Lawvere entries.
-- [ ] Search the Peregrin, Restall and Berto literature for prior statements of
-      Theorem 9.2(i) before relying on the "not found in this form" sentence in Section 9.
+- [x] Author, affiliation, email, date and repository URL filled in (2026-12-19; author to confirm).
+- [ ] Acknowledgements: AI-assistance disclosure drafted; author to approve or rewrite.
+- [x] Every `refs.bib` entry checked against its primary record; see `REFERENCES_VERIFIED.md`.
+      Remaining gaps needing library access are listed there and noted in `refs.bib` comments.
+- [x] Reworded Section 9 framing (Contribution 3, Section 9 opening, the "not found in this form"
+      sentence) and the reattribution of *becoming* to the nLab: approved by the author 2026-12-20.
+- [ ] Optional: check Hlobil--Brandom 2024 and Peregrin 2014 for prior statements of
+      Theorem 9.2(i)/(iv).
 - [ ] Read through `build/main.pdf` for layout problems the log cannot catch.
