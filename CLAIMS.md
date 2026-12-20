@@ -657,5 +657,21 @@ tower. No axioms.
 | `½` is the first halving | `SFrac.half_first_halving` | Exact | `½` is the arithmetic mean of `0` and `1` (the level-`0` points), lies at level `1`, and not at level `0`. |
 | The dyadics form a ring containing the integers, closed under halving | `SFrac.isDyadic_dyad`, `SFrac.isDyadic_congr`, `SFrac.isDyadic_ofInt`, `SFrac.isDyadic_neg`, `SFrac.dyad_add`, `SFrac.dyad_mul`, `SFrac.isDyadic_add`, `SFrac.isDyadic_mul`, `SFrac.isDyadic_half_mul` | Exact | Closed under `+`, `−`, `·`, halving; the integers are level `0`. |
 | The tower does not exhaust the rationals | `SFrac.three_not_dvd_two_pow`, `SFrac.third`, `SFrac.not_isDyadic_third` | Exact | `1/3` is at no level. |
-| The dyadics are dense in the rationals | `SFrac.exists_dyad_near_nat`, `SFrac.exists_dyad_near`, `SFrac.exists_dyadic_between` | Exact | Every rational is within `1/2ⁿ` of a point of level `n`; between any `p < q` lies a dyadic. |
+| The dyadics are dense in the rationals | `SFrac.le_dyadic_of_divMod`, `SFrac.exists_dyad_near_nat`, `SFrac.exists_dyad_near`, `SFrac.exists_dyadic_between` | Exact | Every rational is within `1/2ⁿ` of a point of level `n`; between any `p < q` lies a dyadic. |
+
+## 32 — The limits of the halving tower are the reals
+
+**Title approved by the author 2026-12-20.** Construction chosen by the author: regular sequences
+with dyadic modulus (the comparison with Dedekind cuts is to follow). No axioms; no choice.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Rational distance and dyadic bounds | `SFrac.dist`, `SFrac.dist_def`, `SFrac.dist_nonneg`, `SFrac.abs_zero`, `SFrac.dist_self`, `SFrac.dist_comm`, `SFrac.dist_congr`, `SFrac.dist_triangle`, `SFrac.dist_add_add`, `SFrac.dist_neg`, `SFrac.abs_eqv_zero`, `SFrac.eqv_of_dist_eqv_zero`, `SFrac.dyadic_succ_lt`, `SFrac.dyadic_anti`, `SFrac.four`, `SFrac.four_succ_succ`, `SFrac.four_anti`, `SFrac.two_le_four`, `SFrac.eqv_zero_of_le_dyadic`, `SFrac.sub_le_of_le_add`, `SFrac.le_of_le_add_dyadic` | Exact | Auxiliary. A nonnegative rational below every `1/2ᵏ` is zero; `a ≤ b + 1/2ʲ` for all `j` gives `a ≤ b` (by the computed order of the rationals). |
+| The nearest point of a level, computed | `SFrac.nearNat`, `SFrac.nearW`, `SFrac.nearDyad`, `SFrac.dist_nearDyad_le` | Exact | From the computed division of 21; no choice. |
+| A real is a sequence regular along the halving tower | `Real`, `Real.seq`, `Real.reg` | Exact (definition) | `|xₘ − xₙ| ≤ 1/2ᵐ + 1/2ⁿ`. |
+| Equality of reals, an equivalence | `Real.Eqv`, `Real.eqv_def`, `Real.eqv_refl`, `Real.eqv_symm`, `Real.eqv_trans`, `Real.eqv_of_pointwise`, `Real.eqv_of_close4` | Exact | For every `k`, the terms are eventually within `1/2ᵏ`. A setoid, not a quotient. |
+| …agrees with Bishop's equality | `Real.eqv_of_close`, `Real.close_of_eqv` | Exact | Equal iff `|xₙ − yₙ| ≤ 2/2ⁿ` for every `n` (Bishop–Bridges, Lemma 2.3 in dyadic form). |
+| The limits of the halving tower are the reals | `Real.towerSeq`, `Real.towerSeq_atLevel`, `Real.towerSeq_eqv` | Exact | Every real equals a real whose `n`-th term lies on level `n + 2` of the tower (computed). Conversely, a regular sequence of tower points is a real by definition. |
+| The rationals embed faithfully | `Real.ofRat`, `Real.ofRat_eqv_iff` | Exact | Constant sequences. |
+| Addition and negation: an abelian group up to equality | `Real.add`, `Real.neg`, `Real.zero`, `Real.add_congr`, `Real.neg_congr`, `Real.add_comm`, `Real.add_assoc`, `Real.add_zero`, `Real.add_neg` | Exact | `(x + y)ₙ = x_{n+1} + y_{n+1}`. Multiplication, order and apartness are next. |
 

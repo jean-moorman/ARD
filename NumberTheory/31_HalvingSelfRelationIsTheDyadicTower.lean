@@ -223,11 +223,9 @@ theorem not_isDyadic_third : ¬ IsDyadic third := fun ⟨n, k, hk⟩ => by
 
 /-! ## Approximation and density -/
 
-/-- A nonnegative fraction `m / d` lies within `1 / 2ⁿ` of a point of level `n`. -/
-theorem exists_dyad_near_nat (m d : Nat) (hd : 0 < d) (n : Nat) :
-    ∃ Q, le (abs (add ⟨zofNat m, d, hd⟩ (neg (dyad (zofNat Q) n)))) (dyadic n) := by
-  obtain ⟨Q, R, hQR, hR⟩ := div_mod_exists (m * 2 ^ n) hd
-  refine ⟨Q, ?_⟩
+/-- If `m · 2ⁿ = d · Q + R` with `R < d`, then `m / d` lies within `1 / 2ⁿ` of `Q / 2ⁿ`. -/
+theorem le_dyadic_of_divMod {m d : Nat} (hd : 0 < d) {n Q R : Nat} (hQR : m * 2 ^ n = d * Q + R)
+    (hR : R < d) : le (abs (add ⟨zofNat m, d, hd⟩ (neg (dyad (zofNat Q) n)))) (dyadic n) := by
   have hnum :
       Isometric (zadd (scale (zofNat m) (2 ^ n)) (scale (zneg (zofNat Q)) d)) (zofNat R) := by
     show m * 2 ^ n + 0 * d + 0 = 0 * 2 ^ n + Q * d + R
@@ -241,6 +239,12 @@ theorem exists_dyad_near_nat (m d : Nat) (hd : 0 < d) (n : Nat) :
     rw [Nat.zero_mul, Nat.zero_mul, Nat.add_zero, Nat.add_zero, Nat.one_mul]
     exact Nat.mul_le_mul_right _ (Nat.le_of_lt hR)
   exact le_congr (eqv_symm (abs_unique hr (Or.inl (eqv_symm e)))) (eqv_refl _) hbound
+
+/-- A nonnegative fraction `m / d` lies within `1 / 2ⁿ` of a point of level `n`. -/
+theorem exists_dyad_near_nat (m d : Nat) (hd : 0 < d) (n : Nat) :
+    ∃ Q, le (abs (add ⟨zofNat m, d, hd⟩ (neg (dyad (zofNat Q) n)))) (dyadic n) := by
+  obtain ⟨Q, R, hQR, hR⟩ := div_mod_exists (m * 2 ^ n) hd
+  exact ⟨Q, le_dyadic_of_divMod hd hQR hR⟩
 
 /-- Every rational lies within `1 / 2ⁿ` of a point of level `n`. -/
 theorem exists_dyad_near (p : SFrac) (n : Nat) :

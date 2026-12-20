@@ -187,6 +187,7 @@ run `lake env lean` on it, and grep for `unknown`. Only plain words and keywords
 | `NumberTheory/23–26` | (sequel) factorials as counts of self-isomorphisms; Gaussian rationals: mediation (`i`), a field, exactly two scalar mediations `±i` |
 | `NumberTheory/27–30` | (sequel) exponentiation; deciding potential is counting it; registers and mediators (point and operation, bridged); the golden binary, `ℚ(√5)`, `ℚ(√5, i)` |
 | `NumberTheory/31` | (Paper IV) halving self-relation is the dyadic tower: levels `k/2ⁿ`, mediation generates the tower, `½` the first halving, density |
+| `NumberTheory/32` | (Paper IV) the limits of the halving tower are the reals: `Real` as regular dyadic sequences, setoid equality (Bishop's form), every real a limit of tower points, addition |
 | `CLAIMS.md` | claim-to-theorem map with fit verdicts (Parts I–III) |
 | `NEXT_SESSION.md` | current plan and project status |
 | `RELATED_WORK.md` | literature notes |

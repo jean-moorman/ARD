@@ -19,3 +19,4 @@ import NumberTheory.«28_DecidingPotentialIsCountingIt»
 import NumberTheory.«29_EachRegisterHostsTheOthersMediator»
 import NumberTheory.«30_TheGoldenBinaryIsWhereTheExchangesAgree»
 import NumberTheory.«31_HalvingSelfRelationIsTheDyadicTower»
+import NumberTheory.«32_TheLimitsOfTheHalvingTowerAreTheReals»
