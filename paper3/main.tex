@@ -743,9 +743,14 @@ $n!$, are classical combinatorics~\cite{stanley2011}; reading $+$ and $\times$ a
 $\times$ is where Baez and Dolan begin their account of categorification~\cite[\S3]{baezdolan2001}.
 Our versions compare maps pointwise, so that no function extensionality is needed.
 
-\paragraph{Constructive counting.} That a finite enumeration of all propositions, or a decidable
-equality on them, yields excluded middle is folklore in constructive mathematics; the setting
-of sets with explicit equality relations is Bishop's~\cite[ch.~2]{bishop1985}.
+\paragraph{Constructive counting.} That decidable equality on the truth values yields excluded
+middle is standard: in intuitionistic set theory, the set of truth values is discrete exactly when
+excluded middle holds~\cite[ch.~I, Prop.~2]{bell2014}, and in a topos, decidability of the
+subobject classifier forces Booleanness~\cite[\S A1.4, pp.~41--42]{johnstone2002}.
+Theorem~\ref{thm:emCount} reaches the same conclusion from a correspondence of the propositions,
+or of the predicates on an inhabited type, with any type that has decidable equality; counting by
+a finite segment is the special case. The setting of sets with explicit equality relations is
+Bishop's~\cite[ch.~2]{bishop1985}.
 
 \paragraph{Gaussian rationals and quadratic irrationals.} The Gaussian integers, the
 irrationality of $\sqrt p$, and the arithmetic of quadratic fields such as $\Q(\sqrt5)$ are

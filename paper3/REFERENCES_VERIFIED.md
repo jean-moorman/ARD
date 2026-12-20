@@ -16,3 +16,16 @@ were taken from search results quoting Springer and dblp.
 Sources consulted: api.crossref.org records for the four DOIs above; dblp record conf/tacs/Boutin97;
 springerprofessional.de listing of the Grégoire–Mahboubi chapter; india.oup.com product page;
 openlibrary.org/isbn/9780199219865; proofwiki.org listing of the 5th edition's contents.
+
+## Constructive counting: decidable equality on truth values (2026-12-20)
+
+| Key | Status | Source of truth | Claim checked | Changes made |
+|---|---|---|---|---|
+| `bell2014` | added, verified | J. L. Bell, *Intuitionistic Set Theory*, College Publications 2014, ISBN 978-1-84890-140-7; author-hosted PDF (publish.uwo.ca/~jbell) | Ch. I, Prop. 2 (p. 17): "In IZ, each of the following is equivalent to LEM: … (iv) Ω is discrete (v) Ω = 2"; Ω is the set of truth values (p. 16). Read directly. Printed-edition pagination not checked. | Replaces "folklore" in Related work, "Constructive counting". |
+| `johnstone2002` | verified (new pinpoint) | OUP 2002, DOI 10.1093/oso/9780198534259.001.0001; archive.org OCR | §A1.4, pp. 41–42: "decidability of every object is equivalent to Booleanness … decidability of the subobject classifier Ω forces the generic subobject ⊤: 1 → Ω to be complemented". Read from the OCR text. | Cited with Bell for the topos form. |
+
+Not used: Diaconescu 1975 proves choice ⇒ excluded middle (a different statement; text not read);
+the HoTT book states only the converse direction; Lean core's `Classical.em` is Diaconescu's
+argument, not this one. Open (Paper I): only one direction of "Boolean iff Ω ≅ 1 + 1" was located in
+the *Elephant* OCR (Lemma A1.6.5, p. 61).
+

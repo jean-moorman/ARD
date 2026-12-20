@@ -49,8 +49,9 @@ keyword names remain unresolved: `Classical`, `ac_rfl`, `collectAxioms`, `extern
       sentences corrected (Grégoire–Mahboubi already handle setoid equality; Hardy–Wright cited
       without chapter pinpoints and without "the golden ratio"). Remaining gap: the 6th edition's
       chapter numbering was not seen.
-- [ ] The "folklore" sentence on counting propositions and excluded middle has no citation; find
-      one or keep it as folklore.
+- [x] The "folklore" sentence on counting propositions and excluded middle now cites Bell 2014
+      (ch. I, Prop. 2) and Johnstone 2002 (§A1.4, pp. 41–42), both read and verified 2026-12-20;
+      see `REFERENCES_VERIFIED.md`.
 - [x] Title chosen by the author (2026-12-20).
 - [x] Independent statement audit (CLAUDE.md §3), 2026-12-20: 4 substantive and 9 minor findings,
       all verified by compiling the auditor's checks and fixed (wording narrowed; Lean added:
