@@ -1,7 +1,7 @@
-import NumberTheory.«21_ReadingBackSelfRelationIsDivisionWithRemainder»
+import NumberTheory.«22_ReadingBackSelfRelationIsDivisionWithRemainder»
 
 /-!
-# 22 — The indecomposable self-covers of self-relation are the primes
+# 23 — The indecomposable self-covers of self-relation are the primes
 
 * A cover `Seg n` is **decomposable** when it is a nontrivial reading, `Seg n ≅ Seg a × Seg b`
   with `1 < a` and `1 < b`; it is **indecomposable** when `1 < n` and every reading of it has a
@@ -19,7 +19,7 @@ import NumberTheory.«21_ReadingBackSelfRelationIsDivisionWithRemainder»
   `segProdIso`).
 * There are infinitely many primes: a prime divisor of `n! + 1` exceeds `n` (`exists_prime_gt`).
 * **Euclid's lemma**: a prime dividing a product divides a factor (`prime_dvd_mul`), proved by
-  descent using division with remainder (21): dividing `p` by a smaller witness leaves a smaller
+  descent using division with remainder (22): dividing `p` by a smaller witness leaves a smaller
   witness (`euclid_aux`). Equivalently, an indecomposable cover dividing a reading divides one of
   its factors.
 

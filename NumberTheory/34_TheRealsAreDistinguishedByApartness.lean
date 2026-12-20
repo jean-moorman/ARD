@@ -1,7 +1,7 @@
-import NumberTheory.«32_TheLimitsOfTheHalvingTowerAreTheReals»
+import NumberTheory.«33_TheLimitsOfTheHalvingTowerAreTheReals»
 
 /-!
-# 33 — The reals are distinguished by apartness
+# 34 — The reals are distinguished by apartness
 
 Equality of reals is not decidable, so distinctions between reals are witnessed, not decided.
 
@@ -26,7 +26,7 @@ Equality of reals is not decidable, so distinctions between reals are witnessed,
   and one above (`DecidedCut`), gives a real (`DecidedCut.toReal`): narrow the bracket by asking
   about the points a quarter in from each end, which shrinks it to `3/4`, and read the lower ends.
   The cut of that real is the original cut (`DecidedCut.toCut_toReal`). With `Real.toCut`
-  (module 32): sequences give cuts freely, and cuts give sequences exactly when their locatedness
+  (module 33): sequences give cuts freely, and cuts give sequences exactly when their locatedness
   is decided.
 
 No axioms.

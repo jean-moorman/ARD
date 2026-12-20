@@ -1,7 +1,7 @@
-import NumberTheory.«33_TheRealsAreDistinguishedByApartness»
+import NumberTheory.«34_TheRealsAreDistinguishedByApartness»
 
 /-!
-# 34 — The limits of the reals are reals
+# 35 — The limits of the reals are reals
 
 Completeness, with the fixed modulus of the halving tower and no choice.
 

@@ -1,7 +1,7 @@
-import Distinction.«08_PotentialityIsInTensionAtTheOneHalfCommaZeroWeld»
+import Distinction.«07_TheExchangeOfPotentialityIsMediation»
 
 /-!
-# 09 — Six forward couplings and a return flow
+# 08 — Six forward couplings and a return flow
 
 For a piece of becoming `X` and the rest of becoming `Y`, the six forward couplings are
 `Empty → Empty`, `Empty → X`, `X → Unit`, `Empty → Unit`, `X → X` (internal self-relation) and

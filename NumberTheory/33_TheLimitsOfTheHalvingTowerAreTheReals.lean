@@ -1,7 +1,7 @@
-import NumberTheory.«31_HalvingSelfRelationIsTheDyadicTower»
+import NumberTheory.«32_HalvingSelfRelationIsTheDyadicTower»
 
 /-!
-# 32 — The limits of the halving tower are the reals
+# 33 — The limits of the halving tower are the reals
 
 A real number is a sequence of rationals that is *regular* along the halving tower:
 `|xₘ − xₙ| ≤ 1/2ᵐ + 1/2ⁿ` (`Real`). Two reals are equal when, for every `k`, their terms are

@@ -1,13 +1,13 @@
-import NumberTheory.«29_EachRegisterHostsTheOthersMediator»
+import NumberTheory.«30_EachRegisterHostsTheOthersMediator»
 import NumberTheory.RingInstances
 
 /-!
-# 30 — The golden binary is where the exchanges agree
+# 31 — The golden binary is where the exchanges agree
 
 `Q5` is `ℚ(√5)` as pairs of rationals `(a, b)`, read `a + b√5`, compared componentwise, with
 `(a, b) · (c, d) = (ac + 5bd, ad + bc)`. Then `√5 := (0, 1)` squares to `5` (`Q5.sqrt5_sq`),
 and no rational does (`SFrac.no_sq_eqv_five`; generally `SFrac.no_sq_eqv_prime`, by descent
-through Euclid's lemma, with `5` prime by the computed decision of 22: `prime_five`), so the
+through Euclid's lemma, with `5` prime by the computed decision of 23: `prime_five`), so the
 pairs are a genuine extension of the rationals. Moreover
 
 * **Where the golden binary comes from.** The isometric exchange `x ↦ 1 − x` (fixing `½`) and
@@ -23,16 +23,16 @@ pairs are a genuine extension of the rationals. Moreover
   (`Q5.mid_phi_psi_half`);
 * **the radial mediators are not:** `φ` and `ψ` have no geometric mean in `Q5`
   (`Q5.no_mid_phi_psi`), since `a² + 5b²` is never `−1`: their geometric mean `±i` forces
-  leaving the line (cf. `GQ.mid_one_neg_one_i`, 29);
+  leaving the line (cf. `GQ.mid_one_neg_one_i`, 30);
 * **non-scalar mediations exist:** the stretched quarter turn `(a, b) ↦ (−2b, a/2)` is a square
   root of negation on the Gaussian rationals (`GQ.opMediator_stretchRotate`) that is not a
-  multiplication (`GQ.stretchRotate_not_mul`); so the two mediations `±i` of 26 are the two
+  multiplication (`GQ.stretchRotate_not_mul`); so the two mediations `±i` of 27 are the two
   *scalar* ones;
 * **adjoining `i` hosts it, exactly as `±i`:** in `ℚ(√5, i)` (`Q5i`, read `u + v√5` with `u, v`
   Gaussian rationals), the geometric means of `φ` and `ψ` are exactly `i` and `−i`
   (`Q5i.mid_phi_psi_iff`), and `i` is not in `ℚ(√5)` (`Q5i.i_not_Q5`). The proof reduces to
   the doubled register: `z² = −1` forces `uv = 0` (`GQ.mul_eqv_zero`); `v = 0` leaves `u² = −1`,
-  so `u = ±i` (26); `u = 0` leaves `5v² = −1`, which has no solution
+  so `u = ±i` (27); `u = 0` leaves `5v² = −1`, which has no solution
   (`GQ.no_five_sq_eqv_neg_one`, by `√5` irrational and squares nonnegative);
 * **`√φ` is not in `ℚ(√5)`** (`Q5.no_sqrt_phi`), and neither is a geometric mean of `1` and `φ`
   (`Q5.no_mid_one_phi`). The binary `{1, φ}` lies in `Q5`, but its radial mediator does not.
@@ -54,7 +54,7 @@ open Potentiality Distinction
 
 /-! ## `√5` is irrational -/
 
-/-- `5` is prime, by the computed decision of 22. -/
+/-- `5` is prime, by the computed decision of 23. -/
 theorem prime_five : IsPrime 5 := of_toBool (decIsPrime 5) rfl
 
 theorem mul_mul_self_comm (p k : Nat) : p * k * (p * k) = p * (p * (k * k)) :=

@@ -7,14 +7,14 @@ Usage (from the repository root):
 import sys
 
 MODULES = {
-    "NumberTheory.23_TheReadingsOfSelfRelationAreTheFactorials": ("N23", "Factorials"),
-    "NumberTheory.24_TheDoubledRegisterHostsMediation": ("N24", "The doubled register"),
-    "NumberTheory.25_TheDoubledRegisterIsAField": ("N25", "The doubled register is a field"),
-    "NumberTheory.26_TheDoubledRegisterHasExactlyTwoScalarMediations": ("N26", "Exactly two scalar mediations"),
-    "NumberTheory.27_RelatingCoversIsExponentiation": ("N27", "Exponentiation"),
-    "NumberTheory.28_DecidingPotentialIsCountingIt": ("N28", "Deciding potential is counting it"),
-    "NumberTheory.29_EachRegisterHostsTheOthersMediator": ("N29", "Registers and mediators"),
-    "NumberTheory.30_TheGoldenBinaryIsWhereTheExchangesAgree": ("N30", "The golden binary"),
+    "NumberTheory.24_TheReadingsOfSelfRelationAreTheFactorials": ("N24", "Factorials"),
+    "NumberTheory.25_TheDoubledRegisterHostsMediation": ("N25", "The doubled register"),
+    "NumberTheory.26_TheDoubledRegisterIsAField": ("N26", "The doubled register is a field"),
+    "NumberTheory.27_TheDoubledRegisterHasExactlyTwoScalarMediations": ("N27", "Exactly two scalar mediations"),
+    "NumberTheory.28_RelatingCoversIsExponentiation": ("N28", "Exponentiation"),
+    "NumberTheory.29_DecidingPotentialIsCountingIt": ("N29", "Deciding potential is counting it"),
+    "NumberTheory.30_EachRegisterHostsTheOthersMediator": ("N30", "Registers and mediators"),
+    "NumberTheory.31_TheGoldenBinaryIsWhereTheExchangesAgree": ("N31", "The golden binary"),
     "NumberTheory.Ring": ("R1", "The ring normalizer"),
     "NumberTheory.RingInstances": ("R2", "Ring instances"),
 }

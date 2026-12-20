@@ -3,19 +3,15 @@ import NumberTheory.«17_ReadingSelfRelationIsMultiplication»
 /-!
 # 18 — The covers of self-relation are the naturals
 
-* `Nat` is a fixed point of the carry: `Nat ≅ carry Nat` (`natIsoCarry`). Every natural is
-  either the adjoined point (`0`) or the carry of another natural.
-* It is the initial one. For every `A` with `a : carry A → A`, `foldCarry a : Nat → A` commutes
-  with the carry (`foldCarry_hom`), and every map that commutes with the carry agrees with it
-  pointwise (`foldCarry_unique`).
 * A cover is a type isomorphic to some `count n` (`IsCover`). Every natural names a cover, and
   a cover names only one natural (`cover_index_unique`): covers up to isomorphism are the
-  naturals.
+  naturals, which are the initial fixed point of the carry (15).
 * Each cover sits inside `Nat` as a reduction, `Seg n = Potential (· < n)`; the covers grow
-  with `n` (`Distinction.refines_lt_iff`) and every natural lies in one (`mem_cover`).
-* The weights on the ends of the fixed arrow (08) are therefore pairs of covers. The radial
-  relation is isomorphism of cross-readings of covers (`radial_iff_iso_cross_count`), and the
-  fixed point is isomorphism of the two ends' covers (`radial_fixed_iff_iso_count_ends`).
+  with `n` (`Distinction.embeds_seg_iff`, 15) and every natural lies in one (`mem_cover`).
+* Measuring codes (05) by their number of symbols (`Code.size`): no code of size below 3 denotes
+  an inhabited type, and `arrow empty empty` is the only code of size at most 3 that does
+  (`Code.nonempty_eval_iff_of_size_le_three`); `empty` itself (size 1) is already a subsingleton
+  (`Code.eval_empty_subsingleton`, 05).
 
 No axioms.
 -/
@@ -25,36 +21,6 @@ namespace NumberTheory
 open Potentiality Distinction
 
 universe u v
-
-/-- `Nat` is a fixed point of the carry. -/
-def natIsoCarry : Iso Nat (carry Nat) :=
-  ⟨fun | 0 => .inr () | n + 1 => .inl n,
-   fun | .inl n => n + 1 | .inr () => 0,
-   fun | 0 => rfl | _ + 1 => rfl,
-   fun | .inl _ => rfl | .inr () => rfl⟩
-
-/-- The carry acts on maps. -/
-def carryMap {X : Type u} {Y : Type v} (h : X → Y) : carry X → carry Y
-  | .inl x => .inl (h x)
-  | .inr t => .inr t
-
-/-- The map out of `Nat` determined by a carry-structure `a : carry A → A`. -/
-def foldCarry {A : Type u} (a : carry A → A) : Nat → A
-  | 0 => a (.inr ())
-  | n + 1 => a (.inl (foldCarry a n))
-
-/-- `foldCarry a` commutes with the carry. -/
-theorem foldCarry_hom {A : Type u} (a : carry A → A) :
-    ∀ c : carry Nat, foldCarry a (natIsoCarry.invFun c) = a (carryMap (foldCarry a) c)
-  | .inl _ => rfl
-  | .inr () => rfl
-
-/-- Every map that commutes with the carry agrees with `foldCarry a` pointwise. -/
-theorem foldCarry_unique {A : Type u} (a : carry A → A) (h : Nat → A)
-    (hh : ∀ c : carry Nat, h (natIsoCarry.invFun c) = a (carryMap h c)) :
-    ∀ n, h n = foldCarry a n
-  | 0 => hh (.inr ())
-  | n + 1 => (hh (.inl n)).trans (congrArg (fun x => a (.inl x)) (foldCarry_unique a h hh n))
 
 /-- A cover: a type isomorphic to some count. -/
 def IsCover (X : Sort u) : Prop := ∃ n, Nonempty (Iso X (count n))
@@ -76,21 +42,60 @@ theorem cover_index_unique {X : Sort u} {m n : Nat} (hm : Nonempty (Iso X (count
 /-- Every natural lies in a cover. -/
 theorem mem_cover (k : Nat) : ∃ n, k < n := ⟨k + 1, Nat.lt_succ_self k⟩
 
-/-- Covers respect products of isomorphisms. -/
-def countProdIsoSeg (a b : Nat) : Iso (count a × count b) (Seg a × Seg b) :=
-  Iso.prodCongr (countIsoSeg a) (countIsoSeg b)
-
-/-- The radial relation is isomorphism of cross-readings of covers. -/
-theorem radial_iff_iso_cross_count (w v : Weight) :
-    Radial w v ↔
-      Nonempty (Iso (count (w false) × count (v true)) (count (w true) × count (v false))) :=
-  (radial_iff_iso_cross w v).trans
-    ⟨fun ⟨i⟩ => ⟨((countProdIsoSeg _ _).trans i).trans (countProdIsoSeg _ _).symm⟩,
-     fun ⟨j⟩ => ⟨((countProdIsoSeg _ _).symm.trans j).trans (countProdIsoSeg _ _)⟩⟩
-
-/-- The fixed point is isomorphism of the two ends' covers. -/
-theorem radial_fixed_iff_iso_count_ends (w : Weight) :
-    Radial w (xch w) ↔ Nonempty (Iso (count (w false)) (count (w true))) :=
-  (radial_fixed_iff w).trans (nonempty_iso_count_iff _ _).symm
-
 end NumberTheory
+
+/-! ## Measuring codes by size -/
+
+namespace Distinction.Code
+
+/-- Number of symbols in a code. -/
+def size : Code → Nat
+  | empty => 1
+  | arrow a b => a.size + b.size + 1
+
+theorem one_le_size : ∀ c : Code, 1 ≤ c.size
+  | empty => Nat.le_refl 1
+  | arrow _ _ => Nat.succ_le_succ (Nat.zero_le _)
+
+theorem three_le_size_arrow (a b : Code) : 3 ≤ (arrow a b).size :=
+  Nat.succ_le_succ (Nat.add_le_add (one_le_size a) (one_le_size b))
+
+theorem eq_empty_of_size_lt_three : ∀ c : Code, c.size < 3 → c = empty
+  | empty, _ => rfl
+  | arrow a b, h => absurd h (Nat.not_lt_of_le (three_le_size_arrow a b))
+
+theorem eq_empty_of_size_le_one : ∀ c : Code, c.size ≤ 1 → c = empty
+  | empty, _ => rfl
+  | arrow a b, h =>
+    absurd (Nat.le_trans (three_le_size_arrow a b) h)
+      (fun h31 => Nat.not_succ_le_zero 1 (Nat.le_of_succ_le_succ h31))
+
+/-- No code of size below 3 denotes an inhabited type. -/
+theorem not_nonempty_eval_of_size_lt_three (c : Code) (h : c.size < 3) :
+    ¬ Nonempty c.eval := by
+  rw [eq_empty_of_size_lt_three c h]
+  exact fun ⟨x⟩ => nomatch x
+
+/-- The only code of size at most 3 that is not `empty` is `arrow empty empty`. -/
+theorem eq_arrow_empty_empty_of_size_le_three : ∀ c : Code, c.size ≤ 3 → c ≠ empty →
+    c = arrow empty empty
+  | empty, _, h => absurd rfl h
+  | arrow a b, h, _ =>
+    have hab : a.size + b.size ≤ 2 := Nat.le_of_succ_le_succ h
+    have ha : a.size ≤ 1 :=
+      Nat.le_of_succ_le_succ (Nat.le_trans (Nat.add_le_add_left (one_le_size b) _) hab)
+    have hb : b.size ≤ 1 :=
+      Nat.le_of_succ_le_succ
+        (Nat.le_trans (Eq.subst (motive := fun n => n ≤ a.size + b.size) (Nat.add_comm 1 b.size)
+          (Nat.add_le_add_right (one_le_size a) _)) hab)
+    (congrArg (arrow · b) (eq_empty_of_size_le_one a ha)).trans
+      (congrArg (arrow empty) (eq_empty_of_size_le_one b hb))
+
+/-- Among codes of size at most 3, exactly `arrow empty empty` denotes an inhabited type. -/
+theorem nonempty_eval_iff_of_size_le_three (c : Code) (h : c.size ≤ 3) :
+    Nonempty c.eval ↔ c = arrow empty empty :=
+  ⟨fun hn => eq_arrow_empty_empty_of_size_le_three c h fun e => by
+      rw [e] at hn; exact (fun ⟨x⟩ => nomatch x) hn,
+   fun e => by rw [e]; exact ⟨id⟩⟩
+
+end Distinction.Code

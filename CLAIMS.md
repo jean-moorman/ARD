@@ -202,38 +202,51 @@ reading might expect. They are consequences of Lean's foundations, not open work
 
 ---
 
-# Part II — Distinction (modules 05–09)
+# Part II — Distinction (modules 05–08)
 
-Declarations live in namespace `Distinction`. Wording decisions W1–W3 were approved on
-2026-12-19; every row below is **Exact** under the approved wording.
+Declarations live in namespace `Distinction`. Wording decisions W3–W5 were approved (W3 on
+2026-12-19, W4–W5 on 2026-12-20; W4 and W5 supersede W1 and W2); every row below is **Exact**
+under the approved wording. The fixed point of the exchange (formerly 08) is module 19, after the
+naturals are derived (15–18): it measures the ends by covers.
 
-**Status.** Modules 05–09 and `Distinction.Counting` use **no axioms**. The only axiom in the
-library is `Quot.sound`, confined to `Distinction/Extensional.lean`: eight declarations built
-with `funext`: the bridge `Code.eq_of_extEq` (extensional equality on a code is equality), six
-equality forms of axiom-free extensional theorems in 05–09, and `empty_fun_empty_iso_unit_id`,
+**Status.** Modules 05–08 use **no axioms** and do not use `Nat`: no named declaration reaches
+`Nat`, also through the terms compiled from pattern matching (checked by `scripts/NatFree.lean`,
+part of the audit); Lean's auto-generated `ctorIdx` and `sizeOf` auxiliaries are `Nat`-valued but
+unused. The only axiom in the library is
+`Quot.sound`, confined to `Distinction/Extensional.lean`: eight declarations built with
+`funext`: the bridge `Code.eq_of_extEq` (extensional equality on a code is equality), six
+equality forms of axiom-free extensional theorems in 05–08, and `empty_fun_empty_iso_unit_id`,
 an `rfl` fact about the companion's isomorphism `Potentiality.empty_fun_empty_iso_unit`, which
-itself uses `funext`. No added structure remains: the weights of 08 are pairs
-of self-relational covers (18). The approved wording changes are recorded under "Wording
-decisions" at the end of this part.
-
-**`Seg a`** (module `Distinction.Counting`) is `Potential (· < a)`, the naturals below `a`;
-`Embeds A B` says some injective map `A → B` exists. The pigeonhole principle
-(`le_of_embeds_seg`) is proved without axioms.
+itself uses `funext`. The approved wording changes are recorded under "Wording decisions" at the
+end of this part.
 
 **`Code`** is the syntax of types built from `Empty` by `→` alone: `empty | arrow a b`, with
-`size` counting symbols and `eval` giving the denoted type. `Code.ExtEq` is agreement at every
-input.
+`eval` giving the denoted type and `Code.Sub c d` saying that `c` occurs in `d`. `Code.ExtEq` is
+agreement at every input. *Reducible* (`Reducible α`) means that some property on `α` fails at
+some point: a strict reduction in the sense of Part I, 00.
 
-## 05 — Empty → Empty is the shortest code path to the unit, and the unique shortest route to it, through Empty's only valid map (the identity)
+## 05 — Empty → Empty is the first reduction of potentiality
+
+Approved wording (W4, 2026-12-20): *Empty → Empty is the first reduction of potentiality: Empty
+admits no reduction (every property holds throughout it); Empty → Empty is the first construction
+from Empty on which a property can exclude something (its only map, the identity); every
+construction that admits a reduction contains it; and the outward order is exactly the comparison
+of whether reduction is possible.* The size form ("shortest") is kept, restated in 18 after `Nat`
+is derived.
 
 | Claim | Lean | Fit | Notes |
 |---|---|---|---|
 | Empty's only map is the identity | `empty_endo_eq_id`, `empty_endo_ext_unique` | Exact | Every `f : Empty → Empty` agrees with `id`, and any two agree, pointwise. |
 | Through it, Empty → Empty is the unit | `outward_empty_endo_iff`, `outward_to_empty_endo`; equality form `empty_endo_isTerminal`, `empty_fun_empty_iso_unit_id` (Extensional) | Exact | Extensionally it has exactly one element, `id`; with `funext` it is terminal and `≅ Unit`, sending `id` to `()`. |
-| It is the shortest code path to the unit, not merely to a subsingleton | `eval_empty_subsingleton` | Exact (W1) | `empty` itself (size 1) is already a subsingleton, so the claim is about the *inhabited* subsingleton. |
-| It is the shortest code path to the unit | `not_nonempty_eval_of_size_lt_three`, `nonempty_eval_iff_of_size_le_three` | Exact | No code of size below 3 is inhabited; among codes of size at most 3, exactly `arrow empty empty` is. |
-| It is the unique shortest route to the unit | `nonempty_eval_iff_of_size_le_three` | Exact (W1) | Longer codes also reach the unit, e.g. `arrow empty (arrow empty empty)`. |
-| It is the first reduction of potentiality | `outward_empty_endo_iff`, `outward_to_empty_endo`; `forall_outward_iff` (04) | Exact, in the outward order | One self-application takes `Empty`, the outward maximum, to `Empty → Empty`, the outward minimum. It is not a reduction in 00's sense (a subtype). |
+| A reduction is a property that excludes something | `Reducible`, `reducible_def`, `reducible_iff_nonempty` | Exact (definition) | `Reducible α := ∃ P a, ¬ P a`: Part I's strict reduction. It is possible exactly on an inhabited domain. |
+| Empty admits no reduction | `not_reducible_iff`, `forall_pred_holds_iff`, `Code.not_reducible_eval_empty` | Exact | Every property holds throughout `Empty` (Part I, 03); no property excludes anything. |
+| Empty → Empty is the first construction from Empty on which a property can exclude something | `Code.Sub`, `Code.arrow_empty_empty_first_reducible`, `Code.sub_arrow_empty_empty_cases` | Exact (W4) | Its type admits a reduction, and no code occurring in it other than itself does. The excluded inhabitant is its only map, `id` (`false_excludes_empty_endo_id`). |
+| Every construction that admits a reduction contains it | `Code.sub_of_reducible`, `Code.sub_arrow_empty_empty` | Exact (W4) | Every code other than `empty` contains `arrow empty empty`. Stronger than "shortest": every inhabited code has it as a part. |
+| The outward order is exactly the comparison of whether reduction is possible | `outward_iff_reducible`, `outward_iff_refines_unit` | Exact (W4) | `Outward X Y ↔ (Reducible X → Reducible Y)`; equivalently refinement between the reductions `fun _ : Unit => Nonempty X` and `… Y` of the posterior. So the outward descent `Empty ⇝ Empty → Empty` (outward maximum to outward minimum) and the first reduction are one fact. |
+| It is the first reduction of potentiality | `emptyEndoFalseIso`, `false_excludes_empty_endo_id`, `emptyEndoReduce`, `emptyEndoUnreduce`, `emptyEndo_reduce_unreduce`, `emptyEndo_unreduce_reduce_ext` | Exact (W4) | Reducing `Empty → Empty` by `False` excludes `id` and gives back `Empty`; reducing it by `p` keeps exactly `p`, so, up to pointwise agreement of maps, its reductions correspond to the spectrum of Part I (no exact isomorphism is stated). |
+| Every distinction is a reduction | `ne_iff_exists_pred` | Exact | `x ≠ y` iff some property holds at `x` and is excluded at `y`. |
+| It is the shortest code path to the unit, not merely to a subsingleton | `Code.eval_empty_subsingleton` | Exact | `empty` itself is already a subsingleton, so the claim is about the *inhabited* subsingleton. |
+| It is the shortest code path to the unit, by size | `Code.size`, `Code.not_nonempty_eval_of_size_lt_three`, `Code.nonempty_eval_iff_of_size_le_three` (18) | Exact | Restated in 18, after `Nat` is derived: no code of size below 3 is inhabited; among codes of size at most 3, exactly `arrow empty empty` is. Longer codes also reach the unit, e.g. `arrow empty (arrow empty empty)`. |
 
 ## 06 — The ends of potentiality are the minimal binary: non-reinforcing mode / outward map vs. reinforcing mode / inward map
 
@@ -241,6 +254,7 @@ input.
 |---|---|---|---|
 | Everything built from Empty by → is undifferentiated | `eval_extEq`; equality form `Code.eval_subsingleton` (Extensional) | Exact | Every code denotes an extensional subsingleton. |
 | It is exactly two-valued: the ends | `decideEval`, `toEval`, `eval_imp_false`, `value_eq_true_iff_nonempty`, `value_eq_false_iff_imp_false`, `isoEmptyOfValueFalse`, `isInitial_eval_iff`, `maps_into_eval_of_value_true`; equality forms `Code.isoUnitOfValueTrue`, `Code.isTerminal_eval_iff` (Extensional) | Exact | Each code denotes either a type `≅ Empty` or an inhabited extensional subsingleton, decided by a computed `Bool`, with no excluded middle. |
+| The ends are the types that admit no reduction and those that do | `Code.reducible_eval_iff` | Exact | A code's type admits a reduction (05) iff its value is `true`. |
 | The binary is genuinely two | `not_iso_empty_unit`; `value` of `empty` and `arrow empty empty` | Exact | Both ends occur and are not isomorphic. |
 | `→` acts as Boolean implication on the ends | `value`, `value_arrow_eq_false_iff` | Exact | The only empty arrow type is from an inhabited code to an empty one. |
 | Non-reinforcing mode: leaving an undifferentiated state (`Empty →`) | `value_arrow_empty`, `nonempty_empty_fun`, `subsingleton_fun_apply_eq`, `not_exists_empty_fun_eq`, `exists_unit_bool_ne` | Exact | `Empty → B` is inhabited whatever `B` is. A map out of a subsingleton creates no distinctions in its image; out of `Empty` it reaches nothing; out of an inhabited subsingleton it is a genuine choice. |
@@ -251,8 +265,9 @@ input.
 ## 07 — The exchange of potentiality is mediation: the binary modes are reconciled by a register switch
 
 Registers on `Prop`: **isometric** = the refinement order (`p → q`); the **outward** order
-(`Outward`). By `outward_prop_iff` (04), each is the reverse of the other. On ends carrying
-weight, the outward order is the support of the radial register (see 08 and W2).
+(`Outward`). By `outward_prop_iff` (04), each is the reverse of the other. On covers, the
+isometric register is composing with a cover and the radial register is reading against one;
+the outward order is refinement up to reading (19, W5).
 
 | Claim | Lean | Fit | Notes |
 |---|---|---|---|
@@ -263,26 +278,7 @@ weight, the outward order is the support of the radial register (see 08 and W2).
 | Mediation: two crossings return to the register | `comp_monotone`, `imp_imp_of`, `imp_imp_imp_iff` | Exact | Two reversal-crossings compose to a map preserving each register; `(· → r)` twice is inflationary and stabilizes at the third application. |
 | The register switch reconciles the two modes | `outward_true_image`, `outward_image_false`, `not_true_iff`, `not_false_iff` | Exact | A crossing sends `True` (target of the reinforcing mode) to the outward top of its image, and `False` (source of the non-reinforcing mode) to the outward bottom. Negation swaps them. |
 
-## 08 — Potentiality is in tension at the ½,0 weld: radial collapse to ½ and isometric collapse to zero, as the unique fixed point of the exchange
-
-| Claim | Lean | Fit | Notes |
-|---|---|---|---|
-| The exchange has no fixed truth value | `not_iff_not_self` (06) | Exact | The collapse cannot happen at the level of truth values. |
-| Its unique fixed cell is the arrow `False → True` | `Potentiality.swapped_with_arrow_iff` (04) | Exact | — |
-| The exchange swaps the arrow's ends | `endProp`, `not_endProp_iff` | Exact | Negation acts on the ends as `!` on `Bool`. |
-| Each end carries a cover | `Weight`, `xch`; `NumberTheory.IsCover`, `NumberTheory.cover_index_unique`, `NumberTheory.natIsoCarry`, `NumberTheory.foldCarry_unique` (18) | Exact | A weight assigns each end a natural; by 18 the naturals are exactly the covers built by carrying from `Empty`, up to isomorphism. `xch` is induced by `not_endProp_iff`. |
-| Radial view: ratio; isometric view: difference | `Radial`, `Isometric`, `radial_scale`, `NumberTheory.radial_scale_iff`, `isometric_translate`, `NumberTheory.isometric_translate_iff` (19), `radial_xch`, `isometric_xch` | Exact (definitions) | Radial is invariant under scaling, isometric under translation; the exchange preserves both. |
-| Radial view is isomorphism of cross-readings of covers | `NumberTheory.radial_iff_iso_cross_count` (18), `NumberTheory.radial_iff_iso_cross` (17) | Exact | `Radial w v` ⇔ `count (w false) × count (v true) ≅ count (w true) × count (v false)`. |
-| Radial collapse to ½ | `radial_fixed_iff`, `radial_fixed_iff_half`, `radial_fixed_iff_one`, `radial_fixed_unique`, `NumberTheory.radial_fixed_closed`, `NumberTheory.radial_fixed_iff_iso_count_ends` (18) | Exact | The fixed weights are exactly those whose prior share is half the total (ratio 1); equivalently, the two ends' covers are isomorphic. Any two are related, and anything related to a fixed weight with positive ends is fixed, so apart from the degenerate zero weight they form one class. |
-| Isometric collapse to zero | `isometric_fixed_iff`, `isometric_fixed_iff_zero`, `isometric_fixed_unique`, `isometric_fixed_iff_embeds_ends`, `isometric_fixed_iff_refines` | Exact | The fixed weights are exactly those in the class of zero; equivalently, each end embeds in (refines) the other. |
-| The two collapses are one fixed point | `radial_fixed_iff_isometric_fixed`, `nonempty_iso_seg_iff_embeds` | Exact | Both are the weights with equal ends; for covers, mutual embedding already gives an isomorphism. |
-| The zero weight is radially degenerate | `radial_zero` | Exact | Zero lies on every ray; isometrically it *is* the fixed class. |
-| The refinement register sees how much | `refines_lt_iff`, `embeds_iff_refines`, `embeds_seg_iff` | Exact | Refinement between ends is `a ≤ b`, i.e. embedding of their covers. |
-| The outward order sees only whether | `outward_lt_iff`, `outward_lt_scale`, `outward_two_one`, `outward_one_two`, `not_refines_two_one` | Exact | Outward between ends is `0 < a → 0 < b`, unchanged by scaling. |
-| The outward order is the support of the radial register | `radial_pos_iff`, `outward_ends_of_radial_fixed`, `outward_ends_w12`, `not_radial_fixed_w12`, `not_iso_ends_w12` | Exact (W2) | Weights with positive posterior on one ray have the same support, and a radially fixed weight has outward-equivalent ends, but weight `1, 2` also has outward-equivalent ends without being fixed. The radial register itself is isomorphism of cross-readings (row above). |
-| Maps are strictly finer than the outward order | `embeds_of_iso`, `outward_of_embeds`, `not_embeds_seg_two_one` | Exact | `Iso → Embeds → Outward`; `Seg 2` does not embed in `Seg 1` (pigeonhole). |
-
-## 09 — Self-relation has six forward couplings and a return flow
+## 08 — Self-relation has six forward couplings and a return flow
 
 `X` is a piece of becoming and `Y` the rest of becoming. Internal self-relation is `X → X`;
 external self-relation is `X → Y`. The return flow is `Unit → Unit`.
@@ -300,24 +296,51 @@ external self-relation is `X → Y`. The return flow is `Unit → Unit`.
 | Fully reduced, the return flow is Unit → Empty | `unit_endo_false_potential_iso`, `Potentiality.unit_to_empty_imp_false` | Exact | Reducing `Unit → Unit` by `False` yields a type `≅ Unit → Empty`. There is no *map* `Unit → Empty`: the return reaches it by reduction, not by a map. |
 | In the binary | `value_couplings`, `value_unit_to_empty`, `value_arrow_eq_false_iff` (06) | Exact | The forced couplings, the internal one and the return flow are inhabited; `Unit → Empty` is not; the external coupling is empty exactly when `X` is inhabited and `Y` is empty. |
 
-## Wording decisions (approved 2026-12-19)
+## Wording decisions (W1–W3 approved 2026-12-19; W4–W5 approved 2026-12-20)
 
 None needed new Lean.
 
-- **W1 (05).** "Empty → Empty is the shortest code path to the unit, and the unique shortest
+- **W1 (05), superseded by W4 on 2026-12-20; the size statement is kept (18).** "Empty → Empty is the shortest code path to the unit, and the unique shortest
   route to it, through Empty's only valid map (the identity)."
-- **W2 (07, 08).** "The outward order is the support of the radial register; the radial register
+- **W2 (07, 08), superseded by W5 on 2026-12-20.** "The outward order is the support of the radial register; the radial register
   itself compares cross-readings of covers through isomorphism."
-- **W3 (09).** "The return flow Unit → Unit, fully reduced, is Unit → Empty: content reduces the
+- **W3 (09, now 08).** "The return flow Unit → Unit, fully reduced, is Unit → Empty: content reduces the
   ambient potential that hosts it, and the return reaches Unit → Empty by reduction, not by a
   map."
+- **W4 (05), approved 2026-12-20.** "Empty → Empty is the first reduction of potentiality: Empty
+  admits no reduction (every property holds throughout it); Empty → Empty is the first
+  construction from Empty on which a property can exclude something (its only map, the
+  identity); every construction that admits a reduction contains it; and the outward order is
+  exactly the comparison of whether reduction is possible." The author's reading: the subtype
+  sense of reduction (Part I) and the outward sense are the same; all distinctions are
+  reductions of potential, and Empty → Empty is the edge case where this first becomes possible.
+  The size statement ("shortest") is kept, after `Nat` is derived (18).
+- **W5 (07, 19), approved 2026-12-20.** "The isometric register is composing with a cover
+  (translation); the radial register is reading against a cover (scaling). Refinement is
+  unchanged by composing; the outward order is refinement up to reading, and its classes are
+  rays. Same difference is isomorphism after composing; same ratio is isomorphism after
+  reading." In Lean this is stated for covers (segments); "the outward order is refinement up to
+  reading" fails for arbitrary types (`Outward Nat Unit` holds, but no `Seg k × Nat` with `k > 0`
+  embeds in any `Seg l × Unit`).
+- **Independent statement audit of the restructure, 2026-12-20.** Findings, all verified and
+  fixed: the D05 containment proofs reached `Nat` through compiled `match` terms (rewritten with
+  eliminators; `scripts/NatFree.lean` added to the audit); "derived" narrowed to "characterized"
+  for `Nat` in the papers; "the outward order is refinement up to reading" restricted to finite
+  types in the papers; "its reductions are the spectrum" qualified by pointwise agreement; minor
+  labels and citations.
+- **Build order, decided 2026-12-20.** The author's decision: `Nat` must not come in as an index
+  before it is derived. In Lean, `Nat` is the built-in inductive type; it is *characterized* as
+  the initial fixed point of the carry at the start of 15, and no named declaration before that
+  uses it (`scripts/NatFree.lean`). The couplings (formerly 09) are now 08; and `count`, `Seg` and the pigeonhole principle come after it (formerly 15, 18 and
+  the former `Counting` file); the size of codes is measured in 18; the weld (formerly 08) is 19,
+  after reading; modules 19–37 are renumbered 20–38. Declaration names are unchanged.
 
 ---
 
-# Part III — NumberTheory (modules 15–30)
+# Part III — NumberTheory (modules 15–31)
 
 Declarations live in namespace `NumberTheory`, with isomorphism combinators in
-`NumberTheory/Isos.lean` (namespace `Potentiality.Iso`). Every declaration in 15–30 and in
+`NumberTheory/Isos.lean` (namespace `Potentiality.Iso`). Every declaration in 15–31 and in
 `Isos` uses no axioms: each arithmetic identity is built as an explicit isomorphism, whose fields
 are pointwise, so neither `funext` nor any `div`/`mod` lemma is needed.
 
@@ -334,7 +357,9 @@ isomorphism class determines the number.
 | The section and the passage are faithful | `carry_section_injective`, `carry_passage_injective` | Exact | — |
 | The carried point is new | `carry_passage_ne_section` | Exact | No content passes to the adjoined point. |
 | Carrying once more is one more | `segSuccIso` | Exact | `Seg (n + 1) ≅ carry (Seg n)`. |
-| Iterated carrying from Empty is counting | `count`, `countIsoSeg`, `nonempty_iso_count_iff` | Exact | `count n ≅ Seg n`, and counts are isomorphic iff equal. `Nat` is used as the index; deriving `Nat` itself is module 18. |
+| `Nat` is the initial fixed point of the carry, characterized before `Nat` is used | `natIsoCarry`, `carryMap`, `foldCarry`, `foldCarry_hom`, `foldCarry_unique` | Exact | `Nat ≅ carry Nat`; every carry-structure receives a map from `Nat` commuting with the carry, unique up to pointwise agreement. `Nat` is Lean's built-in inductive type; no earlier named declaration uses it (`scripts/NatFree.lean`; moved from 18, 2026-12-20). |
+| Iterated carrying from Empty is counting | `carryType`, `count`, `count_zero`, `count_succ`, `countIsoSeg`, `nonempty_iso_count_iff` | Exact | `count` is the fold of the carry on types from `Empty` (`count 0 = Empty`, `count (n + 1) = carry (count n)`, by `rfl`); `count n ≅ Seg n`, and counts are isomorphic iff equal. |
+| Covers sit in `Nat` as reductions, compared by maps | `Seg`, `Embeds`, `embeds_def`, `le_of_inj_nat`, `le_of_embeds_seg`, `embeds_seg_iff`, `nonempty_iso_seg_iff`, `nonempty_iso_seg_iff_embeds` | Exact | `Seg a := Potential (· < a)`. Embedding is `≤` (the forward direction is the pigeonhole principle, proved without axioms), isomorphism is `=`, and mutual embedding already gives an isomorphism. Formerly the separate `Counting` file. |
 | The carry is the granular coupling *as a faithful section of content/the passage* | `coupling`, `carrySection`, `passage`, `carry_coupling_section`, `carry_section_injective`, `carry_passage_injective`, `carry_passage_ne_section` | Exact (reading confirmed 2026-12-19) | The coupling `carry X → Unit` has a faithful section (the adjoined point), and content passes faithfully into the carry, never to the adjoined point. |
 
 ## 16 — Composing self-relation is addition
@@ -352,19 +377,44 @@ isomorphism class determines the number.
 | Reading one cover against another is multiplying | `segMulIso` | Exact | `Seg (a * b) ≅ Seg a × Seg b`, built from composition and carrying. |
 | Reading determines the product | `nonempty_iso_prod_seg_iff` | Exact | `Seg a × Seg b ≅ Seg c × Seg d ↔ a * b = c * d`. |
 | Laws of multiplication come from reading | `mul_comm_of_iso` | Exact | Commutativity from swapping the two readings. |
-| The radial pairing | `radial_iff_iso_cross` | Exact | Same ratio ⇔ the cross-readings of the ends are isomorphic. Closes the open item in 08. |
 
 ## 18 — The covers of self-relation are the naturals
 
 | Claim | Lean | Fit | Notes |
 |---|---|---|---|
-| `Nat` is a fixed point of the carry | `natIsoCarry` | Exact | `Nat ≅ carry Nat`: every natural is the adjoined point or the carry of another. |
-| It is the initial one | `carryMap`, `foldCarry`, `foldCarry_hom`, `foldCarry_unique` | Exact | Every carry-structure receives a map from `Nat` commuting with the carry, unique up to pointwise agreement. |
-| Covers are classified by naturals | `IsCover`, `isCover_def`, `isCover_count`, `isCover_seg`, `cover_index_unique` | Exact | Every natural names a cover; a cover names only one natural. |
-| Every natural lies in a cover | `mem_cover`; `Distinction.refines_lt_iff` | Exact | Covers sit in `Nat` as reductions `Potential (· < n)` and grow with `n`. |
-| The weights of 08 are pairs of covers | `radial_iff_iso_cross_count`, `radial_fixed_iff_iso_count_ends`, `countProdIsoSeg` | Exact | Removes the "added structure" of 08. |
+| Covers are classified by naturals | `IsCover`, `isCover_def`, `isCover_count`, `isCover_seg`, `cover_index_unique` | Exact | Every natural names a cover; a cover names only one natural. The naturals are the initial fixed point of the carry (15). |
+| Every natural lies in a cover | `mem_cover`; `embeds_seg_iff` (15) | Exact | Covers sit in `Nat` as reductions `Potential (· < n)` and grow with `n`. |
+| Empty → Empty is the shortest code path to the unit, measured by size | `Code.size`, `Code.one_le_size`, `Code.three_le_size_arrow`, `Code.eq_empty_of_size_lt_three`, `Code.eq_empty_of_size_le_one`, `Code.not_nonempty_eval_of_size_lt_three`, `Code.eq_arrow_empty_empty_of_size_le_three`, `Code.nonempty_eval_iff_of_size_le_three` | Exact | Moved from 05 so that sizes are measured after `Nat` is derived. No code of size below 3 is inhabited; among codes of size at most 3, exactly `arrow empty empty` is. |
 
-## 19 — The degree spectrum of self-relation are the integers
+## 19 — Potentiality is in tension at the ½,0 weld: radial collapse to ½ and isometric collapse to zero, as the unique fixed point of the exchange
+
+Formerly Distinction 08; moved after reading (2026-12-20) so that the ends are measured by covers
+already derived (15–18) and the registers act on them by composing (16) and reading (17). The
+declarations keep their names (namespace `Distinction`, except where marked `NumberTheory.`).
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| The exchange has no fixed truth value | `not_iff_not_self` (06) | Exact | The collapse cannot happen at the level of truth values. |
+| Its unique fixed cell is the arrow `False → True` | `Potentiality.swapped_with_arrow_iff` (04) | Exact | — |
+| The exchange swaps the arrow's ends | `endProp`, `not_endProp_iff` | Exact | Negation acts on the ends as `!` on `Bool`. |
+| Each end carries a cover | `Weight`, `xch`; `NumberTheory.IsCover`, `NumberTheory.cover_index_unique` (18), `NumberTheory.natIsoCarry`, `NumberTheory.foldCarry_unique` (15) | Exact | A weight assigns each end a natural; by 15 and 18 the naturals are exactly the covers built by carrying from `Empty`, up to isomorphism. `xch` is induced by `not_endProp_iff`. |
+| Radial view: ratio; isometric view: difference | `Radial`, `Isometric`, `radial_scale`, `NumberTheory.radial_scale_iff` (21), `isometric_translate`, `NumberTheory.isometric_translate_iff` (20), `radial_xch`, `isometric_xch` | Exact (definitions) | Radial is invariant under scaling, isometric under translation; the exchange preserves both. |
+| Radial view is isomorphism of cross-readings of covers | `NumberTheory.radial_iff_iso_cross_count`, `NumberTheory.radial_iff_iso_cross` | Exact | `Radial w v` ⇔ `count (w false) × count (v true) ≅ count (w true) × count (v false)`. |
+| Radial collapse to ½ | `radial_fixed_iff`, `radial_fixed_iff_half`, `radial_fixed_iff_one`, `radial_fixed_unique`, `NumberTheory.radial_fixed_closed` (21), `NumberTheory.radial_fixed_iff_iso_count_ends` | Exact | The fixed weights are exactly those whose prior share is half the total (ratio 1); equivalently, the two ends' covers are isomorphic. Any two are related, and anything related to a fixed weight with positive ends is fixed, so apart from the degenerate zero weight they form one class. |
+| Isometric collapse to zero | `isometric_fixed_iff`, `isometric_fixed_iff_zero`, `isometric_fixed_unique`, `isometric_fixed_iff_embeds_ends`, `isometric_fixed_iff_refines` | Exact | The fixed weights are exactly those in the class of zero; equivalently, each end embeds in (refines) the other. |
+| The two collapses are one fixed point | `radial_fixed_iff_isometric_fixed`, `nonempty_iso_seg_iff_embeds` | Exact | Both are the weights with equal ends; for covers, mutual embedding already gives an isomorphism. |
+| The zero weight is radially degenerate | `radial_zero` | Exact | Zero lies on every ray; isometrically it *is* the fixed class. |
+| The refinement register sees how much | `refines_lt_iff`, `embeds_iff_refines`, `embeds_seg_iff` | Exact | Refinement between ends is `a ≤ b`, i.e. embedding of their covers. |
+| The outward order sees only whether | `outward_lt_iff`, `outward_lt_scale`, `outward_two_one`, `outward_one_two`, `not_refines_two_one` | Exact | Outward between ends is `0 < a → 0 < b`, unchanged by scaling. |
+| The isometric register is composing with a cover | `refines_lt_translate`, `embeds_compose_iff`, `isometric_iff_translate`, `iso_compose_iff`, `isometric_iff_compose_iso` | Exact (W5) | Refinement (embedding) of covers is unchanged by composing with a cover. Same difference iff composing each end with one cover makes the two weights' ends isomorphic (translation `w + k = v + l`). |
+| The radial register is reading against a cover | `radial_iff_scale`, `embeds_read_iff`, `radial_iff_read_iso`, `NumberTheory.radial_iff_iso_cross`, `NumberTheory.radial_iff_iso_cross_count` | Exact (W5) | Same ratio iff reading each weight against one cover makes the ends isomorphic (scaling `k · w = l · v`, `k` and `l` not both zero); equivalently, the cross-readings are isomorphic. |
+| The outward order is refinement up to reading, and its classes are rays | `outward_seg_iff_scale`, `outward_seg_iff_read_embeds`, `outward_equiv_seg_iff_ray`, `outward_lt_scale` | Exact (W5) | `Outward (Seg a) (Seg b)` iff `Seg k × Seg a` embeds in `Seg l × Seg b` for some `k > 0`, i.e. `k · a ≤ l · b`; outward-equivalent covers are exactly those on one ray (`k · a = l · b`, `k, l > 0`). Reading leaves it unchanged. |
+| Composing changes the outward order | `outward_seg_not_translate` | Exact | `Seg 2` is outward-above `Seg 1`, but `Seg 1` is not outward-above `Seg 0`: the outward order is radial, not isometric. |
+| The outward order compares single ends; the radial relation compares pairs | `radial_pos_iff`, `outward_ends_of_radial_fixed`, `outward_ends_w12`, `not_radial_fixed_w12`, `not_iso_ends_w12` | Exact (W5) | Weights with positive posterior on one ray have the same support, and a radially fixed weight has outward-equivalent ends, but weight `1, 2` has outward-equivalent ends without being fixed: each end is on the ray of every positive cover, while the pair `1, 2` has ratio ½, not 1. |
+| Arithmetic used here, proved without axioms | `mul_self_inj'`, `add_self_inj'`, `add_left_cancel'`, `mul_assoc'`, `mul_left_comm'`, `le_of_add_le_add_right'`, `add_congr_nat`, `add_add_swap`, `embeds_congr` | Exact (lemmas) | Core's `Nat.mul_self_inj` carries `Classical.choice`, and `Nat.le_of_add_le_add_right` carries `propext`. |
+| Maps are strictly finer than the outward order | `embeds_of_iso`, `outward_of_embeds`, `not_embeds_seg_two_one` | Exact | `Iso → Embeds → Outward`; `Seg 2` does not embed in `Seg 1` (pigeonhole). |
+
+## 20 — The degree spectrum of self-relation are the integers
 
 A weight `w` is read as the difference `w false − w true`; `Isometric` (same difference) is
 equality of integers. The integers are a setoid, not a quotient type.
@@ -374,14 +424,14 @@ equality of integers. The integers are a setoid, not a quotient type.
 | `Isometric` is an equivalence on all weights | `isometric_refl`, `isometric_symm`, `isometric_trans` | Exact | Transitivity is cancellation of addition. |
 | Integers are differences of covers | `isometric_iff_iso_cross_sum` | Exact | `Isometric w v ↔ Seg (w false) ⊕ Seg (v true) ≅ Seg (w true) ⊕ Seg (v false)`: the composition counterpart of the radial pairing. |
 | Integer arithmetic | `mkW`, `zadd`, `zneg`, `zmul`, `zadd_congr`, `zneg_congr`, `zmul_congr`, `zmul_comm`, `zmul_zneg_left`, `zadd_zneg` | Exact | Sum, negation and product respect equality; every integer has an additive inverse; product is commutative and absorbs negation. |
-| The exchange is negation; its only fixed integer is zero | `zneg`, `zneg_fixed_iff_zero` | Exact | `zneg := xch`. This is the isometric collapse of 08. |
+| The exchange is negation; its only fixed integer is zero | `zneg`, `zneg_fixed_iff_zero` | Exact | `zneg := xch`. This is the isometric collapse of 19. |
 | The naturals embed | `zofNat`, `zofNat_iso_iff`, `zofNat_add`, `zofNat_mul` | Exact | Faithfully, additively and multiplicatively. |
 | Every integer is a natural or the exchange of one | `exists_zofNat_or_zneg` | Exact | — |
 | The integers form a commutative ring | `zadd_comm_pt`, `zadd_assoc_pt`, `zmul_assoc_pt`, `zmul_zadd_pt`, `zadd_zero_pt`, `zmul_one_pt`, `zmul_comm`, `zadd_zneg` | Exact | The laws other than commutativity of `·` and additive inverses hold pointwise, hence up to `Isometric`; those two hold up to `Isometric`. |
 | The integers are ordered | `zle`, `zle_def`, `zle_refl`, `zle_trans`, `zle_antisymm`, `zle_total`, `zle_congr`, `zle_zadd_right`, `zle_zero_zmul` | Exact | `zle w v` is `w false − w true ≤ v false − v true`: a total order up to `Isometric`, compatible with addition, with products of nonnegatives nonnegative. |
 | The exchange reverses the integer order | `zle_zneg` | Exact | Negation is order-reversing: a reversal-crossing in the sense of 07. |
 
-## 20 — The ratios of the covers of self-relation are the fractionals
+## 21 — The ratios of the covers of self-relation are the fractionals
 
 Scope: the nonnegative fractionals (`Frac`) and the full rationals (`SFrac`), both as setoids.
 
@@ -393,7 +443,7 @@ Scope: the nonnegative fractionals (`Frac`) and the full rationals (`SFrac`), bo
 | The fractionals | `Frac`, `Frac.Eqv`, `Frac.eqv_iff`, `Frac.eqv_refl`, `Frac.eqv_symm`, `Frac.eqv_trans` | Exact | Pairs with positive denominator, up to cross-multiplication: the setoid of nonnegative rationals. |
 | Their arithmetic | `Frac.add`, `Frac.mul`, `Frac.add_congr`, `Frac.mul_congr`, `Frac.inv`, `Frac.mul_inv` | Exact | Sum and product are well defined on classes; every nonzero fraction has an inverse. |
 | The naturals embed | `Frac.ofNat`, `Frac.ofNat_eqv_iff`, `Frac.ofNat_add`, `Frac.ofNat_mul` | Exact | Faithfully, additively and multiplicatively. |
-| The exchange is the reciprocal | `Frac.inv_toWeight`, `Frac.eqv_inv_iff` | Exact | The inverse of a fraction is the exchange of its weight; a fraction is fixed by it iff it is `1` (prior share ½, as in 08). |
+| The exchange is the reciprocal | `Frac.inv_toWeight`, `Frac.eqv_inv_iff` | Exact | The inverse of a fraction is the exchange of its weight; a fraction is fixed by it iff it is `1` (prior share ½, as in 19). |
 | The fractionals are the ratios of covers | `Frac.eqv_iff_iso_cross` | Exact | Two fractions are equal iff the cross-readings of their covers are isomorphic. |
 | No quotient is used | — | Note | Equality in Lean's `Quot` needs `Quot.sound`; the fractionals are kept as a setoid so that every statement is axiom-free. |
 | The full rationals | `SFrac`, `SFrac.Eqv`, `SFrac.eqv_def`, `SFrac.eqv_refl`, `SFrac.eqv_symm`, `SFrac.eqv_trans`, `isometric_scale`, `isometric_of_scale` | Exact | An integer numerator over a positive natural denominator, equal when cross-multiplication gives equal integers. Transitivity is cancellation of a positive scaling inside `Isometric`. |
@@ -403,7 +453,7 @@ Scope: the nonnegative fractionals (`Frac`) and the full rationals (`SFrac`), bo
 | The exchange on the full rationals is negation; its only fixed point is zero | `SFrac.neg_fixed_iff`, `SFrac.eqv_zero_iff` | Exact | On the nonnegative fractionals the exchange is the reciprocal with fixed point `1` (`Frac.eqv_inv_iff`); on the full rationals it is negation with fixed point `0`. |
 | They contain the integers and the nonnegative fractionals | `SFrac.ofInt`, `SFrac.ofInt_eqv_iff`, `SFrac.ofFrac`, `SFrac.ofFrac_eqv_iff` | Exact | Both embeddings are faithful. |
 
-## 21 — Reading back self-relation is division with remainder
+## 22 — Reading back self-relation is division with remainder
 
 | Claim | Lean | Fit | Notes |
 |---|---|---|---|
@@ -414,7 +464,7 @@ Scope: the nonnegative fractionals (`Frac`) and the full rationals (`SFrac`), bo
 | Divisibility lemmas | `divides_refl`, `divides_trans`, `divides_mul_right`, `divides_add`, `divides_of_add_left` | Exact | — |
 | Core `div`/`mod` is not used | — | Note | Its lemmas carry axioms, some `Classical.choice`. |
 
-## 22 — The indecomposable self-covers of self-relation are the primes
+## 23 — The indecomposable self-covers of self-relation are the primes
 
 | Claim | Lean | Fit | Notes |
 |---|---|---|---|
@@ -428,14 +478,14 @@ Scope: the nonnegative fractionals (`Frac`) and the full rationals (`SFrac`), bo
 | Every cover of positive size is a reading of indecomposable covers | `prodL`, `AllPrime`, `exists_prime_factorization`, `segProd`, `segProdIso`, `exists_indecomposable_reading` | Exact | Existence of prime factorization, as numbers and as readings of covers. |
 | There are infinitely many indecomposable covers | `fact`, `fact_pos`, `divides_fact`, `not_prime_dvd_succ`, `exists_prime_gt` | Exact | For every `n` there is a prime dividing `n! + 1` and exceeding `n`. |
 | A prime has no divisor strictly between 1 and itself | `prime_no_mid_divisor` | Exact | — |
-| Euclid's lemma | `euclid_aux`, `prime_dvd_mul` | Exact | `p ∣ a * b → p ∣ a ∨ p ∣ b` for prime `p`, by descent: dividing `p` by a smaller witness leaves a smaller witness (21). |
+| Euclid's lemma | `euclid_aux`, `prime_dvd_mul` | Exact | `p ∣ a * b → p ∣ a ∨ p ∣ b` for prime `p`, by descent: dividing `p` by a smaller witness leaves a smaller witness (22). |
 | An indecomposable cover dividing a reading divides one of its factors | `indecomposable_dvd_reading` | Exact | Cover form of Euclid's lemma. |
 | A prime dividing a product of primes is one of them | `prime_dvd_prime`, `not_prime_dvd_one`, `MemL`, `prime_dvd_prodL` | Exact | — |
 | Factorization is unique | `eraseL`, `indicator`, `countL`, `prodL_erase`, `allPrime_erase`, `count_erase`, `factorization_unique` | Exact | Two lists of primes with the same product contain every number equally often (same multiplicities). No permutation predicate is proved; core's bridge `List.perm_iff_count` uses `Classical.choice`. List membership, erasure and counting are defined directly, not taken from core's list library. |
 | The fundamental theorem of arithmetic | `fundamental_theorem` | Exact | Existence and uniqueness together. |
 | Readings by indecomposable covers are unique | `reading_unique` | Exact | Two readings of a cover by indecomposable covers use the same covers with the same multiplicities. |
 
-## 23 — The readings of self-relation are the factorials
+## 24 — The readings of self-relation are the factorials
 
 Outside Paper II's scope (sequel). Self-isomorphisms are compared **pointwise** (`Agree`), since
 equality of isomorphisms would need `funext`; `SIso RA RB` is an isomorphism between types
@@ -450,7 +500,7 @@ carrying the relations `RA` and `RB`.
 | The self-isomorphisms of `count n` and of `Seg n` number `n!` | `decEqCount`, `countFactIso`, `autCount`, `autConj`, `autSeg` | Exact | They correspond exactly to `Seg (fact n)`, up to pointwise agreement. |
 | `n!` is the only such size | `aut_size_unique` | Exact | Any correspondence of the self-isomorphisms of `Seg n` with `Seg m` forces `m = fact n`. |
 
-## 24 — The doubled register hosts mediation
+## 25 — The doubled register hosts mediation
 
 Outside Paper II's scope (sequel). A **mediation** is a square root of the exchange: an operation
 that, applied twice, is negation. This module is a first, rational version of the outline's
@@ -466,10 +516,10 @@ that, applied twice, is negation. This module is a first, rational version of th
 | `i` is the mediation | `GQ.i`, `GQ.mul_i_eqv_rotate`, `GQ.mul_congr_right`, `GQ.mul_i_mul_i`, `GQ.i_mul_i` | Exact | Multiplying by `i` is the quarter turn; twice is negation; `i · i = −1`. |
 | The rationals embed, without gaining a mediation | `GQ.ofRat`, `GQ.ofRat_eqv_iff`, `GQ.i_not_rat`, `GQ.no_rat_sqrt_neg_one` | Exact | `i` is not an embedded rational, and no embedded rational squares to `−1`. |
 | Identities used | `SFrac.zero_mul`, `SFrac.one_mul`, `SFrac.zero_add`, `SFrac.neg_zero` | Exact | — |
-| Minimality: the only square roots of `−1` are `±i` | `GQ.sq_eqv_neg_one_iff` (26) | Exact | Proved in module 26. |
+| Minimality: the only square roots of `−1` are `±i` | `GQ.sq_eqv_neg_one_iff` (27) | Exact | Proved in module 27. |
 | Minimality over the reals (the outline's claim) | — | Missing | Needs the reals (halving tower). |
 
-## 25 — The doubled register is a field
+## 26 — The doubled register is a field
 
 Outside Paper II's scope (sequel). All laws hold up to componentwise equality of Gaussian
 rationals.
@@ -479,9 +529,9 @@ rationals.
 | Rational identities used | `SFrac.neg_add`, `SFrac.neg_mul_left`, `SFrac.neg_mul_right`, `SFrac.neg_neg`, `SFrac.add_mul`, `SFrac.add_add_add_comm`, `SFrac.mul_zero`, `SFrac.mul_left_comm`, `SFrac.regroup`, `SFrac.re_assoc`, `SFrac.im_assoc` | Exact | — |
 | Squares and sums of squares vanish only at zero | `SFrac.mul_key`, `SFrac.eq_of_sq_sum`, `SFrac.zmul_self_zero`, `SFrac.sq_eqv_zero`, `SFrac.le_add_of_nonneg`, `SFrac.eqv_zero_of_add_left`, `SFrac.eqv_zero_of_add_right` | Exact | `a² + b² = 2ab` forces `a = b` for naturals. |
 | The Gaussian rationals are a commutative ring | `GQ.zero`, `GQ.one`, `GQ.add_congr`, `GQ.neg_congr`, `GQ.mul_congr`, `GQ.add_comm`, `GQ.add_assoc`, `GQ.add_zero`, `GQ.add_neg`, `GQ.mul_comm`, `GQ.mul_assoc`, `GQ.mul_one`, `GQ.mul_add`, `GQ.zero_ne_one` | Exact | — |
-| Every nonzero element has an inverse: the conjugate over the norm | `GQ.norm`, `GQ.norm_eqv_zero`, `GQ.conj`, `GQ.mul_conj`, `GQ.exists_mul_inv` | Exact | The norm `a² + b²` vanishes only at zero; `z · conj z` is the norm; the inverse is `conj z` scaled by a rational inverse of the norm. Inverses are given as existence (the rational inverse of module 20 is existential). |
+| Every nonzero element has an inverse: the conjugate over the norm | `GQ.norm`, `GQ.norm_eqv_zero`, `GQ.conj`, `GQ.mul_conj`, `GQ.exists_mul_inv` | Exact | The norm `a² + b²` vanishes only at zero; `z · conj z` is the norm; the inverse is `conj z` scaled by a rational inverse of the norm. Inverses are given as existence (the rational inverse of module 21 is existential). |
 
-## 26 — The doubled register has exactly two scalar mediations
+## 27 — The doubled register has exactly two scalar mediations
 
 Outside Paper II's scope (sequel).
 
@@ -491,9 +541,9 @@ Outside Paper II's scope (sequel).
 | A product is zero only if a factor is | `zmul_eqv_zero`, `SFrac.mul_eqv_zero` | Exact | For integers and rationals. |
 | `x + x = 0` only for `x = 0`; `x² = 1` only for `x = ±1` | `SFrac.add_self_eqv_zero`, `SFrac.sq_eqv_one`, `SFrac.neg_mul_neg` | Exact | — |
 | The square roots of `−1` are exactly `±i` | `GQ.neg_i_mul_neg_i`, `GQ.sq_eqv_neg_one_iff` | Exact | — |
-| The doubled register has exactly two scalar mediations | `GQ.opMediator_mul_iff` (29), `GQ.stretchRotate`, `GQ.opMediator_stretchRotate`, `GQ.stretchRotate_not_mul` (30) | Exact (narrowing approved by the author 2026-12-20) | The multiplications that square to negation are exactly by `±i`. Non-scalar square roots of negation exist: `(a, b) ↦ (−2b, a/2)` is one and is not a multiplication (found by the Paper III audit, 2026-12-20). The original wording "exactly two mediations" was narrowed to scalar mediations and the module renamed accordingly. |
+| The doubled register has exactly two scalar mediations | `GQ.opMediator_mul_iff` (30), `GQ.stretchRotate`, `GQ.opMediator_stretchRotate`, `GQ.stretchRotate_not_mul` (31) | Exact (narrowing approved by the author 2026-12-20) | The multiplications that square to negation are exactly by `±i`. Non-scalar square roots of negation exist: `(a, b) ↦ (−2b, a/2)` is one and is not a multiplication (found by the Paper III audit, 2026-12-20). The original wording "exactly two mediations" was narrowed to scalar mediations and the module renamed accordingly. |
 
-## 27 — Relating covers is exponentiation
+## 28 — Relating covers is exponentiation
 
 Outside Paper II's scope (sequel). **Title and claim wording approved by the author 2026-12-20.**
 Maps are compared **pointwise** (`FunAgree`), since equality of
@@ -510,7 +560,7 @@ maps would need `funext`.
 | Two map types between covers correspond iff their powers are equal | `nonempty_siso_maps_iff` | Exact | `Seg a → Seg b` and `Seg c → Seg d` correspond iff `b ^ a = d ^ c`. |
 | The minimal binary is exponentiation on `{0, 1}` | `bit`, `codeCard`, `codeCard_def`, `codeCard_arrow`, `codeCountOfTrue`, `codeCountOfFalse`, `codeCountAt`, `codeCount` | Exact | Each `Code`, up to extensional equality, corresponds to `Seg (codeCard c)` with `codeCard c ∈ {0, 1}`; `codeCard (arrow a b) = codeCard b ^ codeCard a`, so Boolean implication is `b^a`. |
 
-## 28 — Deciding potential is counting it
+## 29 — Deciding potential is counting it
 
 Outside Paper II's scope (sequel). **Title chosen and claim wording approved by the author
 2026-12-20.** Predicates are compared **pointwise by `↔`** (`PredEqv`), since
@@ -539,7 +589,7 @@ Not a framework claim; listed so that every cited name resolves and the method i
 | Ring expressions and their evaluation | `Ring.Expr`, `Ring.v`, `Ring.numeral`, `Ring.eval`, `Ring.env` | Exact (definitions) | Variables, numerals (`n` read as `1 + ⋯ + 1`), `+`, `·`, `−`; `Ring.env` reads variable values from a list. |
 | The check: flatten to signed monomials, sort, cancel | `Ring.norm`, `Ring.sortP`, `Ring.cancel`, `Ring.check` | Exact (definitions) | Computed by the kernel (`rfl`); structural recursion only. |
 | Soundness: a successful check proves the identity in every commutative ring up to a relation | `Ring.eqv_of_check` | Exact | Only soundness is proved. A false identity fails to typecheck (tested: `a · b = a + b`). |
-| Instances | `SFrac.cring`, `GQ.cring`, `Q5.cring` (30) | Exact | Rationals, Gaussian rationals, `ℚ(√5)`. |
+| Instances | `SFrac.cring`, `GQ.cring`, `Q5.cring` (31) | Exact | Rationals, Gaussian rationals, `ℚ(√5)`. |
 
 ### Rational tools for the limit step (`NumberTheory/RationalTools.lean`, 2026-12-20)
 
@@ -551,7 +601,7 @@ Infrastructure for Paper IV (stage 0). No axioms.
 | Order: decidable `≤`, strict order | `SFrac.decLe`, `SFrac.lt`, `SFrac.lt_def`, `SFrac.le_of_lt`, `SFrac.lt_irrefl`, `SFrac.lt_of_lt_of_le`, `SFrac.lt_of_le_of_lt`, `SFrac.lt_congr`, `SFrac.lt_or_le`, `SFrac.add_le_add`, `SFrac.neg_nonpos`, `SFrac.nonpos_of_neg_nonneg`, `SFrac.eqv_zero_of_nonneg_of_neg_nonneg` | Exact | `lt p q := ¬ q ≤ p`; comparison is decided. |
 | Order and addition | `SFrac.sub_add_cancel`, `SFrac.add_sub_cancel`, `SFrac.le_add_of_sub_le`, `SFrac.le_of_add_le_add_right`, `SFrac.add_le_add_left`, `SFrac.add_lt_add_right`, `SFrac.add_lt_add_left`, `SFrac.lt_add_of_pos`, `SFrac.sub_pos_of_lt` | Exact | Cancellation and strict monotonicity of addition. |
 | Absolute value | `SFrac.abs`, `SFrac.abs_def`, `SFrac.abs_nonneg`, `SFrac.abs_cases`, `SFrac.abs_unique`, `SFrac.abs_congr`, `SFrac.abs_neg`, `SFrac.le_abs`, `SFrac.neg_le_abs`, `SFrac.abs_le`, `SFrac.abs_add_le`, `SFrac.abs_mul` | Exact | The unique nonnegative `±p`; triangle inequality; multiplicative. |
-| A computed inverse | `SFrac.invOf`, `SFrac.inv`, `SFrac.inv_def`, `SFrac.mul_inv`, `SFrac.inv_congr` | Exact | A function (module 20 gave only existence); `p · inv p = 1` for `p ≠ 0`; respects equality on nonzero rationals; `inv 0 = 0`. |
+| A computed inverse | `SFrac.invOf`, `SFrac.inv`, `SFrac.inv_def`, `SFrac.mul_inv`, `SFrac.inv_congr` | Exact | A function (module 21 gave only existence); `p · inv p = 1` for `p ≠ 0`; respects equality on nonzero rationals; `inv 0 = 0`. |
 | Numerals in the normalizer | `SFrac.eval_numeral` | Exact | The normalizer's numeral `n` evaluates to the rational `n`. |
 | The Archimedean property and the dyadics | `two_pow_pos`, `le_two_pow`, `SFrac.le_ofNat_num`, `SFrac.dyadic`, `SFrac.dyadic_nonneg`, `SFrac.dyadic_pos`, `SFrac.dyadic_add_dyadic`, `SFrac.dyadic_le` | Exact | Every rational is below a natural; `1/2ⁿ⁺¹ + 1/2ⁿ⁺¹ = 1/2ⁿ`; below every positive rational lies a dyadic `1/2ᵈ`. |
 
@@ -559,8 +609,9 @@ Infrastructure for Paper IV (stage 0). No axioms.
 
 - **Registers.** The two orders of the minimal binary live in two registers: the **outward**
   order in the **radial** register (scaling), the **refinement** order in the **isometric**
-  register (translation/rotation). This matches 07–08 as already formalized: refinement is the
-  isometric register on `Prop`, and the outward order is the support of the radial register.
+  register (translation/rotation). On covers this is proved (19, W5): the isometric register is
+  composing with a cover, the radial register is reading against one; refinement is unchanged by
+  composing, and the outward order is refinement up to reading.
 - **Mediation** is the exchange of the two orders/registers of self-relation. **Each register
   cannot host its own mediator, so the other register must host it.**
 - **Two presentations of a mediator, both defined in Lean:** the *point* mediator (the fixed
@@ -584,7 +635,7 @@ Infrastructure for Paper IV (stage 0). No axioms.
   `i` "forces leaving the line". "The continuum" is reserved for the limit step (completing the
   tower of mediations), not for any single mediator.
 
-## 29 — Each register hosts the other's mediator
+## 30 — Each register hosts the other's mediator
 
 Outside Paper II's scope (sequel). **Title approved by the author 2026-12-20**; the readings
 above are the author's.
@@ -593,7 +644,7 @@ above are the author's.
 |---|---|---|---|
 | Point mediator: the fixed point of the exchange swapping a pair | `Mid`, `mid_def` | Exact (definition) | `Mid eqv op a b m` is `op m m ~ op a b`: for `+` the arithmetic mean, for `·` the geometric mean. |
 | …it is the fixed point of the swap, isometrically | `SFrac.isoSwap`, `SFrac.isoSwap_fixed_iff` | Exact | `x ↦ (a + b) − x` fixes exactly the arithmetic means. |
-| …and radially | `SFrac.radSwap_fixed_iff` | Exact | Given an inverse `y` of `m`, `(a · b) · y ~ m` iff `m · m ~ a · b`. The radial swap is stated through a supplied inverse, since rational inverses are existential (20). |
+| …and radially | `SFrac.radSwap_fixed_iff` | Exact | Given an inverse `y` of `m`, `(a · b) · y ~ m` iff `m · m ~ a · b`. The radial swap is stated through a supplied inverse, since rational inverses are existential (21). |
 | Operation mediator: a square root of an exchange | `OpMediator`, `opMediator_def` | Exact (definition) | Respects the relation, and applied twice is the exchange. |
 | The two registers' mediators correspond under a map from one operation to the other | `mid_map`, `mid_of_map` | Exact | A map sending `op₁` to `op₂` (e.g. sums to products, as `scaleAddress` does) carries point mediators forward, and back if it reflects the relation. |
 | The point and operation mediators are two presentations of the same content, for any pair | `mid_iff_opMediator`, `opMediator_congr`, `SFrac.radMid_iff_opMediator`, `SFrac.isoMid_iff_opMediator`, `GQ.radMid_iff_opMediator`, `GQ.isoMid_iff_opMediator` | Exact | For an equivalence `≈` and an associative operation with a unit that respects `≈` (the theorem's hypotheses): `m` is a point mediator of `{a, b}` iff acting by `m` twice is acting by `op a b`. Radially: `m` is a geometric mean of `a, b` iff multiplying by `m` is a square root of multiplying by `ab` (the author's statement, 2026-12-20); isometrically: `m` is an arithmetic mean iff translating by `m` is a square root of translating by `a + b`. Proved for the rationals and the Gaussian rationals. The operation side is *acting by an element*; operation mediators that are not actions need not correspond (e.g. `GQ.stretchRotate`). The relation through `scaleAddress` (carrying one register's presentation to the other's) remains open. |
@@ -604,11 +655,11 @@ above are the author's.
 | The radial register cannot host its own mediator | `two_mul_two_mul`, `half_sq_step`, `no_sq_eq_two_sq_aux`, `no_sq_eq_two_sq`, `SFrac.two`, `SFrac.no_sq_eqv_two`, `SFrac.no_mid_one_two`, `SFrac.no_mid_one_neg_one`, `SFrac.no_scalar_opMediator` | Exact | No rational is the geometric mean of `1` and `2` (`√2` is irrational, by descent through Euclid's lemma) or of `1` and `−1`; no rational scaling squares to negation. |
 | The isometric register (rotation) hosts the radial mediator `i` | `GQ.mid_one_neg_one_i`, `GQ.opMediator_rotate` | Exact | `i` is a geometric mean of `1` and `−1` (the product `φψ` is also `−1`); the quarter turn is an operation mediator of negation. "Forces leaving the line" (approved wording). |
 | Over `ℚ` the registers are not exchanged: `scaleAddress` needs the limit step | `SFrac.add_mul_half`, `SFrac.no_exp_reaches_two` | Exact | No map from the rationals that turns sums into products, respecting equality, reaches `2`: every rational has a half, but `2` has no rational square root. So no rational `scaleAddress`-like map is onto the positive rationals. |
-| `√φ` is not rational, nor even in `ℚ(√5)` | `Q5.no_sqrt_phi`, `Q5.no_mid_one_phi` (30) | Exact | Proved in module 30. |
-| `i` is the geometric mean of `φ` and `ψ` | `Q5.no_mid_phi_psi`, `Q5i.mid_phi_psi_i`, `Q5i.mid_phi_psi_neg_i` (30) | Exact | Proved in module 30: none in `ℚ(√5)`; in `ℚ(√5, i)` exactly `i` and `−i` (`Q5i.mid_phi_psi_iff`). |
+| `√φ` is not rational, nor even in `ℚ(√5)` | `Q5.no_sqrt_phi`, `Q5.no_mid_one_phi` (31) | Exact | Proved in module 31. |
+| `i` is the geometric mean of `φ` and `ψ` | `Q5.no_mid_phi_psi`, `Q5i.mid_phi_psi_i`, `Q5i.mid_phi_psi_neg_i` (31) | Exact | Proved in module 31: none in `ℚ(√5)`; in `ℚ(√5, i)` exactly `i` and `−i` (`Q5i.mid_phi_psi_iff`). |
 | `scaleAddress` itself, `√φ = scaleAddress(¼)` | — | Missing | Needs the reals (limit step). |
 
-## 30 — The golden binary is where the exchanges agree
+## 31 — The golden binary is where the exchanges agree
 
 Outside Paper II's scope (sequel). **Title chosen by the author 2026-12-20**; the four headline
 claims (`φ + ψ = 1`, `φψ = −1`, `½` is their arithmetic
@@ -617,7 +668,7 @@ componentwise.
 
 | Claim | Lean | Fit | Notes |
 |---|---|---|---|
-| `√5` is irrational, so the pairs are a genuine extension | `prime_five`, `mul_mul_self_comm`, `prime_sq_step`, `no_sq_eq_prime_sq_aux`, `no_sq_eq_prime_sq`, `SFrac.no_sq_eqv_prime`, `SFrac.five`, `SFrac.no_sq_eqv_five` | Exact | No rational squares to any prime (descent through Euclid's lemma); `5` is prime by the computed decision `decIsPrime` of 22, evaluated by `rfl`. |
+| `√5` is irrational, so the pairs are a genuine extension | `prime_five`, `mul_mul_self_comm`, `prime_sq_step`, `no_sq_eq_prime_sq_aux`, `no_sq_eq_prime_sq`, `SFrac.no_sq_eqv_prime`, `SFrac.five`, `SFrac.no_sq_eqv_five` | Exact | No rational squares to any prime (descent through Euclid's lemma); `5` is prime by the computed decision `decIsPrime` of 23, evaluated by `rfl`. |
 | `ℚ(√5)` as pairs | `Q5`, `Q5.Eqv`, `Q5.eqv_def`, `Q5.eqv_refl`, `Q5.eqv_symm`, `Q5.eqv_trans`, `Q5.ofRat`, `Q5.ofRat_eqv_iff`, `Q5.one`, `Q5.add`, `Q5.neg`, `Q5.mul`, `Q5.sqrt5`, `Q5.sqrt5_sq` | Exact (definitions) | `(a + b√5)(c + d√5) = (ac + 5bd) + (ad + bc)√5`; `√5 · √5 = 5`.  |
 | `ℚ(√5)` is a commutative ring | `Q5.zero`, `Q5.add_congr`, `Q5.neg_congr`, `Q5.mul_congr`, `Q5.add_assoc`, `Q5.add_comm`, `Q5.add_zero`, `Q5.add_neg`, `Q5.mul_comm`, `Q5.mul_one`, `Q5.mul_assoc`, `Q5.mul_add`, `Q5.cring` | Exact | Up to componentwise equality; the multiplicative laws are proved by the normalizer (`Ring.eqv_of_check`), with `5` as a variable. Inverses (a field) are not proved. |
 | The golden pair | `Q5.phi`, `Q5.psi`, `Q5.phi_sq`, `Q5.psi_sq` | Exact | `φ = (1 + √5)/2`, `ψ = (1 − √5)/2`, both roots of `x² = x + 1`. |
@@ -629,21 +680,21 @@ componentwise.
 | Auxiliary rational identities | `SFrac.sq_add_eqv`, `SFrac.sq_sub_eqv`, `SFrac.mul_sq_sq` | Exact | Proved by the normalizer; not used by the theorems (the identities inside `Q5.no_sqrt_phi` and `SFrac.no_golden_root` are inline normalizer calls). |
 | `φ` is irrational (no rational root of `x² = x + 1`) | `SFrac.no_golden_root` | Exact | From `r² = r + 1`, `(2r − 1)² = 5`, contradicting `SFrac.no_sq_eqv_five`. |
 | Where the golden binary comes from: the points where the isometric exchange `x ↦ 1 − x` (fixing `½`) and the radial exchange `x ↦ −1/x` (fixing `±i`) agree | `exchanges_agree_iff_cring`, `SFrac.add_neg_eqv_iff`, `SFrac.exchanges_agree_iff`, `SFrac.no_exchanges_agree`, `Q5.one_sub_phi`, `Q5.one_sub_psi`, `Q5.phi_mul_one_sub_phi` | Exact (reading adopted by the author through the module title, 2026-12-20) | In every commutative ring up to a relation (`exchanges_agree_iff_cring`), `x (1 − x) = −1` iff `x² = x + 1`; no rational satisfies it; in `ℚ(√5)`, both exchanges swap `φ` and `ψ`. So `{φ, ψ}` is the binary swapped by both exchanges at once; its isometric mediator is `½` and its radial mediators are `±i`, the respective fixed points. |
-| `ℚ(√5, i)` as pairs `u + v√5` over the Gaussian rationals | `Q5i`, `Q5i.Eqv`, `Q5i.eqv_def`, `Q5i.eqv_refl`, `Q5i.eqv_symm`, `Q5i.eqv_trans`, `Q5i.ofQ5`, `Q5i.ofQ5_eqv_iff`, `Q5i.neg`, `Q5i.mul`, `Q5i.mul_congr`, `Q5i.i`, `Q5i.i_mul_i`, `Q5i.i_not_Q5` | Exact (definitions and facts) | `(u + v√5)(u' + v'√5) = (uu' + 5vv') + (uv' + vu')√5`; `i² = −1`; `i` is not in `ℚ(√5)`. Built over `GQ` so that the field laws of 25–26 apply. |
-| Gaussian-rational facts used | `SFrac.decEqv`, `SFrac.five_ne_zero`, `GQ.decEqv`, `GQ.zero_mul`, `GQ.mul_zero`, `GQ.zero_add`, `GQ.neg_zero`, `GQ.add_self_eqv_zero`, `GQ.mul_eqv_zero`, `GQ.no_five_sq_eqv_neg_one` | Exact | Equality is decided by computation; a product is zero only if a factor is (by the inverse of 25, after deciding whether the first factor is zero); `5v² = −1` has no solution (`√5` irrational, squares nonnegative). |
+| `ℚ(√5, i)` as pairs `u + v√5` over the Gaussian rationals | `Q5i`, `Q5i.Eqv`, `Q5i.eqv_def`, `Q5i.eqv_refl`, `Q5i.eqv_symm`, `Q5i.eqv_trans`, `Q5i.ofQ5`, `Q5i.ofQ5_eqv_iff`, `Q5i.neg`, `Q5i.mul`, `Q5i.mul_congr`, `Q5i.i`, `Q5i.i_mul_i`, `Q5i.i_not_Q5` | Exact (definitions and facts) | `(u + v√5)(u' + v'√5) = (uu' + 5vv') + (uv' + vu')√5`; `i² = −1`; `i` is not in `ℚ(√5)`. Built over `GQ` so that the field laws of 26–26 apply. |
+| Gaussian-rational facts used | `SFrac.decEqv`, `SFrac.five_ne_zero`, `GQ.decEqv`, `GQ.zero_mul`, `GQ.mul_zero`, `GQ.zero_add`, `GQ.neg_zero`, `GQ.add_self_eqv_zero`, `GQ.mul_eqv_zero`, `GQ.no_five_sq_eqv_neg_one` | Exact | Equality is decided by computation; a product is zero only if a factor is (by the inverse of 26, after deciding whether the first factor is zero); `5v² = −1` has no solution (`√5` irrational, squares nonnegative). |
 | Adjoining `i` hosts the radial mediator of the golden binary | `Q5i.mid_phi_psi_i`, `Q5i.mid_phi_psi_neg_i` | Exact | `i · i = φ · ψ` and `(−i)(−i) = φ · ψ`. |
-| …and `±i` are the only geometric means of `φ` and `ψ` in `ℚ(√5, i)` | `Q5i.mid_phi_psi_iff` | Exact | `z = u + v√5` with `z² = −1` forces `uv = 0`; `v = 0` gives `u = ±i` (26); `u = 0` gives `5v² = −1`, impossible. |
+| …and `±i` are the only geometric means of `φ` and `ψ` in `ℚ(√5, i)` | `Q5i.mid_phi_psi_iff` | Exact | `z = u + v√5` with `z² = −1` forces `uv = 0`; `v = 0` gives `u = ±i` (27); `u = 0` gives `5v² = −1`, impossible. |
 
 ---
 
-# Part IV — The limit step (modules 31–)
+# Part IV — The limit step (modules 32–)
 
 Paper IV: the reals as the limit of the halving tower, `scaleAddress`, and the complex register.
 Decisions recorded in Part III ("Registers and mediation") and `NEXT_SESSION.md`: regular
 sequences with dyadic modulus, compared with Dedekind cuts; apartness and approximate splitting
 where necessary; the halving tower has an isometric and a radial presentation.
 
-## 31 — Halving self-relation is the dyadic tower
+## 32 — Halving self-relation is the dyadic tower
 
 **Title approved by the author 2026-12-20; the claims (each level halves the last; `½` is the first
 halving; the dyadics are dense in `ℚ`) are the author's.** The isometric presentation of the halving
@@ -659,7 +710,7 @@ tower. No axioms.
 | The tower does not exhaust the rationals | `SFrac.three_not_dvd_two_pow`, `SFrac.third`, `SFrac.not_isDyadic_third` | Exact | `1/3` is at no level. |
 | The dyadics are dense in the rationals | `SFrac.le_dyadic_of_divMod`, `SFrac.exists_dyad_near_nat`, `SFrac.exists_dyad_near`, `SFrac.exists_dyadic_between` | Exact | Every rational is within `1/2ⁿ` of a point of level `n`; between any `p < q` lies a dyadic. |
 
-## 32 — The limits of the halving tower are the reals
+## 33 — The limits of the halving tower are the reals
 
 **Title approved by the author 2026-12-20.** Construction chosen by the author: regular sequences
 with dyadic modulus (the comparison with Dedekind cuts is to follow). No axioms; no choice.
@@ -667,7 +718,7 @@ with dyadic modulus (the comparison with Dedekind cuts is to follow). No axioms;
 | Claim | Lean | Fit | Notes |
 |---|---|---|---|
 | Rational distance and dyadic bounds | `SFrac.dist`, `SFrac.dist_def`, `SFrac.dist_nonneg`, `SFrac.abs_zero`, `SFrac.dist_self`, `SFrac.dist_comm`, `SFrac.dist_congr`, `SFrac.dist_triangle`, `SFrac.dist_add_add`, `SFrac.dist_neg`, `SFrac.abs_eqv_zero`, `SFrac.eqv_of_dist_eqv_zero`, `SFrac.dyadic_succ_lt`, `SFrac.dyadic_anti`, `SFrac.four`, `SFrac.four_succ_succ`, `SFrac.four_anti`, `SFrac.two_le_four`, `SFrac.eqv_zero_of_le_dyadic`, `SFrac.sub_le_of_le_add`, `SFrac.le_of_le_add_dyadic` | Exact | Auxiliary. A nonnegative rational below every `1/2ᵏ` is zero; `a ≤ b + 1/2ʲ` for all `j` gives `a ≤ b` (by the computed order of the rationals). |
-| The nearest point of a level, computed | `SFrac.nearNat`, `SFrac.nearW`, `SFrac.nearDyad`, `SFrac.dist_nearDyad_le` | Exact | From the computed division of 21; no choice. |
+| The nearest point of a level, computed | `SFrac.nearNat`, `SFrac.nearW`, `SFrac.nearDyad`, `SFrac.dist_nearDyad_le` | Exact | From the computed division of 22; no choice. |
 | A real is a sequence regular along the halving tower | `Real`, `Real.seq`, `Real.reg` | Exact (definition) | `|xₘ − xₙ| ≤ 1/2ᵐ + 1/2ⁿ`. |
 | Equality of reals, an equivalence | `Real.Eqv`, `Real.eqv_def`, `Real.eqv_refl`, `Real.eqv_symm`, `Real.eqv_trans`, `Real.eqv_of_pointwise`, `Real.eqv_of_close4` | Exact | For every `k`, the terms are eventually within `1/2ᵏ`. A setoid, not a quotient. |
 | …agrees with Bishop's equality | `Real.eqv_of_close`, `Real.close_of_eqv` | Exact | Equal iff `|xₙ − yₙ| ≤ 2/2ⁿ` for every `n` (Bishop–Bridges, Lemma 2.3 in dyadic form). |
@@ -680,10 +731,10 @@ with dyadic modulus (the comparison with Dedekind cuts is to follow). No axioms;
 | Dedekind cuts | `Cut` | Exact (definition) | Two properties of the rationals (below, above), respecting equality, inhabited, rounded, disjoint, located. |
 | Every real gives a Dedekind cut, without choice | `SFrac.lt_of_lt_of_lt`, `SFrac.lt_of_add_lt_add_right`, `SFrac.le_add_of_dist_le`, `SFrac.exists_room`, `Real.Below`, `Real.Above`, `Real.below_def`, `Real.above_def`, `Real.seq_le_add`, `Real.below_open`, `Real.above_open`, `Real.toCut` | Exact | `q` is below `x` if `q + 1/2ⁿ < xₙ` for some `n`. Locatedness compares rationals (a computed decision); no choice. |
 | Equal reals give the same cut | `Real.below_of_eqv`, `Real.above_of_eqv` | Exact | One direction each; with symmetry of `Real.Eqv`, the cuts agree. |
-| From a cut back to a real | `DecidedCut.toReal`, `DecidedCut.toCut_toReal` (33) | Exact | For a cut whose locatedness comes as a decision (data), with a rational below and above: proved in module 33. For an arbitrary cut (locatedness only a proposition) no real is constructed: that would need a choice principle. |
+| From a cut back to a real | `DecidedCut.toReal`, `DecidedCut.toCut_toReal` (34) | Exact | For a cut whose locatedness comes as a decision (data), with a rational below and above: proved in module 34. For an arbitrary cut (locatedness only a proposition) no real is constructed: that would need a choice principle. |
 | The reals as a commutative ring for the normalizer | `Real.cring` | Exact (definition) | Ring identities between reals are proved by `Ring.eqv_of_check`. |
 
-## 33 — The reals are distinguished by apartness
+## 34 — The reals are distinguished by apartness
 
 **Title approved by the author 2026-12-20.** The scope (order,
 apartness, approximate splitting, inverses; the converse comparison with cuts) is the author's.
@@ -700,7 +751,7 @@ No axioms; no choice.
 | A real is invertible exactly when it is apart from zero | `Real.abs_eventually_of_apart_zero`, `Real.invOfBound`, `Real.mul_invOfBound`, `Real.exists_inv_of_apart_zero`, `Real.ofNat_succ_pos`, `Real.apart_zero_of_mul_eqv_one`, `Real.apart_zero_iff_invertible` | Exact | Given the bound as data the inverse is computed: `(1/x)ₖ = 1/x_{(k+N)+2j}`. From apartness (a proposition) the inverse is given as an existence statement. |
 | A decided cut gives a real, and its cut is the original cut | `DecidedCut`, `DecidedCut.lower_of_le`, `DecidedCut.upper_of_le`, `DecidedCut.lt_of_lower_upper`, `DecidedCut.Bracket`, `DecidedCut.Bracket.len`, `DecidedCut.quarter`, `DecidedCut.quarter_nonneg`, `DecidedCut.two_quarters_lt_one`, `DecidedCut.len_pos`, `DecidedCut.Bracket.delta`, `DecidedCut.delta_nonneg`, `DecidedCut.Bracket.inner_lt`, `DecidedCut.Bracket.stepOf`, `DecidedCut.Bracket.step`, `DecidedCut.Bracket.stepOf_len`, `DecidedCut.Bracket.stepOf_l`, `DecidedCut.Bracket.stepOf_u`, `DecidedCut.start`, `DecidedCut.iter`, `DecidedCut.iter_l_mono`, `DecidedCut.iter_u_anti`, `DecidedCut.len_nonneg`, `DecidedCut.iter_len_three`, `DecidedCut.iter_len_le`, `DecidedCut.ofNat_le`, `DecidedCut.lenBound`, `DecidedCut.idx`, `DecidedCut.len_idx_le`, `DecidedCut.dist_l_le_len`, `DecidedCut.u_le_l_add`, `DecidedCut.toReal`, `DecidedCut.below_toReal_iff`, `DecidedCut.above_toReal_iff`, `DecidedCut.toCut_toReal` | Exact | Narrow the bracket by asking about the points a quarter in from each end (length × 3/4; three steps at least halve it), and read the lower ends at steps `3(n + M)`. With `Real.toCut`: sequences give cuts freely; cuts give sequences exactly when locatedness is decided. |
 
-## 34 — The limits of the reals are reals
+## 35 — The limits of the reals are reals
 
 **Title approved by the author 2026-12-20.** Completeness with the
 fixed modulus of the tower; no axioms, no choice.
@@ -712,7 +763,7 @@ fixed modulus of the tower; no axioms, no choice.
 | Limits are unique and respect equality | `Real.tendsto_unique`, `Real.tendsto_congr`, `Real.lim_congr` | Exact | — |
 | Every real is the limit of its own terms | `Real.tendsto_ofRat_seq` | Exact | As constant reals. |
 
-## 35 — Radial halving is taking square roots
+## 36 — Radial halving is taking square roots
 
 **Title approved by the author 2026-12-20.** The radial
 presentation of the halving tower (the author's reading: one tower, two presentations). No axioms.
@@ -724,9 +775,9 @@ presentation of the halving tower (the author's reading: one tower, two presenta
 | Rational brackets of square roots | `SFrac.sqrtDen_pos`, `SFrac.sqrtRad`, `SFrac.sqrtApprox`, `SFrac.sqrtUpper`, `SFrac.sqrtApprox_nonneg`, `SFrac.sqrtUpper_nonneg`, `SFrac.sqrtApprox_sq_le`, `SFrac.lt_sqrtUpper_sq`, `SFrac.sqrtUpper_le` | Exact | `s² ≤ q⁺ < t²`, `t ≤ s + 1/2ⁿ`. |
 | Nonnegative brackets of near values are near | `SFrac.lt_of_sub_pos`, `SFrac.mul_self_lt_mul_self`, `SFrac.sq_add_sq_le`, `SFrac.le_of_brackets`, `SFrac.dist_le_of_brackets` | Exact | If `|A − B| ≤ δ²` then the brackets lie within `δ + e`. |
 | Square roots of reals | `Real.NonNeg`, `Real.nonNeg_def`, `Real.sqrtIdx`, `Real.dyadic_sqrtIdx`, `Real.dyadic_le_add_left`, `Real.dyadic_le_add_right`, `Real.sqrt`, `Real.sqrt_nonneg`, `Real.sqrt_congr`, `Real.sqrt_mul_self` | Exact | For `x ≥ 0`, `(√x)² = x`; `√x ≥ 0`; respects equality. |
-| Nonnegative square roots are unique | `Real.nonNeg_ofRat`, `Real.nonNeg_mul_self`, `Real.not_pos_zero`, `Real.pos_add_nonneg`, `Real.not_lt_of_sq_eqv`, `Real.eqv_of_mul_self_eqv`, `Real.sqrt_mul_self_eqv` | Exact | Via tightness of apartness (33). |
+| Nonnegative square roots are unique | `Real.nonNeg_ofRat`, `Real.nonNeg_mul_self`, `Real.not_pos_zero`, `Real.pos_add_nonneg`, `Real.not_lt_of_sq_eqv`, `Real.eqv_of_mul_self_eqv`, `Real.sqrt_mul_self_eqv` | Exact | Via tightness of apartness (34). |
 | The golden ratio as a real | `Real.sqrt5`, `Real.sqrt5_mul_self`, `Real.phi`, `Real.phi_nonneg`, `Real.phi_mul_self` | Exact | `φ = (1 + √5)/2`, `φ² = φ + 1` (one normalizer identity plus three vanishing terms). |
-| The radial tower: each level squares to the last and is the geometric mean of 1 and the last | `Real.radial`, `Real.radial_nonneg`, `Real.radial_succ_mul_self`, `Real.radial_mid` | Exact | Levels `φ², φ, √φ, …`, matching the isometric levels `1, ½, ¼, …` (31). |
-| `√φ` is the geometric mean of 1 and φ | `Real.radial_one`, `Real.radial_two_mul_self`, `Real.mid_one_phi_radial_two` | Exact | `√φ` (absent from `ℚ(√5)`, 30) exists as a real. |
+| The radial tower: each level squares to the last and is the geometric mean of 1 and the last | `Real.radial`, `Real.radial_nonneg`, `Real.radial_succ_mul_self`, `Real.radial_mid` | Exact | Levels `φ², φ, √φ, …`, matching the isometric levels `1, ½, ¼, …` (32). |
+| `√φ` is the geometric mean of 1 and φ | `Real.radial_one`, `Real.radial_two_mul_self`, `Real.mid_one_phi_radial_two` | Exact | `√φ` (absent from `ℚ(√5)`, 31) exists as a real. |
 | One tower, two presentations, carried by `scaleAddress` | — | Missing | Needs `scaleAddress` (stage 6). |
 

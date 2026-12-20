@@ -1,7 +1,7 @@
-import NumberTheory.«20_TheRatiosOfTheCoversOfSelfRelationAreTheFractionals»
+import NumberTheory.«21_TheRatiosOfTheCoversOfSelfRelationAreTheFractionals»
 
 /-!
-# 21 — Reading back self-relation is division with remainder
+# 22 — Reading back self-relation is division with remainder
 
 * **Division, computed.** `divModAux b hb a` returns `(q, r)` with `a = b * q + r` and `r < b`,
   built by recursion on `a`: each step adjoins one to the remainder, and when the remainder

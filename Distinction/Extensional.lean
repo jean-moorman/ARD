@@ -1,16 +1,16 @@
-import Distinction.«09_SelfRelationHasSixForwardCouplingsAndAReturnFlow»
+import Distinction.«08_SelfRelationHasSixForwardCouplingsAndAReturnFlow»
 
 /-!
-# What `funext` adds to 05–09
+# What `funext` adds to 05–08
 
-Modules 05–09 use no axioms. Each statement below asserts an *equality of functions*, which is
+Modules 05–08 use no axioms. Each statement below asserts an *equality of functions*, which is
 exactly what `funext` (from `Quot.sound`) provides; each has an axiom-free extensional form in
-05–09, named in its docstring.
+05–08, named in its docstring.
 
 * `Code.eq_of_extEq`: extensional equality on a code is equality.
 * `Code.eval_subsingleton`, `Code.isoUnitOfValueTrue`, `Code.isTerminal_eval_iff` (06).
 * `empty_endo_isTerminal`, `empty_fun_empty_iso_unit_id` (05).
-* `unit_endo_iso_empty_endo`, `unit_endo_potential_iso_plift` (09).
+* `unit_endo_iso_empty_endo`, `unit_endo_potential_iso_plift` (08).
 -/
 
 namespace Distinction

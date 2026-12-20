@@ -1,7 +1,5 @@
 import Distinction.«05_EmptinessIdentifyingIsTheFirstReductionOfPotentiality»
 import Distinction.«06_TheEndsOfPotentialityAreTheMinimalBinary»
 import Distinction.«07_TheExchangeOfPotentialityIsMediation»
-import Distinction.Counting
-import Distinction.«08_PotentialityIsInTensionAtTheOneHalfCommaZeroWeld»
-import Distinction.«09_SelfRelationHasSixForwardCouplingsAndAReturnFlow»
+import Distinction.«08_SelfRelationHasSixForwardCouplingsAndAReturnFlow»
 import Distinction.Extensional

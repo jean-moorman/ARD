@@ -1,8 +1,8 @@
-import NumberTheory.«30_TheGoldenBinaryIsWhereTheExchangesAgree»
+import NumberTheory.«31_TheGoldenBinaryIsWhereTheExchangesAgree»
 import NumberTheory.RationalTools
 
 /-!
-# 31 — Halving self-relation is the dyadic tower
+# 32 — Halving self-relation is the dyadic tower
 
 The isometric presentation of the halving tower. Level `n` of the tower consists of the
 rationals `k / 2ⁿ` (`dyad k n`, `AtLevel n`); a rational is *dyadic* if it lies at some level

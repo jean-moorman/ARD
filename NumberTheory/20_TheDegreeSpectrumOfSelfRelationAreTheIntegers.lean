@@ -1,9 +1,9 @@
-import NumberTheory.«18_TheCoversOfSelfRelationAreTheNaturals»
+import NumberTheory.«19_PotentialityIsInTensionAtTheOneHalfCommaZeroWeld»
 
 /-!
-# 19 — The degree spectrum of self-relation are the integers
+# 20 — The degree spectrum of self-relation are the integers
 
-A weight `w` (08) carries a natural on each end of the fixed arrow; read it as the difference
+A weight `w` (19) carries a natural on each end of the fixed arrow; read it as the difference
 `w false − w true`. `Isometric` (same difference) is then equality of integers.
 
 * `Isometric` is an equivalence on all weights (`isometric_refl`, `isometric_symm`,
@@ -16,7 +16,7 @@ A weight `w` (08) carries a natural on each end of the fixed arrow; read it as t
   (`zadd_zneg`), and multiplication is commutative and absorbs negation (`zmul_comm`,
   `zmul_zneg_left`).
 * **The exchange is negation**: `zneg := xch`. Its only fixed integer is zero
-  (`zneg_fixed_iff_zero`): the isometric collapse of 08.
+  (`zneg_fixed_iff_zero`): the isometric collapse of 19.
 * The naturals embed faithfully, additively and multiplicatively (`zofNat_iso_iff`,
   `zofNat_add`, `zofNat_mul`), and every integer is a natural or the exchange of one
   (`exists_zofNat_or_zneg`).

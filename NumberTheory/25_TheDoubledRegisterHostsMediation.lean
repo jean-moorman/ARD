@@ -1,9 +1,9 @@
-import NumberTheory.«23_TheReadingsOfSelfRelationAreTheFactorials»
+import NumberTheory.«24_TheReadingsOfSelfRelationAreTheFactorials»
 
 /-!
-# 24 — The doubled register hosts mediation
+# 25 — The doubled register hosts mediation
 
-The exchange on the rationals is negation (20). A **mediation** is a square root of it: an
+The exchange on the rationals is negation (21). A **mediation** is a square root of it: an
 operation that, applied twice, is the exchange.
 
 * **No mediation among the rationals.** Every square is nonnegative (`zle_zero_zmul_self`,

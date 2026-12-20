@@ -1,9 +1,9 @@
-import NumberTheory.«34_TheLimitsOfTheRealsAreReals»
+import NumberTheory.«35_TheLimitsOfTheRealsAreReals»
 
 /-!
-# 35 — Radial halving is taking square roots
+# 36 — Radial halving is taking square roots
 
-The radial presentation of the halving tower: where the isometric tower halves (`k/2ⁿ`, 31), the
+The radial presentation of the halving tower: where the isometric tower halves (`k/2ⁿ`, 32), the
 radial tower takes square roots.
 
 * **A computed integer square root** (`isqrt`): the largest `s` with `s² ≤ N`, by a downward
@@ -15,13 +15,13 @@ radial tower takes square roots.
   `2(n+2)`. It is regular because nonnegative brackets of nearby values are near
   (`SFrac.dist_le_of_brackets`); it is nonnegative and respects equality (`Real.sqrt_nonneg`,
   `Real.sqrt_congr`), and for `x ≥ 0`, `(√x)² = x` (`Real.sqrt_mul_self`). Nonnegative square
-  roots are unique (`Real.eqv_of_mul_self_eqv`), by tightness of apartness (33).
+  roots are unique (`Real.eqv_of_mul_self_eqv`), by tightness of apartness (34).
 * **The golden ratio** `φ = (1 + √5)/2` is a real with `φ² = φ + 1` (`Real.phi_mul_self`).
 * **The radial tower** (`Real.radial`): level `0` is `φ²`, each level the square root of the
   last, so `φ², φ, √φ, …` (`Real.radial_one`, `Real.radial_two_mul_self`). Each level squares to
   the last and is the geometric mean of `1` and the last (`Real.radial_succ_mul_self`,
   `Real.radial_mid`): radial halving inserts the radial mediators, as isometric halving inserts
-  the arithmetic means (31). In particular `√φ`, absent from `ℚ(√5)` (30), is the geometric mean
+  the arithmetic means (32). In particular `√φ`, absent from `ℚ(√5)` (31), is the geometric mean
   of `1` and `φ` (`Real.mid_one_phi_radial_two`).
 
 No axioms.
@@ -576,7 +576,7 @@ theorem phi_mul_self : Eqv (mul phi phi) (add phi one) := by
   exact Ring.CRing.eqv_of_add_neg_eqv_zero cring (eqv_trans ring zero_rhs)
 
 /-- The radial halving tower: level `0` is `φ²`, and each level is the square root of the
-last. In the isometric presentation (31) the levels are `1, ½, ¼, …`; here `φ², φ, √φ, …`. -/
+last. In the isometric presentation (32) the levels are `1, ½, ¼, …`; here `φ², φ, √φ, …`. -/
 def radial : Nat → Real
   | 0 => mul phi phi
   | n + 1 => sqrt (radial n)

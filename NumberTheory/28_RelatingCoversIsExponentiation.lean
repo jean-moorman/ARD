@@ -1,7 +1,7 @@
-import NumberTheory.«26_TheDoubledRegisterHasExactlyTwoScalarMediations»
+import NumberTheory.«27_TheDoubledRegisterHasExactlyTwoScalarMediations»
 
 /-!
-# 27 — Relating covers is exponentiation
+# 28 — Relating covers is exponentiation
 
 Maps are compared **pointwise** (`FunAgree`): equality of maps would need `funext`.
 

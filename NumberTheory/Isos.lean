@@ -3,7 +3,7 @@ import Distinction
 /-!
 # Isomorphism combinators
 
-Identity, composition, and the isomorphisms that make `⊕` and `×` behave like `+` and `·`.
+Identity, inverse, composition, and the isomorphisms that make `⊕` and `×` behave like `+` and `·`.
 Every field of `Iso` is pointwise, so none of these needs `funext`. No axioms.
 -/
 
@@ -19,6 +19,15 @@ def trans {A : Sort u} {B : Sort v} {C : Sort w} (i : Iso A B) (j : Iso B C) : I
   ⟨fun a => j.toFun (i.toFun a), fun c => i.invFun (j.invFun c),
    fun a => (congrArg i.invFun (j.left_inv (i.toFun a))).trans (i.left_inv a),
    fun c => (congrArg j.toFun (i.right_inv (j.invFun c))).trans (j.right_inv c)⟩
+
+/-- The inverse of an isomorphism. -/
+def symm {A : Sort u} {B : Sort v} (i : Iso A B) : Iso B A :=
+  ⟨i.invFun, i.toFun, i.right_inv, i.left_inv⟩
+
+/-- The forward map of an isomorphism is injective. -/
+theorem toFun_injective {A : Sort u} {B : Sort v} (i : Iso A B) (x y : A)
+    (h : i.toFun x = i.toFun y) : x = y :=
+  (i.left_inv x).symm.trans ((congrArg i.invFun h).trans (i.left_inv y))
 
 /-- Two empty types are isomorphic. -/
 def ofEmpty {A : Sort u} {B : Sort v} (hA : A → False) (hB : B → False) : Iso A B :=

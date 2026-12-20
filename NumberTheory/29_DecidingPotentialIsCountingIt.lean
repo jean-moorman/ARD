@@ -1,7 +1,7 @@
-import NumberTheory.«27_RelatingCoversIsExponentiation»
+import NumberTheory.«28_RelatingCoversIsExponentiation»
 
 /-!
-# 28 — Deciding potential is counting it
+# 29 — Deciding potential is counting it
 
 Predicates are compared **pointwise by `↔`** (`PredEqv`): equality of predicates would need
 `funext` and `propext`.

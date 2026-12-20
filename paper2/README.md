@@ -1,8 +1,8 @@
 # Paper II preprint (draft)
 
 `main.tex` is the preprint: *The Structure of Distinction from a Proof Assistant's Encoding of
-Properties*. It covers the `Distinction` library (modules D05–D09, `Counting`, `Extensional`) and
-the `NumberTheory` library (N15–N22, `Isos`). `refs.bib` is its bibliography: Paper I's entries
+Properties*. It covers the `Distinction` library (modules D05–D08, `Extensional`) and the
+`NumberTheory` library (N15–N23, `Isos`). `refs.bib` is its bibliography: Paper I's entries
 plus new ones. `inventory.tex` is its appendix table, generated from the Lean environment.
 
 ## Build
@@ -33,20 +33,26 @@ lake env lean scripts/InventoryII.lean > paper2/inventory.tsv
 python3 -I paper2/gen_inventory.py paper2/inventory.tsv paper2/inventory.tex
 ```
 
-If the counts change, update the abstract, Section 9 ("Footprint") and this file. They currently
-read 436 declarations: 332 theorems, 101 definitions and 3 inductive types. Of these, 428 use no
-axioms and 8 use only `Quot.sound`, all 8 in `Distinction.Extensional`. None uses `propext`.
+If the counts change, update the abstract, the Method section ("Footprint") and this file. They
+currently read 478 declarations: 368 theorems, 106 definitions and 4 inductive types. Of these,
+470 use no axioms and 8 use only `Quot.sound`, all 8 in `Distinction.Extensional`. None uses
+`propext`.
 
 ## Structure
 
 The paper runs from the first reduction of potentiality to the fundamental theorem of
-arithmetic. The full ordered-ring and ordered-field laws for the integers and rationals are in
+arithmetic, in build order (restructured 2026-12-20): the first reduction, the minimal binary,
+reversal-crossings and the couplings (D05–D08, which do not use `Nat`); then the naturals, characterized
+first as the initial fixed point of the carry, with counting, addition and multiplication
+(N15–N18); then the fixed point of the exchange with the registers as composing and reading (N19);
+then the integers, the rationals, division and the primes (N20–N23). The full ordered-ring and ordered-field laws for the integers and rationals are in
 Appendix B. The reals, the complex register and factorials are left to a sequel.
 
 ## Module labels
 
 Paper I's library `Potentiality` also has modules numbered 05 and 06. To avoid the clash, this
-paper labels its modules D05–D09 (`Distinction`) and N15–N22 (`NumberTheory`).
+paper labels its modules D05–D08 (`Distinction`) and N15–N23 (`NumberTheory`). Before the
+2026-12-20 restructure they were D05–D09 and N15–N22 (the fixed point was D08, the couplings D09).
 
 ## Before submission
 
@@ -66,3 +72,13 @@ paper labels its modules D05–D09 (`Distinction`) and N15–N22 (`NumberTheory`
       theorem lists start on their own line, citation separators and title capitalization fixed.
 - [x] Abstract shortened to about 1,800 characters (under arXiv's 1,920 limit; fits on page 1),
       as drafted and approved by the author 2026-12-20; plain-text version in `arxiv_abstract.txt`.
+- [ ] **After the 2026-12-20 restructure** (first reduction as `Reducible` with W4; couplings
+      before counting; `Nat` characterized first; register theorem with W5; renumbering): the abstract
+      was revised (now 1,913 characters, `arxiv_abstract.txt`) and needs the author's approval;
+      and the PDF needs a new visual check.
+- [x] Independent statement audit of the restructured parts (2026-12-20): 1 substantive Lean
+      finding (the D05 containment proofs reached `Nat` through compiled `match` terms; rewritten
+      with eliminators, and `scripts/NatFree.lean` added to the audit), 3 wording overclaims
+      ("derived" → "characterized" for `Nat`; the outward order as refinement up to reading
+      restricted to finite types; reductions of `Empty → Empty` only up to pointwise agreement)
+      and minor items, all verified (counterexample compiled) and fixed.

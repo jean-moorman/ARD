@@ -3,6 +3,29 @@
 Written 2026-12-19 at the end of the session that built `Distinction/` and `NumberTheory/` and
 drafted Paper II. Read this first, then `CLAIMS.md`.
 
+## Restructure of 2026-12-20 (read first)
+
+`Nat` is no longer used before it is derived, and the fixed point of the exchange comes after
+reading (author's decisions, 2026-12-20; recorded in `CLAIMS.md`, "Wording decisions"):
+
+- `Distinction/` is now **05–08** and uses no `Nat`: 05 first reduction (now with `Reducible`,
+  `Code.Sub` and the containment theorems, wording W4), 06 binary, 07 reversal-crossings,
+  **08 couplings and return flow** (formerly 09). `Distinction/Counting.lean` is gone.
+- **N15** characterizes `Nat` first (initial fixed point of the carry; nothing earlier uses it, checked by `scripts/NatFree.lean`), then defines `count` as the fold,
+  then `Seg`, `Embeds` and the pigeonhole principle (formerly in `Counting`). **N18** keeps the
+  cover classification and now holds `Code.size` ("shortest", measured after `Nat`).
+- **N19** is the fixed point of the exchange (formerly D08), with the registers proved as
+  composing (isometric) and reading (radial), wording W5.
+- Modules **19–37 are now 20–38**. Declaration names are unchanged.
+- **Renumbering key for the history below**, which keeps the numbering of its time: add one to
+  every module number from 19 to 37; D08 → N19; D09 → D08; `Counting` → N15.
+- Papers II and III, their inventory scripts and inventories, `CLAIMS.md`, `CLAUDE.md` and
+  `FUTURE_DIRECTIONS.md` are updated. Paper II: 478 declarations (470 axiom-free, 8
+  `Quot.sound`); its abstract changed and needs the author's approval, and the restructured
+  sections need a new independent statement audit and visual check (`paper2/README.md`). Paper
+  III: counts unchanged (409); visual check pending (`paper3/README.md`).
+- Audit: passes, 2060 declarations (module 38 is not yet in the root file).
+
 ## 0. Where things stand
 
 ### Lean (all in `~/ARD`, Lean v4.37.1, core only, no Mathlib; git, remote github.com/jean-moorman/ARD)
@@ -10,8 +33,8 @@ drafted Paper II. Read this first, then `CLAIMS.md`.
 | Library | Modules | Role |
 |---|---|---|
 | `Potentiality/` | 00–06 | Paper I: properties as reductions … the fixed arrow; Brandom application; becoming |
-| `Distinction/` | 05–09, `Counting`, `Extensional` | Paper II, part 1: first reduction, minimal binary, reversal-crossings, fixed point of the exchange (½ share / 0 difference), couplings |
-| `NumberTheory/` | `Isos`, 15–26 | Paper II, part 2: carry/counting, addition, multiplication, naturals (initial carry-algebra), integers (ordered ring), fractionals and rationals (ordered field, as setoids), division with remainder, primes, Euclid's lemma, fundamental theorem of arithmetic; (23–26, sequel) factorials as counts of self-isomorphisms, Gaussian rationals as a field hosting exactly two mediations |
+| `Distinction/` | 05–08, `Extensional` | Paper II, part 1 (no `Nat`): first reduction, minimal binary, reversal-crossings, couplings |
+| `NumberTheory/` | `Isos`, 15–38 | Paper II, part 2 (15–23): `Nat` characterized first, carry/counting, addition, multiplication, covers, the fixed point of the exchange and the registers (19), integers, rationals, division, primes, fundamental theorem of arithmetic; Paper III (24–31); Paper IV (32–38) |
 
 - Audit: `./scripts/audit.sh` passes, **1463 declarations** (2026-12-20, after modules 27–30, the normalizer and the Paper III audit fixes), axioms ⊆ {`propext`, `Quot.sound`}.
   In `Distinction` and `NumberTheory` the only axiom anywhere is `Quot.sound`, in the eight

@@ -6,20 +6,34 @@
 \bottomrule\endlastfoot
 \multicolumn{3}{@{}l}{\textbf{D05: The first reduction}}\\
 \lean{Distinction.Code} & inductive & ---\\
-\lean{Distinction.Code.eq_arrow_empty_empty_of_size_le_three} & theorem & ---\\
-\lean{Distinction.Code.eq_empty_of_size_le_one} & theorem & ---\\
-\lean{Distinction.Code.eq_empty_of_size_lt_three} & theorem & ---\\
+\lean{Distinction.Code.Sub} & inductive & ---\\
+\lean{Distinction.Code.arrow_empty_empty_first_reducible} & theorem & ---\\
 \lean{Distinction.Code.eval} & def & ---\\
 \lean{Distinction.Code.eval_empty_subsingleton} & theorem & ---\\
-\lean{Distinction.Code.nonempty_eval_iff_of_size_le_three} & theorem & ---\\
-\lean{Distinction.Code.not_nonempty_eval_of_size_lt_three} & theorem & ---\\
-\lean{Distinction.Code.one_le_size} & theorem & ---\\
-\lean{Distinction.Code.size} & def & ---\\
-\lean{Distinction.Code.three_le_size_arrow} & theorem & ---\\
+\lean{Distinction.Code.not_reducible_eval_empty} & theorem & ---\\
+\lean{Distinction.Code.sub_arrow_empty_empty} & theorem & ---\\
+\lean{Distinction.Code.sub_arrow_empty_empty_cases} & theorem & ---\\
+\lean{Distinction.Code.sub_arrow_empty_empty_cases_of_eq} & theorem & ---\\
+\lean{Distinction.Code.sub_empty_of_eq} & theorem & ---\\
+\lean{Distinction.Code.sub_of_reducible} & theorem & ---\\
+\lean{Distinction.Reducible} & def & ---\\
+\lean{Distinction.emptyEndoFalseIso} & def & ---\\
+\lean{Distinction.emptyEndoReduce} & def & ---\\
+\lean{Distinction.emptyEndoUnreduce} & def & ---\\
+\lean{Distinction.emptyEndo_reduce_unreduce} & theorem & ---\\
+\lean{Distinction.emptyEndo_unreduce_reduce_ext} & theorem & ---\\
 \lean{Distinction.empty_endo_eq_id} & theorem & ---\\
 \lean{Distinction.empty_endo_ext_unique} & theorem & ---\\
+\lean{Distinction.false_excludes_empty_endo_id} & theorem & ---\\
+\lean{Distinction.forall_pred_holds_iff} & theorem & ---\\
+\lean{Distinction.ne_iff_exists_pred} & theorem & ---\\
+\lean{Distinction.not_reducible_iff} & theorem & ---\\
 \lean{Distinction.outward_empty_endo_iff} & theorem & ---\\
+\lean{Distinction.outward_iff_reducible} & theorem & ---\\
+\lean{Distinction.outward_iff_refines_unit} & theorem & ---\\
 \lean{Distinction.outward_to_empty_endo} & theorem & ---\\
+\lean{Distinction.reducible_def} & theorem & ---\\
+\lean{Distinction.reducible_iff_nonempty} & theorem & ---\\
 \midrule
 \multicolumn{3}{@{}l}{\textbf{D06: The minimal binary}}\\
 \lean{Distinction.Code.ExtEq} & def & ---\\
@@ -31,6 +45,7 @@
 \lean{Distinction.Code.maps_into_eval_of_value_true} & theorem & ---\\
 \lean{Distinction.Code.neg} & def & ---\\
 \lean{Distinction.Code.not_iso_empty_unit} & theorem & ---\\
+\lean{Distinction.Code.reducible_eval_iff} & theorem & ---\\
 \lean{Distinction.Code.toEval} & def & ---\\
 \lean{Distinction.Code.unitCode} & def & ---\\
 \lean{Distinction.Code.value} & def & ---\\
@@ -72,72 +87,7 @@
 \lean{Distinction.reversalCrossing_imp} & theorem & ---\\
 \lean{Distinction.reversalCrossing_not} & theorem & ---\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{D07a: Counting segments by maps}}\\
-\lean{Distinction.Embeds} & def & ---\\
-\lean{Distinction.Seg} & def & ---\\
-\lean{Distinction.embeds_def} & theorem & ---\\
-\lean{Distinction.embeds_seg_iff} & theorem & ---\\
-\lean{Distinction.le_of_embeds_seg} & theorem & ---\\
-\lean{Distinction.le_of_inj_nat} & theorem & ---\\
-\lean{Distinction.nonempty_iso_seg_iff} & theorem & ---\\
-\lean{Distinction.nonempty_iso_seg_iff_embeds} & theorem & ---\\
-\lean{Potentiality.Iso.symm} & def & ---\\
-\lean{Potentiality.Iso.toFun_injective} & theorem & ---\\
-\midrule
-\multicolumn{3}{@{}l}{\textbf{D08: The fixed point of the exchange}}\\
-\lean{Distinction.Isometric} & def & ---\\
-\lean{Distinction.Radial} & def & ---\\
-\lean{Distinction.Weight} & def & ---\\
-\lean{Distinction.add_left_cancel'} & theorem & ---\\
-\lean{Distinction.add_self_inj'} & theorem & ---\\
-\lean{Distinction.embeds_iff_refines} & theorem & ---\\
-\lean{Distinction.embeds_of_iso} & theorem & ---\\
-\lean{Distinction.endProp} & def & ---\\
-\lean{Distinction.exists_lt_iff} & theorem & ---\\
-\lean{Distinction.isometric_def} & theorem & ---\\
-\lean{Distinction.isometric_fixed_iff} & theorem & ---\\
-\lean{Distinction.isometric_fixed_iff_embeds_ends} & theorem & ---\\
-\lean{Distinction.isometric_fixed_iff_refines} & theorem & ---\\
-\lean{Distinction.isometric_fixed_iff_zero} & theorem & ---\\
-\lean{Distinction.isometric_fixed_unique} & theorem & ---\\
-\lean{Distinction.isometric_translate} & theorem & ---\\
-\lean{Distinction.isometric_xch} & theorem & ---\\
-\lean{Distinction.mul_assoc'} & theorem & ---\\
-\lean{Distinction.mul_left_comm'} & theorem & ---\\
-\lean{Distinction.mul_self_inj'} & theorem & ---\\
-\lean{Distinction.not_embeds_seg_two_one} & theorem & ---\\
-\lean{Distinction.not_endProp_iff} & theorem & ---\\
-\lean{Distinction.not_iso_ends_w12} & theorem & ---\\
-\lean{Distinction.not_radial_fixed_w12} & theorem & ---\\
-\lean{Distinction.not_refines_two_one} & theorem & ---\\
-\lean{Distinction.oneW} & def & ---\\
-\lean{Distinction.outward_ends_of_radial_fixed} & theorem & ---\\
-\lean{Distinction.outward_ends_w12} & theorem & ---\\
-\lean{Distinction.outward_lt_iff} & theorem & ---\\
-\lean{Distinction.outward_lt_scale} & theorem & ---\\
-\lean{Distinction.outward_of_embeds} & theorem & ---\\
-\lean{Distinction.outward_one_two} & theorem & ---\\
-\lean{Distinction.outward_two_one} & theorem & ---\\
-\lean{Distinction.pos_left_of_pos_mul} & theorem & ---\\
-\lean{Distinction.pos_mul_iff} & theorem & ---\\
-\lean{Distinction.pos_of_pos_mul} & theorem & ---\\
-\lean{Distinction.radial_def} & theorem & ---\\
-\lean{Distinction.radial_fixed_iff} & theorem & ---\\
-\lean{Distinction.radial_fixed_iff_half} & theorem & ---\\
-\lean{Distinction.radial_fixed_iff_iso_ends} & theorem & ---\\
-\lean{Distinction.radial_fixed_iff_isometric_fixed} & theorem & ---\\
-\lean{Distinction.radial_fixed_iff_one} & theorem & ---\\
-\lean{Distinction.radial_fixed_unique} & theorem & ---\\
-\lean{Distinction.radial_pos_iff} & theorem & ---\\
-\lean{Distinction.radial_scale} & theorem & ---\\
-\lean{Distinction.radial_xch} & theorem & ---\\
-\lean{Distinction.radial_zero} & theorem & ---\\
-\lean{Distinction.refines_lt_iff} & theorem & ---\\
-\lean{Distinction.w12} & def & ---\\
-\lean{Distinction.xch} & def & ---\\
-\lean{Distinction.zeroW} & def & ---\\
-\midrule
-\multicolumn{3}{@{}l}{\textbf{D09: Couplings and the return flow}}\\
+\multicolumn{3}{@{}l}{\textbf{D08: Couplings and the return flow}}\\
 \lean{Distinction.Forced} & def & ---\\
 \lean{Distinction.forced_def} & theorem & ---\\
 \lean{Distinction.forced_empty} & theorem & ---\\
@@ -161,7 +111,7 @@
 \lean{Distinction.value_couplings} & theorem & ---\\
 \lean{Distinction.value_unit_to_empty} & theorem & ---\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{D10: What funext adds}}\\
+\multicolumn{3}{@{}l}{\textbf{Ext: What funext adds}}\\
 \lean{Distinction.Code.eq_of_extEq} & theorem & \texttt{Quot.sound}\\
 \lean{Distinction.Code.eval_subsingleton} & theorem & \texttt{Quot.sound}\\
 \lean{Distinction.Code.isTerminal_eval_iff} & theorem & \texttt{Quot.sound}\\
@@ -171,7 +121,7 @@
 \lean{Distinction.unit_endo_iso_empty_endo} & def & \texttt{Quot.sound}\\
 \lean{Distinction.unit_endo_potential_iso_plift} & def & \texttt{Quot.sound}\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{N14: Isomorphism combinators}}\\
+\multicolumn{3}{@{}l}{\textbf{Isos: Isomorphism combinators}}\\
 \lean{Potentiality.Iso.ofEmpty} & def & ---\\
 \lean{Potentiality.Iso.prodComm} & def & ---\\
 \lean{Potentiality.Iso.prodCongr} & def & ---\\
@@ -182,18 +132,36 @@
 \lean{Potentiality.Iso.sumComm} & def & ---\\
 \lean{Potentiality.Iso.sumCongr} & def & ---\\
 \lean{Potentiality.Iso.sumEmptyRight} & def & ---\\
+\lean{Potentiality.Iso.symm} & def & ---\\
+\lean{Potentiality.Iso.toFun_injective} & theorem & ---\\
 \lean{Potentiality.Iso.trans} & def & ---\\
 \midrule
 \multicolumn{3}{@{}l}{\textbf{N15: Carrying is counting}}\\
+\lean{Distinction.Embeds} & def & ---\\
+\lean{Distinction.Seg} & def & ---\\
+\lean{Distinction.embeds_def} & theorem & ---\\
+\lean{Distinction.embeds_seg_iff} & theorem & ---\\
+\lean{Distinction.le_of_embeds_seg} & theorem & ---\\
+\lean{Distinction.le_of_inj_nat} & theorem & ---\\
+\lean{Distinction.nonempty_iso_seg_iff} & theorem & ---\\
+\lean{Distinction.nonempty_iso_seg_iff_embeds} & theorem & ---\\
 \lean{NumberTheory.carry} & def & ---\\
+\lean{NumberTheory.carryMap} & def & ---\\
 \lean{NumberTheory.carrySection} & def & ---\\
+\lean{NumberTheory.carryType} & def & ---\\
 \lean{NumberTheory.carry_coupling_section} & theorem & ---\\
 \lean{NumberTheory.carry_passage_injective} & theorem & ---\\
 \lean{NumberTheory.carry_passage_ne_section} & theorem & ---\\
 \lean{NumberTheory.carry_section_injective} & theorem & ---\\
 \lean{NumberTheory.count} & def & ---\\
 \lean{NumberTheory.countIsoSeg} & def & ---\\
+\lean{NumberTheory.count_succ} & theorem & ---\\
+\lean{NumberTheory.count_zero} & theorem & ---\\
 \lean{NumberTheory.coupling} & def & ---\\
+\lean{NumberTheory.foldCarry} & def & ---\\
+\lean{NumberTheory.foldCarry_hom} & theorem & ---\\
+\lean{NumberTheory.foldCarry_unique} & theorem & ---\\
+\lean{NumberTheory.natIsoCarry} & def & ---\\
 \lean{NumberTheory.nonempty_iso_count_iff} & theorem & ---\\
 \lean{NumberTheory.passage} & def & ---\\
 \lean{NumberTheory.segSuccIso} & def & ---\\
@@ -207,26 +175,98 @@
 \multicolumn{3}{@{}l}{\textbf{N17: Reading is multiplication}}\\
 \lean{NumberTheory.mul_comm_of_iso} & theorem & ---\\
 \lean{NumberTheory.nonempty_iso_prod_seg_iff} & theorem & ---\\
-\lean{NumberTheory.radial_iff_iso_cross} & theorem & ---\\
 \lean{NumberTheory.segMulIso} & def & ---\\
 \midrule
 \multicolumn{3}{@{}l}{\textbf{N18: The covers are the naturals}}\\
+\lean{Distinction.Code.eq_arrow_empty_empty_of_size_le_three} & theorem & ---\\
+\lean{Distinction.Code.eq_empty_of_size_le_one} & theorem & ---\\
+\lean{Distinction.Code.eq_empty_of_size_lt_three} & theorem & ---\\
+\lean{Distinction.Code.nonempty_eval_iff_of_size_le_three} & theorem & ---\\
+\lean{Distinction.Code.not_nonempty_eval_of_size_lt_three} & theorem & ---\\
+\lean{Distinction.Code.one_le_size} & theorem & ---\\
+\lean{Distinction.Code.size} & def & ---\\
+\lean{Distinction.Code.three_le_size_arrow} & theorem & ---\\
 \lean{NumberTheory.IsCover} & def & ---\\
-\lean{NumberTheory.carryMap} & def & ---\\
-\lean{NumberTheory.countProdIsoSeg} & def & ---\\
 \lean{NumberTheory.cover_index_unique} & theorem & ---\\
-\lean{NumberTheory.foldCarry} & def & ---\\
-\lean{NumberTheory.foldCarry_hom} & theorem & ---\\
-\lean{NumberTheory.foldCarry_unique} & theorem & ---\\
 \lean{NumberTheory.isCover_count} & theorem & ---\\
 \lean{NumberTheory.isCover_def} & theorem & ---\\
 \lean{NumberTheory.isCover_seg} & theorem & ---\\
 \lean{NumberTheory.mem_cover} & theorem & ---\\
-\lean{NumberTheory.natIsoCarry} & def & ---\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{N19: The fixed point of the exchange}}\\
+\lean{Distinction.Isometric} & def & ---\\
+\lean{Distinction.Radial} & def & ---\\
+\lean{Distinction.Weight} & def & ---\\
+\lean{Distinction.add_add_swap} & theorem & ---\\
+\lean{Distinction.add_congr_nat} & theorem & ---\\
+\lean{Distinction.add_left_cancel'} & theorem & ---\\
+\lean{Distinction.add_self_inj'} & theorem & ---\\
+\lean{Distinction.embeds_compose_iff} & theorem & ---\\
+\lean{Distinction.embeds_congr} & theorem & ---\\
+\lean{Distinction.embeds_iff_refines} & theorem & ---\\
+\lean{Distinction.embeds_of_iso} & theorem & ---\\
+\lean{Distinction.embeds_read_iff} & theorem & ---\\
+\lean{Distinction.endProp} & def & ---\\
+\lean{Distinction.exists_lt_iff} & theorem & ---\\
+\lean{Distinction.iso_compose_iff} & theorem & ---\\
+\lean{Distinction.isometric_def} & theorem & ---\\
+\lean{Distinction.isometric_fixed_iff} & theorem & ---\\
+\lean{Distinction.isometric_fixed_iff_embeds_ends} & theorem & ---\\
+\lean{Distinction.isometric_fixed_iff_refines} & theorem & ---\\
+\lean{Distinction.isometric_fixed_iff_zero} & theorem & ---\\
+\lean{Distinction.isometric_fixed_unique} & theorem & ---\\
+\lean{Distinction.isometric_iff_compose_iso} & theorem & ---\\
+\lean{Distinction.isometric_iff_translate} & theorem & ---\\
+\lean{Distinction.isometric_translate} & theorem & ---\\
+\lean{Distinction.isometric_xch} & theorem & ---\\
+\lean{Distinction.le_of_add_le_add_right'} & theorem & ---\\
+\lean{Distinction.mul_assoc'} & theorem & ---\\
+\lean{Distinction.mul_left_comm'} & theorem & ---\\
+\lean{Distinction.mul_self_inj'} & theorem & ---\\
+\lean{Distinction.not_embeds_seg_two_one} & theorem & ---\\
+\lean{Distinction.not_endProp_iff} & theorem & ---\\
+\lean{Distinction.not_iso_ends_w12} & theorem & ---\\
+\lean{Distinction.not_radial_fixed_w12} & theorem & ---\\
+\lean{Distinction.not_refines_two_one} & theorem & ---\\
+\lean{Distinction.oneW} & def & ---\\
+\lean{Distinction.outward_ends_of_radial_fixed} & theorem & ---\\
+\lean{Distinction.outward_ends_w12} & theorem & ---\\
+\lean{Distinction.outward_equiv_seg_iff_ray} & theorem & ---\\
+\lean{Distinction.outward_lt_iff} & theorem & ---\\
+\lean{Distinction.outward_lt_scale} & theorem & ---\\
+\lean{Distinction.outward_of_embeds} & theorem & ---\\
+\lean{Distinction.outward_one_two} & theorem & ---\\
+\lean{Distinction.outward_seg_iff_read_embeds} & theorem & ---\\
+\lean{Distinction.outward_seg_iff_scale} & theorem & ---\\
+\lean{Distinction.outward_seg_not_translate} & theorem & ---\\
+\lean{Distinction.outward_two_one} & theorem & ---\\
+\lean{Distinction.pos_left_of_pos_mul} & theorem & ---\\
+\lean{Distinction.pos_mul_iff} & theorem & ---\\
+\lean{Distinction.pos_of_pos_mul} & theorem & ---\\
+\lean{Distinction.radial_def} & theorem & ---\\
+\lean{Distinction.radial_fixed_iff} & theorem & ---\\
+\lean{Distinction.radial_fixed_iff_half} & theorem & ---\\
+\lean{Distinction.radial_fixed_iff_iso_ends} & theorem & ---\\
+\lean{Distinction.radial_fixed_iff_isometric_fixed} & theorem & ---\\
+\lean{Distinction.radial_fixed_iff_one} & theorem & ---\\
+\lean{Distinction.radial_fixed_unique} & theorem & ---\\
+\lean{Distinction.radial_iff_read_iso} & theorem & ---\\
+\lean{Distinction.radial_iff_scale} & theorem & ---\\
+\lean{Distinction.radial_pos_iff} & theorem & ---\\
+\lean{Distinction.radial_scale} & theorem & ---\\
+\lean{Distinction.radial_xch} & theorem & ---\\
+\lean{Distinction.radial_zero} & theorem & ---\\
+\lean{Distinction.refines_lt_iff} & theorem & ---\\
+\lean{Distinction.refines_lt_translate} & theorem & ---\\
+\lean{Distinction.w12} & def & ---\\
+\lean{Distinction.xch} & def & ---\\
+\lean{Distinction.zeroW} & def & ---\\
+\lean{NumberTheory.countProdIsoSeg} & def & ---\\
 \lean{NumberTheory.radial_fixed_iff_iso_count_ends} & theorem & ---\\
+\lean{NumberTheory.radial_iff_iso_cross} & theorem & ---\\
 \lean{NumberTheory.radial_iff_iso_cross_count} & theorem & ---\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{N19: The integers}}\\
+\multicolumn{3}{@{}l}{\textbf{N20: The integers}}\\
 \lean{NumberTheory.add_mul'} & theorem & ---\\
 \lean{NumberTheory.eq_zero_of_mul_eq_zero_left} & theorem & ---\\
 \lean{NumberTheory.eq_zero_of_mul_eq_zero_right} & theorem & ---\\
@@ -279,7 +319,7 @@
 \lean{NumberTheory.zofNat_iso_iff} & theorem & ---\\
 \lean{NumberTheory.zofNat_mul} & theorem & ---\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{N20: The fractionals}}\\
+\multicolumn{3}{@{}l}{\textbf{N21: The fractionals}}\\
 \lean{NumberTheory.Frac} & inductive & ---\\
 \lean{NumberTheory.Frac.Eqv} & def & ---\\
 \lean{NumberTheory.Frac.add} & def & ---\\
@@ -390,7 +430,7 @@
 \lean{NumberTheory.zle_scale} & theorem & ---\\
 \lean{NumberTheory.zmul_zneg_zneg} & theorem & ---\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{N21: Division with remainder}}\\
+\multicolumn{3}{@{}l}{\textbf{N22: Division with remainder}}\\
 \lean{NumberTheory.Divides} & def & ---\\
 \lean{NumberTheory.cover_division} & theorem & ---\\
 \lean{NumberTheory.cover_division_unique} & theorem & ---\\
@@ -409,7 +449,7 @@
 \lean{NumberTheory.lt_mul_succ} & theorem & ---\\
 \lean{NumberTheory.segDivIso} & def & ---\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{N22: The primes}}\\
+\multicolumn{3}{@{}l}{\textbf{N23: The primes}}\\
 \lean{NumberTheory.AllPrime} & def & ---\\
 \lean{NumberTheory.Decomposable} & def & ---\\
 \lean{NumberTheory.IndecomposableCover} & def & ---\\

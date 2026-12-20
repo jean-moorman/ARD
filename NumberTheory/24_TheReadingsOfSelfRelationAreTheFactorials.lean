@@ -1,7 +1,7 @@
-import NumberTheory.«22_TheIndecomposableSelfCoversOfSelfRelationAreThePrimes»
+import NumberTheory.«23_TheIndecomposableSelfCoversOfSelfRelationAreThePrimes»
 
 /-!
-# 23 — The readings of self-relation are the factorials
+# 24 — The readings of self-relation are the factorials
 
 Self-isomorphisms are compared **pointwise** (`Agree`): equality of isomorphisms would need
 `funext`. `SIso RA RB` is an isomorphism between types carrying the relations `RA` and `RB`.

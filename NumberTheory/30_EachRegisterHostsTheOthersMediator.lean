@@ -1,7 +1,7 @@
-import NumberTheory.«28_DecidingPotentialIsCountingIt»
+import NumberTheory.«29_DecidingPotentialIsCountingIt»
 
 /-!
-# 29 — Each register hosts the other's mediator
+# 30 — Each register hosts the other's mediator
 
 Two presentations of a mediator, defined for any operation and any relation:
 

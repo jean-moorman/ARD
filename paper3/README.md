@@ -2,7 +2,7 @@
 
 `main.tex` is the preprint: *Number from Distinction: Elementary Arithmetic Without Axioms in
 Constructive Type Theory* (title chosen by the author 2026-12-20). It covers the `NumberTheory`
-modules N23–N30 and the infrastructure
+modules N24–N31 (N23–N30 before the 2026-12-20 renumbering) and the infrastructure
 modules `Ring` and `RingInstances`, and recalls the path through Papers I and II (Section 2,
 Table 2). `refs.bib` is Paper II's bibliography plus the entries marked NEW. `inventory.tex` is the
 appendix table, generated from the Lean environment.
@@ -57,6 +57,11 @@ keyword names remain unresolved: `Classical`, `ac_rfl`, `collectAxioms`, `extern
       all verified by compiling the auditor's checks and fixed (wording narrowed; Lean added:
       `decOfSIsoPred`/`decOfCountPred`/`countPredOfDecidable`/`decOfSomeCountPred`,
       `exchanges_agree_iff_cring`, `GQ.stretchRotate` and its lemmas, `agree_def`). Narrowing
-      of the N26 claim to scalar mediations awaits the author's approval.
+      of the N26 claim (now N27) to scalar mediations awaits the author's approval.
 - [x] Visual check of `build/main.pdf` (2026-12-20, all pages): title line breaks rebalanced,
       theorem lists start on their own line, inventory appendix starts on a new page.
+- [ ] **After the 2026-12-20 restructure of Papers II–IV** (modules renumbered N23–N30 → N24–N31;
+      Table 2 rows for Paper II rebuilt: first reduction D05, `Nat` characterized first in N15, the weld
+      and registers in N19; the introduction's summary of Paper II, the kernel-table row for
+      `Nat` and the registers sentence in Section 7 updated): the counts are unchanged (409); the
+      PDF needs a new visual check, and the changed sentences a check by the author.

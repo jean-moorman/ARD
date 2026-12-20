@@ -1,15 +1,17 @@
-import Distinction.«07_TheExchangeOfPotentialityIsMediation»
-import Distinction.Counting
+import NumberTheory.«18_TheCoversOfSelfRelationAreTheNaturals»
 
 /-!
-# 08 — The fixed point of the exchange: ½ radially, 0 isometrically
+# 19 — The fixed point of the exchange: ½ radially, 0 isometrically
+
+The ends of the fixed arrow are measured by covers (15–18), and the two registers act on them by
+composing (16) and reading (17).
 
 * Negation, the exchange of the two registers, has no fixed truth value (`not_iff_not_self`,
   06). Its unique fixed arrow is `False → True` (`Potentiality.swapped_with_arrow_iff`, 04).
 * The ends of that arrow are indexed by `Bool` (`endProp`); negation acts on the ends as `!`
   (`not_endProp_iff`).
-* A `Weight` assigns a natural number to each end. The exchange acts on weights through `!` on
-  the ends (`xch`).
+* A `Weight` assigns a natural number to each end; by 18 these are pairs of covers. The exchange
+  acts on weights through `!` on the ends (`xch`).
 * Two views of weights:
   - radial, `Radial w v`: same ratio, `w false * v true = w true * v false`; invariant under
     scaling (`radial_scale`);
@@ -18,39 +20,55 @@ import Distinction.Counting
   The exchange preserves both views (`radial_xch`, `isometric_xch`).
 * The weights fixed by the exchange are exactly those with equal ends, in both views
   (`radial_fixed_iff`, `isometric_fixed_iff`, `radial_fixed_iff_isometric_fixed`). Radially
-  this is the ray of ratio ½ (`radial_fixed_iff_half`, `radial_fixed_iff_one`);
-  isometrically it is the class of zero (`isometric_fixed_iff_zero`). Each view has exactly one
-  fixed class (`radial_fixed_unique`, `isometric_fixed_unique`).
+  this is the ray of ratio 1, the prior share being ½ (`radial_fixed_iff_half`,
+  `radial_fixed_iff_one`); isometrically it is the class of zero (`isometric_fixed_iff_zero`).
+  Each view has exactly one fixed class (`radial_fixed_unique`, `isometric_fixed_unique`).
 * The zero weight lies on every ray (`radial_zero`): radially degenerate, isometrically the
   fixed class itself.
 
-**Bridge to the registers.** An end with weight `a` hosts `Potential (· < a)`, the indices below
-`a`.
+**The registers as actions on covers.**
+* Isometric register: composing with a cover (`⊕ Seg k`, translation). Refinement of covers is
+  unchanged by it (`refines_lt_translate`, `embeds_compose_iff`). Same difference is exactly the
+  ends becoming isomorphic after composing each with one cover (`isometric_iff_translate`,
+  `isometric_iff_compose_iso`).
+* Radial register: reading against an inhabited cover (`Seg k × ·`, scaling). The outward order on
+  covers is exactly refinement up to reading: `Outward (Seg a) (Seg b)` iff some positive multiple
+  of `a` is at most some multiple of `b`, i.e. `Seg k × Seg a` embeds in `Seg l × Seg b` for some
+  `k > 0` (`outward_seg_iff_scale`, `outward_seg_iff_read_embeds`); its classes are the rays
+  (`outward_equiv_seg_iff_ray`). Composing changes it (`outward_seg_not_translate`). Same ratio is
+  exactly the ends becoming isomorphic after reading each weight against one cover
+  (`radial_iff_scale`, `radial_iff_read_iso`), equivalently isomorphism of the cross-readings
+  (`NumberTheory.radial_iff_iso_cross`, `NumberTheory.radial_iff_iso_cross_count`).
+
+**Bridge to the orders.** An end with weight `a` hosts `Seg a = Potential (· < a)`.
 * The refinement order sees how much: `Refines (· < a) (· < b) ↔ a ≤ b` (`refines_lt_iff`).
 * The outward order sees only whether: `Outward … ↔ (0 < a → 0 < b)` (`outward_lt_iff`). It is
   unchanged by scaling (`outward_lt_scale`), and it identifies amounts that refinement separates
   (`outward_two_one`, `not_refines_two_one`).
-* A ray determines which ends carry weight (`radial_pos_iff`): this support is all the outward
-  order sees of a ray.
+* A ray determines which ends carry weight (`radial_pos_iff`).
 * At the fixed point: the isometric collapse is exactly the two ends being
   refinement-equivalent (`isometric_fixed_iff_refines`). A radially fixed weight has
   outward-equivalent ends (`outward_ends_of_radial_fixed`), but not conversely: weight `1, 2`
   has outward-equivalent ends and is not fixed (`outward_ends_w12`, `not_radial_fixed_w12`).
 
-**Comparing the ends through maps.** Write `Seg a` for the potential of an end of weight `a`.
+**Comparing the ends through maps.**
 * Maps are strictly finer than the outward order: `Iso → Embeds → Outward`
   (`embeds_of_iso`, `outward_of_embeds`); weights `2` and `1` are outward-equivalent but
   `Seg 2` does not embed in `Seg 1` (`not_embeds_seg_two_one`, by pigeonhole).
 * Embedding is exactly the refinement register (`embeds_iff_refines`).
-* The radial collapse is exactly the two ends' potentials being isomorphic
-  (`radial_fixed_iff_iso_ends`); the isometric collapse is exactly mutual embedding
-  (`isometric_fixed_iff_embeds_ends`). For segments these coincide.
+* The radial collapse is exactly the two ends' covers being isomorphic
+  (`radial_fixed_iff_iso_ends`, `NumberTheory.radial_fixed_iff_iso_count_ends`); the isometric
+  collapse is exactly mutual embedding (`isometric_fixed_iff_embeds_ends`). For covers these
+  coincide.
 * Weight `1, 2` has outward-equivalent ends that are not isomorphic (`not_iso_ends_w12`).
 
 Core's `Nat.mul_self_inj` depends on `Classical.choice`, so the arithmetic is proved here.
+No axioms.
 -/
 
 namespace Distinction
+
+open NumberTheory
 
 universe u v
 
@@ -320,4 +338,209 @@ theorem not_iso_ends_w12 : ¬ Nonempty (Iso (Seg (w12 false)) (Seg (w12 true))) 
 
 end Maps
 
+/-! ## The registers as actions on covers -/
+
+section Registers
+
+open Potentiality
+
+/-- The outward order on covers: some positive multiple of `a` is at most some multiple of `b`. -/
+theorem outward_seg_iff_scale (a b : Nat) :
+    Outward (Seg a) (Seg b) ↔ ∃ k l, 0 < k ∧ k * a ≤ l * b :=
+  (outward_lt_iff a b).trans
+    ⟨fun h => match a, h with
+      | 0, _ => ⟨1, 0, Nat.zero_lt_one, Nat.le_of_eq (Nat.zero_mul b).symm⟩
+      | n + 1, h => ⟨b, n + 1, h (Nat.zero_lt_succ n), Nat.le_of_eq (Nat.mul_comm b (n + 1))⟩,
+     fun ⟨_, _, hk, hle⟩ ha => pos_of_pos_mul (Nat.lt_of_lt_of_le (Nat.mul_pos hk ha) hle)⟩
+
+/-- Outward equivalence of covers: some positive multiples agree (same ray). -/
+theorem outward_equiv_seg_iff_ray (a b : Nat) :
+    (Outward (Seg a) (Seg b) ∧ Outward (Seg b) (Seg a)) ↔
+      ∃ k l, 0 < k ∧ 0 < l ∧ k * a = l * b :=
+  ⟨fun ⟨h₁, h₂⟩ =>
+    have h₁ := (outward_lt_iff a b).1 h₁
+    have h₂ := (outward_lt_iff b a).1 h₂
+    match a, b, h₁, h₂ with
+    | 0, 0, _, _ => ⟨1, 1, Nat.zero_lt_one, Nat.zero_lt_one, rfl⟩
+    | 0, m + 1, _, h₂ => absurd (h₂ (Nat.zero_lt_succ m)) (Nat.lt_irrefl 0)
+    | n + 1, 0, h₁, _ => absurd (h₁ (Nat.zero_lt_succ n)) (Nat.lt_irrefl 0)
+    | n + 1, m + 1, _, _ =>
+      ⟨m + 1, n + 1, Nat.zero_lt_succ m, Nat.zero_lt_succ n, Nat.mul_comm _ _⟩,
+   fun ⟨_, _, hk, hl, e⟩ =>
+    ⟨(outward_lt_iff a b).2 fun ha =>
+        pos_of_pos_mul (Eq.subst (motive := fun n => 0 < n) e (Nat.mul_pos hk ha)),
+     (outward_lt_iff b a).2 fun hb =>
+        pos_of_pos_mul (Eq.subst (motive := fun n => 0 < n) e.symm (Nat.mul_pos hl hb))⟩⟩
+
+/-- Translation can be cancelled from `≤`. -/
+theorem le_of_add_le_add_right' {a b : Nat} : ∀ k, a + k ≤ b + k → a ≤ b
+  | 0, h => h
+  | k + 1, h => le_of_add_le_add_right' k (Nat.le_of_succ_le_succ h)
+
+/-- Refinement of covers is unchanged by translation. -/
+theorem refines_lt_translate (a b k : Nat) :
+    Refines (· < a + k) (· < b + k) ↔ Refines (· < a) (· < b) :=
+  (refines_lt_iff _ _).trans
+    (⟨le_of_add_le_add_right' k, fun h => Nat.add_le_add_right h k⟩ :
+      a + k ≤ b + k ↔ a ≤ b) |>.trans (refines_lt_iff _ _).symm
+
+/-- The outward order of covers is changed by translation. -/
+theorem outward_seg_not_translate :
+    Outward (Seg (1 + 1)) (Seg (0 + 1)) ∧ ¬ Outward (Seg 1) (Seg 0) :=
+  ⟨outward_two_one, fun h => Nat.lt_irrefl 0 ((outward_lt_iff 1 0).1 h Nat.zero_lt_one)⟩
+
+/-- Equal summands give equal sums. -/
+theorem add_congr_nat {a b c d : Nat} (h₁ : a = b) (h₂ : c = d) : a + c = b + d :=
+  congr (congrArg (· + ·) h₁) h₂
+
+/-- `(k + l) + (x + y) = (x + k) + (y + l)`. -/
+theorem add_add_swap (k l x y : Nat) : (k + l) + (x + y) = (x + k) + (y + l) :=
+  (Nat.add_add_add_comm k l x y).trans
+    (add_congr_nat (Nat.add_comm k x) (Nat.add_comm l y))
+
+/-- Same difference iff a common translation of each end makes the weights agree. -/
+theorem isometric_iff_translate (w v : Weight) :
+    Isometric w v ↔ ∃ k l, w false + k = v false + l ∧ w true + k = v true + l :=
+  ⟨fun h => ⟨v false, w false, Nat.add_comm _ _,
+      (h.symm : w true + v false = w false + v true).trans (Nat.add_comm _ _)⟩,
+   fun ⟨k, l, h₀, h₁⟩ =>
+    add_left_cancel' (k + l) _ _ (calc
+      (k + l) + (w false + v true) = (w false + k) + (v true + l) := add_add_swap k l _ _
+      _ = (v false + l) + (w true + k) := add_congr_nat h₀ h₁.symm
+      _ = (w true + k) + (v false + l) := Nat.add_comm _ _
+      _ = (k + l) + (w true + v false) := (add_add_swap k l _ _).symm)⟩
+
+/-- Same ratio iff common scalings of each end, not both zero, make the weights agree. -/
+theorem radial_iff_scale (w v : Weight) :
+    Radial w v ↔ ∃ k l, (0 < k ∨ 0 < l) ∧
+      k * w false = l * v false ∧ k * w true = l * v true :=
+  ⟨fun h =>
+    have h' : w false * v true = w true * v false := h
+    match Nat.decEq (v false + v true) 0 with
+    | isTrue e =>
+      have ⟨e₀, e₁⟩ := Nat.eq_zero_of_add_eq_zero e
+      ⟨0, 1, Or.inr Nat.zero_lt_one,
+       (Nat.zero_mul _).trans (e₀.symm.trans (Nat.one_mul _).symm),
+       (Nat.zero_mul _).trans (e₁.symm.trans (Nat.one_mul _).symm)⟩
+    | isFalse ne =>
+      ⟨v false + v true, w false + w true, Or.inl (Nat.pos_of_ne_zero ne),
+       -- (c + d) * a = (a + b) * c
+       (Nat.mul_comm _ _).trans ((Nat.mul_add _ _ _).trans
+          ((add_congr_nat (Nat.mul_comm _ _) (h'.trans (Nat.mul_comm _ _))).trans
+            ((Nat.mul_add _ _ _).symm.trans (Nat.mul_comm _ _)))),
+       -- (c + d) * b = (a + b) * d
+       (calc
+        (v false + v true) * w true = w true * (v false + v true) := Nat.mul_comm _ _
+        _ = w true * v false + w true * v true := Nat.mul_add _ _ _
+        _ = v true * w false + v true * w true :=
+            add_congr_nat (h'.symm.trans (Nat.mul_comm _ _)) (Nat.mul_comm _ _)
+        _ = v true * (w false + w true) := (Nat.mul_add _ _ _).symm
+        _ = (w false + w true) * v true := Nat.mul_comm _ _)⟩,
+   fun ⟨k, l, hkl, e₀, e₁⟩ =>
+    show w false * v true = w true * v false from
+    hkl.elim
+      (fun hk => Nat.eq_of_mul_eq_mul_left hk
+        ((mul_assoc' k _ _).symm.trans
+          ((congrArg (· * v true) e₀).trans
+            ((mul_assoc' l _ _).trans
+              ((congrArg (l * ·) (Nat.mul_comm _ _)).trans
+                ((mul_assoc' l _ _).symm.trans
+                  ((congrArg (· * v false) e₁.symm).trans (mul_assoc' k _ _))))))))
+      (fun hl => Nat.eq_of_mul_eq_mul_left hl
+        ((mul_left_comm' l _ _).trans
+          ((congrArg (w false * ·) e₁.symm).trans
+            ((mul_left_comm' _ k _).trans
+              ((congrArg (k * ·) (Nat.mul_comm _ _)).trans
+                ((mul_left_comm' (w true) k _).symm.trans
+                  ((congrArg (w true * ·) e₀).trans (mul_left_comm' _ l _))))))))⟩
+
+/-! ### The same, through maps: composing and reading (16, 17) -/
+
+/-- Embedding is carried across isomorphisms. -/
+theorem embeds_congr {A : Sort u} {A' : Sort v} {B : Sort u} {B' : Sort v}
+    (i : Iso A A') (j : Iso B B') (h : Embeds A B) : Embeds A' B' :=
+  let ⟨f, hf⟩ := h
+  ⟨fun x => j.toFun (f (i.invFun x)),
+   fun x y e => i.symm.toFun_injective x y (hf _ _ (j.toFun_injective _ _ e))⟩
+
+/-- Reading covers against covers, embedding is `≤` of the products. -/
+theorem embeds_read_iff (k a l b : Nat) :
+    Embeds (Seg k × Seg a) (Seg l × Seg b) ↔ k * a ≤ l * b :=
+  ⟨fun h => (embeds_seg_iff _ _).1 (embeds_congr (segMulIso k a).symm (segMulIso l b).symm h),
+   fun h => embeds_congr (segMulIso k a) (segMulIso l b) ((embeds_seg_iff _ _).2 h)⟩
+
+/-- The outward order on covers is embedding after reading against inhabited covers. -/
+theorem outward_seg_iff_read_embeds (a b : Nat) :
+    Outward (Seg a) (Seg b) ↔ ∃ k l, 0 < k ∧ Embeds (Seg k × Seg a) (Seg l × Seg b) :=
+  (outward_seg_iff_scale a b).trans
+    ⟨fun ⟨k, l, hk, h⟩ => ⟨k, l, hk, (embeds_read_iff k a l b).2 h⟩,
+     fun ⟨k, l, hk, h⟩ => ⟨k, l, hk, (embeds_read_iff k a l b).1 h⟩⟩
+
+/-- Refinement (embedding) of covers is unchanged by composing with a cover. -/
+theorem embeds_compose_iff (a b k : Nat) :
+    Embeds (Seg a ⊕ Seg k) (Seg b ⊕ Seg k) ↔ Embeds (Seg a) (Seg b) :=
+  ⟨fun h => (embeds_seg_iff _ _).2 (le_of_add_le_add_right' k
+      ((embeds_seg_iff _ _).1 (embeds_congr (segAddIso a k).symm (segAddIso b k).symm h))),
+   fun h => embeds_congr (segAddIso a k) (segAddIso b k)
+      ((embeds_seg_iff _ _).2 (Nat.add_le_add_right ((embeds_seg_iff _ _).1 h) k))⟩
+
+/-- Composing covers with covers, isomorphism is equality of the sums. -/
+theorem iso_compose_iff (a k b l : Nat) :
+    Nonempty (Iso (Seg a ⊕ Seg k) (Seg b ⊕ Seg l)) ↔ a + k = b + l :=
+  ⟨fun ⟨i⟩ => (nonempty_iso_seg_iff _ _).1 ⟨((segAddIso a k).trans i).trans (segAddIso b l).symm⟩,
+   fun e => ((nonempty_iso_seg_iff _ _).2 e).elim fun j =>
+     ⟨((segAddIso a k).symm.trans j).trans (segAddIso b l)⟩⟩
+
+/-- Same difference iff composing each end with one cover makes the ends isomorphic. -/
+theorem isometric_iff_compose_iso (w v : Weight) :
+    Isometric w v ↔ ∃ k l,
+      Nonempty (Iso (Seg (w false) ⊕ Seg k) (Seg (v false) ⊕ Seg l)) ∧
+      Nonempty (Iso (Seg (w true) ⊕ Seg k) (Seg (v true) ⊕ Seg l)) :=
+  (isometric_iff_translate w v).trans
+    ⟨fun ⟨k, l, h₀, h₁⟩ => ⟨k, l, (iso_compose_iff _ _ _ _).2 h₀, (iso_compose_iff _ _ _ _).2 h₁⟩,
+     fun ⟨k, l, h₀, h₁⟩ => ⟨k, l, (iso_compose_iff _ _ _ _).1 h₀, (iso_compose_iff _ _ _ _).1 h₁⟩⟩
+
+/-- Same ratio iff reading each end against one cover makes the ends isomorphic. -/
+theorem radial_iff_read_iso (w v : Weight) :
+    Radial w v ↔ ∃ k l, (0 < k ∨ 0 < l) ∧
+      Nonempty (Iso (Seg k × Seg (w false)) (Seg l × Seg (v false))) ∧
+      Nonempty (Iso (Seg k × Seg (w true)) (Seg l × Seg (v true))) :=
+  (radial_iff_scale w v).trans
+    ⟨fun ⟨k, l, hkl, h₀, h₁⟩ =>
+      ⟨k, l, hkl, (nonempty_iso_prod_seg_iff _ _ _ _).2 h₀, (nonempty_iso_prod_seg_iff _ _ _ _).2 h₁⟩,
+     fun ⟨k, l, hkl, h₀, h₁⟩ =>
+      ⟨k, l, hkl, (nonempty_iso_prod_seg_iff _ _ _ _).1 h₀, (nonempty_iso_prod_seg_iff _ _ _ _).1 h₁⟩⟩
+
+end Registers
+
 end Distinction
+
+/-! ## The radial pairing through cross-readings -/
+
+namespace NumberTheory
+
+open Potentiality Distinction
+
+/-- The radial pairing: same ratio iff the cross-readings of the ends are isomorphic. -/
+theorem radial_iff_iso_cross (w v : Weight) :
+    Radial w v ↔ Nonempty (Iso (Seg (w false) × Seg (v true)) (Seg (w true) × Seg (v false))) :=
+  (nonempty_iso_prod_seg_iff _ _ _ _).symm
+
+/-- Covers respect products of isomorphisms. -/
+def countProdIsoSeg (a b : Nat) : Iso (count a × count b) (Seg a × Seg b) :=
+  Iso.prodCongr (countIsoSeg a) (countIsoSeg b)
+
+/-- The radial relation is isomorphism of cross-readings of covers. -/
+theorem radial_iff_iso_cross_count (w v : Weight) :
+    Radial w v ↔
+      Nonempty (Iso (count (w false) × count (v true)) (count (w true) × count (v false))) :=
+  (radial_iff_iso_cross w v).trans
+    ⟨fun ⟨i⟩ => ⟨((countProdIsoSeg _ _).trans i).trans (countProdIsoSeg _ _).symm⟩,
+     fun ⟨j⟩ => ⟨((countProdIsoSeg _ _).symm.trans j).trans (countProdIsoSeg _ _)⟩⟩
+
+/-- The fixed point is isomorphism of the two ends' covers. -/
+theorem radial_fixed_iff_iso_count_ends (w : Weight) :
+    Radial w (xch w) ↔ Nonempty (Iso (count (w false)) (count (w true))) :=
+  (radial_fixed_iff w).trans (nonempty_iso_count_iff _ _).symm
+
+end NumberTheory

@@ -56,7 +56,12 @@ anything else.
   proved by `rfl` (`foo_def`).
 - **No prose premises.** Theorems are about Lean's types. Interpretation is a reading, kept out of
   the formal system; it may appear in names and prose only.
-- **Module numbering follows build order.** Each module imports only lower-numbered modules.
+- **Module numbering follows build order.** Each module imports only lower-numbered modules,
+  and nothing is used before it is derived: no named declaration before N15 uses `Nat` (Lean's
+  built-in naturals, characterized in N15 as the initial fixed point of the carry; decided
+  2026-12-20; enforced by `scripts/NatFree.lean`). Pattern matching on equations between
+  constructors compiles to `Nat`-valued constructor indices; before N15 use eliminators and
+  `T.noConfusion` instead of `nomatch`/`match` on such equations.
   Files are named `NN_TitleInTheFrameworksWords.lean` (titles chosen with the user).
 
 ---
@@ -81,7 +86,7 @@ anything else.
   and cheap to prove; otherwise narrow the wording.
 - **Every cited name must resolve.** After any edit to `CLAIMS.md` or a paper, run the name check
   (§5).
-- **Framing.** The ½ of module 08 is the fixed *share* of the exchange (ratio 1). Nothing here
+- **Framing.** The ½ of module 19 (the weld) is the fixed *share* of the exchange (ratio 1). Nothing here
   concerns the Riemann zeta function; do not introduce RH-adjacent framing.
 - **Novelty, stated honestly.** Individual theorems are standard (Lawvere; Heyting algebras;
   categorification; Coq `QArith`; textbook number theory). The contribution is the derivation path
@@ -177,25 +182,27 @@ run `lake env lean` on it, and grep for `unknown`. Only plain words and keywords
 |---|---|
 | `lakefile.toml`, `lean-toolchain`, `lake-manifest.json` | Lake project: libraries `Potentiality`, `Distinction`, `NumberTheory`; Lean v4.37.1; no dependencies |
 | `Potentiality/00–06` | Paper I: properties are reductions; no properties is the maximum; subsingletons; the spectrum of truth values; prior/posterior, the two orders, the fixed arrow; incompatibility semantics; every type between `Empty` and `Unit` |
-| `Distinction/05–09` | Paper II part 1: first reduction (`Empty → Empty`); the minimal binary (`Code`); reversal-crossings; the fixed point of the exchange (share ½ / difference 0); six forward couplings and the return flow |
-| `Distinction/Counting.lean` | `Seg`, `Embeds`, the pigeonhole principle |
+| `Distinction/05–08` | Paper II part 1, no `Nat`: first reduction (`Empty → Empty`, `Reducible`, the outward order as comparison of reducibility); the minimal binary (`Code`); reversal-crossings; six forward couplings and the return flow |
 | `Distinction/Extensional.lean` | the only `Quot.sound` uses: equality forms of axiom-free pointwise theorems |
-| `NumberTheory/Isos.lean` | isomorphism combinators (`refl`, `trans`, `sumCongr`, `prodCongr`, distributivity, …) |
-| `NumberTheory/Ring.lean`, `NumberTheory/RingInstances.lean` | axiom-free normalizer for commutative rings up to a relation (`Ring.eqv_of_check … rfl`); instances for `SFrac`, `GQ` (and `Q5.cring` in module 30) |
+| `NumberTheory/Isos.lean` | isomorphism combinators (`refl`, `symm`, `trans`, `sumCongr`, `prodCongr`, distributivity, …) |
+| `NumberTheory/Ring.lean`, `NumberTheory/RingInstances.lean` | axiom-free normalizer for commutative rings up to a relation (`Ring.eqv_of_check … rfl`); instances for `SFrac`, `GQ` (and `Q5.cring` in module 31) |
 | `NumberTheory/RationalTools.lean` | rational tools for the limit step: sign/magnitude, decidable order, absolute value, computed inverse, Archimedean property, dyadics |
-| `NumberTheory/15–18` | carrying is counting; composing is addition; reading is multiplication; the naturals as the initial carry-algebra |
-| `NumberTheory/19–20` | integers (ordered commutative ring) and rationals (ordered field), as setoids |
-| `NumberTheory/21–22` | division with remainder; primes, Euclid's lemma, the fundamental theorem of arithmetic |
-| `NumberTheory/23–26` | (sequel) factorials as counts of self-isomorphisms; Gaussian rationals: mediation (`i`), a field, exactly two scalar mediations `±i` |
-| `NumberTheory/27–30` | (sequel) exponentiation; deciding potential is counting it; registers and mediators (point and operation, bridged); the golden binary, `ℚ(√5)`, `ℚ(√5, i)` |
-| `NumberTheory/31` | (Paper IV) halving self-relation is the dyadic tower: levels `k/2ⁿ`, mediation generates the tower, `½` the first halving, density |
-| `NumberTheory/32` | (Paper IV) the limits of the halving tower are the reals: `Real` as regular dyadic sequences, setoid equality (Bishop's form), every real a limit of tower points, a commutative ring, Dedekind cuts (`Real.toCut`) |
-| `NumberTheory/33` | (Paper IV) the reals are distinguished by apartness: positivity, order, approximate splitting, tight apartness, inverses, decided cuts give reals |
-| `NumberTheory/34–35` | (Paper IV) completeness (limits of regular sequences of reals); square roots, `φ`, the radial tower |
+| `NumberTheory/15` | carrying is counting: `Nat` derived first (initial fixed point of the carry), then `count` as the fold, `Seg`, `Embeds`, the pigeonhole principle |
+| `NumberTheory/16–18` | composing is addition; reading is multiplication; covers are classified by the naturals; sizes of codes |
+| `NumberTheory/19` | the fixed point of the exchange (share ½ / difference 0); the registers as composing (isometric) and reading (radial); the outward order as refinement up to reading |
+| `NumberTheory/20–21` | integers (ordered commutative ring) and rationals (ordered field), as setoids |
+| `NumberTheory/22–23` | division with remainder; primes, Euclid's lemma, the fundamental theorem of arithmetic |
+| `NumberTheory/24–27` | (sequel) factorials as counts of self-isomorphisms; Gaussian rationals: mediation (`i`), a field, exactly two scalar mediations `±i` |
+| `NumberTheory/28–31` | (sequel) exponentiation; deciding potential is counting it; registers and mediators (point and operation, bridged); the golden binary, `ℚ(√5)`, `ℚ(√5, i)` |
+| `NumberTheory/32` | (Paper IV) halving self-relation is the dyadic tower: levels `k/2ⁿ`, mediation generates the tower, `½` the first halving, density |
+| `NumberTheory/33` | (Paper IV) the limits of the halving tower are the reals: `Real` as regular dyadic sequences, setoid equality (Bishop's form), every real a limit of tower points, a commutative ring, Dedekind cuts (`Real.toCut`) |
+| `NumberTheory/34` | (Paper IV) the reals are distinguished by apartness: positivity, order, approximate splitting, tight apartness, inverses, decided cuts give reals |
+| `NumberTheory/35–36` | (Paper IV) completeness (limits of regular sequences of reals); square roots, `φ`, the radial tower |
+| `NumberTheory/37–38` | (Paper IV, uncommitted) scale addressing; the complex register (38 in progress, not in the root file) |
 | `CLAIMS.md` | claim-to-theorem map with fit verdicts (Parts I–III) |
 | `NEXT_SESSION.md` | current plan and project status |
 | `RELATED_WORK.md` | literature notes |
-| `scripts/audit.sh` | build + `scan_sources.py` (forbidden tokens, comments stripped) + `Audit.lean` (axioms ⊆ {propext, Quot.sound} for every declaration) |
+| `scripts/audit.sh` | build + `scan_sources.py` (forbidden tokens, comments stripped) + `Audit.lean` (axioms ⊆ {propext, Quot.sound} for every declaration) + `NatFree.lean` (nothing before N15 uses `Nat`) |
 | `scripts/Inventory.lean`, `scripts/InventoryII.lean` | per-declaration kind and axioms, for Paper I and Paper II |
 | `paper/` | Paper I (`main.tex`, `refs.bib`, `inventory.*`, `gen_inventory.py`, `README.md` with checklist) |
 | `paper2/` | Paper II, from the first reduction to the fundamental theorem of arithmetic (same layout) |

@@ -1,9 +1,9 @@
-import NumberTheory.«24_TheDoubledRegisterHostsMediation»
+import NumberTheory.«25_TheDoubledRegisterHostsMediation»
 
 /-!
-# 25 — The doubled register is a field
+# 26 — The doubled register is a field
 
-Up to componentwise equality, the Gaussian rationals `GQ` (24) satisfy every field axiom:
+Up to componentwise equality, the Gaussian rationals `GQ` (25) satisfy every field axiom:
 `+` and `·` are associative and commutative (`GQ.add_assoc`, `GQ.add_comm`, `GQ.mul_assoc`,
 `GQ.mul_comm`), `·` distributes over `+` (`GQ.mul_add`), `0` and `1` are identities and differ
 (`GQ.add_zero`, `GQ.mul_one`, `GQ.zero_ne_one`), every element has a negative (`GQ.add_neg`),

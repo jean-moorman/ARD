@@ -111,8 +111,9 @@ Lean~4~\cite{demoura2021lean4} a property of $\alpha$ is a predicate $\alpha \to
 bearers form a subtype. From this the first paper derived a constructive picture of
 determination as negation, with $\Empty$ and $\Unit$ as the extremes of a spectrum of truth
 values and negation as their exchange~\cite{paperI}. The second made that structure relate to
-itself: the empty type's self-map is the first inhabited construction, adjoining a point is
-counting, and the arithmetic of the naturals follows up to the fundamental theorem of
+itself: the empty type's self-map is the first construction on which a property can exclude
+something, the naturals are characterized as the initial fixed point of adjoining a point, adjoining a
+point is counting, and the arithmetic of the naturals follows up to the fundamental theorem of
 arithmetic~\cite{paperII}.
 
 This paper completes elementary arithmetic on that footing. Two things make the completion worth
@@ -179,8 +180,8 @@ $1/2$ appears as the fixed share of an exchange and as an arithmetic mean; nothi
 the Riemann zeta function.
 
 \paragraph{Artifact.} The \texttt{NumberTheory} library of the development contains modules
-N15--N22 (covered by~\cite{paperII}), modules N23--N30 and two infrastructure modules
-(\texttt{Ring}, \texttt{RingInstances}) covered here. Everything is checked with Lean v4.37.1,
+N15--N23 (covered by~\cite{paperII}), modules N24--N31 and two infrastructure modules
+(\texttt{Ring}, \texttt{RingInstances}) covered here, besides modules of later work. Everything is checked with Lean v4.37.1,
 depends only on Lean's core and the companion libraries, and is covered by the same audit.
 Appendix~\ref{app:claims} maps each claim to its theorem; Appendix~\ref{app:inventory} lists
 every declaration with its axioms. The source is available at
@@ -207,7 +208,8 @@ $\sub{x : \alpha}{P\,x}$ (subtype) & its potential: the bearers it leaves open~\
 $\Empty$, $\Unit$, $\neg p := p \to \FF$ & the prior, the posterior, the exchange~\cite{paperI} \\
 $A \to B$ & self-relation; here also exponentiation \\
 $A \oplus B$, $A \times B$ & adjoining a point, addition; multiplication~\cite{paperII} \\
-$\Nat$, $\Bool$, $\mathsf{List}$ & indices, the two ends, finite sequences \\
+$\Nat$ & the naturals: the initial fixed point of adjoining a point~\cite{paperII} \\
+$\Bool$, $\mathsf{List}$ & the two ends, finite sequences \\
 $\Dec\,p$ (a type of decisions) & a decided property; computed search \\
 structures (records) and \lean{rfl} & pairs of numbers; computation by the kernel \\
 \bottomrule
@@ -251,29 +253,33 @@ I & A property is a predicate; its potential is a subtype; properties only reduc
 \lean{potential_def} (P00) \\
 I & The undifferentiated states form a spectrum between $\Empty$ (initial) and $\Unit$
 (terminal); negation exchanges them and fixes only the arrow $\FF \to \TT$. &
-\lean{isInitial_iff}, \lean{isTerminal_iff}, \lean{swapped_with_arrow_iff} (P03--P04) \\
+\lean{isInitial_iff}, \lean{isTerminal_iff}, \lean{swapped_with_arrow_iff} (P04) \\
+II & A property can first exclude something on $\Empty \to \Empty$; every such construction
+contains it; the outward order compares types by whether one can. &
+\lean{Code.sub_of_reducible}, \lean{outward_iff_reducible} (D05) \\
 II & The types built from $\Empty$ by $\to$ are exactly two-valued, decided by a computed
 Boolean. & \lean{Code.decideEval} (D06) \\
-II & The exchange of the arrow's two ends has one fixed point: share $1/2$, difference $0$. &
-\lean{radial_fixed_iff_isometric_fixed} (D08) \\
-II & Adjoining a point is counting; $\oplus$ is $+$; $\times$ is $\cdot$; $\Nat$ is the initial
-carry-algebra. & \lean{countIsoSeg}, \lean{segAddIso}, \lean{segMulIso},
-\lean{foldCarry_unique} (N15--N18) \\
+II & $\Nat$ is the initial fixed point of adjoining a point, characterized before it is used;
+adjoining a point is counting; $\oplus$ is $+$; $\times$ is $\cdot$. & \lean{foldCarry_unique},
+\lean{countIsoSeg}, \lean{segAddIso}, \lean{segMulIso} (N15--N18) \\
+II & The exchange of the arrow's two ends has one fixed point: share $1/2$, difference $0$; the
+registers are composing (isometric) and reading (radial). &
+\lean{radial_fixed_iff_isometric_fixed}, \lean{radial_iff_read_iso} (N19) \\
 II & Integers and rationals as setoids; the exchange is negation and reciprocal. &
-\lean{SFrac.neg_fixed_iff}, \lean{Frac.eqv_inv_iff} (N19--N20) \\
+\lean{SFrac.neg_fixed_iff}, \lean{Frac.eqv_inv_iff} (N20--N21) \\
 II & Division with remainder; the primes; Euclid's lemma; unique factorization. &
 \lean{cover_division}, \lean{indecomposable_iff_prime}, \lean{prime_dvd_mul},
-\lean{factorization_unique} (N21--N22) \\
-III & Self-isomorphisms number $n!$. & \lean{autSeg} (N23) \\
+\lean{factorization_unique} (N22--N23) \\
+III & Self-isomorphisms number $n!$. & \lean{autSeg} (N24) \\
 III & The doubled register: $i$, a field, exactly two scalar mediations $\pm i$. &
-\lean{GQ.sq_eqv_neg_one_iff} (N24--N26) \\
-III & Maps number $n^m$; $\to$ is exponentiation. & \lean{mapsSeg} (N27) \\
+\lean{GQ.sq_eqv_neg_one_iff} (N25--N27) \\
+III & Maps number $n^m$; $\to$ is exponentiation. & \lean{mapsSeg} (N28) \\
 III & Decided properties number $2^n$; counting all is deciding all. & \lean{decidedSeg},
-\lean{decOfSIsoPred} (N28) \\
-III & Point and operation mediators coincide for actions. & \lean{mid_iff_opMediator} (N29) \\
+\lean{decOfSIsoPred} (N29) \\
+III & Point and operation mediators coincide for actions. & \lean{mid_iff_opMediator} (N30) \\
 III & The golden binary; $\sqrt\varphi \notin \Q(\sqrt5)$; geometric means $\pm i$. &
-\lean{Q5.no_sqrt_phi}, \lean{Q5i.mid_phi_psi_iff} (N30) \\
-III & A sound ring normalizer. & \lean{Ring.eqv_of_check} \\
+\lean{Q5.no_sqrt_phi}, \lean{Q5i.mid_phi_psi_iff} (N31) \\
+III & A sound ring normalizer. & \lean{Ring.eqv_of_check} (\texttt{Ring}) \\
 \bottomrule
 \end{tabular}
 \caption{From a property to basic number theory. I, II, III: the paper in which the step is
@@ -328,8 +334,8 @@ middle enters.
 % ===========================================================================
 
 The companion paper read $\oplus$ and $\times$ of finite types as $+$ and $\cdot$. The third type
-former, $\to$, is the one the whole development started from: the first inhabited construction
-was $\Empty \to \Empty$. Two maps $f,g : X \to Y$ \emph{agree} (\lean{FunAgree}) if
+former, $\to$, is the one the whole development started from: the first construction on which a
+property can exclude something was $\Empty \to \Empty$. Two maps $f,g : X \to Y$ \emph{agree} (\lean{FunAgree}) if
 $f\,x = g\,x$ for every $x$.
 
 \begin{theorem}[maps out of $\Empty$ and out of a carry]\label{thm:mapsCarry}
@@ -467,7 +473,9 @@ product is zero only if a factor is; and $x^2 = 1$ only for $x = \pm1$
 
 In the framework's reading, the minimal binary has two orders, carried by two registers: the
 \emph{isometric} register (translation; on numbers, differences) and the \emph{radial} register
-(scaling; on numbers, ratios)~\cite{paperII}. Mediation is the exchange of the two registers.
+(scaling; on numbers, ratios). On finite types they are composing with and reading against a
+finite type, and the outward order is refinement up to reading~\cite{paperII}. Mediation is the
+exchange of the two registers.
 We make two presentations of a mediator precise.
 
 \begin{definition}[two presentations]\label{def:mediators}
@@ -721,7 +729,7 @@ not available, as for arbitrary propositions, Theorem~\ref{thm:emCount} shows wh
 predicates and pair-numbers are compared by explicit relations, so function extensionality and
 quotient types never enter.
 
-\paragraph{Footprint.} The modules this paper covers (N23--N30, \texttt{Ring},
+\paragraph{Footprint.} The modules this paper covers (N24--N31, \texttt{Ring},
 \texttt{RingInstances}) contain 409 named declarations: 265 theorems, 138 definitions and 6
 inductive types (\lean{SIso}, \lean{GQ}, \lean{Q5}, \lean{Q5i}, \lean{Ring.CRing},
 \lean{Ring.Expr}); the counts include the structures' field projections. All 409 depend on no
@@ -822,9 +830,9 @@ Gaussian register. The normalizer makes these computations affordable.
 
 The complete Lean development is available at \url{https://github.com/jean-moorman/ARD}
 (\texttt{git clone https://github.com/jean-moorman/ARD.git}). This paper covers the
-\texttt{NumberTheory} modules N23--N30 and the infrastructure modules \texttt{Ring} and
+\texttt{NumberTheory} modules N24--N31 and the infrastructure modules \texttt{Ring} and
 \texttt{RingInstances}, which build on the libraries of the companion papers
-(\texttt{Potentiality}, \texttt{Distinction}, and \texttt{NumberTheory} up to N22); the
+(\texttt{Potentiality}, \texttt{Distinction}, and \texttt{NumberTheory} up to N23); the
 repository also contains the developments of later work. It needs only Lean v4.37.1, pinned in
 \texttt{lean-toolchain}, and has no other dependencies. \texttt{lake build} checks every proof,
 and \texttt{./scripts/audit.sh} rebuilds the project, scans the sources for escape hatches and
@@ -856,20 +864,20 @@ The repository file \texttt{CLAIMS.md} gives the full table with notes.}\label{t
 \toprule Claim & Formal statement \\ \midrule\endfirsthead
 \toprule Claim & Formal statement \\ \midrule\endhead
 \bottomrule\endlastfoot
-N23: the readings of self-relation are the factorials. & Theorems~\ref{thm:autCarry}
+N24: the readings of self-relation are the factorials. & Theorems~\ref{thm:autCarry}
 and~\ref{thm:factorials} \\
-N24: the doubled register hosts mediation. & Theorems~\ref{thm:noRatMed}
+N25: the doubled register hosts mediation. & Theorems~\ref{thm:noRatMed}
 and~\ref{thm:gaussian}(i) \\
-N25: the doubled register is a field. & Theorem~\ref{thm:gaussian}(ii) \\
-N26: the doubled register has exactly two scalar mediations (Remark~\ref{rem:scalar}). &
+N26: the doubled register is a field. & Theorem~\ref{thm:gaussian}(ii) \\
+N27: the doubled register has exactly two scalar mediations (Remark~\ref{rem:scalar}). &
 Theorem~\ref{thm:gaussian}(iii) \\
-N27: relating covers is exponentiation. & Theorems~\ref{thm:mapsCarry}, \ref{thm:exp}
+N28: relating covers is exponentiation. & Theorems~\ref{thm:mapsCarry}, \ref{thm:exp}
 and~\ref{thm:codeExp} \\
-N28: deciding potential is counting it. & Theorems~\ref{thm:decided} and~\ref{thm:emCount} \\
-N29: each register hosts the other's mediator (for the instances proved); the point and
+N29: deciding potential is counting it. & Theorems~\ref{thm:decided} and~\ref{thm:emCount} \\
+N30: each register hosts the other's mediator (for the instances proved); the point and
 operation mediators are two presentations of the same content (for actions). & Theorems~\ref{thm:bridge}, \ref{thm:midUnique},
 \ref{thm:noHost} and~\ref{thm:noExp} \\
-N30: the golden binary is where the exchanges agree; mediating it forces leaving $\Q$ and
+N31: the golden binary is where the exchanges agree; mediating it forces leaving $\Q$ and
 leaving the line. & Theorems~\ref{thm:irrational}, \ref{thm:exchangesAgree}, \ref{thm:golden}
 and~\ref{thm:goldenI} \\
 Infrastructure: a ring normalizer. & Theorem~\ref{thm:sound} \\

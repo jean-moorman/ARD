@@ -9,10 +9,6 @@ import NumberTheory.«16_ComposingSelfRelationIsAddition»
 * Hence `Seg a × Seg b ≅ Seg c × Seg d` iff `a * b = c * d` (`nonempty_iso_prod_seg_iff`).
 * Commutativity of multiplication follows from swapping the two readings (`mul_comm_of_iso`).
 
-**The radial pairing.** `Radial w v` (same ratio, 08) holds iff the cross-readings of the ends
-are isomorphic: `Seg (w false) × Seg (v true) ≅ Seg (w true) × Seg (v false)`
-(`radial_iff_iso_cross`).
-
 No axioms.
 -/
 
@@ -39,10 +35,5 @@ theorem nonempty_iso_prod_seg_iff (a b c d : Nat) :
 /-- Commutativity of multiplication, from swapping the two readings. -/
 theorem mul_comm_of_iso (a b : Nat) : a * b = b * a :=
   (nonempty_iso_prod_seg_iff a b b a).1 ⟨Iso.prodComm _ _⟩
-
-/-- The radial pairing: same ratio iff the cross-readings of the ends are isomorphic. -/
-theorem radial_iff_iso_cross (w v : Weight) :
-    Radial w v ↔ Nonempty (Iso (Seg (w false) × Seg (v true)) (Seg (w true) × Seg (v false))) :=
-  (nonempty_iso_prod_seg_iff _ _ _ _).symm
 
 end NumberTheory

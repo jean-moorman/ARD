@@ -1,5 +1,5 @@
 import NumberTheory.Ring
-import NumberTheory.«26_TheDoubledRegisterHasExactlyTwoScalarMediations»
+import NumberTheory.«27_TheDoubledRegisterHasExactlyTwoScalarMediations»
 
 /-!
 # Ring instances for the normalizer

@@ -3,7 +3,7 @@ import NumberTheory.RingInstances
 /-!
 # Tools on the rationals for the limit step
 
-Infrastructure for the reals (Paper IV), on the signed fractions `SFrac` of module 20. No axioms.
+Infrastructure for the reals (Paper IV), on the signed fractions `SFrac` of module 21. No axioms.
 
 * **Sign and magnitude.** The integer `a − b` is computed as `±m` by structural recursion, without
   subtraction (`signMag`, `isometric_signMag`); every rational is `±m / d` (`eqv_signMag`).
@@ -12,7 +12,7 @@ Infrastructure for the reals (Paper IV), on the signed fractions `SFrac` of modu
   `abs_congr`, `abs_add_le`, `abs_mul`).
 * **Order.** `≤` is decidable (`decLe`); the strict order `lt p q := ¬ q ≤ p` and its laws,
   including compatibility with addition (`add_lt_add_right`, `lt_add_of_pos`).
-* **A computed inverse** (`inv`): a function, not only an existence statement as in module 20;
+* **A computed inverse** (`inv`): a function, not only an existence statement as in module 21;
   `p · inv p = 1` for `p ≠ 0` (`mul_inv`), and it respects equality (`inv_congr`).
 * **Numerals in the normalizer** evaluate to the rationals they name (`eval_numeral`).
 * **Archimedean property and dyadics.** Every rational is below a natural (`le_ofNat_num`). The

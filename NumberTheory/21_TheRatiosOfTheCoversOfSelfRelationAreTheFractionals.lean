@@ -1,7 +1,7 @@
-import NumberTheory.«19_TheDegreeSpectrumOfSelfRelationAreTheIntegers»
+import NumberTheory.«20_TheDegreeSpectrumOfSelfRelationAreTheIntegers»
 
 /-!
-# 20 — The ratios of the covers of self-relation are the fractionals
+# 21 — The ratios of the covers of self-relation are the fractionals
 
 * **Finite cancellation.** For covers, `A × Seg c ≅ B × Seg c` with `0 < c` gives `A ≅ B`
   (`cancel_cover`); `c = 0` must be excluded (`not_cancel_seg_zero`).
