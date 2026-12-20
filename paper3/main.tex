@@ -807,7 +807,23 @@ apartness in place of decided equality, and the exchange $s \mapsto \varphi^{2s}
 registers, under which $1/4$ goes to $\sqrt\varphi$; then Cayley--Dickson doubling beyond the
 Gaussian register. The normalizer makes these computations affordable.
 
-\paragraph{Acknowledgements.} The Lean development and the manuscript were prepared with the
+\section*{Code availability}
+
+The complete Lean development is available at \url{https://github.com/jean-moorman/ARD}
+(\texttt{git clone https://github.com/jean-moorman/ARD.git}). This paper covers the
+\texttt{NumberTheory} modules N23--N30 and the infrastructure modules \texttt{Ring} and
+\texttt{RingInstances}, which build on the libraries of the companion papers
+(\texttt{Potentiality}, \texttt{Distinction}, and \texttt{NumberTheory} up to N22); the
+repository also contains the developments of later work. It needs only Lean v4.37.1, pinned in
+\texttt{lean-toolchain}, and has no other dependencies. \texttt{lake build} checks every proof,
+and \texttt{./scripts/audit.sh} rebuilds the project, scans the sources for escape hatches and
+checks the axiom footprint of every declaration (Section~\ref{sec:method}). The file
+\texttt{CLAIMS.md} maps each claim to its Lean statements, and \texttt{scripts/InventoryII.lean}
+regenerates Appendix~\ref{app:inventory}.
+
+\section*{Acknowledgements}
+
+The Lean development and the manuscript were prepared with the
 assistance of Anthropic's Claude, a large language model, used through Claude Code to draft and
 revise Lean proofs and prose, to search the literature, and to run independent statement audits.
 Every formal statement was checked by the Lean kernel, and its axiom footprint by the automated
