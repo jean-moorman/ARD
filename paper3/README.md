@@ -57,4 +57,5 @@ keyword names remain unresolved: `Classical`, `ac_rfl`, `collectAxioms`, `extern
       `decOfSIsoPred`/`decOfCountPred`/`countPredOfDecidable`/`decOfSomeCountPred`,
       `exchanges_agree_iff_cring`, `GQ.stretchRotate` and its lemmas, `agree_def`). Narrowing
       of the N26 claim to scalar mediations awaits the author's approval.
-- [ ] Read through `build/main.pdf` for layout problems the log cannot catch.
+- [x] Visual check of `build/main.pdf` (2026-12-20, all pages): title line breaks rebalanced,
+      theorem lists start on their own line, inventory appendix starts on a new page.

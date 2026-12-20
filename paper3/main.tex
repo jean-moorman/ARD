@@ -60,7 +60,7 @@
 \newcommand{\leanref}[2]{\par\smallskip{\small\raggedright\noindent Lean: #1\quad[#2]\par}}
 
 \title{Number from Distinction:\\
-Elementary Arithmetic Without Axioms in Constructive Type Theory}
+Elementary Arithmetic Without Axioms\\ in Constructive Type Theory}
 
 \author{Jean Moorman\\ {\small Unaffiliated} \\ {\small \texttt{jeanmmoorman@gmail.com}}}
 
@@ -333,6 +333,7 @@ was $\Empty \to \Empty$. Two maps $f,g : X \to Y$ \emph{agree} (\lean{FunAgree})
 $f\,x = g\,x$ for every $x$.
 
 \begin{theorem}[maps out of $\Empty$ and out of a carry]\label{thm:mapsCarry}
+\leavevmode
 \begin{enumerate}[label=(\roman*)]
 \item For every $Y$, the maps $\Empty \to Y$, up to agreement, correspond to $\Seg\,1$; for
   $Y = \Empty$ this reads $\Seg\,(0^0)$.
@@ -388,6 +389,7 @@ is the only such size.
 \end{theorem}
 
 \begin{theorem}[counting all properties is deciding them]\label{thm:emCount}
+\leavevmode
 \begin{enumerate}[label=(\roman*)]
 \item If the predicates of an inhabited type $X$ correspond, up to pointwise $\leftrightarrow$, to
   a type with decidable equality, then every proposition is decided: the correspondence yields
@@ -433,6 +435,7 @@ $(a,b)(c,d) = (ac - bd,\ ad + bc)$. The quarter turn $(a,b) \mapsto (-b,a)$ appl
 negation, \emph{by definition} (the proof is \lean{rfl}).
 
 \begin{theorem}[the Gaussian rationals]\label{thm:gaussian}
+\leavevmode
 \begin{enumerate}[label=(\roman*)]
 \item Multiplying by $i = (0,1)$ is the quarter turn; $i \cdot i = -1$; $i$ is not rational.
 \item The Gaussian rationals are a field: the commutative-ring laws hold up to componentwise
@@ -502,6 +505,7 @@ multiplications that are square roots of negation are exactly those by $\pm i$.
 \end{theorem}
 
 \begin{theorem}[uniqueness, and transport between registers]\label{thm:midUnique}
+\leavevmode
 \begin{enumerate}[label=(\roman*)]
 \item In a linear order, an order-reversing map has at most one fixed point; hence arithmetic
   means of rationals are unique.
@@ -515,6 +519,7 @@ multiplications that are square roots of negation are exactly those by $\pm i$.
 \end{theorem}
 
 \begin{theorem}[registers that do not host their own mediator]\label{thm:noHost}
+\leavevmode
 \begin{enumerate}[label=(\roman*)]
 \item In $\Prop$ under $\leftrightarrow$, negation has no fixed point and no square root: no map
   $m : \Prop \to \Prop$ respecting $\leftrightarrow$ has $m\,(m\,p) \leftrightarrow \neg p$ for
@@ -590,6 +595,7 @@ $(a,b)(c,d) = (ac + 5bd,\ ad + bc)$. Then $\sqrt5 = (0,1)$ squares to $5$, and n
 $\psi = (1/2, -1/2)$.
 
 \begin{theorem}[the golden binary]\label{thm:golden}
+\leavevmode
 \begin{enumerate}[label=(\roman*)]
 \item $\varphi + \psi = 1$, $\varphi\psi = -1$, $\varphi^2 = \varphi + 1$ and
   $\psi^2 = \psi + 1$; both exchanges swap $\varphi$ and $\psi$: $1 - \varphi = \psi$,
@@ -865,6 +871,7 @@ Infrastructure: a ring normalizer. & Theorem~\ref{thm:sound} \\
 \end{longtable}
 
 % ===========================================================================
+\clearpage
 \section{Declaration inventory}\label{app:inventory}
 % ===========================================================================
 
