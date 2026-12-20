@@ -741,8 +741,8 @@ Our versions compare maps pointwise, so that no function extensionality is neede
 equality on them, yields excluded middle is folklore in constructive mathematics; the setting
 of sets with explicit equality relations is Bishop's~\cite[ch.~2]{bishop1985}.
 
-\paragraph{Gaussian rationals and quadratic irrationals.} The Gaussian numbers, the
-irrationality of $\sqrt p$, and the arithmetic of $\Q(\sqrt5)$ and of the golden ratio are
+\paragraph{Gaussian rationals and quadratic irrationals.} The Gaussian integers, the
+irrationality of $\sqrt p$, and the arithmetic of quadratic fields such as $\Q(\sqrt5)$ are
 textbook number theory~\cite{hardywright2008}. Our proofs are the standard ones, with the descent
 for $\sqrt p$ made structural and the norm argument for $\sqrt\varphi$ written out as a ring
 identity.
@@ -750,9 +750,10 @@ identity.
 \paragraph{Ring normalization by reflection.} Proving ring identities by computing normal forms
 inside the logic goes back to Boutin's reflection~\cite{boutin1997} and was refined for Coq by
 Gr\'egoire and Mahboubi~\cite{gregoire2005}; Mathlib's \lean{ring} tactic~\cite{mathlib2020} is
-the Lean counterpart. Ours is far simpler (signed monomials without coefficients, soundness
-only), and is meant for one property those tools do not aim at: it is built and verified with
-no axioms, for rings whose equality is an explicit relation.
+the Lean counterpart. Gr\'egoire and Mahboubi's tactic already covers rings and semirings whose
+equality is a setoid relation. Ours is far simpler (signed monomials without coefficients,
+soundness only); its only point is that it lives inside the axiom-free development: it is written
+in core Lean, and its soundness proof depends on no axioms.
 
 \paragraph{Lawvere and the registers.} The exchange, its fixed point and the two registers come
 from the companion papers~\cite{paperI,paperII}, which relate them to Lawvere's reading of
