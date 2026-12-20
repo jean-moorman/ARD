@@ -20,7 +20,7 @@ pdflatex main && bibtex main && pdflatex main && pdflatex main
 The source is ASCII-only and uses standard packages (amsmath, amssymb, amsthm, booktabs,
 longtable, enumitem, natbib, microtype, url, hyperref), so arXiv's TeX Live should build it
 as-is. The Tectonic build is clean: no overfull boxes, font warnings, or undefined references.
-The rendered PDF has not been visually inspected.
+The rendered PDF was visually inspected on 2026-12-20.
 
 ## Regenerate the appendix after changing the Lean code
 
@@ -49,4 +49,6 @@ Section 10 ("Footprint"). They currently read 134 declarations: 108 theorems, 25
       author 2026-12-20.
 - [ ] Optional: check Hlobil--Brandom 2024 and Peregrin 2014 for prior statements of
       Theorem 9.2(i)/(iv).
-- [ ] Read through `build/main.pdf` for layout problems the log cannot catch.
+- [x] Visual check of `build/main.pdf` (2026-12-20, all 18 pages): fixed adjacent citation
+      brackets, BibTeX lowercasing in three titles, list layout in Theorems 7.2, 7.4, 9.2, and the
+      Limits item on the terminal isomorphism ("for a type").

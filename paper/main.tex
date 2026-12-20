@@ -102,7 +102,7 @@ properties is the state of maximal possibility. Pressed further, the thesis meet
 as Hegel's \emph{Science of Logic}: the wholly indeterminate seems to admit two opposite
 presentations, as pure being and as pure nothing. Lawvere proposed a categorical reading of this
 opposition, with \emph{nothing} as an initial object and \emph{being} as a terminal
-object~\cite[p.~7]{lawvere1991}\cite[pp.~28--29]{lawvere1992}. We read Hegel's
+object~\cite[p.~7]{lawvere1991}, \cite[pp.~28--29]{lawvere1992}. We read Hegel's
 \emph{becoming}~\cite[Book~I, Sect.~I, ch.~1, C]{hegel-sol} as the passage $0 \to X \to 1$ through
 any object; the same reading appears, as a suggestion, on the nLab~\cite{nlab-unity,nlab-being}.
 
@@ -434,6 +434,7 @@ second order measures what a type maps \emph{to}. $\Out\,X\,Y$ holds when $X$ ma
 proposition that $Y$ maps to; we read it as ``$X$ is outwardly at least as open as $Y$''.
 
 \begin{theorem}[The outward order]\label{thm:outward}
+\leavevmode
 \begin{enumerate}[label=(\roman*),nosep]
 \item $\Out\,X\,Y \leftrightarrow (X \to \Nonempty\,Y)$.
 \item On the spectrum, $\Out\,p\,q \leftrightarrow (p \to q)$: the outward order is exactly reverse
@@ -478,6 +479,7 @@ $\mathsf{mt} : (p \to q) \to \neg q \to \neg p$. Call $(p, q)$ \emph{swapped} if
 $\neg p = q$.
 
 \begin{theorem}[The arrow is the exchange's fixed arrow]\label{thm:fixed}
+\leavevmode
 \begin{enumerate}[label=(\roman*),nosep]
 \item $(p, q)$ is swapped if and only if $q = \neg p$ and $\neg\neg p = p$.
 \item $(p, q)$ is swapped \emph{and} $p \to q$ if and only if $p = \FF$ and $q = \TT$.
@@ -566,6 +568,7 @@ weakest incompatible predicate is the Brandom--Aker ``minimal incompatible'' neg
 Lean's own $\neg$.
 
 \begin{theorem}[Incompatibility entailment is refinement into $\neg\neg$]\label{thm:ient}
+\leavevmode
 \begin{enumerate}[label=(\roman*),nosep]
 \item $P \ient Q \leftrightarrow P \refines \neg\neg Q$.
 \item $\ient$ is a preorder extending $\refines$. For a fixed $Q$, $P \ient Q$ implies
@@ -648,7 +651,7 @@ rather than enrich.
 
 \paragraph{Lawvere and the nLab.} Lawvere proposed reading the initial and terminal objects as
 \emph{non-being} and (pure) \emph{being}, opposed through adjointness as the two adjoint inclusions
-of the trivial level~\cite[p.~7]{lawvere1991}\cite[pp.~28--29]{lawvere1992}. His general account
+of the trivial level~\cite[p.~7]{lawvere1991}, \cite[pp.~28--29]{lawvere1992}. His general account
 of a unity of opposites as an adjoint situation is developed
 in~\cite{lawvere1994,lawvere1996}. Lawvere's own \emph{becoming} is a different notion (categories
 of Becoming, and the codiscrete objects as ``pure Becoming''~\cite[pp.~5--7]{lawvere1991}). The
@@ -712,7 +715,7 @@ validity~\cite{fermuller2022}, a point related to, but different from, ours. We 
 \item \textbf{No absolute maximum.} Results are universe-polymorphic schemata, and no domain lies
   above all levels.
 \item \textbf{One-directional results.} Undifferentiated types reach the spectrum in one direction
-  only (Proposition~\ref{prop:erase}). The terminal isomorphism needs a point
+  only (Proposition~\ref{prop:erase}). For a type, the terminal isomorphism needs a point
   (Theorem~\ref{thm:charact}). Reduction is witnessed, not inferred (Remark~\ref{rem:witnessed}).
   These are consequences of working without choice, not gaps.
 \item \textbf{Lawvere's modality is not formalized}, only its objects and arrows.
