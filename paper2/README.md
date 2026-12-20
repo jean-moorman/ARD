@@ -62,4 +62,7 @@ paper labels its modules D05–D09 (`Distinction`) and N15–N22 (`NumberTheory`
       citation.
 - [x] Final independent statement audit (2026-12-20): 13 minor findings, all verified and fixed;
       wording changes approved by the author 2026-12-20.
-- [ ] Read through `build/main.pdf` for layout problems the log cannot catch.
+- [x] Visual check of `build/main.pdf` (2026-12-20, all pages): title line breaks rebalanced,
+      theorem lists start on their own line, citation separators and title capitalization fixed.
+- [ ] Shorten the abstract: about 3,000 characters, over arXiv's 1,920-character limit, and it
+      runs onto page 2. Wording is the author's; then add `arxiv_abstract.txt` as for Paper I.

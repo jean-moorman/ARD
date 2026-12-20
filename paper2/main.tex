@@ -68,7 +68,7 @@
 % Each formal statement is followed by the Lean name(s) and axiom footprint.
 \newcommand{\leanref}[2]{\par\smallskip{\small\raggedright\noindent Lean: #1\quad[#2]\par}}
 
-\title{The Structure of Distinction from a Proof Assistant's Encoding of Properties:\\
+\title{The Structure of Distinction\\ from a Proof Assistant's Encoding of Properties:\\
 From a Minimal Binary and the Fixed Point of Its Exchange\\
 to the Fundamental Theorem of Arithmetic, in Core Lean}
 
@@ -384,6 +384,7 @@ extremes, and they do so constructively.
 end: leaving an undifferentiated state (out of $\Empty$), and returning to one (into $\Unit$).
 
 \begin{proposition}[non-reinforcing and reinforcing modes]\label{prop:modes}
+\leavevmode
 \begin{enumerate}[label=(\roman*)]
 \item $\cvalue\,(\carrow\,\cempty\,b) = \mathsf{true}$ for every $b$, and
   $\cvalue\,(\carrow\,b\,u) = \mathsf{true}$ for every $b$, where $u = \carrow\,\cempty\,\cempty$.
@@ -429,6 +430,7 @@ register into the outward one.
 \end{definition}
 
 \begin{theorem}[reversal-crossings]\label{thm:crossings}
+\leavevmode
 \begin{enumerate}[label=(\roman*)]
 \item $\RC\,f \iff \forall p\,q,\ (p \to q) \to (f\,q \to f\,p)$: crossing is reversal.
 \item For every $r$, $(\cdot \to r)$ is a reversal-crossing; negation is the case $r = \FF$.
@@ -482,6 +484,7 @@ passage $X \to \carry\,X$ are both injective, and no element of $X$ passes to th
 \end{proposition}
 
 \begin{theorem}[counting, addition, multiplication]\label{thm:arith}
+\leavevmode
 \begin{enumerate}[label=(\roman*)]
 \item $\Seg\,(n+1) \cong \carry\,(\Seg\,n)$ and $\cnt\,n \cong \Seg\,n$; two counts are
   isomorphic iff they carried the same number of times.
@@ -583,6 +586,7 @@ difference it is $0$, and these are one condition read in two views. The arithme
 registers of Section~\ref{sec:crossings} see different things about it.
 
 \begin{theorem}[support and amount]\label{thm:registersSee}
+\leavevmode
 \begin{enumerate}[label=(\roman*)]
 \item Refinement sees how much: $(\cdot < a) \refines (\cdot < b) \iff a \le b \iff
   \Emb\,(\Seg\,a)\,(\Seg\,b)$.
@@ -618,6 +622,7 @@ $\Seg\,1 \not\cong \Seg\,2$.
 \end{theorem}
 
 \begin{theorem}[the fractionals]\label{thm:fractionals}
+\leavevmode
 \begin{enumerate}[label=(\roman*)]
 \item $\Rad$ is reflexive and symmetric, and transitive through every nonzero weight. It is not
   transitive through the zero weight, which lies on every ray. Weights with zero posterior are
@@ -653,6 +658,7 @@ in these proofs are done by hand; Lean's \lean{ac_rfl} tactic produces proofs th
 view reads a weight as the difference $w_0 - w_1$.
 
 \begin{theorem}[the integers]\label{thm:integers}
+\leavevmode
 \begin{enumerate}[label=(\roman*)]
 \item $\Iso$ is an equivalence on all weights; its transitivity is cancellation of addition.
 \item $\Iso\,w\,v \iff \Seg\,w_0 \oplus \Seg\,v_1 \cong \Seg\,w_1 \oplus \Seg\,v_0$: integers are
@@ -712,6 +718,7 @@ $\Forced\,A\,B :\equiv \exists f : A \to B,\ \forall g : A \to B,\ \forall a,\ g
 \end{definition}
 
 \begin{theorem}[forward couplings]\label{thm:forward}
+\leavevmode
 \begin{enumerate}[label=(\roman*)]
 \item $\Empty \to \Empty$, $\Empty \to X$, $X \to \Unit$ and $\Empty \to \Unit$ are forced, for
   every $X$.
@@ -728,6 +735,7 @@ $\Forced\,A\,B :\equiv \exists f : A \to B,\ \forall g : A \to B,\ \forall a,\ g
 \end{theorem}
 
 \begin{theorem}[the return flow]\label{thm:return}
+\leavevmode
 \begin{enumerate}[label=(\roman*)]
 \item $\Unit \to \Unit$ is forced; every map in it agrees with the identity pointwise.
 \item $\Unit \to \Unit$ is not isomorphic to $\Unit \to \Empty$.
@@ -784,6 +792,7 @@ $1 < b$, and \emph{indecomposable} when $1 < n$ and every isomorphism $\Seg\,n \
 \end{definition}
 
 \begin{theorem}[the primes]\label{thm:primes}
+\leavevmode
 \begin{enumerate}[label=(\roman*)]
 \item $\Seg\,n \cong \Seg\,a \times \Seg\,b$ iff $n = a b$. Hence the indecomposable covers are
   exactly the primes, also for the covers $\cnt\,n$ built by carrying. The two ends, $\Seg\,0$
@@ -820,6 +829,7 @@ $1 < r$ leaves a remainder $0 < s < r$, nonzero because $p$ is prime, which is a
 the witnesses descend to $1$, where $p \mid b$.
 
 \begin{theorem}[the fundamental theorem of arithmetic]\label{thm:fta}
+\leavevmode
 \begin{enumerate}[label=(\roman*)]
 \item A prime dividing the product of a list of primes is one of them.
 \item Two lists of primes with the same product contain every number equally often: they
