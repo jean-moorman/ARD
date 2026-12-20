@@ -89,6 +89,14 @@ theorem isometric_trans {w v u : Weight} (h₁ : Isometric w v) (h₂ : Isometri
     _ = w true + u false + (v false + v true) := Nat.add_add_add_comm _ _ _ _
     _ = v false + v true + (w true + u false) := Nat.add_comm _ _
 
+/-- The isometric view is invariant under translation. -/
+theorem isometric_translate_iff (w v : Weight) (k : Nat) :
+    Isometric (fun b => w b + k) (fun b => v b + k) ↔ Isometric w v :=
+  ⟨fun h => isometric_trans (isometric_translate w k)
+      (isometric_trans h (isometric_symm (isometric_translate v k))),
+   fun h => isometric_trans (isometric_symm (isometric_translate w k))
+      (isometric_trans h (isometric_translate v k))⟩
+
 /-- Pointwise-equal weights are isometric. -/
 theorem isometric_of_eq {w v : Weight} (h₀ : w false = v false) (h₁ : w true = v true) :
     Isometric w v :=

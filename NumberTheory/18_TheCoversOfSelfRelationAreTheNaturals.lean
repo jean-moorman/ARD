@@ -57,10 +57,10 @@ theorem foldCarry_unique {A : Type u} (a : carry A → A) (h : Nat → A)
   | n + 1 => (hh (.inl n)).trans (congrArg (fun x => a (.inl x)) (foldCarry_unique a h hh n))
 
 /-- A cover: a type isomorphic to some count. -/
-def IsCover (X : Type) : Prop := ∃ n, Nonempty (Iso X (count n))
+def IsCover (X : Sort u) : Prop := ∃ n, Nonempty (Iso X (count n))
 
 /-- `IsCover X` unfolds to its defining statement. -/
-theorem isCover_def (X : Type) : IsCover X = ∃ n, Nonempty (Iso X (count n)) := rfl
+theorem isCover_def (X : Sort u) : IsCover X = ∃ n, Nonempty (Iso X (count n)) := rfl
 
 /-- Every natural names a cover. -/
 theorem isCover_count (n : Nat) : IsCover (count n) := ⟨n, ⟨Iso.refl _⟩⟩
@@ -69,7 +69,7 @@ theorem isCover_count (n : Nat) : IsCover (count n) := ⟨n, ⟨Iso.refl _⟩⟩
 theorem isCover_seg (n : Nat) : IsCover (Seg n) := ⟨n, ⟨(countIsoSeg n).symm⟩⟩
 
 /-- A cover names only one natural. -/
-theorem cover_index_unique {X : Type} {m n : Nat} (hm : Nonempty (Iso X (count m)))
+theorem cover_index_unique {X : Sort u} {m n : Nat} (hm : Nonempty (Iso X (count m)))
     (hn : Nonempty (Iso X (count n))) : m = n :=
   hm.elim fun i => hn.elim fun j => (nonempty_iso_count_iff m n).1 ⟨i.symm.trans j⟩
 

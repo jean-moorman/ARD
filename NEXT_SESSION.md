@@ -13,7 +13,7 @@ drafted Paper II. Read this first, then `CLAIMS.md`.
 | `Distinction/` | 05–09, `Counting`, `Extensional` | Paper II, part 1: first reduction, minimal binary, reversal-crossings, fixed point of the exchange (½ share / 0 difference), couplings |
 | `NumberTheory/` | `Isos`, 15–26 | Paper II, part 2: carry/counting, addition, multiplication, naturals (initial carry-algebra), integers (ordered ring), fractionals and rationals (ordered field, as setoids), division with remainder, primes, Euclid's lemma, fundamental theorem of arithmetic; (23–26, sequel) factorials as counts of self-isomorphisms, Gaussian rationals as a field hosting exactly two mediations |
 
-- Audit: `./scripts/audit.sh` passes, **1049 declarations** (2026-12-20), axioms ⊆ {`propext`, `Quot.sound`}.
+- Audit: `./scripts/audit.sh` passes, **1052 declarations** (2026-12-20), axioms ⊆ {`propext`, `Quot.sound`}.
   In `Distinction` and `NumberTheory` the only axiom anywhere is `Quot.sound`, in the eight
   equality-of-functions statements of `Distinction/Extensional.lean`. Nothing uses `propext`.
 - Module numbering in `NumberTheory` follows **build order** (decided this session): 19 integers,
@@ -28,7 +28,7 @@ drafted Paper II. Read this first, then `CLAIMS.md`.
   `VERIFY` references remain (see `paper/README.md`).
 - **Paper II** (`paper2/`): 29 pages, builds cleanly with Tectonic. Covers D05–D09 and N15–N22,
   i.e. from the first reduction of potentiality to the fundamental theorem of arithmetic.
-  433 declarations, 425 axiom-free, 8 `Quot.sound` (all in `Extensional`).
+  436 declarations, 428 axiom-free, 8 `Quot.sound` (all in `Extensional`).
   - A first independent statement audit (whole paper) was run and **all confirmed findings fixed**
     (wording narrowed; three lemmas added: `radial_scale_iff`, `radial_fixed_closed`,
     `radial_post_zero_closed`).
@@ -86,6 +86,15 @@ QArith URL was dead, now Rocq stdlib 9.1.0). Placeholders filled as in Paper I. 
 credited to Hegel (Science of Logic, Book I, Sect. I, ch. 1, C); the 0 → X → 1 reading is the
 author's own, reached independently, with the nLab cited for priority in both papers (approved
 2026-12-20).
+**Final independent statement audit of Paper II (2026-12-20).** No serious overclaim; all
+names, footprints and counts correct. 13 minor findings, all verified and fixed: lemmas
+`isometric_translate_iff` (19), `outward_one_two` (08), `decomposable_def` (22); `IsCover`,
+`cover_index_unique`, `cancel_cover` made universe-polymorphic; wording narrowed (nonzero-weight
+classes, conclusion's fixed point / field / factorization, "forced" maps, propext and Quot.sound
+descriptions, kernel-construct table, unfolding-lemma and universe limits, "a logic that does not
+assume excluded middle"); CLAIMS 21–22 scope notes removed, N19 and Extensional notes corrected.
+Paper II now 436 declarations (332 theorems), 428 axiom-free, 8 Quot.sound. **Wording changes
+approved by the author 2026-12-20.**
 **Independent statement audit of Paper I (2026-12-20).** 13 findings, all verified by compiling
 the auditor's checks, all fixed. 14 lemmas added to `Potentiality/00–06` (all axiom-free except
 `stable_eq_false_or_true_imp_wem` [propext] and `type_swapped_with_arrow_iso_unit` [Quot.sound]):

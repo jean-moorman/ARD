@@ -50,6 +50,10 @@ theorem isPrime_def (p : Nat) : IsPrime p = (1 < p ∧ ∀ a b, a * b = p → a 
 def Decomposable (n : Nat) : Prop :=
   ∃ a b, 1 < a ∧ 1 < b ∧ Nonempty (Iso (Seg n) (Seg a × Seg b))
 
+/-- `Decomposable n` unfolds to its defining statement. -/
+theorem decomposable_def (n : Nat) :
+    Decomposable n = ∃ a b, 1 < a ∧ 1 < b ∧ Nonempty (Iso (Seg n) (Seg a × Seg b)) := rfl
+
 /-- `Seg p` is indecomposable: `1 < p` and every reading of it has a trivial factor. -/
 def IndecomposableCover (p : Nat) : Prop :=
   1 < p ∧ ∀ a b, Nonempty (Iso (Seg p) (Seg a × Seg b)) → a = 1 ∨ b = 1

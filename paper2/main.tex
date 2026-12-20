@@ -90,7 +90,7 @@ the following, in core Lean. The shortest construction from the empty type alone
 inhabited is $\Empty \to \Empty$, the only inhabited one of its size; with function
 extensionality it is isomorphic to the unit. The types
 built from $\Empty$ by the function arrow are exactly two-valued, and decidably so without
-excluded middle: a Boolean fragment inside a logic that is not Boolean, on which negation is an
+excluded middle: a Boolean fragment inside a logic that does not assume excluded middle, on which negation is an
 exact involution on values, whereas on propositions it has no fixed point. Order-reversing maps carry the
 refinement order into the outward order, and two of them compose back into a map preserving
 both. Counting, addition and multiplication arise as isomorphisms of types built by adjoining
@@ -112,10 +112,11 @@ With it, the indecomposable finite types built by adjoining points are exactly t
 primality is decidable by a computed search without excluded middle, Euclid's lemma holds by
 descent, and every positive natural factors into primes, any two factorizations having the same
 multiplicities: the fundamental theorem of arithmetic.
-Of the 433 named declarations, 425 use no axioms; the other 8 use only \lean{Quot.sound}, each
-being the function-extensionality form of an axiom-free pointwise statement. None of the 433
-uses \lean{propext} or classical logic; one fact cited from the companion paper does use
-\lean{propext}.
+Of the 436 named declarations, 428 use no axioms; the other 8 use only \lean{Quot.sound}, through
+function extensionality: the bridge from pointwise to literal equality, six equality forms of
+axiom-free pointwise statements, and one fact about an isomorphism built with it. None of the 436
+uses \lean{propext} or classical logic; one of the facts used from the companion paper, and two
+recalled from it, do use \lean{propext}.
 \end{abstract}
 
 % ===========================================================================
@@ -140,10 +141,10 @@ a precise theorem.
 
 \paragraph{The emphasis of this paper.} The point is not that these structures \emph{can} be
 modelled in Lean; almost anything can. The point is that they are \emph{read off} Lean's own
-encoding. Section~\ref{sec:kernel} lists every kernel construct the derivation uses, and every
+encoding. Section~\ref{sec:kernel} lists the main kernel constructs the derivation uses, and every
 definition we add. We add definitions, never axioms; each is displayed where it is
-introduced, and those whose names carry interpretive weight are certified by unfolding lemmas
-proved by \lean{rfl}. The derived structure is therefore a property of the encoding and its type
+introduced, and the predicates whose names carry interpretive weight are certified by unfolding
+lemmas proved by \lean{rfl}. The derived structure is therefore a property of the encoding and its type
 formers, not of postulates of ours.
 
 \paragraph{Contributions.}
@@ -217,8 +218,9 @@ Appendix~\ref{app:inventory} lists every declaration with its axioms. The source
 \section{What Lean already provides}\label{sec:kernel}
 % ===========================================================================
 
-Every structure in this paper is assembled from the constructs in Table~\ref{tab:kernel}, all
-of which belong to Lean's kernel or its core library. None of them was introduced for this work.
+Every structure in this paper is assembled from the constructs in Table~\ref{tab:kernel}, together
+with core $\mathsf{List}$, $\mathsf{Decidable}$, $\mathsf{PLift}$, $\mathsf{PProd}$, and the
+arithmetic and order of $\Nat$, all of which belong to Lean's kernel or its core library. None of them was introduced for this work.
 
 \begin{table}[ht]
 \centering
@@ -240,7 +242,8 @@ $\Nat$ (inductive) & shown to be the initial fixed point of adjoining a point \\
 $\Bool$ & indexes the two ends of the fixed arrow \\
 \bottomrule
 \end{tabular}
-\caption{The kernel constructs the derivation uses. Everything else is defined from these.}
+\caption{The main kernel constructs the derivation uses. Everything else is defined from these
+and the core constructs named in the text.}
 \label{tab:kernel}
 \end{table}
 
@@ -297,7 +300,7 @@ agree at every input.
 With function extensionality, $\Empty \to \Empty$ is terminal and isomorphic to $\Unit$, the
 isomorphism sending the identity to the point. These are equality forms
 (Section~\ref{sec:method}):
-\leanref{\lean{empty_endo_isTerminal}, \lean{empty_fun_empty_iso_unit_id}}{\lean{Quot.sound}}
+\leanref{\lean{empty_endo_isTerminal}, \lean{Potentiality.empty_fun_empty_iso_unit}, \lean{empty_fun_empty_iso_unit_id}}{\lean{Quot.sound}}
 \smallskip\noindent In the outward order, the self-application is a reduction from top to bottom.
 
 \begin{proposition}\label{prop:firstReductionOutward}
@@ -372,7 +375,7 @@ from an inhabited code to an empty one:
 \leanref{\lean{value_arrow_empty}, \lean{not_iso_empty_unit}, \lean{value_arrow_eq_false_iff}}{\noax}
 \end{proposition}
 
-Theorem~\ref{thm:binary} is a Boolean fragment inside a logic that is not Boolean. The companion
+Theorem~\ref{thm:binary} is a Boolean fragment inside a logic that does not assume excluded middle. The companion
 paper showed that collapsing the spectrum of propositions to $\{\FF, \TT\}$ is equivalent to
 excluded middle~\cite{paperI}. The types generated from $\Empty$ alone never leave the two
 extremes, and they do so constructively.
@@ -497,8 +500,8 @@ passage $X \to \carry\,X$ are both injective, and no element of $X$ passes to th
 \begin{theorem}[the covers are the naturals]\label{thm:naturals}
 $\Nat \cong \carry\,\Nat$. For every $A$ with $a : \carry\,A \to A$ there is a map $\Nat \to A$
 commuting with the carry, and every map commuting with the carry agrees with it pointwise. Every
-natural $n$ names the cover $\cnt\,n$, and a type isomorphic to $\cnt\,m$ and to $\cnt\,n$ has
-$m = n$.
+natural $n$ names the cover $\cnt\,n$, and a type, at any universe level, isomorphic to $\cnt\,m$ and to
+$\cnt\,n$ has $m = n$.
 \leanref{\lean{natIsoCarry}, \lean{foldCarry_hom}, \lean{foldCarry_unique}, \lean{IsCover},
 \lean{isCover_count}, \lean{cover_index_unique}}{\noax}
 \end{theorem}
@@ -544,7 +547,7 @@ The radial view is invariant under scaling by a positive factor, and every weigh
 related to its scalings; the isometric view is invariant under translation; the exchange
 preserves both. Through covers, the radial view is an isomorphism of cross-readings:
 $\Rad\,w\,v \iff \cnt\,w_0 \times \cnt\,v_1 \cong \cnt\,w_1 \times \cnt\,v_0$.
-\leanref{\lean{radial_scale_iff}, \lean{radial_scale}, \lean{isometric_translate}, \lean{radial_xch},
+\leanref{\lean{radial_scale_iff}, \lean{radial_scale}, \lean{isometric_translate}, \lean{isometric_translate_iff}, \lean{radial_xch},
 \lean{isometric_xch}, \lean{radial_iff_iso_cross}, \lean{radial_iff_iso_cross_count}}{\noax}
 \end{proposition}
 
@@ -557,7 +560,7 @@ For every weight $w$:
   equivalently those on the ray of $(1,1)$. Isometrically, they are the class of $(0,0)$.
 \item In each view any two fixed weights are related. Isometrically the fixed weights are one
   class, that of $(0,0)$. Radially, anything related to a fixed weight with positive ends is
-  fixed, so the fixed weights with positive ends form one class; the zero weight is fixed but
+  fixed, so among nonzero weights the fixed ones form one class; the zero weight is fixed but
   degenerate, item (v).
 \item Through covers, the fixed point is the isomorphism of the two ends' covers, $\cnt\,w_0
   \cong \cnt\,w_1$; isometrically it is mutual embedding of the ends.
@@ -592,7 +595,7 @@ registers of Section~\ref{sec:crossings} see different things about it.
   ends, but so does the weight $(1,2)$, which is not fixed, and whose ends are not isomorphic.
 \end{enumerate}
 \leanref{\lean{refines_lt_iff}, \lean{embeds_iff_refines}, \lean{outward_lt_iff},
-\lean{outward_lt_scale}, \lean{outward_two_one}, \lean{not_refines_two_one}, \lean{embeds_of_iso},
+\lean{outward_lt_scale}, \lean{outward_two_one}, \lean{outward_one_two}, \lean{not_refines_two_one}, \lean{embeds_of_iso},
 \lean{outward_of_embeds}, \lean{not_embeds_seg_two_one}, \lean{radial_pos_iff},
 \lean{outward_ends_of_radial_fixed}, \lean{outward_ends_w12}, \lean{not_radial_fixed_w12},
 \lean{not_iso_ends_w12}}{\noax}
@@ -619,7 +622,7 @@ $\Seg\,1 \not\cong \Seg\,2$.
 \item $\Rad$ is reflexive and symmetric, and transitive through every nonzero weight. It is not
   transitive through the zero weight, which lies on every ray. Weights with zero posterior are
   pairwise related, and anything related to one with positive prior also has zero posterior:
-  they form a single class.
+  among nonzero weights they form a single class.
 \item Let a fraction be a pair $(n, d)$ of naturals with $d > 0$, read as the weight with $n$ on
   the prior end and $d$ on the posterior end, and let two fractions be equal when their weights
   are radially related, i.e.\ $n d' = d n'$. This is an equivalence. The sum $(n d' + d n', d d')$
@@ -776,7 +779,7 @@ $n$ is prime when $1 < n$ and every factorization $n = a b$ has $a = 1$ or $b = 
 $\Seg\,n$ is \emph{decomposable} when $\Seg\,n \cong \Seg\,a \times \Seg\,b$ for some $1 < a$ and
 $1 < b$, and \emph{indecomposable} when $1 < n$ and every isomorphism $\Seg\,n \cong \Seg\,a
 \times \Seg\,b$ has $a = 1$ or $b = 1$.
-\leanref{\lean{IsPrime}, \lean{isPrime_def}, \lean{Decomposable}, \lean{IndecomposableCover},
+\leanref{\lean{IsPrime}, \lean{isPrime_def}, \lean{Decomposable}, \lean{decomposable_def}, \lean{IndecomposableCover},
 \lean{indecomposableCover_def}}{\noax}
 \end{definition}
 
@@ -866,15 +869,17 @@ on \lean{Classical.choice}, nor \lean{omega}, whose proofs do too. Two order lem
 \lean{Nat.le_of_add_le_add_left} and \lean{Nat.exists_eq_add_of_le}, depend on \lean{propext};
 we use a direct proof and \lean{Nat.le.dest} instead.
 
-\paragraph{Footprint.} The modules this paper covers contain 433 named declarations: 329 theorems, 101
+\paragraph{Footprint.} The modules this paper covers contain 436 named declarations: 332 theorems, 101
 definitions and three inductive types (\lean{Code} and the structures \lean{Frac} and
-\lean{SFrac}); the counts include the structures' field projections. Of these, 425 depend on no
+\lean{SFrac}); the counts include the structures' field projections. Of these, 428 depend on no
 axioms. The remaining 8 depend only on \lean{Quot.sound}, and all 8 are in
 \lean{Distinction.Extensional}. No named declaration in these modules depends on \lean{propext},
 on \lean{Classical.choice}, or on any axiom we declared. (Three injectivity lemmas that Lean
 generates automatically for \lean{Code}, \lean{Frac} and \lean{SFrac} depend on
 \lean{propext}; none of our declarations uses them.) Of the facts used from the companion
-development, one, Fact~\ref{fact:fixedArrow}, depends on \lean{propext}.
+development, one, Fact~\ref{fact:fixedArrow}, depends on \lean{propext}, as do the two results
+recalled from it in Section~\ref{sec:binary} (\lean{Potentiality.eq_false_or_eq_true_iff_em},
+\lean{Potentiality.not_not_eq_iff_em}).
 
 % ===========================================================================
 \section{Related work}\label{sec:related}
@@ -889,8 +894,9 @@ unity of being and nothing, each vanishing into the other~\cite[Book~I, Sect.~I,
 C]{hegel-sol}. We read it as the passage $0 \to X \to 1$ through any object; the nLab makes the
 same suggestion~\cite{nlab-unity,nlab-being}.
 Section~\ref{sec:couplings} works inside this picture and
-refines it: of the maps around $X$, exactly the ones touching $0$ or $1$ are forced, and the
-return from $1$ to $0$ is by reduction, not by a map. Lawvere's diagonal argument~\cite{lawvere1969}
+refines it: the maps out of $0$ and into $1$ are forced for every $X$, while
+$X \to X$ and $X \to Y$ are not forced in general, and the return from $1$ to $0$ is by
+reduction, not by a map. Lawvere's diagonal argument~\cite{lawvere1969}
 is the source of the Cantor corollary in Theorem~\ref{thm:negBinary}.
 
 \paragraph{Heyting algebras and double negation.} Theorem~\ref{thm:binary} is the type-level form
@@ -952,11 +958,13 @@ determinates~\cite{johnson1921}.
 \begin{enumerate}[leftmargin=*]
 \item \textbf{Interpretation.} The theorems are about Lean's types. Reading them as claims about
   potential, registers or becoming is an interpretation. We have kept it outside the formal
-  system, in prose and in names, and every interpretive name is an abbreviation with an
-  \lean{rfl} unfolding lemma.
-\item \textbf{Universes.} As in~\cite{paperI}, results hold at each universe level separately.
-\item \textbf{Function extensionality.} Eight statements need it (Section~\ref{sec:method}); each
-  has an axiom-free pointwise form.
+  system, in prose and in names, and every interpretive name is a displayed definition;
+  the interpretive predicates have \lean{rfl} unfolding lemmas.
+\item \textbf{Universes.} As in~\cite{paperI}, results hold at each universe level separately;
+  some, such as those on $\Code$, $\Seg$ and weights, are about particular types in $\Type$.
+\item \textbf{Function extensionality.} Eight declarations need it (Section~\ref{sec:method}): the
+  bridge \lean{Code.eq_of_extEq}, six equality forms each with an axiom-free pointwise form, and
+  one fact about the isomorphism $(\Empty \to \Empty) \cong \Unit$, which uses it.
 \item \textbf{Added syntax and indexing.} $\Code$ is a new inductive type, a conservative
   extension. The ends of the fixed arrow are indexed by $\Bool$, and weights by $\Nat$;
   Theorem~\ref{thm:naturals} identifies $\Nat$ with the covers built by carrying, but the order
@@ -978,14 +986,15 @@ of undifferentiated states with two extremes and an exchange. Here, adding only 
 built-in type formers, we made that structure relate to itself. This yields more than one might
 expect from so little. The empty type's self-relation is the
 first inhabited construction. Closing it under self-relation gives a Boolean binary inside a
-non-Boolean logic. The two orders are carried into one another by reversal, and reversal twice
+logic that does not assume excluded middle. The two orders are carried into one another by reversal, and reversal twice
 is mediation. Self-relation by adjoining points gives counting, addition, multiplication and the
-naturals. The exchange of the two ends of the fixed arrow then has exactly one fixed point,
-which is $1/2$ in one view and $0$ in the other, and which only comparison through maps can see.
+naturals. The exchange of the two ends of the fixed arrow then has, apart from the degenerate zero
+weight, exactly one fixed class, which is $1/2$ in one view and $0$ in the other; the outward
+order cannot see it, while refinement and comparison through maps locate it.
 With cancellation, the same exchange becomes negation on the integers and the reciprocal on the
-fractionals, and the rationals it lives on form an ordered field. Reading back is division with
-remainder, and with it the indecomposable covers turn out to be the primes, with unique
-factorization. All of it is checked by Lean,
+fractionals, and the rationals it lives on satisfy the ordered-field axioms up to equality of fractions. Reading back is division with
+remainder, and with it the indecomposable covers turn out to be the primes, with factorization
+unique up to multiplicities. All of it is checked by Lean,
 and almost none of it needs an axiom.
 
 \paragraph{Future work.} The development continues the same method beyond the fundamental

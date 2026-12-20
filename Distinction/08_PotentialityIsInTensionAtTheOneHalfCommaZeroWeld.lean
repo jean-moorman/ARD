@@ -229,6 +229,10 @@ theorem outward_lt_scale {k : Nat} (hk : 0 < k) (a b : Nat) :
 theorem outward_two_one : Outward (Potential (· < 2)) (Potential (· < 1)) :=
   (outward_lt_iff 2 1).2 fun _ => Nat.zero_lt_succ 0
 
+/-- … in both directions … -/
+theorem outward_one_two : Outward (Potential (· < 1)) (Potential (· < 2)) :=
+  (outward_lt_iff 1 2).2 fun _ => Nat.zero_lt_succ 1
+
 /-- … which the refinement order separates. -/
 theorem not_refines_two_one : ¬ Refines (· < 2) (· < 1) :=
   fun h => Nat.lt_irrefl 1 (h 1 (Nat.lt_succ_self 1))

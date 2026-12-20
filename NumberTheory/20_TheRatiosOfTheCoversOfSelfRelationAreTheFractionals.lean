@@ -49,7 +49,7 @@ theorem cancel_seg {a b c : Nat} (hc : 0 < c)
     (Nat.eq_of_mul_eq_mul_right hc ((nonempty_iso_prod_seg_iff a c b c).1 h))
 
 /-- Finite cancellation: for covers, a nonzero common factor cancels. -/
-theorem cancel_cover {A B : Type} {c : Nat} (hA : IsCover A) (hB : IsCover B) (hc : 0 < c)
+theorem cancel_cover {A : Type u} {B : Type v} {c : Nat} (hA : IsCover A) (hB : IsCover B) (hc : 0 < c)
     (h : Nonempty (Iso (A × Seg c) (B × Seg c))) : Nonempty (Iso A B) :=
   let ⟨m, hm⟩ := hA
   let ⟨n, hn⟩ := hB

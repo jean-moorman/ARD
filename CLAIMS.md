@@ -208,9 +208,11 @@ Declarations live in namespace `Distinction`. Wording decisions W1–W3 were app
 2026-12-19; every row below is **Exact** under the approved wording.
 
 **Status.** Modules 05–09 and `Distinction.Counting` use **no axioms**. The only axiom in the
-library is `Quot.sound`, confined to `Distinction/Extensional.lean`: eight statements that
-assert *equality of functions* (exactly what `funext` provides), each the equality form of an
-axiom-free extensional theorem in 05–09. No added structure remains: the weights of 08 are pairs
+library is `Quot.sound`, confined to `Distinction/Extensional.lean`: eight declarations built
+with `funext`: the bridge `Code.eq_of_extEq` (extensional equality on a code is equality), six
+equality forms of axiom-free extensional theorems in 05–09, and `empty_fun_empty_iso_unit_id`,
+an `rfl` fact about the companion's isomorphism `Potentiality.empty_fun_empty_iso_unit`, which
+itself uses `funext`. No added structure remains: the weights of 08 are pairs
 of self-relational covers (18). The approved wording changes are recorded under "Wording
 decisions" at the end of this part.
 
@@ -269,14 +271,14 @@ weight, the outward order is the support of the radial register (see 08 and W2).
 | Its unique fixed cell is the arrow `False → True` | `Potentiality.swapped_with_arrow_iff` (04) | Exact | — |
 | The exchange swaps the arrow's ends | `endProp`, `not_endProp_iff` | Exact | Negation acts on the ends as `!` on `Bool`. |
 | Each end carries a cover | `Weight`, `xch`; `NumberTheory.IsCover`, `NumberTheory.cover_index_unique`, `NumberTheory.natIsoCarry`, `NumberTheory.foldCarry_unique` (18) | Exact | A weight assigns each end a natural; by 18 the naturals are exactly the covers built by carrying from `Empty`, up to isomorphism. `xch` is induced by `not_endProp_iff`. |
-| Radial view: ratio; isometric view: difference | `Radial`, `Isometric`, `radial_scale`, `isometric_translate`, `radial_xch`, `isometric_xch` | Exact (definitions) | Radial is invariant under scaling, isometric under translation; the exchange preserves both. |
+| Radial view: ratio; isometric view: difference | `Radial`, `Isometric`, `radial_scale`, `NumberTheory.radial_scale_iff`, `isometric_translate`, `NumberTheory.isometric_translate_iff` (19), `radial_xch`, `isometric_xch` | Exact (definitions) | Radial is invariant under scaling, isometric under translation; the exchange preserves both. |
 | Radial view is isomorphism of cross-readings of covers | `NumberTheory.radial_iff_iso_cross_count` (18), `NumberTheory.radial_iff_iso_cross` (17) | Exact | `Radial w v` ⇔ `count (w false) × count (v true) ≅ count (w true) × count (v false)`. |
 | Radial collapse to ½ | `radial_fixed_iff`, `radial_fixed_iff_half`, `radial_fixed_iff_one`, `radial_fixed_unique`, `NumberTheory.radial_fixed_closed`, `NumberTheory.radial_fixed_iff_iso_count_ends` (18) | Exact | The fixed weights are exactly those whose prior share is half the total (ratio 1); equivalently, the two ends' covers are isomorphic. Any two are related, and anything related to a fixed weight with positive ends is fixed, so apart from the degenerate zero weight they form one class. |
 | Isometric collapse to zero | `isometric_fixed_iff`, `isometric_fixed_iff_zero`, `isometric_fixed_unique`, `isometric_fixed_iff_embeds_ends`, `isometric_fixed_iff_refines` | Exact | The fixed weights are exactly those in the class of zero; equivalently, each end embeds in (refines) the other. |
 | The two collapses are one fixed point | `radial_fixed_iff_isometric_fixed`, `nonempty_iso_seg_iff_embeds` | Exact | Both are the weights with equal ends; for covers, mutual embedding already gives an isomorphism. |
 | The zero weight is radially degenerate | `radial_zero` | Exact | Zero lies on every ray; isometrically it *is* the fixed class. |
 | The refinement register sees how much | `refines_lt_iff`, `embeds_iff_refines`, `embeds_seg_iff` | Exact | Refinement between ends is `a ≤ b`, i.e. embedding of their covers. |
-| The outward order sees only whether | `outward_lt_iff`, `outward_lt_scale`, `outward_two_one`, `not_refines_two_one` | Exact | Outward between ends is `0 < a → 0 < b`, unchanged by scaling. |
+| The outward order sees only whether | `outward_lt_iff`, `outward_lt_scale`, `outward_two_one`, `outward_one_two`, `not_refines_two_one` | Exact | Outward between ends is `0 < a → 0 < b`, unchanged by scaling. |
 | The outward order is the support of the radial register | `radial_pos_iff`, `outward_ends_of_radial_fixed`, `outward_ends_w12`, `not_radial_fixed_w12`, `not_iso_ends_w12` | Exact (W2) | Weights with positive posterior on one ray have the same support, and a radially fixed weight has outward-equivalent ends, but weight `1, 2` also has outward-equivalent ends without being fixed. The radial register itself is isomorphism of cross-readings (row above). |
 | Maps are strictly finer than the outward order | `embeds_of_iso`, `outward_of_embeds`, `not_embeds_seg_two_one` | Exact | `Iso → Embeds → Outward`; `Seg 2` does not embed in `Seg 1` (pigeonhole). |
 
@@ -375,7 +377,7 @@ equality of integers. The integers are a setoid, not a quotient type.
 | The exchange is negation; its only fixed integer is zero | `zneg`, `zneg_fixed_iff_zero` | Exact | `zneg := xch`. This is the isometric collapse of 08. |
 | The naturals embed | `zofNat`, `zofNat_iso_iff`, `zofNat_add`, `zofNat_mul` | Exact | Faithfully, additively and multiplicatively. |
 | Every integer is a natural or the exchange of one | `exists_zofNat_or_zneg` | Exact | — |
-| The integers form a commutative ring | `zadd_comm_pt`, `zadd_assoc_pt`, `zmul_assoc_pt`, `zmul_zadd_pt`, `zadd_zero_pt`, `zmul_one_pt`, `zmul_comm`, `zadd_zneg` | Exact | The laws hold pointwise, hence up to `Isometric`. |
+| The integers form a commutative ring | `zadd_comm_pt`, `zadd_assoc_pt`, `zmul_assoc_pt`, `zmul_zadd_pt`, `zadd_zero_pt`, `zmul_one_pt`, `zmul_comm`, `zadd_zneg` | Exact | The laws other than commutativity of `·` and additive inverses hold pointwise, hence up to `Isometric`; those two hold up to `Isometric`. |
 | The integers are ordered | `zle`, `zle_def`, `zle_refl`, `zle_trans`, `zle_antisymm`, `zle_total`, `zle_congr`, `zle_zadd_right`, `zle_zero_zmul` | Exact | `zle w v` is `w false − w true ≤ v false − v true`: a total order up to `Isometric`, compatible with addition, with products of nonnegatives nonnegative. |
 | The exchange reverses the integer order | `zle_zneg` | Exact | Negation is order-reversing: a reversal-crossing in the sense of 07. |
 
@@ -403,8 +405,6 @@ Scope: the nonnegative fractionals (`Frac`) and the full rationals (`SFrac`), bo
 
 ## 21 — Reading back self-relation is division with remainder
 
-Outside Paper II's scope (left to the sequel).
-
 | Claim | Lean | Fit | Notes |
 |---|---|---|---|
 | Division with remainder, computed | `divModAux`, `div_mod_exists` | Exact | `a = b * q + r` with `r < b`, by recursion on `a`: each step adjoins one to the remainder, carrying into the quotient when it reaches `b`. |
@@ -416,11 +416,9 @@ Outside Paper II's scope (left to the sequel).
 
 ## 22 — The indecomposable self-covers of self-relation are the primes
 
-Outside Paper II's scope (left to the sequel).
-
 | Claim | Lean | Fit | Notes |
 |---|---|---|---|
-| Indecomposable covers | `Decomposable`, `IndecomposableCover`, `indecomposableCover_def`, `iso_seg_prod_iff`, `decomposable_iff` | Exact (definition) | `Seg n` is decomposable if it is a reading `Seg a × Seg b` with `1 < a`, `1 < b`; indecomposable if `1 < n` and every reading has a trivial factor. A reading of `Seg n` is exactly a factorization `n = a * b`. |
+| Indecomposable covers | `Decomposable`, `decomposable_def`, `IndecomposableCover`, `indecomposableCover_def`, `iso_seg_prod_iff`, `decomposable_iff` | Exact (definition) | `Seg n` is decomposable if it is a reading `Seg a × Seg b` with `1 < a`, `1 < b`; indecomposable if `1 < n` and every reading has a trivial factor. A reading of `Seg n` is exactly a factorization `n = a * b`. |
 | The indecomposable self-covers are the primes | `IsPrime`, `isPrime_def`, `indecomposable_iff_prime` | Exact | — |
 | The ends are neither prime nor composite | `seg_zero_imp_false`, `seg_one_iso_unit`, `ends_not_decomposable`, `ends_not_indecomposable` | Exact | `Seg 0` is empty (the prior); `Seg 1 ≅ Unit` (the posterior); neither is decomposable or indecomposable. |
 | The covers built by carrying behave the same | `count_indecomposable_iff_prime` | Exact | Indecomposability of `count n` (15) is primality of `n`. |
