@@ -13,7 +13,7 @@ drafted Paper II. Read this first, then `CLAIMS.md`.
 | `Distinction/` | 05–09, `Counting`, `Extensional` | Paper II, part 1: first reduction, minimal binary, reversal-crossings, fixed point of the exchange (½ share / 0 difference), couplings |
 | `NumberTheory/` | `Isos`, 15–26 | Paper II, part 2: carry/counting, addition, multiplication, naturals (initial carry-algebra), integers (ordered ring), fractionals and rationals (ordered field, as setoids), division with remainder, primes, Euclid's lemma, fundamental theorem of arithmetic; (23–26, sequel) factorials as counts of self-isomorphisms, Gaussian rationals as a field hosting exactly two mediations |
 
-- Audit: `./scripts/audit.sh` passes, **1450 declarations** (2026-12-20, after modules 27–30 and the normalizer), axioms ⊆ {`propext`, `Quot.sound`}.
+- Audit: `./scripts/audit.sh` passes, **1463 declarations** (2026-12-20, after modules 27–30, the normalizer and the Paper III audit fixes), axioms ⊆ {`propext`, `Quot.sound`}.
   In `Distinction` and `NumberTheory` the only axiom anywhere is `Quot.sound`, in the eight
   equality-of-functions statements of `Distinction/Extensional.lean`. Nothing uses `propext`.
 - Module numbering in `NumberTheory` follows **build order** (decided this session): 19 integers,
@@ -39,6 +39,13 @@ drafted Paper II. Read this first, then `CLAIMS.md`.
     `exists_prime_gt` strengthened; "unique up to order" narrowed to "same multiplicities" (no
     permutation predicate is proved); footprint says "no *named* declaration uses `propext`"
     (three auto-generated `injEq` lemmas do).
+
+- **Paper III** (`paper3/`, drafted 2026-12-20): *Number from Distinction: Elementary Arithmetic
+  Without Axioms in Constructive Type Theory* (title chosen by the author 2026-12-20). Covers N23–N30, `Ring`,
+  `RingInstances`, with the path through Papers I–II recalled in Section 2. 23 pages, builds
+  cleanly; 409 declarations, all axiom-free. Independent statement audit done (4 substantive, 9
+  minor findings, all verified and fixed; see `paper3/README.md`). N26 narrowed to "exactly two scalar mediations" (approved 2026-12-20; module renamed). New references (`boutin1997`, `gregoire2005`,
+  `hardywright2008`) not yet verified.
 
 ### Commands
 
@@ -167,7 +174,7 @@ pointwise `Iso` fields to avoid `funext`; setoids instead of quotient types.
 - **24b (DONE):** module 25 (`25_TheDoubledRegisterIsAField`, 40 declarations): every field
   law for `GQ` up to componentwise equality, inverse = conjugate over the norm
   (`GQ.exists_mul_inv`, existential because the rational inverse is). Module 26
-  (`26_TheDoubledRegisterHasExactlyTwoMediations`, 12 declarations): the square roots of `−1`
+  (`26_TheDoubledRegisterHasExactlyTwoScalarMediations`, 12 declarations): the square roots of `−1`
   are exactly `±i` (`GQ.sq_eqv_neg_one_iff`), via the zero-product property and `x² = 1 ⇒ x = ±1`.
   All axiom-free. Useful pattern: register `instance : Trans Eqv Eqv Eqv := ⟨eqv_trans⟩` and a
   local infix to write setoid `calc` chains.

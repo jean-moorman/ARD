@@ -1,10 +1,12 @@
 import NumberTheory.«25_TheDoubledRegisterIsAField»
 
 /-!
-# 26 — The doubled register has exactly two mediations
+# 26 — The doubled register has exactly two scalar mediations
 
 Among the Gaussian rationals, the square roots of `−1` are exactly `i` and `−i`
-(`GQ.sq_eqv_neg_one_iff`): the doubled register hosts a mediation (24), and only these two.
+(`GQ.sq_eqv_neg_one_iff`): the doubled register hosts a mediation (24), and exactly two scalar
+ones, multiplication by `±i` (`GQ.opMediator_mul_iff`, 29). Square roots of negation that are not
+multiplications also exist (`GQ.stretchRotate`, 30).
 
 The proof needs three facts about the rationals, proved here without axioms:
 * `x + x = 0` only for `x = 0` (`SFrac.add_self_eqv_zero`);

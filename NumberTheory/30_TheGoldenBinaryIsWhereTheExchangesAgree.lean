@@ -24,6 +24,10 @@ pairs are a genuine extension of the rationals. Moreover
 * **the radial mediators are not:** `φ` and `ψ` have no geometric mean in `Q5`
   (`Q5.no_mid_phi_psi`), since `a² + 5b²` is never `−1`: their geometric mean `±i` forces
   leaving the line (cf. `GQ.mid_one_neg_one_i`, 29);
+* **non-scalar mediations exist:** the stretched quarter turn `(a, b) ↦ (−2b, a/2)` is a square
+  root of negation on the Gaussian rationals (`GQ.opMediator_stretchRotate`) that is not a
+  multiplication (`GQ.stretchRotate_not_mul`); so the two mediations `±i` of 26 are the two
+  *scalar* ones;
 * **adjoining `i` hosts it, exactly as `±i`:** in `ℚ(√5, i)` (`Q5i`, read `u + v√5` with `u, v`
   Gaussian rationals), the geometric means of `φ` and `ψ` are exactly `i` and `−i`
   (`Q5i.mid_phi_psi_iff`), and `i` is not in `ℚ(√5)` (`Q5i.i_not_Q5`). The proof reduces to
@@ -33,12 +37,13 @@ pairs are a genuine extension of the rationals. Moreover
 * **`√φ` is not in `ℚ(√5)`** (`Q5.no_sqrt_phi`), and neither is a geometric mean of `1` and `φ`
   (`Q5.no_mid_one_phi`). The binary `{1, φ}` lies in `Q5`, but its radial mediator does not.
   The obstruction is the norm: `N(φ) = φψ = −1`, and a square's norm is a rational square. In
-  the proof, `x² = φ` for `x = (a, b)` gives `(a² − 5b²)² = −1` (via `SFrac.sq_sub_eqv`).
+  the proof, `x² = φ` for `x = (a, b)` gives `(a² − 5b²)² = −1`, by a normalizer identity.
 
-`ℚ(√5)` is a commutative ring up to componentwise equality (`Q5.cring`). Its laws, and the ring
-identities above (`SFrac.sq_add_eqv`, `SFrac.sq_sub_eqv`, `SFrac.mul_sq_sq`, and the identities
-inside `SFrac.no_golden_root` and `Q5.no_sqrt_phi`), are proved by the normalizer of
-`NumberTheory.Ring`.
+`ℚ(√5)` is a commutative ring up to componentwise equality (`Q5.cring`). Its laws and the ring
+identities inside `SFrac.no_golden_root` and `Q5.no_sqrt_phi` are proved by the normalizer of
+`NumberTheory.Ring`, as are the auxiliary identities `SFrac.sq_add_eqv`, `SFrac.sq_sub_eqv` and
+`SFrac.mul_sq_sq` (not used by the theorems). The agreement of the exchanges holds in every
+commutative ring up to a relation (`exchanges_agree_iff_cring`).
 
 No axioms.
 -/
@@ -184,6 +189,24 @@ theorem no_exchanges_agree (x : SFrac) : ¬ mul x (add one (neg x)) ≈q neg one
   no_golden_root x ((exchanges_agree_iff x).1 h)
 
 end SFrac
+
+/-- In every commutative ring up to a relation, the two exchanges agree at `x`
+(`x (1 − x) = −1`) exactly when `x² = x + 1`. -/
+theorem exchanges_agree_iff_cring {R : Type} (K : Ring.CRing R) (x : R) :
+    K.eqv (K.mul x (K.add K.one (K.neg x))) (K.neg K.one) ↔
+      K.eqv (K.mul x x) (K.add x K.one) := by
+  have e : K.eqv (K.add (K.mul x (K.add K.one (K.neg x))) (K.neg (K.neg K.one)))
+      (K.neg (K.add (K.mul x x) (K.neg (K.add x K.one)))) :=
+    Ring.eqv_of_check K (Ring.env K [x]) (Ring.v 0 * (1 - Ring.v 0) - (-1))
+      (-(Ring.v 0 * Ring.v 0 - (Ring.v 0 + 1))) rfl
+  have sub0 : ∀ a b : R, K.eqv a b → K.eqv (K.add a (K.neg b)) K.zero := fun a b h =>
+    K.trans (K.add_congr h (K.refl _)) (K.add_neg b)
+  constructor
+  · intro h
+    exact K.eqv_of_add_neg_eqv_zero (K.trans (K.symm (K.neg_neg _))
+      (K.trans (K.neg_congr (K.trans (K.symm e) (sub0 _ _ h))) K.neg_zero))
+  · intro h
+    exact K.eqv_of_add_neg_eqv_zero (K.trans e (K.trans (K.neg_congr (sub0 _ _ h)) K.neg_zero))
 
 /-! ## `ℚ(√5)` as pairs -/
 
@@ -490,6 +513,49 @@ theorem no_five_sq_eqv_neg_one (v : GQ) :
     exact SFrac.neg_one_not_nonneg (SFrac.le_congr (SFrac.eqv_refl _)
       (SFrac.eqv_trans (SFrac.mul_congr (SFrac.eqv_refl _) (SFrac.eqv_symm hwr)) h1)
       (SFrac.mul_nonneg SFrac.five_nonneg (SFrac.sq_nonneg c)))
+
+end GQ
+
+/-! ## A square root of negation that is not a multiplication -/
+
+namespace GQ
+
+local infix:50 " ≈q " => SFrac.Eqv
+
+theorem two_mul_half (x : SFrac) : SFrac.mul SFrac.two (SFrac.mul SFrac.half x) ≈q x :=
+  SFrac.eqv_trans (SFrac.eqv_symm (SFrac.mul_assoc _ _ _))
+    (SFrac.eqv_trans (SFrac.mul_congr (rfl : SFrac.mul SFrac.two SFrac.half ≈q SFrac.one)
+      (SFrac.eqv_refl x)) (SFrac.one_mul x))
+
+theorem half_mul_two (x : SFrac) : SFrac.mul SFrac.half (SFrac.mul SFrac.two x) ≈q x :=
+  SFrac.eqv_trans (SFrac.eqv_symm (SFrac.mul_assoc _ _ _))
+    (SFrac.eqv_trans (SFrac.mul_congr (rfl : SFrac.mul SFrac.half SFrac.two ≈q SFrac.one)
+      (SFrac.eqv_refl x)) (SFrac.one_mul x))
+
+/-- A stretched quarter turn: `(a, b) ↦ (−2b, a/2)`. -/
+def stretchRotate (z : GQ) : GQ := ⟨SFrac.neg (SFrac.mul SFrac.two z.im), SFrac.mul SFrac.half z.re⟩
+
+/-- The stretched quarter turn is a square root of negation. -/
+theorem opMediator_stretchRotate : OpMediator Eqv neg stretchRotate :=
+  ⟨fun h => ⟨SFrac.neg_congr (SFrac.mul_congr (SFrac.eqv_refl _) h.2),
+      SFrac.mul_congr (SFrac.eqv_refl _) h.1⟩,
+   fun z => ⟨SFrac.neg_congr (two_mul_half z.re),
+     SFrac.eqv_trans (SFrac.neg_mul_right _ _) (SFrac.neg_congr (half_mul_two z.im))⟩⟩
+
+/-- The stretched quarter turn is not multiplication by any Gaussian rational: so the square
+roots of negation are not only the two multiplications `±i` (`opMediator_mul_iff`). -/
+theorem stretchRotate_not_mul (w : GQ) : ¬ ∀ z, Eqv (stretchRotate z) (mul w z) := fun hw =>
+  have hop : OpMediator Eqv neg (mul w) :=
+    ⟨fun h => mul_congr_right w h, fun z =>
+      eqv_trans (eqv_symm (eqv_trans (hw (stretchRotate z)) (mul_congr_right w (hw z))))
+        (opMediator_stretchRotate.2 z)⟩
+  ((opMediator_mul_iff w).1 hop).elim
+    (fun h => Bool.noConfusion ((toBool_of (SFrac.decEqv _ _)
+      (eqv_trans (hw one) (mul_congr h (eqv_refl _))).2).symm.trans
+      (rfl : toBool (SFrac.decEqv (stretchRotate one).im (mul i one).im) = false)))
+    (fun h => Bool.noConfusion ((toBool_of (SFrac.decEqv _ _)
+      (eqv_trans (hw one) (mul_congr h (eqv_refl _))).2).symm.trans
+      (rfl : toBool (SFrac.decEqv (stretchRotate one).im (mul (neg i) one).im) = false)))
 
 end GQ
 

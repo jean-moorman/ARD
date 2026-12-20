@@ -1,4 +1,4 @@
-import NumberTheory.«26_TheDoubledRegisterHasExactlyTwoMediations»
+import NumberTheory.«26_TheDoubledRegisterHasExactlyTwoScalarMediations»
 
 /-!
 # 27 — Relating covers is exponentiation

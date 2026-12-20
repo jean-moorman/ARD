@@ -1,0 +1,857 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\emergencystretch=3em
+
+% ---------------------------------------------------------------------------
+% Notation (shared with the companion papers where possible)
+% ---------------------------------------------------------------------------
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\Prop}{\mathsf{Prop}}
+\newcommand{\Type}{\mathsf{Type}}
+\newcommand{\Empty}{\mathsf{Empty}}
+\newcommand{\Unit}{\mathsf{Unit}}
+\newcommand{\Bool}{\mathsf{Bool}}
+\newcommand{\Nat}{\mathsf{Nat}}
+\newcommand{\TT}{\mathsf{True}}
+\newcommand{\FF}{\mathsf{False}}
+\newcommand{\Nonempty}{\mathsf{Nonempty}}
+\newcommand{\Code}{\mathsf{Code}}
+\newcommand{\Seg}{\mathsf{Seg}}
+\newcommand{\carry}{\mathsf{carry}}
+\newcommand{\cnt}{\mathsf{count}}
+\newcommand{\Dec}{\mathsf{Decidable}}
+\newcommand{\Decided}{\mathsf{Decided}}
+\newcommand{\Mid}{\mathsf{Mid}}
+\newcommand{\OpMed}{\mathsf{OpMediator}}
+\newcommand{\GQ}{\mathsf{GQ}}
+\newcommand{\QF}{\mathsf{Q5}}
+\newcommand{\QFi}{\mathsf{Q5i}}
+\newcommand{\CRing}{\mathsf{CRing}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\sub}[2]{\{#1 \mid #2\}}
+\newcommand{\ax}[1]{\textup{\textsc{#1}}}
+\newcommand{\noax}{\ax{no axioms}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{fact}[theorem]{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Each formal statement is followed by the Lean name(s) and axiom footprint.
+\newcommand{\leanref}[2]{\par\smallskip{\small\raggedright\noindent Lean: #1\quad[#2]\par}}
+
+\title{Number from Distinction:\\
+Elementary Arithmetic Without Axioms in Constructive Type Theory}
+
+\author{Jean Moorman\\ {\small Unaffiliated} \\ {\small \texttt{jeanmmoorman@gmail.com}}}
+
+\date{December 20, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Where does number come from, if one starts from nothing but the way a proof assistant represents
+properties? Two companion papers took the encoding of Lean~4, in which a property is a
+$\Prop$-valued predicate and its bearers form a subtype, and derived from it, with nothing
+postulated, a constructive account of determination as negation and then, through a structure of
+distinction, the arithmetic of the naturals up to unique factorization. This paper completes elementary arithmetic on the same footing and shows what it
+costs: no axioms. Lean's core library declares three axioms of mathematical content
+(propositional extensionality, quotient soundness, from which function extensionality follows,
+and choice). None of the 409 declarations covered here depends on any of them, and since axiom
+dependencies are computed transitively, neither does anything they use. The price is paid in
+method instead: functions, predicates and numbers are compared by explicit relations rather than
+by equality, and every case distinction is made on a decision that is computed.
+
+Two results carry the conceptual weight. The first is that counting is deciding: the decided
+properties of an $n$-element segment number $2^n$, while a faithful count of all its properties
+($n > 0$) yields a decision procedure for every proposition, and conversely; the propositions
+that constructive logic leaves undecided are exactly what keeps potential from being a number. The
+second concerns mediation. A mediator between two values has two presentations, a point (an
+arithmetic or geometric mean) and an operation (a square root of an exchange), and for actions the
+two coincide. On the pair where the isometric exchange $x \mapsto 1 - x$ and the radial exchange
+$x \mapsto -1/x$ agree, the golden ratio and its conjugate, the arithmetic mean $1/2$ is rational,
+the geometric means are exactly $\pm i$, and $\sqrt\varphi$ lies outside $\Q(\sqrt5)$. Along the
+way, $\oplus$, $\times$ and $\to$ on finite types become $+$, $\cdot$ and exponentiation, the
+Gaussian rationals form a field with exactly two square roots of $-1$, and a normalizer for
+commutative rings, proved sound and executed by the kernel, is built from the same materials.
+\end{abstract}
+
+% ===========================================================================
+\section{Introduction}\label{sec:intro}
+% ===========================================================================
+
+Every foundation of arithmetic starts from something. Dedekind started from the notion of a
+simply infinite system and proved that recursion on it is well defined~\cite{dedekind1888};
+type theories start from an inductive type of naturals; libraries of formalized mathematics such
+as Mathlib~\cite{mathlib2020} add classical logic and quotients and build freely on them. The
+companion papers~\cite{paperI,paperII} asked a narrower question: how much can be \emph{read
+off} the way a proof assistant already encodes properties, with nothing added? In
+Lean~4~\cite{demoura2021lean4} a property of $\alpha$ is a predicate $\alpha \to \Prop$ and its
+bearers form a subtype. From this the first paper derived a constructive picture of
+determination as negation, with $\Empty$ and $\Unit$ as the extremes of a spectrum of truth
+values and negation as their exchange~\cite{paperI}. The second made that structure relate to
+itself: the empty type's self-map is the first inhabited construction, adjoining a point is
+counting, and the arithmetic of the naturals follows up to the fundamental theorem of
+arithmetic~\cite{paperII}.
+
+This paper completes elementary arithmetic on that footing. Two things make the completion worth
+a paper rather than an appendix. The first is that it is axiom-free in a strong sense. Lean's
+core library declares three axioms of mathematical content: propositional extensionality,
+quotient soundness (and with it function extensionality), and choice. They are normally used
+without a second thought: on the toolchain we use, even Lean's own rational addition
+\lean{Rat.add} depends on all three, and the automation one reaches for first, such as
+\lean{omega}, produces proofs that depend on choice. Here every one of the 409 declarations
+covered depends on \emph{none} of them, and because Lean computes axiom dependencies
+transitively, this includes everything used from the companion developments. The cost is paid in
+method, in the manner of Bishop~\cite[ch.~2]{bishop1985}: functions are compared pointwise,
+predicates by pointwise equivalence, and integers, rationals and their extensions are pairs with an
+explicit equality relation rather than elements of a quotient; every case distinction is made
+on a decision that is computed, never on excluded middle.
+
+The second is that the completion has a conceptual content of its own, which the earlier steps
+did not yet show. The three type formers that Lean provides beside the encoding of properties,
+$\oplus$, $\times$ and $\to$, turn out to be addition, multiplication and exponentiation
+exactly, so that the empty type's self-map, from which the whole development began, is
+$0^0 = 1$. Counting the \emph{properties} of a finite type then exposes a sharp boundary. The
+decided properties of an $n$-element segment number $2^n$; but a faithful count of all its
+properties, decided or not, yields a decision for every proposition, and conversely. In the
+companion papers' vocabulary, potential becomes a number exactly when it is decided, and the
+undecided interior of the spectrum of truth values is what resists counting.
+
+Mediation is the other theme. On the rationals the exchange of the two ends of the minimal binary
+is negation, and no rational multiplication is a square root of it; adjoining one gives the
+Gaussian rationals, a field in which the
+square roots of $-1$ are exactly $\pm i$. We define what it is for a value to mediate a pair,
+in two presentations, a point (the fixed point of the exchange that swaps the pair, an
+arithmetic mean in the isometric register and a geometric mean in the radial one) and an
+operation (a square root of an exchange), and prove that for actions they coincide. In the
+instances we examine, neither register hosts its own mediator, and no map on the rationals
+turning sums into products reaches $2$, so the additive and the positive multiplicative rationals
+cannot be exchanged by an isomorphism. The sharpest instance is the pair on which the two exchanges $x \mapsto 1 - x$
+and $x \mapsto -1/x$ agree: the roots of $x^2 = x + 1$, the golden ratio $\varphi$ and its
+conjugate $\psi$. Their arithmetic mean $1/2$ is rational; they have no geometric mean in
+$\Q(\sqrt5)$, which also lacks $\sqrt\varphi$; and in $\Q(\sqrt5, i)$ their geometric means are
+exactly $\pm i$. Mediating them radially forces leaving the line.
+
+Finally, the hand-written algebra that an axiom-free development requires became the occasion
+for a tool: a normalizer for commutative rings up to a relation, built from the same materials,
+proved sound without axioms, and run by the kernel. It turns long chains of rewriting into
+single steps, which the next stage, the reals and the exchange $s \mapsto \varphi^{2s}$ between
+the registers, will need.
+
+\paragraph{Plan.} Section~\ref{sec:path} lists what Lean provides and traces the whole path from
+a predicate to the present results. Sections~\ref{sec:factorials}--\ref{sec:decided} treat
+factorials, exponentiation and the counting of properties; Sections~\ref{sec:doubled}
+and~\ref{sec:mediators} the doubled register and the theory of mediators;
+Section~\ref{sec:golden} the golden binary; Section~\ref{sec:normalizer} the normalizer; and
+Section~\ref{sec:method} the method and the axiom footprint. Each formal statement is followed by
+the names of the Lean declarations that prove it and their axioms.
+
+\paragraph{What we do not claim.} No individual theorem is new mathematics;
+Section~\ref{sec:related} gives the standard counterparts. What is new is the derivation of these
+structures from a kernel's encoding of properties and its built-in type formers, the constructive
+sharpening (decisions are computed, never assumed), and the fully machine-checked, axiom-free
+status. Several section titles use the vocabulary of the framework that motivated the work
+(``potential'', ``register'', ``mediator'', ``the golden binary''). In each case the claim we
+prove is the formal statement that follows, and the vocabulary is a reading of it. The number
+$1/2$ appears as the fixed share of an exchange and as an arithmetic mean; nothing here concerns
+the Riemann zeta function.
+
+\paragraph{Artifact.} The \texttt{NumberTheory} library of the development contains modules
+N15--N22 (covered by~\cite{paperII}), modules N23--N30 and two infrastructure modules
+(\texttt{Ring}, \texttt{RingInstances}) covered here. Everything is checked with Lean v4.37.1,
+depends only on Lean's core and the companion libraries, and is covered by the same audit.
+Appendix~\ref{app:claims} maps each claim to its theorem; Appendix~\ref{app:inventory} lists
+every declaration with its axioms. The source is available at
+\url{https://github.com/jean-moorman/ARD}.
+
+% ===========================================================================
+\section{The path from the encoding of properties}\label{sec:path}
+% ===========================================================================
+
+\subsection{What Lean provides}
+
+Everything is assembled from the constructs in Table~\ref{tab:kernel}, all of which belong to
+Lean's kernel or its core library; none was introduced for this work.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}p{0.38\textwidth}p{0.54\textwidth}@{}}
+\toprule
+Lean construct & Role \\
+\midrule
+$P : \alpha \to \Prop$ & a property~\cite{paperI} \\
+$\sub{x : \alpha}{P\,x}$ (subtype) & its potential: the bearers it leaves open~\cite{paperI} \\
+$\Empty$, $\Unit$, $\neg p := p \to \FF$ & the prior, the posterior, the exchange~\cite{paperI} \\
+$A \to B$ & self-relation; here also exponentiation \\
+$A \oplus B$, $A \times B$ & adjoining a point, addition; multiplication~\cite{paperII} \\
+$\Nat$, $\Bool$, $\mathsf{List}$ & indices, the two ends, finite sequences \\
+$\Dec\,p$ (a type of decisions) & a decided property; computed search \\
+structures (records) and \lean{rfl} & pairs of numbers; computation by the kernel \\
+\bottomrule
+\end{tabular}
+\caption{The kernel constructs the derivation uses.}
+\label{tab:kernel}
+\end{table}
+
+\paragraph{What we add.} Definitions, never axioms. New in this paper are the relations
+\lean{Agree}, \lean{FunAgree} and \lean{PredEqv} (pointwise agreement of isomorphisms, of maps,
+and pointwise $\leftrightarrow$ of predicates), the structure \lean{SIso} of isomorphisms between
+types carrying relations, \lean{Decided}, \lean{Mid}, \lean{OpMediator}, the pair types
+\lean{GQ}, \lean{Q5}, \lean{Q5i} with their operations, and the normalizer's \lean{Ring.CRing},
+\lean{Ring.Expr} and \lean{Ring.check}. Definitions whose names carry interpretive weight have
+unfolding lemmas proved by \lean{rfl} (\lean{agree_def}, \lean{funAgree_def}, \lean{predEqv_def},
+\lean{decided_def}, \lean{mid_def}, \lean{opMediator_def}, \lean{codeCard_def}).
+
+\paragraph{Comparison up to a relation.} Proving two pointwise-equal maps equal in Lean needs
+function extensionality, which is derived from the axiom \lean{Quot.sound}. We therefore never compare
+functions by equality: maps are compared by agreement at every input, predicates by $\leftrightarrow$
+at every input, and numbers built as pairs (integers, rationals, Gaussian rationals, $\Q(\sqrt5)$)
+by an explicit equivalence relation rather than in a quotient type. A correspondence between two
+types carrying relations is an \lean{SIso}: maps both ways that respect the relations and whose
+round trips are related to the identity. When the target carries equality, an \lean{SIso}
+\emph{counts} the source: it identifies its elements up to the relation with the elements of a
+segment $\Seg\,k = \sub{i : \Nat}{i < k}$.
+
+\subsection{The path}
+
+Table~\ref{tab:path} lists the path. The first rows are the companion papers' results, recalled
+with their Lean names; we use them and do not re-prove them.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}p{0.04\textwidth}>{\raggedright\arraybackslash}p{0.50\textwidth}>{\raggedright\arraybackslash}p{0.40\textwidth}@{}}
+\toprule
+& Step & Lean (module) \\
+\midrule
+I & A property is a predicate; its potential is a subtype; properties only reduce. &
+\lean{potential_def} (P00) \\
+I & The undifferentiated states form a spectrum between $\Empty$ (initial) and $\Unit$
+(terminal); negation exchanges them and fixes only the arrow $\FF \to \TT$. &
+\lean{isInitial_iff}, \lean{isTerminal_iff}, \lean{swapped_with_arrow_iff} (P03--P04) \\
+II & The types built from $\Empty$ by $\to$ are exactly two-valued, decided by a computed
+Boolean. & \lean{Code.decideEval} (D06) \\
+II & The exchange of the arrow's two ends has one fixed point: share $1/2$, difference $0$. &
+\lean{radial_fixed_iff_isometric_fixed} (D08) \\
+II & Adjoining a point is counting; $\oplus$ is $+$; $\times$ is $\cdot$; $\Nat$ is the initial
+carry-algebra. & \lean{countIsoSeg}, \lean{segAddIso}, \lean{segMulIso},
+\lean{foldCarry_unique} (N15--N18) \\
+II & Integers and rationals as setoids; the exchange is negation and reciprocal. &
+\lean{SFrac.neg_fixed_iff}, \lean{Frac.eqv_inv_iff} (N19--N20) \\
+II & Division with remainder; the primes; Euclid's lemma; unique factorization. &
+\lean{cover_division}, \lean{indecomposable_iff_prime}, \lean{prime_dvd_mul},
+\lean{factorization_unique} (N21--N22) \\
+III & Self-isomorphisms number $n!$. & \lean{autSeg} (N23) \\
+III & The doubled register: $i$, a field, exactly two scalar mediations $\pm i$. &
+\lean{GQ.sq_eqv_neg_one_iff} (N24--N26) \\
+III & Maps number $n^m$; $\to$ is exponentiation. & \lean{mapsSeg} (N27) \\
+III & Decided properties number $2^n$; counting all is deciding all. & \lean{decidedSeg},
+\lean{decOfSIsoPred} (N28) \\
+III & Point and operation mediators coincide for actions. & \lean{mid_iff_opMediator} (N29) \\
+III & The golden binary; $\sqrt\varphi \notin \Q(\sqrt5)$; geometric means $\pm i$. &
+\lean{Q5.no_sqrt_phi}, \lean{Q5i.mid_phi_psi_iff} (N30) \\
+III & A sound ring normalizer. & \lean{Ring.eqv_of_check} \\
+\bottomrule
+\end{tabular}
+\caption{From a property to basic number theory. I, II, III: the paper in which the step is
+proved. Of the results recalled from~\cite{paperI}, \lean{swapped_with_arrow_iff} depends on
+\lean{propext}; every other result in the table depends on no axioms.}
+\label{tab:path}
+\end{table}
+
+\begin{fact}[counting, addition, multiplication~\cite{paperII}]\label{fact:arith}
+$\cnt\,n$, obtained by adjoining a point $n$ times to $\Empty$, is isomorphic to $\Seg\,n$;
+$\Seg\,(m+n) \cong \Seg\,m \oplus \Seg\,n$ and $\Seg\,(a \cdot b) \cong \Seg\,a \times \Seg\,b$;
+and $\Seg\,a \cong \Seg\,b$ only if $a = b$.
+\leanref{\lean{countIsoSeg}, \lean{segAddIso}, \lean{segMulIso}, \lean{nonempty_iso_seg_iff}}{\noax}
+\end{fact}
+
+\begin{fact}[the rationals and the primes~\cite{paperII}]\label{fact:rat}
+The signed fractions \lean{SFrac} (an integer numerator over a positive denominator) satisfy the
+ordered-field axioms up to cross-multiplication equality, with inverses given existentially; a
+prime dividing a product divides a factor; and primality is decided by a computed search.
+\leanref{\lean{SFrac.exists_mul_inv}, \lean{SFrac.le_total}, \lean{SFrac.mul_nonneg},
+\lean{prime_dvd_mul}, \lean{decIsPrime}}{\noax}
+\end{fact}
+
+% ===========================================================================
+\section{Factorials: counting self-isomorphisms}\label{sec:factorials}
+% ===========================================================================
+
+A self-isomorphism of a finite type is a way of reading it against itself. Two self-isomorphisms
+$\sigma,\tau$ \emph{agree} if $\sigma\,x = \tau\,x$ for every $x$.
+
+\begin{theorem}[adjoining a point]\label{thm:autCarry}
+Let $X$ have decidable equality. A self-isomorphism of $\carry\,X = X \oplus \Unit$ amounts,
+up to agreement, to the place where the adjoined point goes together with a self-isomorphism of
+$X$: removing the adjoined point closes the gap it leaves, and extending then swapping back
+recovers the original.
+\leanref{\lean{autCarry}, \lean{removePt}, \lean{extendSwap}, \lean{removePt_extendSwap},
+\lean{extendSwap_removePt}}{\noax}
+\end{theorem}
+
+\begin{theorem}[factorials]\label{thm:factorials}
+The self-isomorphisms of $\Seg\,n$, up to agreement, correspond to $\Seg\,(n!)$, and $n!$ is the
+only $m$ for which they correspond to $\Seg\,m$.
+\leanref{\lean{Agree}, \lean{agree_def}, \lean{autCount}, \lean{autSeg}, \lean{aut_size_unique}}{\noax}
+\end{theorem}
+
+The swap in Theorem~\ref{thm:autCarry} needs a decision whether a given point is the one being
+swapped. On $\cnt\,n$ equality is decidable by computation (\lean{decEqCount}), so no excluded
+middle enters.
+
+% ===========================================================================
+\section{Exponentiation: relating covers}\label{sec:exp}
+% ===========================================================================
+
+The companion paper read $\oplus$ and $\times$ of finite types as $+$ and $\cdot$. The third type
+former, $\to$, is the one the whole development started from: the first inhabited construction
+was $\Empty \to \Empty$. Two maps $f,g : X \to Y$ \emph{agree} (\lean{FunAgree}) if
+$f\,x = g\,x$ for every $x$.
+
+\begin{theorem}[maps out of $\Empty$ and out of a carry]\label{thm:mapsCarry}
+\begin{enumerate}[label=(\roman*)]
+\item For every $Y$, the maps $\Empty \to Y$, up to agreement, correspond to $\Seg\,1$; for
+  $Y = \Empty$ this reads $\Seg\,(0^0)$.
+\item A map $\carry\,X \to Y$ amounts, up to agreement, to a map $X \to Y$ and the image of the
+  adjoined point.
+\end{enumerate}
+\leanref{\lean{mapsEmpty}, \lean{mapsEmptyEmpty}, \lean{extendAt}, \lean{mapsCarry}}{\noax}
+\end{theorem}
+
+\begin{theorem}[exponentiation]\label{thm:exp}
+The maps $\Seg\,m \to \Seg\,n$, up to agreement, correspond to $\Seg\,(n^m)$, and $n^m$ is the
+only such size. Consequently $\Seg\,a \to \Seg\,b$ and $\Seg\,c \to \Seg\,d$ correspond, up to
+agreement, exactly when $b^a = d^c$.
+\leanref{\lean{mapsCount}, \lean{mapsSeg}, \lean{maps_size_unique},
+\lean{nonempty_siso_maps_iff}}{\noax}
+\end{theorem}
+
+The proof is induction on $m$ through Theorem~\ref{thm:mapsCarry}:
+$n^{m+1} = n^m \cdot n$ is, by Fact~\ref{fact:arith}, a pair of a map out of $\cnt\,m$ and a point
+of $\Seg\,n$. Lean's $n^{m+1}$ unfolds to $n^m \cdot n$ by definition, so no lemma about powers
+is used.
+
+\begin{theorem}[the binary is exponentiation on $\{0,1\}$]\label{thm:codeExp}
+Let $\mathsf{codeCard}\,c$ be $1$ or $0$ as the code $c$ (a type built from $\Empty$ by $\to$) has
+Boolean value \lean{true} or \lean{false}. Then $c$, up to extensional equality, corresponds to
+$\Seg\,(\mathsf{codeCard}\,c)$, and
+$\mathsf{codeCard}\,(a \to b) = (\mathsf{codeCard}\,b)^{\mathsf{codeCard}\,a}$.
+\leanref{\lean{bit}, \lean{codeCard}, \lean{codeCard_def}, \lean{codeCard_arrow},
+\lean{codeCount}}{\noax}
+\end{theorem}
+
+So the Boolean implication table of the minimal binary is the table of $b^a$ for
+$a,b \in \{0,1\}$; in particular $0^0 = 1$ is the first reduction $\Empty \to \Empty$. With
+Fact~\ref{fact:arith}, the three type formers $\oplus$, $\times$, $\to$ on finite types are
+exactly $+$, $\cdot$ and exponentiation.
+
+% ===========================================================================
+\section{Deciding potential is counting it}\label{sec:decided}
+% ===========================================================================
+
+A property of $X$ is a predicate $P : X \to \Prop$, and its potential is the subtype it cuts
+out~\cite{paperI}. How much potential does a finite type have? Compare predicates by
+$\leftrightarrow$ at every point (\lean{PredEqv}). A \emph{decided} property is a predicate
+together with a decision at every point: $\Decided\,X := (P : X \to \Prop) \times
+((x : X) \to \Dec\,(P\,x))$.
+
+\begin{theorem}[decided properties]\label{thm:decided}
+Decided properties of $X$, up to pointwise $\leftrightarrow$, correspond to the maps $X \to \Bool$
+up to agreement. Hence the decided properties of $\Seg\,n$ correspond to $\Seg\,(2^n)$, and $2^n$
+is the only such size.
+\leanref{\lean{NumberTheory.toBool}, \lean{decidedBool}, \lean{boolIsoSeg2}, \lean{decidedSeg},
+\lean{decided_size_unique}}{\noax}
+\end{theorem}
+
+\begin{theorem}[counting all properties is deciding them]\label{thm:emCount}
+\begin{enumerate}[label=(\roman*)]
+\item If the predicates of an inhabited type $X$ correspond, up to pointwise $\leftrightarrow$, to
+  a type with decidable equality, then every proposition is decided: the correspondence yields
+  a function $(p : \Prop) \to \Dec\,p$; in particular $p \lor \neg p$ for every $p$.
+\item In particular this follows from a correspondence of the predicates of $\Seg\,n$, for
+  $0 < n$, with any $\Seg\,k$; and $p \lor \neg p$ follows from a correspondence of $\Prop$
+  itself, up to $\leftrightarrow$, with any $\Seg\,k$.
+\item Conversely, given a decision $(p : \Prop) \to \Dec\,p$ for every proposition, the predicates
+  of $\Seg\,n$ correspond to $\Seg\,(2^n)$. So, for $0 < n$, a count of the predicates of
+  $\Seg\,n$ by some segment and a decision for every proposition are interchangeable, as data.
+\item The predicates of the empty segment are counted outright: they correspond to $\Seg\,1$.
+\end{enumerate}
+\leanref{\lean{decOfSIsoPred}, \lean{em_of_siso_pred}, \lean{decEqSeg}, \lean{decOfCountPred},
+\lean{em_of_count_pred}, \lean{em_of_count_prop}, \lean{predCountOfDecidable},
+\lean{countPredOfDecidable}, \lean{decOfSomeCountPred}, \lean{predCountZero}}{\noax}
+\end{theorem}
+
+The proof of (i) compares the images of the constant predicates $\lambda\_.\,p$ and
+$\lambda\_.\,\TT$ by the decidable equality of the target: if they are equal, $p$ holds at the
+chosen point; if not, $p$ is refuted; and this comparison is itself the decision. The
+equivalence (iii) is between data. Starting instead from the proposition
+$\forall p,\ p \lor \neg p$, building the decision function, and hence the count, would need a
+choice principle; this is a remark about the metatheory, not a formalized statement. The reading:
+the potential of a finite type is a number exactly when it is decided, and the undecided interior
+of the spectrum of truth values~\cite{paperI} is what resists counting.
+
+% ===========================================================================
+\section{The doubled register}\label{sec:doubled}
+% ===========================================================================
+
+On the rationals the exchange is negation~\cite{paperII}. A \emph{mediation}, in the sense of the
+framework, is a square root of the exchange: an operation that, applied twice, is negation.
+
+\begin{theorem}[no rational scalar mediation]\label{thm:noRatMed}
+Every rational square is nonnegative and $-1$ is negative; so no rational squares to $-1$, and no
+rational $r$ has $r \cdot (r \cdot p) = -p$ for every $p$.
+\leanref{\lean{SFrac.sq_nonneg}, \lean{SFrac.neg_one_not_nonneg}, \lean{SFrac.no_sqrt_neg_one},
+\lean{SFrac.no_mediation}}{\noax}
+\end{theorem}
+
+Doubling the rationals, take pairs $(a,b)$ (\lean{GQ}) compared componentwise, with
+$(a,b)(c,d) = (ac - bd,\ ad + bc)$. The quarter turn $(a,b) \mapsto (-b,a)$ applied twice is
+negation, \emph{by definition} (the proof is \lean{rfl}).
+
+\begin{theorem}[the Gaussian rationals]\label{thm:gaussian}
+\begin{enumerate}[label=(\roman*)]
+\item Multiplying by $i = (0,1)$ is the quarter turn; $i \cdot i = -1$; $i$ is not rational.
+\item The Gaussian rationals are a field: the commutative-ring laws hold up to componentwise
+  equality, and every nonzero element has an inverse, the conjugate over the norm $a^2 + b^2$.
+\item The square roots of $-1$ are exactly $i$ and $-i$.
+\end{enumerate}
+\leanref{\lean{GQ.rotate_rotate}, \lean{GQ.mul_i_eqv_rotate}, \lean{GQ.i_mul_i},
+\lean{GQ.i_not_rat}, \lean{GQ.cring}, \lean{GQ.zero_ne_one}, \lean{GQ.mul_conj},
+\lean{GQ.exists_mul_inv}, \lean{GQ.sq_eqv_neg_one_iff}}{\noax}
+\end{theorem}
+
+\begin{remark}[scalar mediations]\label{rem:scalar}
+Part (iii) says that exactly two \emph{multiplications} are square roots of negation
+(Theorem~\ref{thm:bridge}). Square roots of negation that are not multiplications also exist:
+$(a,b) \mapsto (-2b, a/2)$ respects equality and applied twice is negation, but is not
+multiplication by any Gaussian rational. So ``exactly two mediations'' is meant for scalar
+mediations, and ``no rational mediation'' for rational multiplications.
+\leanref{\lean{GQ.stretchRotate}, \lean{GQ.opMediator_stretchRotate},
+\lean{GQ.stretchRotate_not_mul}}{\noax}
+\end{remark}
+
+Part (iii) rests on three rational facts proved without axioms: $x + x = 0$ only for $x = 0$; a
+product is zero only if a factor is; and $x^2 = 1$ only for $x = \pm1$
+(\lean{SFrac.add_self_eqv_zero}, \lean{SFrac.mul_eqv_zero}, \lean{SFrac.sq_eqv_one}).
+
+% ===========================================================================
+\section{Mediators}\label{sec:mediators}
+% ===========================================================================
+
+In the framework's reading, the minimal binary has two orders, carried by two registers: the
+\emph{isometric} register (translation; on numbers, differences) and the \emph{radial} register
+(scaling; on numbers, ratios)~\cite{paperII}. Mediation is the exchange of the two registers.
+We make two presentations of a mediator precise.
+
+\begin{definition}[two presentations]\label{def:mediators}
+For a relation $\approx$ and an operation $\ast$ on $X$:
+\begin{enumerate}[label=(\roman*)]
+\item $m$ is a \emph{point mediator} of $a$ and $b$, $\Mid\,a\,b\,m$, if $m \ast m \approx a \ast
+  b$. For $+$ this is the arithmetic mean, for $\cdot$ the geometric mean.
+\item $m : X \to X$ is an \emph{operation mediator} of $e : X \to X$, $\OpMed\,e\,m$, if $m$
+  respects $\approx$ and $m\,(m\,x) \approx e\,x$ for all $x$.
+\end{enumerate}
+\leanref{\lean{Mid}, \lean{mid_def}, \lean{OpMediator}, \lean{opMediator_def}}{\noax}
+\end{definition}
+
+A point mediator is the fixed point of the exchange that swaps $a$ and $b$: on the rationals,
+$x \mapsto (a+b) - x$ fixes exactly the arithmetic means, and, given an inverse of $m$,
+$x \mapsto ab/x$ fixes $m$ exactly when $m$ is a geometric mean (\lean{SFrac.isoSwap_fixed_iff},
+\lean{SFrac.radSwap_fixed_iff}).
+
+\begin{theorem}[the two presentations coincide]\label{thm:bridge}
+Let $\approx$ be an equivalence and $\ast$ an associative operation with a unit that respects
+$\approx$. Then $m$ is a point mediator of $a$ and $b$ exactly when acting by $m$ is an operation
+mediator of acting by $a \ast b$:
+\[
+  m \ast m \approx a \ast b \iff \forall x,\ m \ast (m \ast x) \approx (a \ast b) \ast x .
+\]
+Radially: $m$ is a geometric mean of $a$ and $b$ exactly when multiplying by $m$ is a square root
+of multiplying by $ab$. Isometrically: $m$ is an arithmetic mean exactly when translating by $m$
+is a square root of translating by $a + b$. This holds in the rationals and in the Gaussian
+rationals. On $\{1,-1\}$, where multiplying by $1 \cdot (-1)$ is the exchange itself, the
+multiplications that are square roots of negation are exactly those by $\pm i$.
+\leanref{\lean{mid_iff_opMediator}, \lean{opMediator_congr}, \lean{SFrac.radMid_iff_opMediator},
+\lean{SFrac.isoMid_iff_opMediator}, \lean{GQ.radMid_iff_opMediator},
+\lean{GQ.isoMid_iff_opMediator}, \lean{GQ.mid_one_neg_one_iff_opMediator},
+\lean{GQ.opMediator_mul_iff}}{\noax}
+\end{theorem}
+
+\begin{theorem}[uniqueness, and transport between registers]\label{thm:midUnique}
+\begin{enumerate}[label=(\roman*)]
+\item In a linear order, an order-reversing map has at most one fixed point; hence arithmetic
+  means of rationals are unique.
+\item A map that respects the relations and sends one operation to another, into a target whose
+  relation is symmetric and transitive, carries point mediators forward, and back if it also
+  reflects the relation; in particular such a map turning sums into products carries arithmetic
+  means to geometric means.
+\end{enumerate}
+\leanref{\lean{fixed_unique_of_antitone}, \lean{SFrac.isoSwap_antitone}, \lean{SFrac.isoMid_unique},
+\lean{mid_map}, \lean{mid_of_map}}{\noax}
+\end{theorem}
+
+\begin{theorem}[registers that do not host their own mediator]\label{thm:noHost}
+\begin{enumerate}[label=(\roman*)]
+\item In $\Prop$ under $\leftrightarrow$, negation has no fixed point and no square root: no map
+  $m : \Prop \to \Prop$ respecting $\leftrightarrow$ has $m\,(m\,p) \leftrightarrow \neg p$ for
+  all $p$.
+\item No integer is the arithmetic mean of $0$ and $1$; among the rationals, $1/2$ is.
+\item No rational is the geometric mean of $1$ and $2$ (no rational squares to $2$), nor of $1$
+  and $-1$; and no rational multiplication is a square root of negation.
+\item In the Gaussian rationals, $i$ is a geometric mean of $1$ and $-1$, and the quarter turn is
+  a square root of negation.
+\end{enumerate}
+\leanref{\lean{not_iff_not_self}, \lean{no_opMediator_not}, \lean{no_int_mid_zero_one},
+\lean{SFrac.mid_zero_one_half}, \lean{SFrac.no_sq_eqv_two}, \lean{SFrac.no_mid_one_two},
+\lean{SFrac.no_mid_one_neg_one}, \lean{SFrac.no_scalar_opMediator}, \lean{GQ.mid_one_neg_one_i},
+\lean{GQ.opMediator_rotate}}{\noax}
+\end{theorem}
+
+Part (i) is constructive: assuming such an $m$, the case split on $m\,\FF$ that would give a
+contradiction is available under a double negation, which suffices to prove a negation. Part
+(iii) uses the descent of Section~\ref{sec:golden}. The framework's principle that each register
+cannot host its own mediator is, in this paper, established for these instances only; we do not
+state it as a general theorem.
+
+\begin{theorem}[the registers are not exchanged over the rationals]\label{thm:noExp}
+No map $f$ from the rationals to the rationals that respects equality and turns sums into
+products ($f(x+y) \approx f(x)\,f(y)$) takes the value $2$.
+\leanref{\lean{SFrac.add_mul_half}, \lean{SFrac.no_exp_reaches_two}}{\noax}
+\end{theorem}
+
+Every rational $x$ is $x/2 + x/2$, so $f(x) \approx f(x/2)^2$, and $2$ is not a rational square.
+Classically, the exchange between the two registers is the one-parameter isomorphism
+$(\mathbb{R},+) \cong (\mathbb{R}_{>0},\times)$, $s \mapsto \varphi^{2s}$ in the normalization of
+the framework (one full period at $s = 1$ is $\varphi^2$). Theorem~\ref{thm:noExp} shows that no
+such map exists on the rationals: halves always exist for $+$, square roots do not for $\times$.
+Constructing it is the limit step, which we leave to a sequel.
+
+% ===========================================================================
+\section{The golden binary}\label{sec:golden}
+% ===========================================================================
+
+\subsection{Square roots of primes}
+
+\begin{theorem}[irrationality by descent]\label{thm:irrational}
+For a prime $p$ and $d > 0$, $n \cdot n \neq p \cdot d \cdot d$. Hence no rational squares to a
+prime; in particular to $2$ or $5$. The primality of $5$ is obtained by running the computed
+decision of~\cite{paperII}.
+\leanref{\lean{prime_sq_step}, \lean{no_sq_eq_prime_sq}, \lean{SFrac.no_sq_eqv_prime},
+\lean{prime_five}, \lean{SFrac.no_sq_eqv_five}, \lean{no_sq_eq_two_sq}}{\noax}
+\end{theorem}
+
+The descent is Euclid's lemma (Fact~\ref{fact:rat}) applied twice: $p \mid n^2$ gives $n = pk$
+and then $d^2 = p\,k^2$, so $d = pj$ and $(k, j)$ is a smaller solution. It runs on an explicit
+bound, so the recursion is structural.
+
+\subsection{Where the exchanges agree}
+
+The isometric exchange about $1/2$ is $x \mapsto 1 - x$; the radial exchange that swaps a pair
+with product $-1$ is $x \mapsto -1/x$.
+
+\begin{theorem}[the golden equation]\label{thm:exchangesAgree}
+In every commutative ring up to a relation, $x \cdot (1 - x) \approx -1$ (the two exchanges agree
+at $x$) exactly when $x^2 \approx x + 1$. No rational satisfies it: $\varphi$ is irrational, since
+$(2x - 1)^2 = 5$ would follow.
+\leanref{\lean{exchanges_agree_iff_cring}, \lean{SFrac.add_neg_eqv_iff},
+\lean{SFrac.exchanges_agree_iff}, \lean{SFrac.no_golden_root},
+\lean{SFrac.no_exchanges_agree}}{\noax}
+\end{theorem}
+
+\subsection{The golden binary in $\Q(\sqrt5)$}
+
+Take pairs $(a,b)$ of rationals, read $a + b\sqrt5$ (\lean{Q5}), compared componentwise, with
+$(a,b)(c,d) = (ac + 5bd,\ ad + bc)$. Then $\sqrt5 = (0,1)$ squares to $5$, and no rational does
+(Theorem~\ref{thm:irrational}), so this is a genuine extension. Let $\varphi = (1/2, 1/2)$ and
+$\psi = (1/2, -1/2)$.
+
+\begin{theorem}[the golden binary]\label{thm:golden}
+\begin{enumerate}[label=(\roman*)]
+\item $\varphi + \psi = 1$, $\varphi\psi = -1$, $\varphi^2 = \varphi + 1$ and
+  $\psi^2 = \psi + 1$; both exchanges swap $\varphi$ and $\psi$: $1 - \varphi = \psi$,
+  $1 - \psi = \varphi$, and $\varphi(1 - \varphi) = -1$.
+\item The isometric mediator is hosted: $1/2$ is the arithmetic mean of $\varphi$ and $\psi$.
+\item The radial mediator is not: $\varphi$ and $\psi$ have no geometric mean in $\Q(\sqrt5)$,
+  since the rational part $a^2 + 5b^2$ of a square is never $-1$.
+\item $\sqrt\varphi \notin \Q(\sqrt5)$: no element squares to $\varphi$, so $1$ and $\varphi$ have
+  no geometric mean there. The binary $\{1,\varphi\}$ lies in the register, its radial mediator
+  does not.
+\end{enumerate}
+\leanref{\lean{Q5.sqrt5_sq}, \lean{Q5.phi_add_psi}, \lean{Q5.phi_mul_psi}, \lean{Q5.phi_sq},
+\lean{Q5.psi_sq}, \lean{Q5.one_sub_phi}, \lean{Q5.one_sub_psi}, \lean{Q5.phi_mul_one_sub_phi},
+\lean{Q5.mid_phi_psi_half}, \lean{Q5.re_sq_nonneg}, \lean{Q5.no_mid_phi_psi},
+\lean{Q5.no_sqrt_phi}, \lean{Q5.no_mid_one_phi}}{\noax}
+\end{theorem}
+
+Part (iv) is the norm argument written out: if $(a + b\sqrt5)^2 = \varphi$ then
+$a^2 + 5b^2 = 1/2$ and $2ab = 1/2$, and the ring identity
+$(a^2 - 5b^2)^2 = (a^2 + 5b^2)^2 - 5(2ab)^2$ gives $(a^2 - 5b^2)^2 = 1/4 - 5/4 = -1$. The
+obstruction is $N(\varphi) = \varphi\psi = -1$: the same $-1$ that makes $i$ the geometric mean
+of $\varphi$ and $\psi$. In the framework's normalization, $\sqrt\varphi$ is the image of $1/4$
+under $s \mapsto \varphi^{2s}$.
+
+\subsection{Adjoining $i$}
+
+Take $u + v\sqrt5$ with $u, v$ Gaussian rationals (\lean{Q5i}), so that the field laws of
+Theorem~\ref{thm:gaussian} apply to the coefficients.
+
+\begin{theorem}[the geometric means of the golden binary]\label{thm:goldenI}
+In $\Q(\sqrt5, i)$, $i$ is not in $\Q(\sqrt5)$, and the geometric means of $\varphi$ and $\psi$
+are exactly $i$ and $-i$.
+\leanref{\lean{Q5i.i_mul_i}, \lean{Q5i.i_not_Q5}, \lean{Q5i.mid_phi_psi_i},
+\lean{Q5i.mid_phi_psi_neg_i}, \lean{Q5i.mid_phi_psi_iff}, \lean{GQ.mul_eqv_zero},
+\lean{GQ.no_five_sq_eqv_neg_one}}{\noax}
+\end{theorem}
+
+If $z = u + v\sqrt5$ squares to $\varphi\psi = -1$, then $2uv = 0$, so $u = 0$ or $v = 0$ (a
+product of Gaussian rationals is zero only if a factor is, by deciding whether the first factor
+is zero and otherwise multiplying by its inverse). If $v = 0$, $u^2 = -1$ and $u = \pm i$ by
+Theorem~\ref{thm:gaussian}. If $u = 0$, $5v^2 = -1$, impossible: writing $v = c + di$, either
+$c = 0$ and $5d$ would be a rational square root of $5$, or $d = 0$ and $5c^2 \ge 0$.
+
+So the pair on which the two exchanges agree has its isometric mediator $1/2$ already among the
+rationals and its radial mediators $\pm i$ only after adjoining $i$: mediating it radially
+forces leaving the line. Each mediator here is reached by adjoining a single square root; the
+continuum is reserved for the limit step.
+
+% ===========================================================================
+\section{A ring normalizer from the same materials}\label{sec:normalizer}
+% ===========================================================================
+
+Every algebraic identity in the development was at first proved by hand, because the usual tools
+carry axioms: Lean's \lean{omega} and \lean{ac_rfl} produce proofs depending on
+\lean{Classical.choice}, and core lemmas such as \lean{Nat.mul_assoc} and \lean{Nat.add_mul}
+depend on \lean{propext}~\cite{paperII}. We built a normalizer by reflection~\cite{boutin1997},
+using only the constructs of Table~\ref{tab:kernel}.
+
+\begin{definition}[commutative rings up to a relation]\label{def:cring}
+A \lean{Ring.CRing} on a type $R$ is a relation $\approx$, constants $0, 1$, operations $+$,
+$\cdot$, $-$, proofs that $\approx$ is an equivalence respected by the operations, and the laws
+of a commutative ring up to $\approx$ (associativity and commutativity of $+$ and $\cdot$, units,
+additive inverses, distributivity).
+\leanref{\lean{Ring.CRing}, \lean{Ring.CRing.neg_unique}, \lean{Ring.CRing.neg_mul_neg},
+\lean{Ring.CRing.eqv_of_add_neg_eqv_zero}}{\noax}
+\end{definition}
+
+A ring expression (\lean{Ring.Expr}) is built from numbered variables, $0$, $1$, $+$, $\cdot$
+and $-$, and is evaluated in a \lean{Ring.CRing} under an assignment of the variables
+(\lean{Ring.eval}). The check \lean{Ring.check} flattens the difference of two expressions into a
+list of signed monomials, sorts the variables of each monomial, and cancels opposite terms; it
+succeeds if nothing remains. Every function is defined by structural recursion, so the kernel
+evaluates the check by reduction.
+
+\begin{theorem}[soundness]\label{thm:sound}
+If $\lean{Ring.check}\ e_1\ e_2 = \lean{true}$, then $\lean{Ring.eval}\ e_1 \approx
+\lean{Ring.eval}\ e_2$ in every commutative ring up to a relation, under every assignment of the variables.
+\leanref{\lean{Ring.norm}, \lean{Ring.sortP}, \lean{Ring.cancel}, \lean{Ring.check},
+\lean{Ring.evalPoly_norm}, \lean{Ring.evalPoly_cancel}, \lean{Ring.eqv_of_check}}{\noax}
+\end{theorem}
+
+In use, the hypothesis is discharged by \lean{rfl}: the kernel runs the check. The rationals and
+the Gaussian rationals are instances (\lean{SFrac.cring}, \lean{GQ.cring}). As a first
+application, every multiplicative law of $\Q(\sqrt5)$ is a pair of rational identities in at most
+seven variables (counting $5$ as a variable), each proved in one step, so $\Q(\sqrt5)$ is a commutative
+ring up to componentwise equality (\lean{Q5.cring}); the identities behind
+Theorems~\ref{thm:exchangesAgree} and~\ref{thm:golden}(iv) are proved the same way, inside
+\lean{exchanges_agree_iff_cring}, \lean{SFrac.no_golden_root} and \lean{Q5.no_sqrt_phi}. A false identity such as $a \cdot b = a + b$
+fails to typecheck.
+
+\begin{remark}[limits of the normalizer]\label{rem:normLimits}
+Only soundness is proved. Expressions are written by hand, since a tactic that reads them off the
+goal would need Lean's metaprogramming library, which the development does not import; numerals
+other than $0$ and $1$ are written as sums or treated as variables; hypotheses are substituted by
+congruence after the identity is proved. The check has no coefficients: like terms are not
+merged, only opposite pairs cancel. We expect, but have not proved, that this suffices for every
+identity of commutative rings.
+\end{remark}
+
+One episode shows why the audit matters. The first version of the equality test on monomials was
+defined by pattern matching with an overlapping catch-all case; the auxiliary definition that
+Lean's match compiler generated for it depended on \lean{Classical.choice}, silently, and the
+audit failed. Writing the four
+cases disjointly removed the dependency.
+
+% ===========================================================================
+\section{Method and footprint}\label{sec:method}
+% ===========================================================================
+
+The audit of the companion papers covers all three libraries. It builds the project, scans the
+comment-stripped sources for escape hatches (\lean{sorry}, \lean{Classical}, \lean{native_decide},
+\lean{decide}, \lean{unsafe}, \lean{opaque}, \lean{extern}, \lean{implemented_by}, imports outside
+the project), and computes with Lean's \lean{collectAxioms} the axioms of every declaration,
+failing unless each set is contained in $\{\lean{propext}, \lean{Quot.sound}\}$.
+
+\paragraph{Decisions are computed.} Where a proof needs a case split, it is on a decision that
+is computed: equality of naturals (\lean{Nat.decEq}), of positions in a count
+(\lean{decEqCount}), of segments (\lean{decEqSeg}), of rationals and Gaussian rationals
+(\lean{SFrac.decEqv}, \lean{GQ.decEqv}), and primality (\lean{decIsPrime}). Where a decision is
+not available, as for arbitrary propositions, Theorem~\ref{thm:emCount} shows what is lost.
+
+\paragraph{Comparison up to relations.} As explained in Section~\ref{sec:path}, maps,
+predicates and pair-numbers are compared by explicit relations, so function extensionality and
+quotient types never enter.
+
+\paragraph{Footprint.} The modules this paper covers (N23--N30, \texttt{Ring},
+\texttt{RingInstances}) contain 409 named declarations: 265 theorems, 138 definitions and 6
+inductive types (\lean{SIso}, \lean{GQ}, \lean{Q5}, \lean{Q5i}, \lean{Ring.CRing},
+\lean{Ring.Expr}); the counts include the structures' field projections. All 409 depend on no
+axioms. Nine injectivity lemmas that Lean generates automatically for these inductive types
+depend on \lean{propext}; none of our declarations uses them. Of the results recalled from the
+companion papers in Table~\ref{tab:path}, only \lean{swapped_with_arrow_iff}~\cite{paperI}
+depends on an axiom (\lean{propext}), and nothing in this paper uses it.
+
+% ===========================================================================
+\section{Related work}\label{sec:related}
+% ===========================================================================
+
+\paragraph{The companion papers.} This paper presupposes~\cite{paperI,paperII} and uses their
+counting, arithmetic, rationals and primes.
+
+\paragraph{Arithmetic of finite types.} That $\oplus$, $\times$ and $\to$ of finite sets
+correspond to $+$, $\cdot$ and exponentiation, and that the permutations of an $n$-set number
+$n!$, are classical combinatorics~\cite{stanley2011}; reading $+$ and $\times$ as $\oplus$ and
+$\times$ is where Baez and Dolan begin their account of categorification~\cite[\S3]{baezdolan2001}.
+Our versions compare maps pointwise, so that no function extensionality is needed.
+
+\paragraph{Constructive counting.} That a finite enumeration of all propositions, or a decidable
+equality on them, yields excluded middle is folklore in constructive mathematics; the setting
+of sets with explicit equality relations is Bishop's~\cite[ch.~2]{bishop1985}.
+
+\paragraph{Gaussian rationals and quadratic irrationals.} The Gaussian numbers, the
+irrationality of $\sqrt p$, and the arithmetic of $\Q(\sqrt5)$ and of the golden ratio are
+textbook number theory~\cite{hardywright2008}. Our proofs are the standard ones, with the descent
+for $\sqrt p$ made structural and the norm argument for $\sqrt\varphi$ written out as a ring
+identity.
+
+\paragraph{Ring normalization by reflection.} Proving ring identities by computing normal forms
+inside the logic goes back to Boutin's reflection~\cite{boutin1997} and was refined for Coq by
+Gr\'egoire and Mahboubi~\cite{gregoire2005}; Mathlib's \lean{ring} tactic~\cite{mathlib2020} is
+the Lean counterpart. Ours is far simpler (signed monomials without coefficients, soundness
+only), and is meant for one property those tools do not aim at: it is built and verified with
+no axioms, for rings whose equality is an explicit relation.
+
+\paragraph{Lawvere and the registers.} The exchange, its fixed point and the two registers come
+from the companion papers~\cite{paperI,paperII}, which relate them to Lawvere's reading of
+nothing and being~\cite{lawvere1991,lawvere1992} and to his diagonal argument~\cite{lawvere1969}.
+
+% ===========================================================================
+\section{Limits}\label{sec:limits}
+% ===========================================================================
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Interpretation.} The theorems are about Lean's types. Reading them as claims about
+  potential, registers, mediation or the golden binary is an interpretation, kept in prose and
+  names.
+\item \textbf{Instances, not schemas.} ``No register hosts its own mediator'' is proved for the
+  instances of Theorem~\ref{thm:noHost} and Theorem~\ref{thm:golden}(iii)--(iv), not as a general
+  theorem.
+\item \textbf{Counting and decisions.} Theorem~\ref{thm:emCount} relates a count and a decision
+  procedure as data. Its relation to excluded middle as a proposition is one-directional: a count
+  gives $p \lor \neg p$, and the converse would need choice (not formalized).
+\item \textbf{Setoids.} Integers, rationals, $\GQ$, $\QF$ and $\QFi$ are types with an
+  equivalence relation, not quotients; inverses in the rationals and Gaussian rationals are given
+  existentially; $\QF$ is proved a commutative ring, not a field; $\QFi$ is a setoid with a
+  multiplication respecting it, and is not proved a ring.
+\item \textbf{Mediations.} ``Exactly two mediations'' in the Gaussian rationals is proved for
+  multiplications (Remark~\ref{rem:scalar}); the equivalence of the two presentations of a
+  mediator is proved for operation mediators that act by an element (Theorem~\ref{thm:bridge}).
+\item \textbf{The normalizer} is sound but not proved complete, and its expressions are written
+  by hand (Remark~\ref{rem:normLimits}).
+\item \textbf{No reals.} $s \mapsto \varphi^{2s}$, the continuum and the full circle are not
+  constructed. Theorem~\ref{thm:noExp} shows only that no map on the rationals that respects
+  equality and turns sums into products takes the value $2$.
+\end{enumerate}
+
+% ===========================================================================
+\section{Conclusion}\label{sec:conclusion}
+% ===========================================================================
+
+From a $\Prop$-valued predicate and the type formers beside it, the three papers reach counting,
+addition, multiplication and now exponentiation, the integers and the rationals, division, the
+primes and unique factorization, factorials, the Gaussian rationals as a field with exactly two
+square roots of $-1$, quadratic irrationals, and the golden ratio, together with a verified
+procedure for ring identities, all without a single axiom in this paper's part of the
+development. Two observations stand out. Counting is deciding: the potential of a finite type
+becomes a number exactly when its properties are decided, as data. And mediation has two
+presentations, a point and an operation, which coincide for actions; on the golden binary, where the two exchanges agree,
+the isometric mediator $1/2$ is already rational while the radial mediators $\pm i$ require
+leaving the line.
+
+\paragraph{Future work.} The limit step: the dyadic halving tower, constructive reals with
+apartness in place of decided equality, and the exchange $s \mapsto \varphi^{2s}$ between the
+registers, under which $1/4$ goes to $\sqrt\varphi$; then Cayley--Dickson doubling beyond the
+Gaussian register. The normalizer makes these computations affordable.
+
+\paragraph{Acknowledgements.} The Lean development and the manuscript were prepared with the
+assistance of Anthropic's Claude, a large language model, used through Claude Code to draft and
+revise Lean proofs and prose, to search the literature, and to run independent statement audits.
+Every formal statement was checked by the Lean kernel, and its axiom footprint by the automated
+audit described in Section~\ref{sec:method}. The author reviewed all of the content and takes
+full responsibility for it.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+
+% ===========================================================================
+\section{Claims and statements}\label{app:claims}
+% ===========================================================================
+
+\begin{longtable}{@{}p{0.47\textwidth}p{0.47\textwidth}@{}}
+\caption{Each claim of the framework, in its approved wording, and the theorem that formalizes it.
+The repository file \texttt{CLAIMS.md} gives the full table with notes.}\label{tab:claims}\\
+\toprule Claim & Formal statement \\ \midrule\endfirsthead
+\toprule Claim & Formal statement \\ \midrule\endhead
+\bottomrule\endlastfoot
+N23: the readings of self-relation are the factorials. & Theorems~\ref{thm:autCarry}
+and~\ref{thm:factorials} \\
+N24: the doubled register hosts mediation. & Theorems~\ref{thm:noRatMed}
+and~\ref{thm:gaussian}(i) \\
+N25: the doubled register is a field. & Theorem~\ref{thm:gaussian}(ii) \\
+N26: the doubled register has exactly two scalar mediations (Remark~\ref{rem:scalar}). &
+Theorem~\ref{thm:gaussian}(iii) \\
+N27: relating covers is exponentiation. & Theorems~\ref{thm:mapsCarry}, \ref{thm:exp}
+and~\ref{thm:codeExp} \\
+N28: deciding potential is counting it. & Theorems~\ref{thm:decided} and~\ref{thm:emCount} \\
+N29: each register hosts the other's mediator (for the instances proved); the point and
+operation mediators are two presentations of the same content (for actions). & Theorems~\ref{thm:bridge}, \ref{thm:midUnique},
+\ref{thm:noHost} and~\ref{thm:noExp} \\
+N30: the golden binary is where the exchanges agree; mediating it forces leaving $\Q$ and
+leaving the line. & Theorems~\ref{thm:irrational}, \ref{thm:exchangesAgree}, \ref{thm:golden}
+and~\ref{thm:goldenI} \\
+Infrastructure: a ring normalizer. & Theorem~\ref{thm:sound} \\
+\end{longtable}
+
+% ===========================================================================
+\section{Declaration inventory}\label{app:inventory}
+% ===========================================================================
+
+\small
+\input{inventory}
+
+\end{document}

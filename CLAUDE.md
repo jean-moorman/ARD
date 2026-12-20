@@ -183,7 +183,7 @@ run `lake env lean` on it, and grep for `unknown`. Only plain words and keywords
 | `NumberTheory/15–18` | carrying is counting; composing is addition; reading is multiplication; the naturals as the initial carry-algebra |
 | `NumberTheory/19–20` | integers (ordered commutative ring) and rationals (ordered field), as setoids |
 | `NumberTheory/21–22` | division with remainder; primes, Euclid's lemma, the fundamental theorem of arithmetic |
-| `NumberTheory/23–26` | (sequel) factorials as counts of self-isomorphisms; Gaussian rationals: mediation (`i`), a field, exactly two mediations `±i` |
+| `NumberTheory/23–26` | (sequel) factorials as counts of self-isomorphisms; Gaussian rationals: mediation (`i`), a field, exactly two scalar mediations `±i` |
 | `NumberTheory/27–30` | (sequel) exponentiation; deciding potential is counting it; registers and mediators (point and operation, bridged); the golden binary, `ℚ(√5)`, `ℚ(√5, i)` |
 | `CLAIMS.md` | claim-to-theorem map with fit verdicts (Parts I–III) |
 | `NEXT_SESSION.md` | current plan and project status |

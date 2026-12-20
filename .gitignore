@@ -6,6 +6,7 @@
 # Paper build outputs
 /paper/build/
 /paper2/build/
+/paper3/build/
 
 # Editor and OS clutter
 .DS_Store

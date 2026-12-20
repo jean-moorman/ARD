@@ -1,0 +1,57 @@
+# Paper III preprint (draft)
+
+`main.tex` is the preprint: *Number from Distinction: Elementary Arithmetic Without Axioms in
+Constructive Type Theory* (title chosen by the author 2026-12-20). It covers the `NumberTheory`
+modules N23–N30 and the infrastructure
+modules `Ring` and `RingInstances`, and recalls the path through Papers I and II (Section 2,
+Table 2). `refs.bib` is Paper II's bibliography plus the entries marked NEW. `inventory.tex` is the
+appendix table, generated from the Lean environment.
+
+## Build
+
+With Tectonic (installed at `~/.local/opt/tectonic-0.17.0/`), which runs BibTeX automatically:
+
+```sh
+~/.local/opt/tectonic-0.17.0/tectonic -X compile main.tex --outdir build --keep-logs --keep-intermediates
+grep -ciE undefined build/main.log   # must be 0
+grep -c Overfull build/main.log      # must be 0
+```
+
+The source is ASCII-only. The build is clean (23 pages; no undefined references, no overfull or
+underfull boxes). The rendered PDF has not been visually inspected (no PDF renderer available).
+
+## Regenerate the appendix after changing the Lean code
+
+From the repository root:
+
+```sh
+./scripts/audit.sh
+lake env lean scripts/InventoryII.lean > paper3/inventory.tsv
+python3 -I paper3/gen_inventory.py paper3/inventory.tsv paper3/inventory.tex
+```
+
+If the counts change, update the abstract, Section 9 ("Footprint") and this file. They currently
+read 409 declarations: 265 theorems, 138 definitions and 6 inductive types, all with no axioms.
+Nine auto-generated `injEq` lemmas use `propext` and are not used.
+
+## Name check
+
+After any edit, every `\lean{...}` name must resolve (see `CLAUDE.md` §5). Currently only tool and
+keyword names remain unresolved: `Classical`, `ac_rfl`, `collectAxioms`, `extern`,
+`implemented_by`, `native_decide`, `omega`, `ring`.
+
+## Before submission
+
+- [ ] Post Papers I and II first; then add their arXiv identifiers to `paperI` and `paperII` in
+      `refs.bib`.
+- [ ] Verify the NEW `refs.bib` entries against primary sources and log them in a
+      `REFERENCES_VERIFIED.md`: `boutin1997` (TACS '97, LNCS 1281), `gregoire2005` (TPHOLs 2005,
+      LNCS 3603), `hardywright2008` (6th ed.). The "folklore" sentence on counting propositions
+      and excluded middle has no citation; find one or keep it as folklore.
+- [x] Title chosen by the author (2026-12-20).
+- [x] Independent statement audit (CLAUDE.md §3), 2026-12-20: 4 substantive and 9 minor findings,
+      all verified by compiling the auditor's checks and fixed (wording narrowed; Lean added:
+      `decOfSIsoPred`/`decOfCountPred`/`countPredOfDecidable`/`decOfSomeCountPred`,
+      `exchanges_agree_iff_cring`, `GQ.stretchRotate` and its lemmas, `agree_def`). Narrowing
+      of the N26 claim to scalar mediations awaits the author's approval.
+- [ ] Read through `build/main.pdf` for layout problems the log cannot catch.

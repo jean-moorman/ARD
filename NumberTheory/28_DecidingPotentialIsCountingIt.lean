@@ -15,8 +15,11 @@ Predicates are compared **pointwise by `↔`** (`PredEqv`): equality of predicat
   either true or refuted (`em_of_siso_pred`). In particular, for `0 < n` no segment counts the
   predicates of `Seg n` without excluded middle (`em_of_count_pred`), and none counts `Prop`
   itself up to `↔` (`em_of_count_prop`).
-* **Conversely**, given a decision for every proposition (as data), the predicates of `Seg n`
-  correspond to `Seg (2 ^ n)` (`predCountOfDecidable`). The predicates of the empty segment are
+* **Decisions, as data.** The same argument produces a decision for every proposition as data
+  (`decOfSIsoPred`, `decOfCountPred`); conversely, given a decision for every proposition, the
+  predicates of `Seg n` correspond to `Seg (2 ^ n)` (`predCountOfDecidable`). So for `0 < n`,
+  counting the predicates of `Seg n` and deciding every proposition are interchangeable as data
+  (`decOfSomeCountPred`, `countPredOfDecidable`). The predicates of the empty segment are
   counted outright: they correspond to `Seg 1` (`predCountZero`).
 
 No axioms.
@@ -125,6 +128,16 @@ theorem decided_size_unique (n k : Nat) (f : SIso (@DecidedEqv (Seg n)) (@Eq (Se
 /-! ## All predicates: counting them is excluded middle -/
 
 /-- If the predicates of an inhabited type correspond, up to pointwise `↔`, to a type with
+decidable equality, then every proposition is decided, as data. -/
+def decOfSIsoPred {X : Sort u} {Y : Sort v} (d : DecidableEq Y)
+    (f : SIso (@PredEqv X) (@Eq Y)) (x₀ : X) (p : Prop) : Decidable p :=
+  match d (f.toFun (fun _ => p)) (f.toFun (fun _ => True)) with
+  | isTrue e =>
+    isTrue (((f.left_inv (fun _ => p) x₀).symm.trans
+      ((f.invFun_resp e x₀).trans (f.left_inv (fun _ => True) x₀))).2 trivial)
+  | isFalse ne => isFalse fun hp => ne (f.toFun_resp fun _ => ⟨fun _ => trivial, fun _ => hp⟩)
+
+/-- If the predicates of an inhabited type correspond, up to pointwise `↔`, to a type with
 decidable equality, then every proposition is either true or refuted. -/
 theorem em_of_siso_pred {X : Sort u} {Y : Sort v} (d : DecidableEq Y)
     (f : SIso (@PredEqv X) (@Eq Y)) (x₀ : X) (p : Prop) : p ∨ ¬ p :=
@@ -146,6 +159,12 @@ theorem em_of_count_pred {n k : Nat} (hn : 0 < n) (f : SIso (@PredEqv (Seg n)) (
     (p : Prop) : p ∨ ¬ p :=
   em_of_siso_pred (decEqSeg k) f ⟨0, hn⟩ p
 
+/-- For `0 < n`, a segment that counts the predicates of `Seg n` up to pointwise `↔` gives a
+decision for every proposition, as data. -/
+def decOfCountPred {n k : Nat} (hn : 0 < n) (f : SIso (@PredEqv (Seg n)) (@Eq (Seg k))) :
+    (p : Prop) → Decidable p :=
+  decOfSIsoPred (decEqSeg k) f ⟨0, hn⟩
+
 /-- A segment that counts `Prop` up to `↔` gives excluded middle. -/
 theorem em_of_count_prop {k : Nat} (f : SIso Iff (@Eq (Seg k))) (p : Prop) : p ∨ ¬ p :=
   match decEqSeg k (f.toFun p) (f.toFun True) with
@@ -162,6 +181,18 @@ def predCountOfDecidable (dec : (p : Prop) → Decidable p) (n : Nat) :
       fun P => predEqv_refl P, fun a => predEqv_refl a.1⟩ :
       SIso (@PredEqv (Seg n)) (@DecidedEqv (Seg n)))
     (decidedSeg n)
+
+/-- For `0 < n`, counting the predicates of `Seg n` by some segment and deciding every
+proposition are interchangeable, both as data: a count gives decisions (`decOfCountPred`), and
+decisions give the count `Seg (2 ^ n)` (`predCountOfDecidable`). -/
+def countPredOfDecidable (n : Nat) (dec : (p : Prop) → Decidable p) :
+    (k : Nat) ×' SIso (@PredEqv (Seg n)) (@Eq (Seg k)) :=
+  ⟨2 ^ n, predCountOfDecidable dec n⟩
+
+/-- The other direction, packaged the same way. -/
+def decOfSomeCountPred {n : Nat} (hn : 0 < n) :
+    ((k : Nat) ×' SIso (@PredEqv (Seg n)) (@Eq (Seg k))) → ((p : Prop) → Decidable p) :=
+  fun ⟨_, f⟩ => decOfCountPred hn f
 
 /-- The predicates of the empty segment are counted outright: up to pointwise `↔`, they
 correspond to `Seg 1`. -/

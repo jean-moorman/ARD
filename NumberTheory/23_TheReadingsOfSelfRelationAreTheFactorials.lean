@@ -27,6 +27,9 @@ universe u v w
 /-- Pointwise agreement of self-isomorphisms. -/
 def Agree {X : Sort u} (σ τ : Iso X X) : Prop := ∀ x, σ.toFun x = τ.toFun x
 
+/-- `Agree σ τ` unfolds to agreement at every point. -/
+theorem agree_def {X : Sort u} (σ τ : Iso X X) : Agree σ τ = ∀ x, σ.toFun x = τ.toFun x := rfl
+
 theorem agree_refl {X : Sort u} (σ : Iso X X) : Agree σ σ := fun _ => rfl
 theorem agree_trans {X : Sort u} {σ τ ρ : Iso X X} (h₁ : Agree σ τ) (h₂ : Agree τ ρ) :
     Agree σ ρ := fun x => (h₁ x).trans (h₂ x)
