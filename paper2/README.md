@@ -64,5 +64,5 @@ paper labels its modules D05–D09 (`Distinction`) and N15–N22 (`NumberTheory`
       wording changes approved by the author 2026-12-20.
 - [x] Visual check of `build/main.pdf` (2026-12-20, all pages): title line breaks rebalanced,
       theorem lists start on their own line, citation separators and title capitalization fixed.
-- [ ] Shorten the abstract: about 3,000 characters, over arXiv's 1,920-character limit, and it
-      runs onto page 2. Wording is the author's; then add `arxiv_abstract.txt` as for Paper I.
+- [x] Abstract shortened to about 1,800 characters (under arXiv's 1,920 limit; fits on page 1),
+      as drafted and approved by the author 2026-12-20; plain-text version in `arxiv_abstract.txt`.

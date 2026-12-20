@@ -738,7 +738,20 @@ interior, and wherever a point or a choice would be needed, it weakens in precis
 ways. The same discipline, applied to incompatibility semantics, shows that defining entailment
 from incompatibility sees exactly the double-negation shadow of refinement.
 
-\paragraph{Acknowledgements.} The Lean development and the manuscript were prepared with the
+\section*{Code availability}
+
+The complete Lean development is available at \url{https://github.com/jean-moorman/ARD}
+(\texttt{git clone https://github.com/jean-moorman/ARD.git}). This paper covers the library
+\texttt{Potentiality}, modules \texttt{00}--\texttt{06}; the repository also contains the
+developments of the sequels. It needs only Lean v4.37.1, pinned in \texttt{lean-toolchain}, and
+has no other dependencies. \texttt{lake build} checks every proof, and \texttt{./scripts/audit.sh}
+rebuilds the project, scans the sources for escape hatches and checks the axiom footprint of every
+declaration (Section~\ref{sec:method}). The file \texttt{CLAIMS.md} maps each claim to its Lean
+statements, and \texttt{scripts/Inventory.lean} regenerates Appendix~\ref{app:inventory}.
+
+\section*{Acknowledgements}
+
+The Lean development and the manuscript were prepared with the
 assistance of Anthropic's Claude, a large language model, used through Claude Code to draft and
 revise Lean proofs and prose, to search the literature, and to run independent statement audits.
 Every formal statement was checked by the Lean kernel, and its axiom footprint by the automated
