@@ -8,23 +8,30 @@ import Potentiality.«03_EmptinessAndTheUnitArePriorAndPosteriorPotential»
   (`isInitial_iff`, `isoEmptyOfIsInitial`), and terminal iff it is an inhabited subsingleton,
   hence isomorphic to `Unit` (`isTerminal_iff`, `nonempty_iso_unit_of_isTerminal`). On `Prop`,
   initial means `¬ p` and terminal means `p`. These use no axioms.
-  `Unit → X` is isomorphic to `X`; there is a map `X → Empty` iff `X → False`.
+  `Unit → X` is isomorphic to `X`; there is a map `X → Empty` iff `X → False`. Maps out of
+  `Empty` are unique pointwise (`exists_unique_map_from_empty_ext`); maps into `Unit` are unique
+  outright, by `rfl` (`exists_unique_map_to_unit`).
 * There is exactly one map `Empty → Unit` (`Empty.elim`) and no map `Unit → Empty`. Every
   composite `Empty → PLift p → Unit` equals `Empty.elim`, and so does `Subtype.val`
   precomposed with the isomorphism `Empty ≅ Potential (fun _ : Unit => False)`.
-* Negation: core's `not_false_eq_true : (¬False) = True` and `not_true_eq_false : (¬True) = False`
-  (both use `propext`), and core's `not_not_not : ¬¬¬a ↔ ¬a`.
-  `(∀ p, (¬¬p) = p)` is equivalent to `∀ p, p ∨ ¬ p`.
+* Negation: `(¬False ↔ True)`, `(¬True ↔ False)` and core's `not_not_not : ¬¬¬a ↔ ¬a`.
+  `(∀ p, ¬¬p ↔ p)` is equivalent to `∀ p, p ∨ ¬ p` (`not_not_iff_self_iff_em`).
 * `Outward X Y` (every `r : Prop` that `Y` maps to, `X` maps to) is equivalent to
   `X → Nonempty Y`. On `Prop` it is reverse implication (`outward_prop_iff`): `False` is its
   top and `True` its bottom. Its greatest elements are exactly the empty types.
 * `Refines P Q` implies `Outward (Potential P) (Potential Q)` (`outward_of_refines`). On
   potentials the outward order is equivalent to `(∃ x, P x) → ∃ x, Q x`, so it does not
   reflect refinement (`not_forall_outward_imp_refines`).
-* Negation acts on arrows by `mt`. The pairs it swaps are `(p, ¬p)` with `¬¬p = p`
-  (`swapped_iff`); those that also carry an arrow `p → q` are exactly `(False, True)`
-  (`swapped_with_arrow_iff`). On types, `X ↦ (X → Empty)` sends `Empty → Unit` to itself up to
-  isomorphism (`precomp_elim_eq_elim`).
+* Negation acts on arrows by `mt`. The pairs it swaps up to `↔` are `(p, ¬p)` with `¬¬p ↔ p`
+  (`iff_swapped_iff`; with equalities, `swapped_iff`); those that also carry an arrow `p → q` are
+  exactly `(False, True)` up to `↔` (`iff_swapped_with_arrow_iff`). On types,
+  `X ↦ (X → Empty)` sends `Empty → Unit` to itself (`precomp_elim_eq_elim_ext`).
+
+No axioms are used in this module. The equality forms (`not_not_eq_iff_em`,
+`swapped_with_arrow_iff`, `mt_false_true` and `true_false_swapped_no_arrow`, which need `propext`;
+`exists_unique_map_from_empty`, `empty_fun_empty_iso_unit`, `precomp_elim_eq_elim`,
+`type_swapped_with_arrow_iso_unit` and the `funext` bridges, which need `Quot.sound`) are in
+`Potentiality.Extensional`.
 -/
 
 namespace Potentiality
@@ -33,17 +40,18 @@ universe u v
 
 /-! ## Maps out of `Empty` and into `Unit` -/
 
-/-- There is exactly one map `Empty → X`. -/
-theorem exists_unique_map_from_empty {X : Sort u} : ∃ f : Empty → X, ∀ g, g = f :=
-  ⟨(fun e => nomatch e), fun _ => funext (fun e => nomatch e)⟩
+/-- There is a map `Empty → X`, and every map `Empty → X` agrees with it at every point. -/
+theorem exists_unique_map_from_empty_ext {X : Sort u} :
+    ∃ f : Empty → X, ∀ (g : Empty → X) (e : Empty), g e = f e :=
+  ⟨(fun e => nomatch e), fun _ e => nomatch e⟩
 
 /-- There is exactly one map `X → Unit`. -/
 theorem exists_unique_map_to_unit {X : Sort u} : ∃ f : X → Unit, ∀ g, g = f :=
-  ⟨fun _ => (), fun _ => funext fun _ => rfl⟩
+  ⟨fun _ => (), fun _ => rfl⟩
 
 /-- `Unit → X` is isomorphic to `X`. -/
 def unit_fun_iso (X : Sort u) : Iso (Unit → X) X :=
-  ⟨fun f => f (), fun x _ => x, fun _ => funext fun () => rfl, fun _ => rfl⟩
+  ⟨fun f => f (), fun x _ => x, fun _ => rfl, fun _ => rfl⟩
 
 /-- There is a map `X → Empty` iff `X → False`. -/
 theorem nonempty_fun_empty_iff (X : Sort u) : Nonempty (X → Empty) ↔ (X → False) :=
@@ -52,7 +60,8 @@ theorem nonempty_fun_empty_iff (X : Sort u) : Nonempty (X → Empty) ↔ (X → 
 /-! ## Initial and terminal types, characterized
 
 Uniqueness is pointwise (`∀ a, g a = f a`), so no `funext` is needed; `isInitial_iff_unique_eq`
-and `isTerminal_iff_unique_eq` show that with `funext` this is the same as equality of maps.
+and `isTerminal_iff_unique_eq` (in `Potentiality.Extensional`) show that with `funext` this is the
+same as equality of maps.
 Universe `v` is the level of the test types `X`; every result holds for every `v`.
 -/
 
@@ -127,23 +136,10 @@ theorem isInitial_prop_iff.{w} (p : Prop) : IsInitial.{0, w} p ↔ ¬ p := isIni
 theorem isTerminal_prop_iff.{w} (p : Prop) : IsTerminal.{0, w} p ↔ p :=
   (isTerminal_iff p).trans ⟨fun ⟨⟨hp⟩, _⟩ => hp, fun hp => ⟨⟨hp⟩, ⟨fun _ _ => rfl⟩⟩⟩
 
-/-- With `funext`, pointwise uniqueness is uniqueness of maps. -/
-theorem isInitial_iff_unique_eq.{w} (A : Sort u) :
-    IsInitial.{u, w} A ↔ ∀ X : Sort w, ∃ f : A → X, ∀ g : A → X, g = f :=
-  ⟨fun h X => let ⟨f, hf⟩ := h X; ⟨f, fun g => funext (hf g)⟩,
-   fun h X => let ⟨f, hf⟩ := h X; ⟨f, fun g a => congrFun (hf g) a⟩⟩
-
-/-- With `funext`, pointwise uniqueness is uniqueness of maps. -/
-theorem isTerminal_iff_unique_eq.{w} (T : Sort u) :
-    IsTerminal.{u, w} T ↔ ∀ X : Sort w, ∃ f : X → T, ∀ g : X → T, g = f :=
-  ⟨fun h X => let ⟨f, hf⟩ := h X; ⟨f, fun g => funext (hf g)⟩,
-   fun h X => let ⟨f, hf⟩ := h X; ⟨f, fun g x => congrFun (hf g) x⟩⟩
-
 /-! ## Maps `Empty → Unit` -/
 
 /-- Every map `Empty → Unit` equals `Empty.elim`. -/
-theorem empty_to_unit_eq_elim (g : Empty → Unit) : g = Empty.elim :=
-  funext fun e => nomatch e
+theorem empty_to_unit_eq_elim (g : Empty → Unit) : g = Empty.elim := rfl
 
 /-- There is no map `Unit → Empty`. -/
 theorem unit_to_empty_imp_false : (Unit → Empty) → False := fun f => nomatch f ()
@@ -164,12 +160,10 @@ theorem val_comp_iso_eq_empty_elim :
 
 /-! ## Double negation -/
 
-/-- `(∀ p, (¬¬p) = p) ↔ (∀ p, p ∨ ¬ p)`. -/
-theorem not_not_eq_iff_em :
-    (∀ p : Prop, (¬¬ p) = p) ↔ ∀ p : Prop, p ∨ ¬ p :=
-  ⟨fun h p => cast (h (p ∨ ¬ p)) fun hn => hn (Or.inr fun hp => hn (Or.inl hp)),
-   fun em p => propext ⟨fun hnn => (em p).elim id fun hn => (hnn hn).elim,
-                        fun hp hn => hn hp⟩⟩
+/-- `(∀ p, ¬¬p ↔ p) ↔ (∀ p, p ∨ ¬ p)`. No axioms. -/
+theorem not_not_iff_self_iff_em : (∀ p : Prop, (¬¬ p ↔ p)) ↔ ∀ p : Prop, p ∨ ¬ p :=
+  ⟨fun h p => (h (p ∨ ¬ p)).1 fun hn => hn (Or.inr fun hp => hn (Or.inl hp)),
+   fun em p => ⟨fun hnn => (em p).elim id fun hn => (hnn hn).elim, fun hp hn => hn hp⟩⟩
 
 /-! ## The outward order and the refinement order -/
 
@@ -254,24 +248,31 @@ theorem swapped_iff (p q : Prop) : ((¬ q) = p ∧ (¬ p) = q) ↔ (q = ¬ p ∧
   ⟨fun ⟨e₁, e₂⟩ => ⟨e₂.symm, by subst e₂; exact e₁⟩,
    fun ⟨e, hs⟩ => by subst e; exact ⟨hs, rfl⟩⟩
 
-/-- Among pairs swapped by negation, those with an arrow `p → q` are exactly `(False, True)`. -/
-theorem swapped_with_arrow_iff (p q : Prop) :
-    ((p → q) ∧ (¬ q) = p ∧ (¬ p) = q) ↔ (p = False ∧ q = True) :=
+/-- `(p, q)` is swapped by negation up to `↔` iff `q ↔ ¬p` and `¬¬p ↔ p`. No axioms. -/
+theorem iff_swapped_iff (p q : Prop) : ((¬ q ↔ p) ∧ (¬ p ↔ q)) ↔ ((q ↔ ¬ p) ∧ (¬¬ p ↔ p)) :=
+  ⟨fun ⟨h₁, h₂⟩ => ⟨h₂.symm, ⟨fun hnn => h₁.1 fun hq => hnn (h₂.2 hq), fun hp hn => hn hp⟩⟩,
+   fun ⟨e, s⟩ => ⟨⟨fun hnq => s.1 fun hnp => hnq (e.2 hnp), fun hp hq => e.1 hq hp⟩, e.symm⟩⟩
+
+/-- Among pairs swapped by negation up to `↔`, those with an arrow `p → q` are exactly
+`(False, True)` up to `↔`. No axioms. -/
+theorem iff_swapped_with_arrow_iff (p q : Prop) :
+    ((p → q) ∧ (¬ q ↔ p) ∧ (¬ p ↔ q)) ↔ ((p ↔ False) ∧ (q ↔ True)) :=
   ⟨fun ⟨h, _, e₂⟩ =>
-    have hnp : ¬ p := fun hp => cast e₂.symm (h hp) hp
-    have hq : q := cast e₂ hnp
-    ⟨propext ⟨hnp, False.elim⟩, propext ⟨fun _ => trivial, fun _ => hq⟩⟩,
-   fun ⟨hp, hq⟩ => by subst hp; subst hq; exact ⟨False.elim, not_true_eq_false, not_false_eq_true⟩⟩
+    have hnp : ¬ p := fun hp => e₂.2 (h hp) hp
+    ⟨⟨hnp, False.elim⟩, ⟨fun _ => trivial, fun _ => e₂.1 hnp⟩⟩,
+   fun ⟨hp, hq⟩ => ⟨fun x => (hp.1 x).elim,
+     ⟨fun hnq => (hnq (hq.2 trivial)).elim, fun x => (hp.1 x).elim⟩,
+     ⟨fun _ => hq.2 trivial, fun _ x => hp.1 x⟩⟩⟩
 
-/-- `mt` sends the arrow `False → True` to an arrow `¬True → ¬False`, i.e. again `False → True`. -/
-theorem mt_false_true :
-    (¬ True → ¬ False) = (False → True) := by
-  rw [not_true_eq_false, not_false_eq_true]
+/-- `mt` sends the arrow `False → True` to `¬True → ¬False`, again `False → True` up to `↔`.
+No axioms. -/
+theorem mt_false_true_iff : (¬ True → ¬ False) ↔ (False → True) :=
+  ⟨fun _ _ => trivial, fun _ _ h => h⟩
 
-/-- `(True, False)` is also swapped by negation, but carries no arrow. -/
-theorem true_false_swapped_no_arrow :
-    ((¬ False) = True ∧ (¬ True) = False) ∧ ¬ (True → False) :=
-  ⟨⟨not_false_eq_true, not_true_eq_false⟩, fun h => h trivial⟩
+/-- `(True, False)` is also swapped by negation up to `↔`, but carries no arrow. No axioms. -/
+theorem true_false_iff_swapped_no_arrow :
+    ((¬ False ↔ True) ∧ (¬ True ↔ False)) ∧ ¬ (True → False) :=
+  ⟨⟨⟨fun _ => trivial, fun _ h => h⟩, ⟨fun h => h trivial, False.elim⟩⟩, fun h => h trivial⟩
 
 /-- Negation carries `p → q` to `Outward (¬ q) (¬ p)`. -/
 theorem outward_not_of_imp {p q : Prop} (h : p → q) : Outward (¬ q) (¬ p) :=
@@ -279,21 +280,22 @@ theorem outward_not_of_imp {p q : Prop} (h : p → q) : Outward (¬ q) (¬ p) :=
 
 /-! ## The same on types: `X ↦ (X → Empty)` -/
 
-/-- `Empty → Empty` is isomorphic to `Unit`. -/
-def empty_fun_empty_iso_unit : Iso (Empty → Empty) Unit :=
-  ⟨fun _ => (), fun _ => Empty.elim, fun _ => funext (fun e => nomatch e), fun () => rfl⟩
+/-- `Empty → Empty` is inhabited, and any two of its maps agree at every point. No axioms. -/
+theorem empty_fun_empty_ext_unique :
+    Nonempty (Empty → Empty) ∧ ∀ (f g : Empty → Empty) (e : Empty), f e = g e :=
+  ⟨⟨id⟩, fun _ _ e => nomatch e⟩
 
 /-- `Unit → Empty` is isomorphic to `Empty`. -/
 def unit_fun_empty_iso_empty : Iso (Unit → Empty) Empty :=
-  ⟨fun f => f (), fun e _ => e, fun _ => funext fun () => rfl, fun _ => rfl⟩
+  ⟨fun f => f (), fun e _ => e, fun _ => rfl, fun _ => rfl⟩
 
-/-- Precomposing with `Empty.elim : Empty → Unit` sends `Unit → Empty` to `Empty → Empty`;
-through the two isomorphisms above, that map is again `Empty.elim : Empty → Unit`. -/
-theorem precomp_elim_eq_elim :
-    (fun e : Empty => empty_fun_empty_iso_unit.toFun
+/-- Precomposing with `Empty.elim : Empty → Unit` sends `Unit → Empty` to `Empty → Empty`; read
+through `unit_fun_empty_iso_empty` and the map `Empty → Empty` to `Unit`, it is again
+`Empty.elim : Empty → Unit`. No axioms. -/
+theorem precomp_elim_eq_elim_ext :
+    (fun e : Empty => (fun _ : Empty → Empty => ())
         ((unit_fun_empty_iso_empty.invFun e) ∘ (Empty.elim : Empty → Unit)))
-      = (Empty.elim : Empty → Unit) :=
-  empty_to_unit_eq_elim _
+      = (Empty.elim : Empty → Unit) := rfl
 
 /-- A terminal proposition is isomorphic to `Unit`, with no point supplied. -/
 def isoUnitOfIsTerminalProp.{w} {T : Prop} (h : IsTerminal.{0, w} T) : Iso T Unit :=
@@ -327,13 +329,12 @@ theorem type_swapped_with_arrow_iso_empty {X Y : Type}
   ⟨⟨fun x => j.invFun (f x) x, (fun e => nomatch e),
     (fun x => nomatch (j.invFun (f x) x)), (fun e => nomatch e)⟩⟩
 
-/-- Under the same hypotheses, `Y ≅ Unit`. -/
-theorem type_swapped_with_arrow_iso_unit {X Y : Type}
+/-- Under the same hypotheses, `Y` is inhabited, and any two of its elements correspond under `j`
+to maps that agree at every point. No axioms. -/
+theorem type_swapped_with_arrow_unit_ext {X Y : Type}
     (_i : Iso (Y → Empty) X) (j : Iso (X → Empty) Y) (f : X → Y) :
-    Nonempty (Iso Y Unit) :=
+    Nonempty Y ∧ ∀ (y₁ y₂ : Y) (x : X), j.invFun y₁ x = j.invFun y₂ x :=
   have hx : X → Empty := fun x => j.invFun (f x) x
-  ⟨⟨fun _ => (), fun _ => j.toFun hx,
-    fun y => (congrArg j.toFun (funext fun x => nomatch hx x : hx = j.invFun y)).trans (j.right_inv y),
-    fun () => rfl⟩⟩
+  ⟨⟨j.toFun hx⟩, fun _ _ x => nomatch hx x⟩
 
 end Potentiality

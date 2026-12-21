@@ -74,8 +74,8 @@ paper labels its modules D05–D08 (`Distinction`) and N15–N23 (`NumberTheory`
       as drafted and approved by the author 2026-12-20; plain-text version in `arxiv_abstract.txt`.
 - [ ] **After the 2026-12-20 restructure** (first reduction as `Reducible` with W4; couplings
       before counting; `Nat` characterized first; register theorem with W5; renumbering): the abstract
-      was revised (now 1,913 characters, `arxiv_abstract.txt`) and needs the author's approval;
-      and the PDF needs a new visual check.
+      was revised (now 1,913 characters, `arxiv_abstract.txt`) and **approved by the author
+      2026-12-20**; the PDF needs a new visual check.
 - [x] Independent statement audit of the restructured parts (2026-12-20): 1 substantive Lean
       finding (the D05 containment proofs reached `Nat` through compiled `match` terms; rewritten
       with eliminators, and `scripts/NatFree.lean` added to the audit), 3 wording overclaims

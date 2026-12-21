@@ -71,8 +71,8 @@ We show that a small metaphysics of \emph{determination as negation} can be deri
 postulated, from the way the Lean~4 proof assistant encodes properties. In Lean a property of a
 domain is a $\Prop$-valued predicate, its bearers form a subtype, and negation is implication into
 the empty proposition. From these built-in constructs alone, with no library beyond Lean's core,
-no classical logic, and no axioms beyond Lean's \lean{propext} and \lean{Quot.sound} (105 of the
-134 named declarations use no axioms at all), we prove the following. Properties are reductions:
+no classical logic, and no axioms at all, we prove the following; restating some results as
+equalities, which needs Lean's \lean{propext} or \lean{Quot.sound}, is kept in a separate module. Properties are reductions:
 their bearers embed into the domain because proofs are irrelevant, a guarantee that can fail for
 type-valued families. Having no properties is the unique maximum of the refinement order.
 Undifferentiated types are exactly the subsingletons. The undifferentiated states form a
@@ -82,7 +82,8 @@ Lawvere's categorical reading of Hegel's \emph{nothing} and \emph{being}, and re
 constructively. The spectrum collapses to its extremes only under excluded middle, yet has no
 exhibitable interior. The outward and refinement orders are exact opposites on truth values, but only
 one-directionally on domains. Negation exchanges the extremes exactly and the interior lossily.
-The forced arrow $\Empty \to \Unit$ is the unique arrow fixed by negation. As an application, we
+On truth values, the forced arrow $\Empty \to \Unit$ is, up to equivalence, the unique arrow
+fixed by negation. As an application, we
 mechanize incompatibility semantics over an intuitionistic base: entailment defined from
 incompatibility is exactly refinement into double negation, which makes precise an informal
 diagnosis of why the Brandom--Aker semantics is classical. An automated audit enforces the
@@ -117,10 +118,12 @@ form.
 
 \paragraph{Discipline.} The development uses only core Lean: no Mathlib~\cite{mathlib2020}. It
 never uses \lean{Classical.choice}, and therefore neither excluded middle nor any choice
-principle. Every declaration depends on at most Lean's built-in axioms \lean{propext}
-(propositional extensionality) and \lean{Quot.sound} (from which function extensionality is
-derived). Of the 134 named declarations, 105 depend on no axioms at all. No premise is stated in
-prose. Each defined notion other than the structure $\mathsf{Iso}$ is a one-line abbreviation of a
+principle. No named declaration of the development proper depends on any axiom (one unused
+lemma that Lean generates for the structure $\mathsf{Iso}$ aside). A separate module
+restates some results as equalities of propositions or of functions; its declarations depend on
+Lean's built-in axioms \lean{propext} (propositional extensionality) or \lean{Quot.sound} (from
+which function extensionality is derived), and nothing else uses them. Of the 154 named
+declarations, 133 depend on no axioms at all. No premise is stated in prose. Each defined notion other than the structure $\mathsf{Iso}$ is a one-line abbreviation of a
 core construct, accompanied by a lemma, proved by \lean{rfl}, certifying its unfolding. An automated audit (Section~\ref{sec:method})
 rejects any dependence outside this footprint.
 
@@ -140,7 +143,8 @@ rejects any dependence outside this footprint.
   a point. The
   outward order (what a type maps to) and the refinement order are exact opposites on truth
   values, but only one-directionally on domains. Negation exchanges the extremes exactly and the
-  interior lossily. The arrow $\Empty \to \Unit$ is the unique arrow that negation fixes, and its
+  interior lossily. On truth values, the arrow $\Empty \to \Unit$ is, up to equivalence, the
+  unique arrow that negation fixes, and its
   direction is what selects $(\FF, \TT)$ among the pairs negation swaps. Every type lies on the
   forced maps $\Empty \to X \to \Unit$.
 \item \textbf{A mechanized diagnosis of incompatibility semantics} (Section~\ref{sec:brandom}).
@@ -164,7 +168,8 @@ subtype of a predicate as the \emph{possibilities it leaves open}. We isolate th
 definition and return to it in Section~\ref{sec:limits}.
 
 \paragraph{Artifact.} The development consists of seven modules, \texttt{00}--\texttt{06},
-corresponding to Sections~\ref{sec:reductions}--\ref{sec:brandom}. It is checked with Lean
+corresponding to Sections~\ref{sec:reductions}--\ref{sec:brandom}, and a module
+\texttt{Extensional} of equality forms. It is checked with Lean
 v4.37.1 and has no dependencies. Each formal statement below is followed by the Lean
 declaration that proves it and its axiom footprint. Appendix~\ref{app:inventory} lists every
 declaration. The source is available at \url{https://github.com/jean-moorman/ARD}.
@@ -206,8 +211,10 @@ inhabited without providing an inhabitant. $\Quot\,r$ is the quotient of a type 
 such as \texttt{lcProof}, cannot occur in proofs). \lean{propext} identifies logically
 equivalent propositions. \lean{Quot.sound} identifies related elements in a quotient, and function
 extensionality (\lean{funext}) is derived from it. \lean{Classical.choice} extracts an element from
-$\Nonempty\,\alpha$, and excluded middle is derived from it. We use the first two only, and only
-where stated.
+$\Nonempty\,\alpha$, and excluded middle is derived from it. No named declaration of the
+development proper uses them. The first two appear only in the module of equality forms, as noted where relevant: in place
+of an equality of propositions we state $\leftrightarrow$, and in place of an equality of
+functions, agreement at every point.
 
 \paragraph{The defined notions.} Table~\ref{tab:defs} lists every notion the development
 introduces other than the structure $\mathsf{Iso}$. Each is a one-line abbreviation of a core
@@ -271,9 +278,13 @@ division between property and structure.
 
 \begin{proposition}[Strict reduction, and its converse]\label{prop:strict}
 If $\neg P\,a$ for some $a : \alpha$, then $\val : \Pot\,P \to \alpha$ is not surjective. If $\val$
-is surjective, then $P = \lambda\_.\,\TT$.
-\leanref{\lean{potential_val_not_surjective_of_not}, \lean{pred_eq_true_of_val_surjective}}{\noax; \ax{propext}, \ax{Quot.sound}}
+is surjective, then $P$ holds everywhere.
+\leanref{\lean{potential_val_not_surjective_of_not}, \lean{forall_of_val_surjective}}{\noax}
 \end{proposition}
+
+\noindent As an equality, $P = \lambda\_.\,\TT$ needs \lean{propext} and function
+extensionality; this form is \lean{pred_eq_true_of_val_surjective} (\ax{propext},
+\ax{Quot.sound}).
 
 \begin{remark}\label{rem:witnessed}
 The converse of the first statement, ``if $\val$ is not surjective then some $a$ has $\neg P\,a$'',
@@ -310,10 +321,14 @@ inhabited.
 % ===========================================================================
 
 \begin{theorem}[Unique maximum]\label{thm:top}
-Every $P$ refines $\lambda\_.\,\TT$. Any $Q$ refined by every predicate equals $\lambda\_.\,\TT$.
-The potential of $\lambda\_.\,\TT$ is the whole domain: $\Pot(\lambda\_.\,\TT) \cong \alpha$.
-\leanref{\lean{refines_true}, \lean{eq_true_of_forall_refines}, \lean{potential_true_iso}}{\noax; \ax{propext}, \ax{Quot.sound}; \noax}
+Every $P$ refines $\lambda\_.\,\TT$. Any $Q$ refined by every predicate holds everywhere, so it
+agrees with $\lambda\_.\,\TT$ at every point. The potential of $\lambda\_.\,\TT$ is the whole
+domain: $\Pot(\lambda\_.\,\TT) \cong \alpha$.
+\leanref{\lean{refines_true}, \lean{forall_of_forall_refines}, \lean{potential_true_iso}}{\noax}
 \end{theorem}
+
+\noindent As an equality, $Q = \lambda\_.\,\TT$ needs \lean{propext} and function
+extensionality; this form is \lean{eq_true_of_forall_refines} (\ax{propext}, \ax{Quot.sound}).
 
 The maximum is relative to a domain, and through universe polymorphism to a level.
 $\mathsf{AnyThing}.\{u\} := \Sigma\,\alpha : \Type\,u,\ \alpha$ collects every inhabitant of every
@@ -336,12 +351,15 @@ unique, in contrast to Theorem~\ref{thm:top}.
 
 \begin{theorem}\label{thm:subsingleton}
 For $\alpha : \Sort\,u$, the following are equivalent:
-(i) every $f : \alpha \to \alpha$ equals the identity;
+(i) every $f : \alpha \to \alpha$ agrees with the identity at every point;
 (ii) for every predicate $P$ and all $x, y$, $P\,x \to P\,y$, so no property distinguishes two
 inhabitants;
 (iii) $\forall x\,y : \alpha,\ x = y$, that is, $\alpha$ is a subsingleton.
-\leanref{\lean{forall_eq_id_iff_subsingleton}, \lean{forall_pred_imp_iff_subsingleton}, \lean{subsingleton_iff_forall_eq}}{\ax{Quot.sound}; \noax; \noax}
+\leanref{\lean{forall_apply_eq_self_iff_subsingleton}, \lean{forall_pred_imp_iff_subsingleton}, \lean{subsingleton_iff_forall_eq}}{\noax}
 \end{theorem}
+
+\noindent With function extensionality, (i) says that every $f$ equals the identity; this form
+is \lean{forall_eq_id_iff_subsingleton} (\ax{Quot.sound}).
 
 The equivalence of (ii) and (iii) is Leibniz's identity of indiscernibles, internal to the type
 theory. Core Lean already provides axiom-free subsingleton instances for $\Empty$, for $\Unit$,
@@ -353,10 +371,14 @@ bears exactly one.
 
 \begin{proposition}[Erasing distinctions]\label{prop:erase}
 Let $U_\alpha := \Quot\,(\lambda\_\,\_.\,\TT)$ be $\alpha$ with all inhabitants identified. Then
-$U_\alpha$ is a subsingleton, $U_\alpha \to \Nonempty\,\alpha$, and $U_\alpha$ is empty if and only
-if $\alpha$ is.
-\leanref{\lean{quot_total_subsingleton}, \lean{nonempty_of_quot_total}, \lean{quot_total_imp_false_iff}}{\ax{Quot.sound}; \noax; \noax}
+every map out of $U_\alpha$ defined by $\mathsf{Quot.lift}$ is constant, $U_\alpha \to
+\Nonempty\,\alpha$, and $U_\alpha$ is empty if and only if $\alpha$ is.
+\leanref{\lean{quot_total_lift_eq}, \lean{nonempty_of_quot_total}, \lean{quot_total_imp_false_iff}}{\noax}
 \end{proposition}
+
+\noindent That any two elements of $U_\alpha$ are \emph{equal}, so that $U_\alpha$ is a
+subsingleton, needs \lean{Quot.sound}, as does identifying distinct representatives in a quotient
+(\lean{quot_total_subsingleton}; \ax{Quot.sound}).
 
 For a type $\alpha$, a map $\Nonempty\,\alpha \to U_\alpha$ would in general require
 \lean{Classical.choice}. For a proposition $\alpha$, the quotient $U_\alpha$ is itself a proposition, and
@@ -374,12 +396,18 @@ erased.
 
 \begin{theorem}[The extremes]\label{thm:extremes}
 $\FF \cong \Empty$ and $\TT \cong \Unit$, and $\FF \to p \to \TT$ for every $p$. If $\alpha$ is
-empty then $\Nonempty\,\alpha = \FF$; if $\alpha$ is inhabited then $\Nonempty\,\alpha = \TT$.
-Every predicate on $\Empty$ holds everywhere, and any two such predicates are equal
-(\emph{vacuous totality}). Every predicate on $\Unit$ is constant (\emph{integral totality}).
-$(\Unit \to \Prop) \cong \Prop$, and $\Pot(\lambda\_ : \Unit.\ p) \cong \PLift\,p$.
-\leanref{\lean{false_iso_empty}, \lean{true_iso_unit}, \lean{false_imp_and_imp_true}, \lean{nonempty_eq_false}, \lean{nonempty_eq_true}, \lean{empty_forall_pred}, \lean{empty_pred_eq}, \lean{unit_pred_eq_const}, \lean{unit_pred_iso_prop}, \lean{unit_potential_iso_plift}}{see App.~\ref{app:inventory}}
+empty then $\Nonempty\,\alpha \leftrightarrow \FF$; if $\alpha$ is inhabited then
+$\Nonempty\,\alpha \leftrightarrow \TT$. Every predicate on $\Empty$ holds everywhere, and any two
+such predicates agree at every point (\emph{vacuous totality}). Every predicate on $\Unit$ is
+constant (\emph{integral totality}). $(\Unit \to \Prop) \cong \Prop$, and
+$\Pot(\lambda\_ : \Unit.\ p) \cong \PLift\,p$.
+\leanref{\lean{false_iso_empty}, \lean{true_iso_unit}, \lean{false_imp_and_imp_true}, \lean{nonempty_iff_false_of_empty}, \lean{nonempty_iff_true_of_point}, \lean{empty_forall_pred}, \lean{empty_pred_iff}, \lean{unit_pred_eq_const}, \lean{unit_pred_iso_prop}, \lean{unit_potential_iso_plift}}{\noax}
 \end{theorem}
+
+\noindent The statements about $\Unit$ hold by definition, by the eta rule for unit-like types. As
+equalities, $\Nonempty\,\alpha = \FF$, $\Nonempty\,\alpha = \TT$ and the equality of any two
+predicates on $\Empty$ need \lean{propext} or function extensionality (\lean{nonempty_eq_false},
+\lean{nonempty_eq_true}: \ax{propext}; \lean{empty_pred_eq}: \ax{Quot.sound}).
 
 On $\Empty$ the top and bottom predicates coincide, so it is \emph{trivial}. $\Unit$ is
 \emph{non-trivial}: its reductions are exactly the points of the spectrum. Reducing $\Unit$ by
@@ -387,11 +415,15 @@ $p$ yields the state $p$.
 
 \begin{theorem}[The spectrum is constructively open]\label{thm:open}
 \begin{align*}
-&\big(\forall p : \Prop,\ p = \FF \lor p = \TT\big) \leftrightarrow \big(\forall p : \Prop,\ p \lor \neg p\big),\\
-&\neg\,(p \neq \FF \land p \neq \TT),\qquad \neg\neg\,(p = \FF \lor p = \TT).
+&\big(\forall p : \Prop,\ (p \leftrightarrow \FF) \lor (p \leftrightarrow \TT)\big) \leftrightarrow \big(\forall p : \Prop,\ p \lor \neg p\big),\\
+&\neg\,\big(\neg(p \leftrightarrow \FF) \land \neg(p \leftrightarrow \TT)\big),\qquad \neg\neg\,\big((p \leftrightarrow \FF) \lor (p \leftrightarrow \TT)\big).
 \end{align*}
-\leanref{\lean{eq_false_or_eq_true_iff_em}, \lean{not_ne_false_and_ne_true}, \lean{not_not_eq_false_or_eq_true}}{\ax{propext}}
+\leanref{\lean{iff_false_or_iff_true_iff_em}, \lean{not_neither_iff_false_nor_iff_true}, \lean{not_not_iff_false_or_iff_true}}{\noax}
 \end{theorem}
+
+\noindent With \lean{propext}, $\leftrightarrow \FF$ and $\leftrightarrow \TT$ become $= \FF$ and
+$= \TT$ (\lean{eq_false_or_eq_true_iff_em}, \lean{not_ne_false_and_ne_true},
+\lean{not_not_eq_false_or_eq_true}; \ax{propext}).
 
 The spectrum collapses to its two extremes exactly when excluded middle holds. Yet no state can be
 exhibited that is neither. The interior is \emph{undecided}, not a third value.
@@ -467,53 +499,65 @@ $\Unit$ by refinement, and these orders are opposite precisely at the undifferen
 
 \subsection{Exchange and the fixed arrow}
 
-Negation swaps the extremes: $\neg\FF = \TT$ and $\neg\TT = \FF$ (core \lean{not_false_eq_true},
-\lean{not_true_eq_false}). In the interior it is lossy. Core Lean gives
-$\neg\neg\neg p \leftrightarrow \neg p$, and
-$(\forall p,\ \neg\neg p = p) \leftrightarrow (\forall p,\ p \lor \neg p)$
-(\lean{not_not_eq_iff_em}, \ax{propext}). Negation also carries refinement into the outward
-order: $(p \to q) \to \Out\,(\neg q)\,(\neg p)$ (\lean{outward_not_of_imp}, \noax).
+Negation swaps the extremes: $\neg\FF \leftrightarrow \TT$ and $\neg\TT \leftrightarrow \FF$.
+The Lean statement is \lean{true_false_iff_swapped_no_arrow} (\noax). In the interior negation is
+lossy. Core Lean gives $\neg\neg\neg p \leftrightarrow \neg p$, and
+$(\forall p,\ \neg\neg p \leftrightarrow p) \leftrightarrow (\forall p,\ p \lor \neg p)$
+(\lean{not_not_iff_self_iff_em}, \noax; with equality, \lean{not_not_eq_iff_em}, \ax{propext}).
+Negation also carries refinement into the outward order:
+$(p \to q) \to \Out\,(\neg q)\,(\neg p)$ (\lean{outward_not_of_imp}, \noax).
 
 Negation acts on arrows contravariantly, by modus tollens
-$\mathsf{mt} : (p \to q) \to \neg q \to \neg p$. Call $(p, q)$ \emph{swapped} if $\neg q = p$ and
-$\neg p = q$.
+$\mathsf{mt} : (p \to q) \to \neg q \to \neg p$. Call $(p, q)$ \emph{swapped} if
+$\neg q \leftrightarrow p$ and $\neg p \leftrightarrow q$.
 
 \begin{theorem}[The arrow is the exchange's fixed arrow]\label{thm:fixed}
 \leavevmode
 \begin{enumerate}[label=(\roman*),nosep]
-\item $(p, q)$ is swapped if and only if $q = \neg p$ and $\neg\neg p = p$.
-\item $(p, q)$ is swapped \emph{and} $p \to q$ if and only if $p = \FF$ and $q = \TT$.
+\item $(p, q)$ is swapped if and only if $q \leftrightarrow \neg p$ and
+  $\neg\neg p \leftrightarrow p$.
+\item $(p, q)$ is swapped \emph{and} $p \to q$ if and only if $p \leftrightarrow \FF$ and
+  $q \leftrightarrow \TT$.
 \item $\mathsf{mt}$ sends the arrow $\FF \to \TT$ to an arrow $\neg\TT \to \neg\FF$, and
-  $(\neg\TT \to \neg\FF) = (\FF \to \TT)$ because $\neg\TT = \FF$ and $\neg\FF = \TT$.
+  $(\neg\TT \to \neg\FF) \leftrightarrow (\FF \to \TT)$.
 \item $(\TT, \FF)$ is also swapped, but $\neg(\TT \to \FF)$.
 \end{enumerate}
-\leanref{\lean{swapped_iff}, \lean{swapped_with_arrow_iff}, \lean{mt_false_true}, \lean{true_false_swapped_no_arrow}}{\noax; \ax{propext}}
+\leanref{\lean{iff_swapped_iff}, \lean{iff_swapped_with_arrow_iff}, \lean{mt_false_true_iff}, \lean{true_false_iff_swapped_no_arrow}}{\noax}
 \end{theorem}
 
 \begin{proof}[Proof of (ii)]
-From $p \to q$ and $\neg p = q$ we get $p \to \neg p$, hence $\neg p$, hence $q$. Then $p = \FF$ and
-$q = \TT$ by \lean{propext}.
+From $p \to q$ and $\neg p \leftrightarrow q$ we get $p \to \neg p$, hence $\neg p$, hence $q$. So
+$p \leftrightarrow \FF$ and $q \leftrightarrow \TT$.
 \end{proof}
+
+Stated with equalities, (i) holds for pairs swapped up to equality without any axiom
+(\lean{swapped_iff}, \noax), and with \lean{propext} (ii)--(iv) hold as
+\lean{swapped_with_arrow_iff}, \lean{mt_false_true} and \lean{true_false_swapped_no_arrow}
+(\ax{propext}).
 
 Without the arrow, the swapped pairs are all $(p, \neg p)$ with $p$ stable under double negation.
 Constructively this is a whole family, not just the extremes: if every $\neg\neg$-stable
-proposition were $\FF$ or $\TT$, weak excluded middle would follow
-(\lean{stable_eq_false_or_true_imp_wem}, \ax{propext}). The arrow is what singles the
+proposition were equivalent to $\FF$ or to $\TT$, weak excluded middle would follow
+(\lean{stable_iff_false_or_true_imp_wem}, \noax). The arrow is what singles the
 extremes out. On the spectrum it is the unique arrow that the exchange fixes, and its direction is
 what distinguishes prior from posterior among the swapped pairs.
 
 The same holds on types, with the exchange $X \mapsto (X \to \Empty)$. We have
-$(\Empty \to \Empty) \cong \Unit$ and $(\Unit \to \Empty) \cong \Empty$
-(\lean{empty_fun_empty_iso_unit}, \lean{unit_fun_empty_iso_empty}, \ax{Quot.sound}), and precomposition with
-$\Empty.\elim : \Empty \to \Unit$, transported along these isomorphisms, is again $\Empty.\elim$
-(\lean{precomp_elim_eq_elim}, \ax{Quot.sound}). At the level of types the fixedness is forced by
-the uniqueness of maps out of $\Empty$. Uniqueness holds on types as well: if
-$X \mapsto (X \to \Empty)$ swaps $X$ and $Y$ up to isomorphism and there is a map $X \to Y$, then
-$X \cong \Empty$ and $Y \cong \Unit$ (\lean{type_swapped_with_arrow_iso_empty}, \noax;
-\lean{type_swapped_with_arrow_iso_unit}, \ax{Quot.sound}), the type-level form of
-Theorem~\ref{thm:fixed}(ii). The arrow is also the inclusion of the posterior's full reduction:
+$(\Unit \to \Empty) \cong \Empty$ (\lean{unit_fun_empty_iso_empty}, \noax), and $\Empty \to \Empty$
+is inhabited with any two of its maps agreeing at every point
+(\lean{empty_fun_empty_ext_unique}, \noax); with function extensionality it is isomorphic to
+$\Unit$ (\lean{empty_fun_empty_iso_unit}, \ax{Quot.sound}). Precomposition with
+$\Empty.\elim : \Empty \to \Unit$, read through these maps, is again $\Empty.\elim$
+(\lean{precomp_elim_eq_elim_ext}, \noax; through the isomorphisms, \lean{precomp_elim_eq_elim},
+\ax{Quot.sound}). At the level of types the fixedness is forced by the uniqueness of maps out of
+$\Empty$ and into $\Unit$, the latter by definition. Uniqueness holds on types as well: if $X \mapsto (X \to \Empty)$ swaps $X$ and $Y$ up to
+isomorphism and there is a map $X \to Y$, then $X \cong \Empty$, and $Y$ is inhabited with any two
+of its elements corresponding to maps that agree at every point
+(\lean{type_swapped_with_arrow_iso_empty}, \lean{type_swapped_with_arrow_unit_ext}, \noax); with
+function extensionality $Y \cong \Unit$ (\lean{type_swapped_with_arrow_iso_unit},
+\ax{Quot.sound}). This is the type-level form of Theorem~\ref{thm:fixed}(ii). The arrow is also the inclusion of the posterior's full reduction:
 $\Pot(\lambda\_ : \Unit.\ \FF) \cong \Empty$, and $\val$ composed with this isomorphism is
-$\Empty.\elim$ (\lean{false_potential_iso_empty}, \lean{val_comp_iso_eq_empty_elim}).
+$\Empty.\elim$ (\lean{false_potential_iso_empty}, \lean{val_comp_iso_eq_empty_elim}, \noax).
 
 % ===========================================================================
 \section{Becoming: every type lies between the extremes}\label{sec:becoming}
@@ -534,8 +578,7 @@ This is the objects-and-arrows content of \emph{becoming}~\cite{hegel-sol} read 
 $0 \to X \to 1$; the nLab makes the same suggestion~\cite{nlab-unity}.
 Every type is an intermediate stage on the forced passage from nothing to being. It collapses onto
 the prior exactly when empty, and onto the posterior exactly when it is an inhabited subsingleton.
-The last clause is the type-level form of Theorem~\ref{thm:open}, and it needs no
-\lean{propext}.
+The last clause is the type-level form of Theorem~\ref{thm:open}.
 
 % ===========================================================================
 \section{Application: incompatibility semantics}\label{sec:brandom}
@@ -630,12 +673,17 @@ weaker or different from their first wording were reworded. Examples: ``bears no
 became ``bears no \emph{distinguishing} properties''; ``the arrow is the exchange'' became ``the
 arrow is the exchange's fixed arrow''.
 
-\paragraph{Footprint.} Of 134 named declarations (108 theorems, 25 definitions, 1 structure), 105
-depend on no axioms, 17 only on \lean{Quot.sound}, 10 only on \lean{propext}, 2 on both, and none on
-\lean{Classical.choice} (Appendix~\ref{app:inventory}). \lean{Quot.sound} enters through
-function extensionality and, in Proposition~\ref{prop:erase}, through the quotient itself.
-\lean{propext} enters only where a statement is phrased as an \emph{equality} of propositions or
-predicates.
+\paragraph{Footprint.} Of 154 named declarations (128 theorems, 25 definitions, 1 structure), 133
+depend on no axioms: every declaration of modules \texttt{00}--\texttt{06}. The other 21 are in the
+module \texttt{Extensional}, and each restates an axiom-free result with equalities: 10 depend only
+on \lean{propext} (equalities of propositions), 9 only on \lean{Quot.sound} (equalities of
+functions, through function extensionality, including the isomorphisms built with them, or of
+elements of a quotient), and 2 on both. The counts include the field projections of
+$\mathsf{Iso}$. None
+depends on \lean{Classical.choice} (Appendix~\ref{app:inventory}). Several statements about
+$\Unit$ that one would prove with function extensionality hold by definition instead, by the eta
+rule for unit-like types. (The injectivity lemma \lean{Iso.mk.injEq} that Lean generates for
+the structure $\mathsf{Iso}$ depends on \lean{propext}; none of our declarations uses it.)
 
 % ===========================================================================
 \section{Related work}\label{sec:related}
@@ -742,7 +790,7 @@ from incompatibility sees exactly the double-negation shadow of refinement.
 
 The complete Lean development is available at \url{https://github.com/jean-moorman/ARD}
 (\texttt{git clone https://github.com/jean-moorman/ARD.git}). This paper covers the library
-\texttt{Potentiality}, modules \texttt{00}--\texttt{06}; the repository also contains the
+\texttt{Potentiality}, modules \texttt{00}--\texttt{06} and \texttt{Extensional}; the repository also contains the
 developments of the sequels. It needs only Lean v4.37.1, pinned in \texttt{lean-toolchain}, and
 has no other dependencies. \texttt{lake build} checks every proof, and \texttt{./scripts/audit.sh}
 rebuilds the project, scans the sources for escape hatches and checks the axiom footprint of every

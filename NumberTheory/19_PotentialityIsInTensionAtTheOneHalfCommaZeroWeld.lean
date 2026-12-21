@@ -7,7 +7,8 @@ The ends of the fixed arrow are measured by covers (15–18), and the two regist
 composing (16) and reading (17).
 
 * Negation, the exchange of the two registers, has no fixed truth value (`not_iff_not_self`,
-  06). Its unique fixed arrow is `False → True` (`Potentiality.swapped_with_arrow_iff`, 04).
+  06). Its unique fixed arrow is `False → True` (`Potentiality.iff_swapped_with_arrow_iff`, 04;
+  with equalities, `Potentiality.swapped_with_arrow_iff`, which uses `propext`).
 * The ends of that arrow are indexed by `Bool` (`endProp`); negation acts on the ends as `!`
   (`not_endProp_iff`).
 * A `Weight` assigns a natural number to each end; by 18 these are pairs of covers. The exchange

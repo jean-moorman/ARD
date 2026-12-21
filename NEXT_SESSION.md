@@ -26,6 +26,16 @@ reading (author's decisions, 2026-12-20; recorded in `CLAIMS.md`, "Wording decis
   III: counts unchanged (409); visual check pending (`paper3/README.md`).
 - Audit: passes, 2060 declarations (module 38 is not yet in the root file).
 
+## Paper I made axiom-free (2026-12-20)
+
+Modules `Potentiality/00–06` use no axioms: every `propext` use is restated with `↔` and every
+`Quot.sound` use pointwise (eight `funext` uses were unnecessary: maps into `Unit` are equal by
+`rfl`). The 21 equality forms keep their names in `Potentiality/Extensional.lean`, the only Part I
+file with axioms (Papers II–III still cite three of them by name). Paper I: 154 declarations, 133
+axiom-free. Paper I's two revised abstract sentences were approved by the author on 2026-12-20;
+the independent audit is done and its findings fixed; a visual check is pending (`paper/README.md`). Paper II's
+revised abstract was approved by the author on 2026-12-20.
+
 ## 0. Where things stand
 
 ### Lean (all in `~/ARD`, Lean v4.37.1, core only, no Mathlib; git, remote github.com/jean-moorman/ARD)

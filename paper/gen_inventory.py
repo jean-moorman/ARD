@@ -14,6 +14,7 @@ MODULES = {
     "04_PriorAndPosteriorAreExchanged": ("04", "Prior and posterior exchanged"),
     "05_IncompatibilityEntailmentIsDoubleNegatedRefinement": ("05", "Incompatibility entailment"),
     "06_EveryTypeLiesBetweenEmptyAndUnit": ("06", "Every type between Empty and Unit"),
+    "Extensional": ("Ext", "Equality forms (propext, funext)"),
 }
 
 def module_key(raw):

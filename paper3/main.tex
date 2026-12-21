@@ -253,7 +253,7 @@ I & A property is a predicate; its potential is a subtype; properties only reduc
 \lean{potential_def} (P00) \\
 I & The undifferentiated states form a spectrum between $\Empty$ (initial) and $\Unit$
 (terminal); negation exchanges them and fixes only the arrow $\FF \to \TT$. &
-\lean{isInitial_iff}, \lean{isTerminal_iff}, \lean{swapped_with_arrow_iff} (P04) \\
+\lean{isInitial_iff}, \lean{isTerminal_iff}, \lean{iff_swapped_with_arrow_iff} (P04) \\
 II & A property can first exclude something on $\Empty \to \Empty$; every such construction
 contains it; the outward order compares types by whether one can. &
 \lean{Code.sub_of_reducible}, \lean{outward_iff_reducible} (D05) \\
@@ -283,8 +283,7 @@ III & A sound ring normalizer. & \lean{Ring.eqv_of_check} (\texttt{Ring}) \\
 \bottomrule
 \end{tabular}
 \caption{From a property to basic number theory. I, II, III: the paper in which the step is
-proved. Of the results recalled from~\cite{paperI}, \lean{swapped_with_arrow_iff} depends on
-\lean{propext}; every other result in the table depends on no axioms.}
+proved. Every result in the table depends on no axioms.}
 \label{tab:path}
 \end{table}
 
@@ -734,9 +733,8 @@ quotient types never enter.
 inductive types (\lean{SIso}, \lean{GQ}, \lean{Q5}, \lean{Q5i}, \lean{Ring.CRing},
 \lean{Ring.Expr}); the counts include the structures' field projections. All 409 depend on no
 axioms. Nine injectivity lemmas that Lean generates automatically for these inductive types
-depend on \lean{propext}; none of our declarations uses them. Of the results recalled from the
-companion papers in Table~\ref{tab:path}, only \lean{swapped_with_arrow_iff}~\cite{paperI}
-depends on an axiom (\lean{propext}), and nothing in this paper uses it.
+depend on \lean{propext}; none of our declarations uses them. None of the results recalled from
+the companion papers in Table~\ref{tab:path} depends on an axiom.
 
 % ===========================================================================
 \section{Related work}\label{sec:related}

@@ -2,7 +2,12 @@
 
 Each row pairs a framework claim with the Lean declaration(s) that formalize it.
 All declarations live in namespace `Potentiality`; `./scripts/audit.sh` checks that every one
-uses at most `propext` and `Quot.sound`, with no `Classical`.
+uses at most `propext` and `Quot.sound`, with no `Classical`. Since 2026-12-20, modules 00–06 use
+**no axioms**: each claim is stated with `↔` in place of equality of propositions and with
+agreement at every point in place of equality of functions. The equality forms, under their
+original names, are in `Potentiality/Extensional.lean`, the only Part I file with a named
+declaration that uses `propext` or `Quot.sound` (Lean's generated, unused `Iso.mk.injEq` aside);
+they are cited below as "(Ext)".
 
 **Fit legend**
 
@@ -79,7 +84,7 @@ subsingleton. On the spectrum, no state is provably collapsed onto neither.
 | A property reduces its domain | `potential_val_injective` | Exact | `Subtype.val : Potential P → α` is injective. Uses no axioms; relies on definitional proof irrelevance. |
 | The reduction is not true by definition | `sigma_unit_bool_fst_not_injective` | Exact | The same claim can fail for `Type`-valued families, so it depends on `P` being `Prop`-valued. It does not always fail: `sigma_unit_unit_fst_injective`. |
 | Excluding something strictly reduces | `potential_val_not_surjective_of_not` | Exact | `¬ P a` → `val` is not surjective. |
-| A property that reduces nothing is no property | `pred_eq_true_of_val_surjective` | Exact | `val` surjective → `P = fun _ => True`. |
+| A property that reduces nothing is no property | `forall_of_val_surjective`; equality form `pred_eq_true_of_val_surjective` (Ext) | Exact | `val` surjective → `P` holds everywhere; as an equality, `P = fun _ => True` (`propext`, `funext`). |
 | Not being onto means something is excluded | none; `exists_not_of_not_surjective_imp_wem` | Missing (by design) | The converse "not surjective → `∃ a, ¬ P a`" is not constructively provable: as a schema over predicates on types it implies weak excluded middle (`exists_not_of_not_surjective_imp_wem`, no axioms). "Reduction" is witnessed by an excluded inhabitant, never inferred from a failure of surjectivity. |
 | Assigning a further property reduces further | `refines_and_left` | Exact | `fun x => Q x ∧ P x` refines `Q`. |
 | The order on states is "excludes at least as much" | `refines_def`, `refines_iff_exists_map` | Exact | Pointwise implication ⇔ an embedding of potentials that commutes with `val`. |
@@ -91,7 +96,7 @@ subsingleton. On the spectrum, no state is provably collapsed onto neither.
 | Claim | Lean | Fit | Notes |
 |---|---|---|---|
 | The no-property state is above every state | `refines_true`, `exists_map_potential_true` | Exact | Every `P` refines `fun _ => True`. |
-| It is the *unique* maximum | `eq_true_of_forall_refines` | Exact | Uses `propext` and `funext`. |
+| It is the *unique* maximum | `forall_of_forall_refines`; equality form `eq_true_of_forall_refines` (Ext) | Exact | A predicate refined by every predicate holds everywhere, i.e. agrees with `fun _ => True` at every point (no axioms); as an equality it uses `propext` and `funext`. |
 | Its potential is the whole domain | `potential_true_iso`, `potential_true_val_surjective` | Exact | `{x : α // True} ≅ α`. |
 | This holds per domain and per universe level | `anyThing_def`, `anyThing_of_def`, `anyThing_extend_def`, `AnyThing.extend_of` | Exact | Every predicate on a `Type u` extends to `Σ α : Type u, α`. See known limit 1. |
 | At the level of claims, "excludes nothing" determines a claim only up to `¬¬` | `forall_imp_false_imp_not_iff_not_not` | Exact | `(∀ p, (q → p → False) → ¬ p) ↔ ¬¬ q`. |
@@ -100,34 +105,34 @@ subsingleton. On the spectrum, no state is provably collapsed onto neither.
 
 | Claim | Lean | Fit | Notes |
 |---|---|---|---|
-| Empty and Unit support only the identity map | `forall_eq_id_iff_subsingleton` + core `instSubsingletonEmpty`, `instSubsingletonPUnit` | Exact | — |
-| They bear no distinguishing properties | `forall_pred_imp_iff_subsingleton` | Exact | No predicate separates two inhabitants. They still bear predicates: Unit bears all of `Prop` (`unit_pred_iso_prop`), Empty exactly one (`empty_pred_eq`). |
-| "Since": only the identity ⇔ no distinguishing property | `forall_eq_id_iff_subsingleton`, `forall_pred_imp_iff_subsingleton` | Exact, stronger | Both are equivalent to `Subsingleton`, so the "since" holds in both directions. |
-| Empty and Unit are the extremes of the subsingleton spectrum, not all of it | `prop_iso_empty_or_unit_iff_em` (06), `eq_false_or_eq_true_iff_em` (03) | Exact | "Every proposition is isomorphic to Empty or to Unit" ⇔ excluded middle (no axioms), which the constructive schema does not assume. |
-| Erasing distinctions yields a subsingleton that maps to `Nonempty α` | `quot_total_subsingleton`, `nonempty_of_quot_total`, `quot_total_imp_false_iff` | Exact | See known limit 2 for the reverse direction. |
+| Empty and Unit support only the identity map | `forall_apply_eq_self_iff_subsingleton` + core `instSubsingletonEmpty`, `instSubsingletonPUnit`; equality form `forall_eq_id_iff_subsingleton` (Ext) | Exact | Every endomap agrees with `id` at every point (no axioms); as an equality of maps, with `funext`. |
+| They bear no distinguishing properties | `forall_pred_imp_iff_subsingleton` | Exact | No predicate separates two inhabitants. They still bear predicates: Unit bears all of `Prop` (`unit_pred_iso_prop`), Empty exactly one up to agreement at every point (`empty_pred_iff`). |
+| "Since": only the identity ⇔ no distinguishing property | `forall_apply_eq_self_iff_subsingleton`, `forall_pred_imp_iff_subsingleton` | Exact, stronger | Both are equivalent to `Subsingleton`, so the "since" holds in both directions. |
+| Empty and Unit are the extremes of the subsingleton spectrum, not all of it | `prop_iso_empty_or_unit_iff_em` (06), `iff_false_or_iff_true_iff_em` (03); equality form `eq_false_or_eq_true_iff_em` (Ext) | Exact | "Every proposition is isomorphic to Empty or to Unit" ⇔ excluded middle (no axioms), which the constructive schema does not assume. |
+| Erasing distinctions yields a subsingleton that maps to `Nonempty α` | `quot_total_lift_eq`, `nonempty_of_quot_total`, `quot_total_imp_false_iff`; `quot_total_subsingleton` (Ext) | Exact | Without axioms: every map out of the quotient built by `Quot.lift` is constant. That its elements are equal needs `Quot.sound` (`quot_total_subsingleton`), because equality in a quotient does. See known limit 2 for the reverse direction. |
 
 ## 03 — Empty is trivial / vacuously total; Unit is non-trivial / integrally total
 
 | Claim | Lean | Fit | Notes |
 |---|---|---|---|
 | Empty is vacuously total | `empty_forall_pred` | Exact | Every predicate holds of every inhabitant (there are none). |
-| Empty is trivial | `empty_pred_eq` | Exact | Any two predicates on Empty are equal, so ⊤ = ⊥. |
-| Unit is integrally total | `unit_pred_eq_const` | Exact | Every predicate on Unit is constant: no property holds of a proper part. |
+| Empty is trivial | `empty_pred_iff`; equality form `empty_pred_eq` (Ext) | Exact | Any two predicates on Empty agree at every point, so ⊤ and ⊥ coincide; as an equality, with `funext`. |
+| Unit is integrally total | `unit_pred_eq_const` | Exact | Every predicate on Unit is constant: no property holds of a proper part. Proved by `rfl` (eta for `Unit`), no axioms. |
 | Unit is non-trivial | `unit_pred_iso_prop` | Exact | Unit's predicates are all of `Prop`. |
 | Unit's reductions are the spectrum | `unit_potential_iso_plift` | Exact | `Potential (fun _ : Unit => p) ≅ PLift p`. |
 | Empty and Unit are the extremes | `false_iso_empty`, `true_iso_unit`, `false_imp_and_imp_true` | Exact | `False → p → True` for every `p`. |
-| Prior is initial, posterior is terminal | `isInitial_empty`, `isTerminal_unit` (04) | Exact | Exactly one map `Empty → X` and exactly one map `X → Unit`, for every `X`. |
+| Prior is initial, posterior is terminal | `isInitial_empty`, `isTerminal_unit` (04) | Exact | Exactly one map `Empty → X` and exactly one map `X → Unit`, for every `X`, up to agreement at every point (as equality of maps, with `funext`: `isInitial_iff_unique_eq`, Ext; into `Unit` even by `rfl`). |
 | Initiality and terminality identify the extremes uniquely | `isInitial_iff`, `isoEmptyOfIsInitial`, `isTerminal_iff`, `nonempty_iso_unit_of_isTerminal` (04) | Exact | A type is initial iff it is empty, and then it is isomorphic to `Empty`; it is terminal iff it is an inhabited subsingleton, and then it is isomorphic to `Unit`. No axioms. |
 | On the spectrum, prior = refuted and posterior = proved | `isInitial_prop_iff`, `isTerminal_prop_iff` (04) | Exact | `IsInitial p ↔ ¬ p` and `IsTerminal p ↔ p`. No axioms. |
-| A domain's undifferentiated state is an extreme when decided | `nonempty_eq_false`, `nonempty_eq_true` | Exact | Empty domain ↦ `False`; inhabited domain ↦ `True`. |
-| The spectrum does not collapse constructively | `eq_false_or_eq_true_iff_em` | Exact | Collapsing it to the two extremes ⇔ excluded middle. |
-| The interior is undecided, not a third value | `not_ne_false_and_ne_true`, `not_not_eq_false_or_eq_true` | Exact | No `p` is provably neither extreme, and `¬¬ (p = False ∨ p = True)` holds. |
+| A domain's undifferentiated state is an extreme when decided | `nonempty_iff_false_of_empty`, `nonempty_iff_true_of_point`; equality forms `nonempty_eq_false`, `nonempty_eq_true` (Ext) | Exact | Empty domain ↦ `False`; inhabited domain ↦ `True` (up to `↔`; as equalities, with `propext`). |
+| The spectrum does not collapse constructively | `iff_false_or_iff_true_iff_em`; equality form `eq_false_or_eq_true_iff_em` (Ext) | Exact | Collapsing it to the two extremes ⇔ excluded middle. |
+| The interior is undecided, not a third value | `not_neither_iff_false_nor_iff_true`, `not_not_iff_false_or_iff_true`; equality forms `not_ne_false_and_ne_true`, `not_not_eq_false_or_eq_true` (Ext) | Exact | No `p` is provably neither extreme, and `¬¬ ((p ↔ False) ∨ (p ↔ True))` holds. |
 
 ## 04 — Prior and posterior are exchanged
 
 | Claim | Lean | Fit | Notes |
 |---|---|---|---|
-| Empty is initial, Unit is terminal | `isInitial_empty`, `isTerminal_unit`; `exists_unique_map_from_empty`, `exists_unique_map_to_unit` | Exact | `IsInitial`/`IsTerminal` state uniqueness pointwise and use no axioms; with `funext` they are equivalent to uniqueness as equality of maps (`isInitial_iff_unique_eq`, `isTerminal_iff_unique_eq`). |
+| Empty is initial, Unit is terminal | `isInitial_empty`, `isTerminal_unit`; `exists_unique_map_from_empty_ext`, `exists_unique_map_to_unit`; `exists_unique_map_from_empty` (Ext) | Exact | `IsInitial`/`IsTerminal` state uniqueness pointwise and use no axioms; maps into `Unit` are even equal, by `rfl`. With `funext` pointwise uniqueness is uniqueness as equality of maps (`isInitial_iff_unique_eq`, `isTerminal_iff_unique_eq`, Ext). |
 | Only Empty is initial, only Unit is terminal, up to isomorphism | `isInitial_iff`, `isoEmptyOfIsInitial`, `isInitial_of_iso_empty`, `isTerminal_iff`, `isoUnitOfIsTerminal`, `nonempty_iso_unit_of_isTerminal`, `isTerminal_of_iso_unit` | Exact | See known limit 5 for why the terminal isomorphism is stated with `Nonempty`. |
 | The two orders are exact opposites on the spectrum | `outward_prop_iff`; also `unit_fun_iso`, `nonempty_fun_empty_iff`; `outward_imp_refines_iff_subsingleton` | Exact | `Outward p q ↔ (p → q)`: on `Prop`, the outward order is exactly reverse implication. Only there: on a domain `α`, the outward order on potentials implies refinement for all predicates iff `α` is a subsingleton. |
 | Unit is maximal by refinement, Empty outwardly | `outward_false`, `outward_true`, `forall_outward_iff`, `outward_empty`, `outward_unit`; `refines_true` (01) | Exact | `Outward X Y` means `X` maps to every proposition `Y` maps to (`outward_iff`: ⇔ `X → Nonempty Y`). Each extreme is the other order's minimum. The outward maxima are exactly the empty types. |
@@ -137,11 +142,11 @@ subsingleton. On the spectrum, no state is provably collapsed onto neither.
 | It has a direction | `unit_to_empty_imp_false` | Exact | There is no map back. |
 | It passes through every state | `comp_eq_empty_elim` | Exact | Every composite `Empty → PLift p → Unit` equals it. |
 | It is Unit's full reduction, included back | `false_potential_iso_empty`, `val_comp_iso_eq_empty_elim` | Exact | — |
-| Negation exchanges Empty and Unit | core `not_false_eq_true`, `not_true_eq_false`; `empty_fun_empty_iso_unit`, `unit_fun_empty_iso_empty` | Exact | On `Prop` by `¬`; on types by `X ↦ (X → Empty)`, up to isomorphism. |
-| The exchange is exact at the extremes | `not_not_eq_iff_em`; core `not_not_not` | Exact | See known limit 3 for the interior. |
-| The exchange carries one order into the other | `outward_not_of_imp`; core `not_true_eq_false` | Exact | `p → q` gives `Outward (¬q) (¬p)`. Negation sends the refinement maximum `True` to the outward maximum `False`. |
-| The arrow is the unique arrow fixed by the exchange | `swapped_with_arrow_iff`, `mt_false_true`, `precomp_elim_eq_elim`, `type_swapped_with_arrow_iso_empty`, `type_swapped_with_arrow_iso_unit` | Exact | Negation acts on arrows by core `mt`. Among pairs it swaps, only `(False, True)` carries an arrow. On types, `X ↦ (X → Empty)` sends `Empty → Unit` to itself up to isomorphism, and any pair `(X, Y)` it swaps up to isomorphism with a map `X → Y` has `X ≅ Empty`, `Y ≅ Unit`. |
-| Its direction distinguishes prior from posterior | `swapped_iff`, `true_false_swapped_no_arrow`, `stable_eq_false_or_true_imp_wem` (03) | Exact | The swapped pairs are all `(p, ¬p)` with `¬¬p = p`; `(True, False)` is swapped too but has no arrow. The stable `p` are not just the extremes: if they were, weak excluded middle would follow. |
+| Negation exchanges Empty and Unit | `true_false_iff_swapped_no_arrow`; `empty_fun_empty_ext_unique`, `unit_fun_empty_iso_empty`; `empty_fun_empty_iso_unit` (Ext) | Exact | On `Prop` by `¬`: `¬False ↔ True`, `¬True ↔ False`. On types by `X ↦ (X → Empty)`: `Unit → Empty ≅ Empty`, and `Empty → Empty` is inhabited with any two maps agreeing at every point; it is `≅ Unit` with `funext` (Ext). |
+| The exchange is exact at the extremes | `true_false_iff_swapped_no_arrow`; for the interior `not_not_iff_self_iff_em` and core `not_not_not`; equality form `not_not_eq_iff_em` (Ext) | Exact | `¬False ↔ True` and `¬True ↔ False`. See known limit 3 for the interior. |
+| The exchange carries one order into the other | `outward_not_of_imp`, `true_false_iff_swapped_no_arrow` | Exact | `p → q` gives `Outward (¬q) (¬p)`. Negation sends the refinement maximum `True` to the outward maximum `False`. |
+| The arrow is the unique arrow fixed by the exchange | `iff_swapped_with_arrow_iff`, `mt_false_true_iff`, `precomp_elim_eq_elim_ext`, `type_swapped_with_arrow_iso_empty`, `type_swapped_with_arrow_unit_ext`; equality forms `swapped_with_arrow_iff`, `mt_false_true`, `precomp_elim_eq_elim`, `type_swapped_with_arrow_iso_unit` (Ext) | Exact | Negation acts on arrows by core `mt`. Among pairs it swaps (up to `↔`), only `(False, True)` carries an arrow (up to `↔`; as equalities with `propext`). On types, `X ↦ (X → Empty)` sends `Empty → Unit` to itself, and any pair `(X, Y)` it swaps up to isomorphism with a map `X → Y` has `X ≅ Empty`, and `Y` inhabited with its elements agreeing at every point under the isomorphism; `Y ≅ Unit` with `funext` (Ext). |
+| Its direction distinguishes prior from posterior | `iff_swapped_iff`, `swapped_iff`, `true_false_iff_swapped_no_arrow`, `stable_iff_false_or_true_imp_wem` (03); equality forms `true_false_swapped_no_arrow`, `stable_eq_false_or_true_imp_wem` (Ext) | Exact | The swapped pairs are all `(p, ¬p)` with `¬¬p ↔ p`; `(True, False)` is swapped too but has no arrow. The stable `p` are not just the extremes: if they were, weak excluded middle would follow. |
 
 ## 05 — Entailment defined from incompatibility is refinement into `¬¬` (extension)
 
@@ -163,7 +168,7 @@ subsingleton. On the spectrum, no state is provably collapsed onto neither.
 | `X` collapses onto the prior iff it is empty | `nonempty_iso_empty_iff` | Exact | — |
 | `X` collapses onto the posterior iff it is an inhabited subsingleton | `nonempty_iso_unit_iff` | Exact | — |
 | On truth values: `PLift p` is the prior iff `¬ p`, the posterior iff `p` | `plift_iso_empty_iff`, `plift_iso_unit_iff` | Exact | — |
-| No truth value is provably collapsed onto neither | `not_neither_plift` | Exact | Without `propext`, unlike `not_ne_false_and_ne_true`. |
+| No truth value is provably collapsed onto neither | `not_neither_plift` | Exact | The type-level form of `not_neither_iff_false_nor_iff_true` (03). |
 
 ---
 
@@ -178,8 +183,9 @@ reading might expect. They are consequences of Lean's foundations, not open work
    maps to `Nonempty α`, but for `α : Type` the map back needs `Classical.choice` in general. For a
    proposition `α` the map back is immediate (`quot_total_of_nonempty_prop`). The spectrum lives
    in `Prop`.
-3. **The exchange is lossy in the interior (04).** `¬¬¬p = ¬p` (core `not_not_not`), but
-   `¬¬p = p` for every `p` is equivalent to excluded middle (`not_not_eq_iff_em`).
+3. **The exchange is lossy in the interior (04).** `¬¬¬p ↔ ¬p` (core `not_not_not`), but
+   `¬¬p ↔ p` for every `p` is equivalent to excluded middle (`not_not_iff_self_iff_em`; with
+   equality, `not_not_eq_iff_em`, Ext).
 4. **Reduction is witnessed, not inferred (00).** "Not surjective → something is excluded" is not
    constructively provable.
 5. **The terminal isomorphism exists but is built from a point (04).** `IsTerminal T` gives
@@ -192,7 +198,7 @@ reading might expect. They are consequences of Lean's foundations, not open work
 ## Resolved items
 
 1. **04, "of maximal potential"**: closed by the outward-order theorems.
-2. **04, "arrow as exchange"**: closed by `swapped_with_arrow_iff`; the arrow is the exchange's fixed arrow.
+2. **04, "arrow as exchange"**: closed by `swapped_with_arrow_iff` (now `iff_swapped_with_arrow_iff`, with the equality form in `Potentiality/Extensional.lean`); the arrow is the exchange's fixed arrow.
 3. **02, "do not bear properties"**: reworded to "bear no *distinguishing* properties".
 4. **01, claim-level maximum**: stated as "determines a claim only up to `¬¬`".
 5. **00, coherence of the empty domain**: the `¬¬ Nonempty α` condition is stated.
@@ -395,7 +401,7 @@ declarations keep their names (namespace `Distinction`, except where marked `Num
 | Claim | Lean | Fit | Notes |
 |---|---|---|---|
 | The exchange has no fixed truth value | `not_iff_not_self` (06) | Exact | The collapse cannot happen at the level of truth values. |
-| Its unique fixed cell is the arrow `False → True` | `Potentiality.swapped_with_arrow_iff` (04) | Exact | — |
+| Its unique fixed cell is the arrow `False → True` | `Potentiality.iff_swapped_with_arrow_iff` (04); equality form `Potentiality.swapped_with_arrow_iff` (Part I, Ext) | Exact | Up to `↔`, no axioms; as an equality, with `propext` (cited in Paper II). |
 | The exchange swaps the arrow's ends | `endProp`, `not_endProp_iff` | Exact | Negation acts on the ends as `!` on `Bool`. |
 | Each end carries a cover | `Weight`, `xch`; `NumberTheory.IsCover`, `NumberTheory.cover_index_unique` (18), `NumberTheory.natIsoCarry`, `NumberTheory.foldCarry_unique` (15) | Exact | A weight assigns each end a natural; by 15 and 18 the naturals are exactly the covers built by carrying from `Empty`, up to isomorphism. `xch` is induced by `not_endProp_iff`. |
 | Radial view: ratio; isometric view: difference | `Radial`, `Isometric`, `radial_scale`, `NumberTheory.radial_scale_iff` (21), `isometric_translate`, `NumberTheory.isometric_translate_iff` (20), `radial_xch`, `isometric_xch` | Exact (definitions) | Radial is invariant under scaling, isometric under translation; the exchange preserves both. |

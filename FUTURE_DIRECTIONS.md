@@ -101,7 +101,8 @@ claim-to-theorem map). Everything listed as a *tool* is proved in core Lean unde
    `|z|² # 0`).
 4. **The mediator bridge beyond actions**: operation mediators that are not actions by an element.
 5. **Older gaps:** unique factorization "up to order" (needs a permutation predicate); transport
-   across universe levels; removing Paper I's remaining `propext` uses; "not onto ⇒ something
+   across universe levels (Paper I's axioms are now confined to `Potentiality/Extensional.lean`,
+   2026-12-20); "not onto ⇒ something
    excluded" stays Missing by design (it is equivalent to a weak excluded middle).
 6. **Registers as one formal structure**: on covers they are now theorems (N19: composing and
    reading, W5); a structure covering every register (rationals, `GQ`, reals) remains open.

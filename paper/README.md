@@ -33,8 +33,9 @@ python3 -I paper/gen_inventory.py paper/inventory.tsv paper/inventory.tex
 ```
 
 If the counts change, update the numbers in the abstract, Section 1 ("Discipline") and
-Section 10 ("Footprint"). They currently read 134 declarations: 108 theorems, 25 definitions and
-1 structure. Of these, 105 use no axioms, 17 use only `Quot.sound`, 10 only `propext`, and 2 both.
+Section 10 ("Footprint"). They currently read 154 declarations: 128 theorems, 25 definitions and
+1 structure. Of these, 133 use no axioms (all of modules 00–06); the 21 equality forms in
+`Potentiality/Extensional.lean` use only `Quot.sound` (9), only `propext` (10), or both (2).
 
 ## Before submission
 
@@ -52,3 +53,14 @@ Section 10 ("Footprint"). They currently read 134 declarations: 108 theorems, 25
 - [x] Visual check of `build/main.pdf` (2026-12-20, all 18 pages): fixed adjacent citation
       brackets, BibTeX lowercasing in three titles, list layout in Theorems 7.2, 7.4, 9.2, and the
       Limits item on the terminal isomorphism ("for a type").
+- [ ] **Axiom-free restatement (2026-12-20).** Modules 00–06 now use no axioms: every claim is
+      stated with `↔` for equality of propositions and agreement at every point for equality of
+      functions; the 21 equality forms moved, under their names, to `Potentiality/Extensional.lean`.
+      The abstract was revised (the sentence on axioms, and "on truth values, up to equivalence"
+      for the fixed arrow; `arxiv_abstract.txt`, 1,843 characters) and was **approved by the author
+      2026-12-20**; the PDF needs a visual check.
+- [x] Independent statement audit of the axiom-free restatement (2026-12-20): no false statement
+      or wrong footprint marker; one wrong axiom in a Lean docstring (`not_not_eq_false_or_eq_true`)
+      and wording items (unused generated `Iso.mk.injEq` acknowledged; the fixed arrow is unique on
+      truth values up to equivalence; `swapped_iff` needs no axiom; precise footprint glosses),
+      all verified and fixed. Papers II and III remain correct as written.

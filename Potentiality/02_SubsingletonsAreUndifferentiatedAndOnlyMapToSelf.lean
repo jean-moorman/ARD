@@ -4,7 +4,7 @@ import Potentiality.«01_UndifferentiatedIsMaximalPotential»
 # 02 — Subsingletons
 
 For `α : Sort u` the following are equivalent, without `Classical`:
-* every `f : α → α` equals `id` (uses `funext`);
+* every `f : α → α` agrees with `id` at every point (`forall_apply_eq_self_iff_subsingleton`);
 * every predicate on `α` is preserved between any two inhabitants;
 * `Subsingleton α`.
 
@@ -12,23 +12,25 @@ Core provides `Subsingleton` instances, all axiom-free, for `Empty` (`instSubsin
 `PUnit` (`instSubsingletonPUnit`), and every `p : Prop` (`instSubsingleton`, by definitional
 proof irrelevance).
 
-`Quot (fun _ _ : α => True)` (Mathlib's `Trunc α`) is a subsingleton and maps to `Nonempty α`;
-the reverse map would need `Classical.choice`.
+Every map out of `Quot (fun _ _ : α => True)` (Mathlib's `Trunc α`) built by `Quot.lift` is
+constant (`quot_total_lift_eq`), and the quotient maps to `Nonempty α`; the reverse map would need
+`Classical.choice`. That the quotient is a subsingleton (`quot_total_subsingleton`) needs
+`Quot.sound`; it is in `Potentiality.Extensional`, with the equality form
+`forall_eq_id_iff_subsingleton`. No axioms are used in this module.
 -/
 
 namespace Potentiality
 
-universe u
+universe u v
 
 /-- `Subsingleton α ↔ ∀ x y : α, x = y`. -/
 theorem subsingleton_iff_forall_eq {α : Sort u} : Subsingleton α ↔ ∀ x y : α, x = y :=
   ⟨fun ⟨h⟩ => h, fun h => ⟨h⟩⟩
 
-/-- Every endomap is `id` iff `α` is a subsingleton. -/
-theorem forall_eq_id_iff_subsingleton {α : Sort u} :
-    (∀ f : α → α, f = id) ↔ Subsingleton α :=
-  ⟨fun h => ⟨fun x y => congrFun (h fun _ => x) y⟩,
-   fun ⟨h⟩ f => funext fun x => h (f x) x⟩
+/-- Every endomap agrees with `id` at every point iff `α` is a subsingleton. No axioms. -/
+theorem forall_apply_eq_self_iff_subsingleton {α : Sort u} :
+    (∀ (f : α → α) (x : α), f x = x) ↔ Subsingleton α :=
+  ⟨fun h => ⟨fun x y => h (fun _ => x) y⟩, fun ⟨h⟩ f x => h (f x) x⟩
 
 /-- Every predicate is preserved between any two inhabitants iff `α` is a subsingleton. -/
 theorem forall_pred_imp_iff_subsingleton {α : Sort u} :
@@ -37,10 +39,12 @@ theorem forall_pred_imp_iff_subsingleton {α : Sort u} :
 
 /-! ## Quotient by the total relation -/
 
-/-- `Quot (fun _ _ : α => True)` is a subsingleton. -/
-theorem quot_total_subsingleton (α : Sort u) : Subsingleton (Quot fun _ _ : α => True) :=
-  ⟨fun s t => Quot.ind (β := fun s => s = t)
-    (fun a => Quot.ind (β := fun t => Quot.mk _ a = t) (fun _ => Quot.sound trivial) t) s⟩
+/-- Every map out of `Quot (fun _ _ : α => True)` built by `Quot.lift` is constant. No axioms. -/
+theorem quot_total_lift_eq {α : Sort u} {β : Sort v} (f : α → β) (hf : ∀ a b, True → f a = f b)
+    (s t : Quot (fun _ _ : α => True)) : Quot.lift f hf s = Quot.lift f hf t :=
+  Quot.ind (β := fun s => Quot.lift f hf s = Quot.lift f hf t)
+    (fun a => Quot.ind (β := fun t => Quot.lift f hf (Quot.mk _ a) = Quot.lift f hf t)
+      (fun b => hf a b trivial) t) s
 
 /-- `Quot (fun _ _ : α => True) → Nonempty α`. -/
 theorem nonempty_of_quot_total {α : Sort u} : Quot (fun _ _ : α => True) → Nonempty α :=

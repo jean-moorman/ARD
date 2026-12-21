@@ -3,11 +3,14 @@ import Potentiality.«00_PropertiesAreReductionsOfPotential»
 /-!
 # 01 — `fun _ => True` is the greatest predicate under `Refines`
 
-* Every predicate refines `fun _ => True`, and it is the only predicate every predicate refines
-  (`eq_true_of_forall_refines`, using `propext` and `funext`).
+* Every predicate refines `fun _ => True`, and a predicate that every predicate refines holds
+  everywhere (`forall_of_forall_refines`); its equality form, `eq_true_of_forall_refines`, uses
+  `propext` and `funext` and is in `Potentiality.Extensional`.
 * For `q : Prop`, `∀ p, (q → p → False) → ¬ p` is equivalent to `¬¬ q`.
 * `AnyThing.{u}` is `Σ α : Type u, α` (`anyThing_def`, by `rfl`), in `Type (u+1)`; every predicate on a `Type u` extends
   to it. No universe contains every `Type u`, so results are stated for each universe `u`.
+
+No axioms are used in this module.
 -/
 
 namespace Potentiality
@@ -23,10 +26,9 @@ theorem exists_map_potential_true {α : Sort u} (P : α → Prop) :
     ∃ f : Potential P → Potential (fun _ : α => True), ∀ s, (f s).val = s.val :=
   (refines_iff_exists_map P _).1 (refines_true P)
 
-/-- A predicate refined by every predicate equals `fun _ => True`. -/
-theorem eq_true_of_forall_refines {α : Sort u} (Q : α → Prop) (h : ∀ P, Refines P Q) :
-    Q = fun _ => True :=
-  funext fun x => propext ⟨fun _ => trivial, fun _ => h (fun _ => True) x trivial⟩
+/-- A predicate refined by every predicate holds everywhere. No axioms. -/
+theorem forall_of_forall_refines {α : Sort u} (Q : α → Prop) (h : ∀ P, Refines P Q) : ∀ x, Q x :=
+  fun x => h (fun _ => True) x trivial
 
 /-- `Subtype.val : Potential (fun _ : α => True) → α` is surjective. -/
 theorem potential_true_val_surjective {α : Sort u} (y : α) :

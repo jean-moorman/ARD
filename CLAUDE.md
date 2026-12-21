@@ -43,9 +43,11 @@ anything else.
 - **Before relying on any core lemma, run `#print axioms` on it.**
 
 ### Structural conventions
-- **Function extensionality.** An equality of functions needs `funext`, hence `Quot.sound`. State
-  the claim pointwise (axiom-free) in the main module; put the equality form in a separate,
-  clearly labelled file (as `Distinction/Extensional.lean`). `Iso` fields are pointwise, so
+- **Function and propositional extensionality.** An equality of functions needs `funext`, hence
+  `Quot.sound`; an equality of propositions needs `propext`. State the claim pointwise or with `↔`
+  (axiom-free) in the main module; put the equality form in a separate, clearly labelled file
+  (`Potentiality/Extensional.lean`, `Distinction/Extensional.lean`). Equalities of functions into
+  `Unit` hold by `rfl` (eta for unit-like types) and need no `funext`. `Iso` fields are pointwise, so
   isomorphisms built by hand avoid `funext`.
 - **Setoids, not quotients.** Equality in `Quot` needs `Quot.sound`; integers and rationals are
   types with an equivalence relation (`Isometric`, `SFrac.Eqv`, …). Self-isomorphisms are compared
@@ -182,6 +184,7 @@ run `lake env lean` on it, and grep for `unknown`. Only plain words and keywords
 |---|---|
 | `lakefile.toml`, `lean-toolchain`, `lake-manifest.json` | Lake project: libraries `Potentiality`, `Distinction`, `NumberTheory`; Lean v4.37.1; no dependencies |
 | `Potentiality/00–06` | Paper I: properties are reductions; no properties is the maximum; subsingletons; the spectrum of truth values; prior/posterior, the two orders, the fixed arrow; incompatibility semantics; every type between `Empty` and `Unit` |
+| `Potentiality/Extensional.lean` | Paper I's only `propext`/`Quot.sound` uses: equality forms (of propositions, functions, quotient elements) of the axiom-free `↔`/pointwise statements in 00–06 |
 | `Distinction/05–08` | Paper II part 1, no `Nat`: first reduction (`Empty → Empty`, `Reducible`, the outward order as comparison of reducibility); the minimal binary (`Code`); reversal-crossings; six forward couplings and the return flow |
 | `Distinction/Extensional.lean` | the only `Quot.sound` uses: equality forms of axiom-free pointwise theorems |
 | `NumberTheory/Isos.lean` | isomorphism combinators (`refl`, `symm`, `trans`, `sumCongr`, `prodCongr`, distributivity, …) |

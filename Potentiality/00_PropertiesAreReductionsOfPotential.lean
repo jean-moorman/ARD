@@ -9,7 +9,8 @@
 * `Incompat Γ` is defined from `¬ p := p → False` (`incompat_def`, by `rfl`); it is
   monotone in `Γ`.
 
-Axioms used in this library: at most `propext` and `Quot.sound`. No `Classical`.
+No axioms are used in this module. Equality forms that need `propext` or `funext` are in
+`Potentiality.Extensional`.
 -/
 
 namespace Potentiality
@@ -66,10 +67,10 @@ theorem potential_val_not_surjective_of_not {α : Sort u} (P : α → Prop) (a :
     (ha : ¬ P a) : ¬ ∀ y : α, ∃ s : Potential P, s.val = y :=
   fun h => let ⟨s, hs⟩ := h a; ha (hs ▸ s.property)
 
-/-- If `Subtype.val : Potential P → α` is surjective, then `P = fun _ => True`. -/
-theorem pred_eq_true_of_val_surjective {α : Sort u} (P : α → Prop)
-    (h : ∀ y : α, ∃ s : Potential P, s.val = y) : P = fun _ => True :=
-  funext fun y => propext ⟨fun _ => trivial, fun _ => let ⟨s, hs⟩ := h y; hs ▸ s.property⟩
+/-- If `Subtype.val : Potential P → α` is surjective, then `P` holds everywhere. No axioms. -/
+theorem forall_of_val_surjective {α : Sort u} (P : α → Prop)
+    (h : ∀ y : α, ∃ s : Potential P, s.val = y) : ∀ y, P y :=
+  fun y => let ⟨s, hs⟩ := h y; hs ▸ s.property
 
 /-! ## Incompatibility, defined from `¬ p := p → False` -/
 
