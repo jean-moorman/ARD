@@ -1,7 +1,7 @@
 import NumberTheory.«36_RadialHalvingIsTakingSquareRoots»
 
 /-!
-# 37 — Scale addressing carries halving to square roots
+# 37 — Scale addressing carries the isometric mediator to the radial
 
 `scaleAddress(s) = φ^{2s}` on the halving tower. A point of the isometric tower is `k / 2ⁿ`
 (32); its scale address is `(radial n)ᵏ` (`Real.scaleDyad`), the `k`-th power of the `n`-th level

@@ -785,5 +785,35 @@ presentation of the halving tower (the author's reading: one tower, two presenta
 | The golden ratio as a real | `Real.sqrt5`, `Real.sqrt5_mul_self`, `Real.phi`, `Real.phi_nonneg`, `Real.phi_mul_self` | Exact | `φ = (1 + √5)/2`, `φ² = φ + 1` (one normalizer identity plus three vanishing terms). |
 | The radial tower: each level squares to the last and is the geometric mean of 1 and the last | `Real.radial`, `Real.radial_nonneg`, `Real.radial_succ_mul_self`, `Real.radial_mid` | Exact | Levels `φ², φ, √φ, …`, matching the isometric levels `1, ½, ¼, …` (32). |
 | `√φ` is the geometric mean of 1 and φ | `Real.radial_one`, `Real.radial_two_mul_self`, `Real.mid_one_phi_radial_two` | Exact | `√φ` (absent from `ℚ(√5)`, 31) exists as a real. |
-| One tower, two presentations, carried by `scaleAddress` | — | Missing | Needs `scaleAddress` (stage 6). |
+| One tower, two presentations, carried by `scaleAddress` | `Real.scaleDyad`, `Real.scaleDyad_one`, `Real.scaleDyad_add`, `Real.mid_scaleDyad` (37) | Partial | On the tower's points `k/2ⁿ` (37); `scaleAddress` on all reals, and its being an isomorphism, are not proved. |
+
+## 37 — Scale addressing carries the isometric mediator to the radial
+
+Title approved by the author 2026-12-20. `scaleAddress(s) = φ^{2s}`, defined on the points of the
+halving tower: the address of `k/2ⁿ` is `(radial n)ᵏ`, the `k`-th power of the `n`-th radial level
+(36). No axioms.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Natural powers of a real | `Real.pow`, `Real.pow_zero`, `Real.pow_succ`, `Real.pow_one`, `Real.pow_congr`, `Real.pow_add`, `Real.pow_add_self` | Exact (definitions and lemmas) | `x^(k+l) = x^k x^l` and `x^(k+k) = (x·x)^k`, up to equality of reals. |
+| The scale address of a tower point | `Real.scaleDyad`, `Real.scaleDyad_def`, `Real.scaleDyad_zero` | Exact (definition) | `scaleDyad k n = (radial n)ᵏ`, the address of `k/2ⁿ`; the address of `0` is `1`. |
+| It is well defined on the tower | `Real.scaleDyad_double`, `Real.scaleDyad_shift` | Exact | `2k/2ⁿ⁺¹` and `k/2ⁿ` (more generally `k·2ᵐ/2ⁿ⁺ᵐ` and `k/2ⁿ`) have the same address. |
+| One tower, two presentations | `Real.scaleDyad_one`, `Real.scaleDyad_one_zero` | Exact | The isometric level `1/2ⁿ` goes to the radial level `n`, and `1` to `φ²`. |
+| Scale addressing turns sums into products | `Real.scaleDyad_add` | Exact | For points of one level: the address of `(k + l)/2ⁿ` is the product of the addresses. |
+| It carries the isometric mediator to the radial mediator | `Real.mid_scaleDyad`, `Real.mid_scaleDyad_consecutive` | Exact | If `m` is the arithmetic mean of `k` and `l`, the address of `m/2ⁿ` is a geometric mean of the addresses of `k/2ⁿ` and `l/2ⁿ`; in particular the midpoint `(2k+1)/2ⁿ⁺¹` of consecutive points goes to the radial mediator of their addresses. |
+| `scaleAddress` on all reals, an isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` | — | Missing | Needs negative exponents, continuity, extension by completeness, and the logarithm (open problem 2 in `FUTURE_DIRECTIONS.md`). Formal reading decided by the author (2026-12-20): maps both ways up to equality, for any base `b > 1`, with `φ²` the normalization. |
+
+## 38 — The radial mediator forces the complex register
+
+Title approved by the author 2026-12-20. `ψ = 1 − φ`, so `φ + ψ = 1` and `φψ = −1`. `Cpx` is pairs
+of reals compared componentwise. No axioms.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| The reals do not host the radial mediator of the golden binary | `Real.no_sqrt_neg_one`, `Real.psi`, `Real.phi_mul_psi`, `Real.no_mid_phi_psi` | Exact | No real squares to `−1`; since `φψ = −1`, `φ` and `ψ` have no geometric mean among the reals. |
+| The complex register | `Cpx`, `Cpx.Eqv`, `Cpx.eqv_def`, `Cpx.eqv_refl`, `Cpx.eqv_symm`, `Cpx.eqv_trans`, `Cpx.ofReal`, `Cpx.zero`, `Cpx.one`, `Cpx.add`, `Cpx.neg`, `Cpx.mul`, `Cpx.i` | Exact (definitions) | `(a, b)(c, d) = (ac − bd, ad + bc)`; `i = (0, 1)`. |
+| It is a commutative ring containing the reals | `Cpx.add_congr`, `Cpx.neg_congr`, `Cpx.mul_congr`, `Cpx.add_assoc`, `Cpx.add_comm`, `Cpx.add_zero`, `Cpx.add_neg`, `Cpx.mul_comm`, `Cpx.mul_one`, `Cpx.mul_assoc`, `Cpx.mul_add`, `Cpx.cring`, `Cpx.ofReal_eqv_iff`, `Cpx.ofReal_mul` | Exact | Up to componentwise equality; the reals embed faithfully and multiplicatively. |
+| It hosts the radial mediator, off the line | `Cpx.i_mul_i`, `Cpx.i_not_real` | Exact | `i · i = −1`, and `i` is not a real. |
+| It hosts exactly two radial mediators | `Cpx.mul_self_eqv_neg_one_iff`, `Cpx.mid_phi_psi_iff`, `Cpx.apart_zero_of_mul_self_eqv`, `Cpx.eqv_zero_of_mul_eqv_zero`, `Cpx.neg_i_mul_neg_i` | Exact | The square roots of `−1`, and the geometric means of `φ` and `ψ`, are exactly `i` and `−i`. The case split uses apartness (`b² = 1 + a² > 0`, so `b` is invertible, hence positive or negative), not decided equality. |
+| The radial mediator *forces* the complex register | the rows above | Partial | Lean shows that the reals do not host it and that the complex register hosts exactly two. It does not show that the complex register is forced in the sense of minimality: that every ring extending the reals with a square root of `−1` contains it (the "minimal host" statement, open problem 3 in `FUTURE_DIRECTIONS.md`; wording to agree). |
 

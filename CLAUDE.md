@@ -204,7 +204,7 @@ run `lake env lean` on it, and grep for `unknown`. Only plain words and keywords
 | `NumberTheory/33` | (Paper IV) the limits of the halving tower are the reals: `Real` as regular dyadic sequences, setoid equality (Bishop's form), every real a limit of tower points, a commutative ring, Dedekind cuts (`Real.toCut`) |
 | `NumberTheory/34` | (Paper IV) the reals are distinguished by apartness: positivity, order, approximate splitting, tight apartness, inverses, decided cuts give reals |
 | `NumberTheory/35–36` | (Paper IV) completeness (limits of regular sequences of reals); square roots, `φ`, the radial tower |
-| `NumberTheory/37–38` | (Paper IV, uncommitted) scale addressing; the complex register (38 in progress, not in the root file) |
+| `NumberTheory/37–38` | (Paper IV) scale addressing on the tower carries the isometric mediator to the radial (sums to products, levels to levels); the complex register: the reals do not host the radial mediator of `φ, ψ`, `Cpx` hosts exactly `±i` |
 | `CLAIMS.md` | claim-to-theorem map with fit verdicts (Parts I–III) |
 | `NEXT_SESSION.md` | current plan and project status |
 | `RELATED_WORK.md` | literature notes |

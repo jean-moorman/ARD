@@ -26,10 +26,20 @@ reading (author's decisions, 2026-12-20; recorded in `CLAIMS.md`, "Wording decis
   III: counts unchanged (409); visual check pending (`paper3/README.md`).
 - Audit: passes, 2060 declarations (module 38 is not yet in the root file).
 
+## Next: `scaleAddress` as an isomorphism (decisions taken 2026-12-20)
+
+Isomorphism = maps both ways up to equality; any base `b > 1`, `φ²` the normalization. Start with
+stage 0 (an order library for the reals) and the data/Prop point (bounds as data); full staging in
+`FUTURE_DIRECTIONS.md`, open problem 2. The minimal-host statement for module 38 (open problem 3)
+is the cheaper alternative; its reading (recommended: initiality plus injectivity) is still to be
+chosen by the author.
+
 ## Module 38 and Paper II (2026-12-20)
 
 Module 38's memory blow-up is fixed (explicit arguments in `Cpx.mid_phi_psi_iff`; 2 s, ~300 MB,
-axiom-free); it is still outside the root file until its title is chosen. Paper II now cites
+axiom-free). Titles approved: 37 `ScaleAddressingCarriesTheIsometricMediatorToTheRadial`, 38
+`TheRadialMediatorForcesTheComplexRegister`; 38 is in the root file; both are in `CLAIMS.md`
+(38's title claim Partial: minimality of the complex register is open). Audit: 2140 declarations. Paper II now cites
 Paper I's `↔` forms, so nothing it uses from Paper I needs `propext`; its abstract's last clause
 changed, approved by the author on 2026-12-20.
 

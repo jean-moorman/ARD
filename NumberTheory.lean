@@ -24,4 +24,5 @@ import NumberTheory.«33_TheLimitsOfTheHalvingTowerAreTheReals»
 import NumberTheory.«34_TheRealsAreDistinguishedByApartness»
 import NumberTheory.«35_TheLimitsOfTheRealsAreReals»
 import NumberTheory.«36_RadialHalvingIsTakingSquareRoots»
-import NumberTheory.«37_ScaleAddressingCarriesHalvingToSquareRoots»
+import NumberTheory.«37_ScaleAddressingCarriesTheIsometricMediatorToTheRadial»
+import NumberTheory.«38_TheRadialMediatorForcesTheComplexRegister»

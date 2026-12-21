@@ -12,7 +12,7 @@ claim-to-theorem map). Everything listed as a *tool* is proved in core Lean unde
 
 - **Committed** (`f3e57e3`): modules up to 35, old numbering (now 36; Paper IV stages 0–5). Audit passed with 1949
   declarations; all new ones use no axioms.
-- **Uncommitted, compiles: module 37** (`37_ScaleAddressingCarriesHalvingToSquareRoots`, scale
+- **Module 37** (now `37_ScaleAddressingCarriesTheIsometricMediatorToTheRadial`, title approved 2026-12-20; scale
   addressing on the dyadic tower, 17 declarations). It is in `NumberTheory.lean`; the audit passes
   with 1971 declarations. Title provisional.
 - **Uncommitted, in progress: module 38** (`38_TheRadialMediatorForcesTheComplexRegister`, the
@@ -86,10 +86,10 @@ claim-to-theorem map). Everything listed as a *tool* is proved in core Lean unde
 
 ## 2. Open problems
 
-1. **Finish module 38.** The slow step is fixed (2026-12-20: two inferred arguments in
-   `Cpx.mid_phi_psi_iff` made the elaborator unfold `Real.phi`; naming them, the module compiles in
-   2 s and ~300 MB, axiom-free). Remaining: titles for 37–38, add 38 to the root, audit, record
-   37–38 in `CLAIMS.md`.
+1. **Module 38: done (2026-12-20).** The slow step is fixed (two inferred arguments in
+   `Cpx.mid_phi_psi_iff` made the elaborator unfold `Real.phi`); titles of 37–38 approved; 38 is
+   in the root file; audit passes (2140 declarations); 37–38 recorded in `CLAIMS.md` (38's title
+   claim is Partial until the minimal-host statement, problem 3, is agreed and proved).
 2. **`scaleAddress` as an isomorphism `(ℝ, +) ≅ (ℝ>0, ×)`.** Needs:
    - negative exponents (via inverses);
    - continuity, from a Bernoulli-type bound `(radial n) − 1 ≤ C/2ⁿ`;
@@ -99,6 +99,25 @@ claim-to-theorem map). Everything listed as a *tool* is proved in core Lean unde
    - surjectivity: the logarithm, by bisection with approximate splitting.
 
    The largest remaining piece.
+
+   **Decisions (author, 2026-12-20):** the isomorphism is "maps both ways up to equality", as for
+   every other setoid in the project; it is stated for any base `b > 1` (with `φ²` the
+   normalization that gives `scaleAddress`). **Staging (checked against the code, 2026-12-20):**
+   - *Stage 0, an order library for the reals:* `Le x y := NonNeg (y − x)` with reflexivity,
+     transitivity and congruence; `NonNeg` closed under `+` and `·`; monotonicity of `·` by
+     nonnegatives; `√` monotone and multiplicative (`√(xy) = √x √y`, from uniqueness of
+     nonnegative roots); `x ≥ 1 ⇒ √x ≥ 1`.
+   - *Data, not propositions:* `Pos` is an `∃` (a `Prop`), and the computed inverse
+     (`invOfBound`) needs its bound as data. So the base comes with an explicit bound
+     (`b ≥ 1 + 1/2ʲ`, `j` given), and the positive reals of the isomorphism carry a lower-bound
+     witness, or the logarithm finds one by an axiom-free unbounded search (decidable property,
+     termination from the `∃`).
+   - *Steps:* (1) the tower of any base and integer exponents on all dyadics; (2) Bernoulli upper
+     bound `r_n − 1 ≤ (b − 1)/2ⁿ`; (3) extension to all reals via completeness (35), with
+     equality respected, positivity, sums to products; (4) strict monotonicity with a rate, from
+     a lower bound `r_n − 1 ≥ c/2ⁿ`; (5) the logarithm by bisection with approximate splitting on
+     rational approximations (decidable comparisons); (6) packaging as maps both ways up to
+     equality. Estimate: several modules, several sessions.
 3. **The "minimal host" statement** (wording to approve). Candidate: `ℂ` embeds as a ring in every
    ring extension of `ℝ` containing a square root of `−1`. Also `ℂ` as a field (`z` invertible iff
    `|z|² # 0`).
