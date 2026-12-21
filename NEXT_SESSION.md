@@ -114,11 +114,34 @@ dyadic bounds by search. **Chosen by the author 2026-12-21: the plain subtype `{
 final title proposed once its module is proved and approved by the author.
 
 Stage 1 DONE 2026-12-21: `NumberTheory/40_RadialHalvingOfEveryBaseIsTheDyadicExponential.lean`
-(**title proposed, awaiting the author**; 46 declarations, no axioms): tower of any base `b ≥ 1`,
+(**title approved by the author 2026-12-21**; 46 declarations, no axioms): tower of any base `b ≥ 1`,
 computed inverse `1/b` and its tower (inverse level by level), `Real.dexp b hb k n` for integer `k`
 (`tₙ^{k₊} (1/tₙ)^{k₋}`): congruence, refinement, sums to products, positivity, strictly
 increasing for `b > 1`, means to means, `φ²` gives `scaleDyad`. No search needed yet. Audit: 2422.
 Next: stage 2 (module 41).
+
+Stage 2 IN PROGRESS (2026-12-21): `NumberTheory/41_TheLimitsOfScaleAddressingAreScaleAddressing.lean`
+(title proposed), in the root file, compiles, axiom-free (audit 2455). Done: part A, `Real.Close`
+calculus (`close_symm/congr/mono/trans/add`, `close_of_eqv'`), bridges `close_of_distLe`,
+`distLe_of_close` (slack 5), `exists_dyadic_lt_of_pos`, `eqv_of_close_dyadic`; part B,
+`tower_sub_one_le` (Bernoulli), `natR`, `pow_sub_one_le`, `dexp_le_dexp_add`,
+`sub_le_of_mul_pow` (abstract Lipschitz core), `dexp_add_sub_le`.
+**Part C to do** (the extension):
+1. iterated refinement `refineW k j` (`k ↦ 2ʲk`) with `dexp (refineW k j) (n+j) ≈ dexp k n` and
+   `dyad (refineW k j) (n+j) ≈ dyad k n`;
+2. integer comparison at one level: `Nat.le_total` on `K₀ + k₁` vs `k₀ + K₁`, then `Nat.le.dest`
+   for `j` with `Isometric k (zadd K (zofNat j))` (avoid `Nat.sub_add_cancel`, it uses propext);
+   `natR j · 2⁻ᴺ ≈ dyad k N − dyad K N`;
+3. upper bound: `pow (tower b N) (2ᴺ) ≈ b`, so `dexp k N ≤ b^M` when `dyad k N ≤ M`; `b ≤ natR
+   (bound b)`; so `|E(d) − E(d')| ≤ C |d − d'|` with a natural `C` for `|d|, |d'| ≤ M`;
+4. approximants `Yₙ = dexp (nearDyad (x_{n+2}) (n+2)) (n+2)`, `|dₘ − dₙ| ≤ d_{m+1} + d_{n+1}`;
+   `Zₙ = Y_{n+S}` with `2^S ≥ C` (`SFrac.mul_dyadic_le`), regular via `distLe_of_close`;
+   `E x := lim Z` (35);
+5. laws: respects equality, agrees with `dexp` at tower points, sums to products (product of
+   limits by `Close` with nonnegative factors: `ab − a'b' = a(b − b') + (a − a')b'`), positive,
+   strictly increasing (Prop-level: destructure `Pos` witnesses).
+Lesson: give intermediate inequalities explicit types; a wrongly oriented congruence made Lean
+unfold `Le` to sequences and time out (bisect with `sorry` in a scratch copy).
 
 Refined plan (three modules, titles to agree):
 - **(1) the tower of any base and the dyadic exponential:** `t₀ = b`, `tₙ₊₁ = √tₙ`, `tₙ ≥ 1`,

@@ -861,7 +861,7 @@ decision, 2026-12-21: included in Paper IV). No axioms.
 | It extends the order of the rationals | `Real.le_ofRat_iff`, `Real.lt_ofRat_iff` | Exact | — |
 | Squares and square roots | `Real.mul_self_lt_mul_self`, `Real.mul_self_le_mul_self`, `Real.sqrt_le_sqrt`, `Real.sqrt_mul`, `Real.one_le_sqrt`, `Real.sqrt_one` | Exact | Squaring is strictly monotone on nonnegative reals; `√` is monotone and multiplicative; `1 ≤ x ⇒ 1 ≤ √x`. |
 
-## 40 — Radial halving of every base is the dyadic exponential (title proposed, awaiting the author)
+## 40 — Radial halving of every base is the dyadic exponential (title approved by the author 2026-12-21)
 
 Stage 1 of the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)`: module 37's scale addressing generalized to any base
 `b ≥ 1` and integer numerators. No axioms.

@@ -3,7 +3,7 @@ import NumberTheory.RealOrder
 /-!
 # 40 — Radial halving of every base is the dyadic exponential
 
-(Title proposed, to be approved by the author.)
+(Title approved by the author 2026-12-21.)
 
 Module 37 addressed the tower points `k/2ⁿ` with natural `k` for the base `φ²`. Here the base is
 any real `b ≥ 1` and the numerators are integers. No axioms.
