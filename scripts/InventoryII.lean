@@ -3,7 +3,8 @@ import Distinction
 import NumberTheory
 
 /-! Prints one tab-separated line per named declaration in the `Distinction` and `NumberTheory`
-modules: module, name, kind, axioms. Compiler-generated auxiliaries are omitted. Used by Paper II. -/
+modules: module, name, kind, axioms. Compiler-generated auxiliaries are omitted. Shared by Papers
+II–IV: each paper's `gen_inventory.py` keeps only the modules in that paper's scope. -/
 
 open Lean Elab Command
 

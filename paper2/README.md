@@ -34,9 +34,10 @@ python3 -I paper2/gen_inventory.py paper2/inventory.tsv paper2/inventory.tex
 ```
 
 If the counts change, update the abstract, the Method section ("Footprint") and this file. They
-currently read 478 declarations: 368 theorems, 106 definitions and 4 inductive types. Of these,
-470 use no axioms and 8 use only `Quot.sound`, all 8 in `Distinction.Extensional`. None uses
-`propext`.
+currently read 617 declarations: 468 theorems, 144 definitions and 5 inductive types. Of these,
+609 use no axioms and 8 use only `Quot.sound`, all 8 in `Distinction.Extensional`. None uses
+`propext`. Commitment tags (`commitments.tex`): L 108, A 103, N 341, A+N 56, K+X 3, A+K+X 1,
+A+N+K+X 4.
 
 ## Structure
 
@@ -88,3 +89,24 @@ paper labels its modules D05–D08 (`Distinction`) and N15–N23 (`NumberTheory`
       so nothing used from Paper I needs `propext`; the abstract's last clause changed
       accordingly ("nor does anything used from the companion paper", `arxiv_abstract.txt`,
       1,910 characters), approved by the author 2026-12-20.
+- [ ] **Refoundation revision (2026-12-21).** Scope gains N14 (Frege–Dedekind numbers, unique
+      choice) and the additions to D06 (the binary without syntax) and N15 (what `Nat` adds).
+      New: intro paragraph "Commitments"; Theorems `thm:reached`, `thm:frege`,
+      `thm:uniqueChoice`, `thm:countOf`; Method paragraph and Table `tab:commit`; Limits item
+      "Posits"; related work on Frege and Dedekind (new reference `frege1884`, metadata not yet
+      checked against a primary record); counts 478 → 616. **The abstract was revised to fit the
+      new results (`arxiv_abstract.txt`): superseded by the audit fix below.**
+      "with nothing postulated" → "with no axiom postulated". Independent audit: pending.
+- [x] **Independent audit of the refoundation revision (2026-12-21).** Counts and every name
+      verified. Fixed: (F1, Lean) `carry_passage_ne_section` reached `Nat` through a compiled
+      `nomatch` before `Nat` is characterized: re-proved with `inl_ne_inr`, and `NatFree.lean`
+      now also checks N15's declarations before `natIsoCarry`; (F2) uniqueness of initial algebras
+      holds only within one universe: stated so; (F3/F4) **"Lean's naturals add only unique
+      choice" overclaimed** (Lean proves unique choice *suffices*, one universe up; nothing shows
+      `Nat` yields it): abstract, introduction, contribution 5, Table 1, Theorem `thm:countOf`
+      (retitled), conclusion and appendix reworded; the abstract is now 1,910 characters and was
+      **approved by the author 2026-12-21**; (F5) "Dedekind's categoricity" → uniqueness of initial
+      algebras; (F6) `reached_two_ends` added for "exactly two"; (F7) Dedekind-finite, "no carry of
+      a number", "canonical ones", "cannot in general", Posits item, related work; (F8) tag
+      description completed (schematic parameters, Acc, equality of types only when stated).
+

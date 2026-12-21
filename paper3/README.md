@@ -66,3 +66,12 @@ keyword names remain unresolved: `Classical`, `ac_rfl`, `collectAxioms`, `extern
       and registers in N19; the introduction's summary of Paper II, the kernel-table row for
       `Nat` and the registers sentence in Section 7 updated): the counts are unchanged (409); the
       PDF needs a new visual check, and the changed sentences a check by the author.
+- [ ] **Refoundation wording (2026-12-21).** "from nothing but" / "with nothing postulated" /
+      "with nothing added" reworded ("no axiom ..."; abstract, `arxiv_abstract.txt` synced, 1,852
+      characters); Method paragraph "Commitments" with Table `tab:commit`; Limits item "Posits".
+      Independent audit: pending.
+- [x] **Independent audit (2026-12-21)** of the reworded passages: counts verified; fixed the
+      reason for the 18th A declaration (an unfolding lemma stating an equality of types), the
+      topos reading (A results need a universe), "Nat (equivalently, unique choice)" → unique
+      choice suffices, the tag description (schematic parameters, plumbing, Acc), and "holds in
+      every topos" marked as a standard fact, not formalized.

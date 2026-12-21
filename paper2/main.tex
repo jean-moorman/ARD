@@ -89,19 +89,19 @@ construction from the empty type on which a property can exclude something is $\
 whether they admit one. The types built from $\Empty$ by the function arrow are exactly
 two-valued, decidably so without excluded middle: a Boolean fragment on which negation is an
 exact involution, whereas on propositions it has no fixed point. Adjoining points yields
-counting, addition and multiplication as isomorphisms of finite types, with the naturals
-characterized first as the initial fixed point of that construction. Weighting the two ends of
+the numbers from the universe of types, with Peano's axioms and infinity; with unique choice they
+form an initial algebra of it, as Lean's naturals do, which give counting, addition and
+multiplication as isomorphisms of finite types. Weighting the two ends of
 the arrow $\FF \to \TT$ by finite types, their exchange has a unique fixed point, apart from the
 degenerate zero weight: prior share $1/2$ by ratio and difference $0$ by difference, both saying
 the two ends carry isomorphic types. The two views are composing and reading finite types, and on
 them the outward order is refinement up to reading. With cancellation, the views yield the
 integers, on which the exchange is negation, and the nonnegative rationals, on which it is the
-reciprocal; together they give the rationals as a setoid satisfying the ordered-field axioms up
-to equality of fractions. Reading back is division with remainder; the indecomposable finite
+reciprocal; together, the rationals, an ordered field up to equality of fractions. Reading back is division with remainder; the indecomposable finite
 types are exactly the primes, primality is decided by a computed search, and every positive
-natural factors into primes with unique multiplicities. Of the 478 named declarations, 470 use no
-axioms and 8 use only \lean{Quot.sound}, through function extensionality; none uses
-\lean{propext} or classical logic, nor does anything used from the companion paper.
+natural factors into primes with unique multiplicities. Of the 617 named declarations, 609 use no
+axioms and 8 only \lean{Quot.sound}; none uses \lean{propext} or classical logic, nor does
+anything used from the companion paper.
 \end{abstract}
 
 % ===========================================================================
@@ -109,7 +109,7 @@ axioms and 8 use only \lean{Quot.sound}, through function extensionality; none u
 % ===========================================================================
 
 The companion paper~\cite{paperI} asked how much of the thesis \emph{determination is negation}
-can be derived, with nothing postulated, from the way Lean~4~\cite{demoura2021lean4} already
+can be derived, with no axiom postulated, from the way Lean~4~\cite{demoura2021lean4} already
 encodes properties. Its answer was: properties are reductions, having no properties is the
 maximum, undifferentiated types are the subsingletons, and the undifferentiated states form a
 constructive spectrum whose extremes $\Empty$ and $\Unit$ are, up to isomorphism, the unique
@@ -118,7 +118,7 @@ initial and terminal types. Negation exchanges the extremes, and the forced arro
 reading of Hegel's \emph{nothing} and \emph{being}~\cite[p.~7]{lawvere1991}, \cite[pp.~28--29]{lawvere1992}.
 
 This paper asks what happens when that structure is made to \emph{relate to itself}. We start
-from the same place and add nothing to it. The empty type relates to itself through the function
+from the same place and add no axiom to it. The empty type relates to itself through the function
 arrow; types built that way relate to one another; the two orders of the companion paper relate
 through order-reversing maps; the ends of the fixed arrow carry finite types, which relate
 through maps. Each step uses only constructs that Lean's kernel already provides, and each yields
@@ -132,6 +132,23 @@ introduced, and the predicates whose names carry interpretive weight are certifi
 lemmas proved by \lean{rfl}. The derived structure is therefore a property of the encoding and its type
 formers, not of postulates of ours.
 
+\paragraph{Commitments.} As in the companion paper, a meta-program tags every declaration with
+what it uses beyond intuitionistic higher-order logic, the internal logic of elementary
+toposes~\cite{johnstone2002}: a universe of types used as a term (A), a recursive data type such
+as $\Nat$ or $\Code$ (N), Lean's primitive quotient (K), or \lean{propext}/\lean{Quot.sound} (X)
+(Section~\ref{sec:method}, Table~\ref{tab:commit}). The numbers themselves need no recursive data
+type: before $\Nat$, they are derived from the universe of types as Frege--Dedekind numbers,
+which satisfy Peano's axioms and are infinite (Section~\ref{sec:counting}). What $\Nat$ adds is
+data: the ability to define functions by recursion. We show that \emph{unique choice}, the
+principle that a proof that exactly one thing has a property yields that thing, suffices for
+this: given it, the canonical numbers form an initial algebra of adjoining a point, one universe
+up, isomorphic to $\Nat$. Unique choice holds in every topos (a standard fact, not formalized
+here), but Lean does not provide it (a metatheorem; Section~\ref{sec:limits}). The results are
+thus derived within intuitionistic higher-order logic from the encoding of properties, with one
+named posit, an ambient universe of types; the computations use Lean's naturals, and unique
+choice suffices to obtain such naturals from that universe. Likewise the binary of Section~\ref{sec:binary} is reached from the
+universe of types without the syntax $\Code$, which adds only its computed decision.
+
 \paragraph{Contributions.}
 \begin{enumerate}[leftmargin=*]
 \item \textbf{The first reduction} (Section~\ref{sec:first}). A reduction is a property that
@@ -143,13 +160,15 @@ formers, not of postulates of ours.
   first that admits one. Reducing $\Empty \to \Empty$ by $\FF$ excludes the identity and gives
   back $\Empty$; reducing it by a property $p$ keeps exactly $p$, up to pointwise agreement of
   maps. Every distinction is a reduction: $x \ne y$ iff some property
-  holds at $x$ and is excluded at $y$.
+  holds at $x$ and is excluded at $y$. Without syntax, every type reached from $\Empty$ by $\to$
+  that admits a reduction contains $\Empty \to \Empty$.
 \item \textbf{The minimal binary} (Section~\ref{sec:binary}). Every type built from $\Empty$ by
   $\to$ is either isomorphic to $\Empty$ or an inhabited extensional subsingleton, decided by a
   computed Boolean, without excluded middle; $\to$ acts as Boolean implication. Leaving an
   undifferentiated state and returning to one are the two modes of this binary. On it negation is
   an exact involution on values; on $\Prop$ it has no fixed point, which yields Cantor's
-  theorem.
+  theorem. The same binary is reached from the universe of types without syntax; the syntax adds
+  only the computed decision.
 \item \textbf{Reversal-crossings} (Section~\ref{sec:crossings}). A map carries the refinement
   order into the outward order exactly when it reverses implication. Negation is an instance.
   Two crossings compose back into a map preserving each order. Every crossing sends $\TT$, the
@@ -161,10 +180,14 @@ formers, not of postulates of ours.
   Y$ is free. The return flow $\Unit \to \Unit$ is forced, and fully reduced it is isomorphic to
   $\Unit \to \Empty$, which has no elements: the return reaches it by reduction, not by a map.
 \item \textbf{Counting from self-relation} (Section~\ref{sec:counting}). Adjoining a point to a
-  type (a section of its forced map to $\Unit$) generates finite types. The naturals, Lean's
-  built-in inductive type, are first characterized as the initial fixed point of adjoining a
-  point, and only then used to count: no earlier declaration uses $\Nat$, which a script
-  checks. Placing finite types side by side is addition, reading
+  type (a section of its forced map to $\Unit$) generates finite types. Before $\Nat$, the types
+  reached from $\Empty$ by adjoining points are the Frege--Dedekind numbers: they satisfy Peano's
+  axioms, are infinite because the universe of types is, and each is Dedekind-finite; given unique
+  choice, the canonical ones form an initial algebra of adjoining a point. The naturals, Lean's
+  built-in inductive type, are then characterized as the initial fixed point of adjoining a point.
+  The canonical numbers are an initial algebra, as the naturals are, exactly when the count of
+  each can be read off as a natural, which unique choice provides; with it, $\Nat$ is isomorphic to
+  them. No declaration before the naturals uses $\Nat$, which a script checks. Placing finite types side by side is addition, reading
   one against another is multiplication. Every identity is an explicit isomorphism; no division
   or remainder is used.
 \item \textbf{The fixed point of the exchange} (Section~\ref{sec:fixed}). Negation's unique fixed
@@ -192,8 +215,9 @@ formers, not of postulates of ours.
 mathematics; Section~\ref{sec:related} gives the standard counterparts. What is new is the
 derivation of this structure from a kernel's encoding of properties, together with the type
 formers the kernel builds in beside it ($\to$, $\oplus$, $\times$, $\Nat$, $\Bool$;
-Section~\ref{sec:kernel}), its constructive sharpening, and its fully machine-checked, nearly
-axiom-free status. In particular, our constructions of the integers and the rationals are the
+Section~\ref{sec:kernel}), its constructive sharpening, the accounting of what each result uses
+beyond logic, and its fully machine-checked, nearly axiom-free status. The Frege--Dedekind
+numbers and Dedekind's categoricity theorem are classical (Section~\ref{sec:related}). In particular, our constructions of the integers and the rationals are the
 standard ones (Section~\ref{sec:related}); what is new about them is the path to them and the
 reading of the exchange on them. The number $1/2$ appears
 here as the fixed share of an exchange of two ends; nothing in this paper concerns the Riemann
@@ -203,8 +227,8 @@ prove is the formal statement that follows, and the vocabulary is a reading of i
 
 \paragraph{Artifact.} The development has two libraries: \texttt{Distinction} (modules D05--D08,
 which do not use $\Nat$, and a module isolating every use of function extensionality) and
-\texttt{NumberTheory} (of which this paper covers modules N15--N23 and an isomorphism toolkit;
-the other modules belong to sequels). Modules are numbered in build order, and no declaration uses
+\texttt{NumberTheory} (of which this paper covers modules N14--N23 and an isomorphism toolkit;
+the other modules belong to sequels; N14 does not use $\Nat$). Modules are numbered in build order, and no declaration uses
 $\Nat$ before it is characterized; the fixed point of the exchange (N19) comes after the naturals,
 addition and multiplication, which measure and act on its ends. Both are checked with Lean
 v4.37.1, depend only on Lean's core and the companion development, and are covered by the same
@@ -236,7 +260,8 @@ $\Unit$ (one constructor, definitional $\eta$) & the posterior; the target of re
 $\Nonempty\,X$ (propositional truncation) & what the outward order sees \\
 $A \oplus B$ (\lean{Sum}) & adjoining a point; composing \\
 $A \times B$ (\lean{Prod}) & reading one finite type against another \\
-$\Nat$ (inductive) & shown to be the initial fixed point of adjoining a point \\
+$\Nat$ (inductive) & shown to be the initial fixed point of adjoining a point; unique choice
+yields one from the numbers \\
 $\Bool$ & indexes the two ends of the fixed arrow \\
 \bottomrule
 \end{tabular}
@@ -253,11 +278,16 @@ $\Empty$ by $\to$, an inductive type), \lean{Code.Sub}, \lean{Code.value}, \lean
 \lean{IsCover}, \lean{Weight}, \lean{Radial}, \lean{Isometric}, \lean{Forced}, the integer
 operations \lean{zadd}, \lean{zneg} and \lean{zmul}, the structures \lean{Frac} and
 \lean{SFrac} with their relations, and \lean{Divides}, \lean{IsPrime},
-\lean{IndecomposableCover} with the list functions of Section~\ref{sec:primes}. The
+\lean{IndecomposableCover} with the list functions of Section~\ref{sec:primes}; and, for the
+derivations without $\Nat$ and without syntax, \lean{IsNumber}, \lean{Number}, \lean{IsCanon},
+\lean{Canon}, \lean{Graph}, \lean{UniqueChoice}, the structure \lean{InitialCarry},
+\lean{CountOf}, \lean{Reached} and \lean{AboveEndo}. The
 definitions whose names carry interpretive weight come with unfolding lemmas proved by
 \lean{rfl} (\lean{reducible_def}, \lean{reversalCrossing_def}, \lean{embeds_def}, \lean{isCover_def},
 \lean{radial_def}, \lean{isometric_def}, \lean{forced_def}, \lean{Frac.eqv_iff},
-\lean{SFrac.eqv_def}, \lean{divides_def}, \lean{isPrime_def}, \lean{indecomposableCover_def}). The others are displayed where they are introduced or are auxiliary,
+\lean{SFrac.eqv_def}, \lean{divides_def}, \lean{isPrime_def}, \lean{indecomposableCover_def},
+\lean{isNumber_def}, \lean{isCanon_def}, \lean{graph_def}, \lean{uniqueChoice_def},
+\lean{countOf_def}, \lean{reached_def}, \lean{aboveEndo_def}). The others are displayed where they are introduced or are auxiliary,
 such as the operations on fractions and the explicit isomorphisms of
 Section~\ref{sec:counting}; all are listed in Appendix~\ref{app:inventory}. Declaring an inductive type such as \lean{Code} or \lean{Code.Sub} is a definitional extension:
 it adds no axiom, and the audit confirms that no declaration depends on one.
@@ -457,6 +487,37 @@ The contrast is sharp: on $\Prop$, negation is an exact involution iff excluded 
 predicates, obtained by Lawvere's diagonal argument from the absence of a fixed
 point~\cite[Thm.~1.1 and Cor.~1.2]{lawvere1969}.
 
+\paragraph{The binary without syntax.} $\Code$ is syntax, a recursive data type. The same binary
+is reached without it. A type $X$ with a relation $E$ on it is \emph{reached} from $\Empty$ by
+$\to$ when every property of types with a relation that holds of $\Empty$ with the total
+relation, and passes from $Y$ and $Z$ to $Y \to Z$ with agreement at every input, holds of $X$
+with $E$. This is an impredicative definition over the universe of types, without a recursive
+type; carrying the relation avoids function extensionality.
+
+\begin{theorem}[the binary from the universe of types]\label{thm:reached}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+\item Every reached type is an extensional subsingleton (any two of its elements are related)
+  and is empty or inhabited.
+\item Up to the outward order, the reached types are exactly two: each is outward-equivalent to
+  $\Empty$ or to $\Empty \to \Empty$.
+\item The type of every code is reached, with $\mathsf{ExtEq}$; and every reached type is equal
+  to the type of some code.
+\item Every reached type is $\Empty$ or contains $\Empty \to \Empty$, in the sense that it lies in
+  the least class of types containing $\Empty \to \Empty$ and containing $Y \to Z$, for reached
+  $Y$ and $Z$, whenever it contains $Y$ or $Z$. Hence every reached type that admits a reduction
+  contains $\Empty \to \Empty$.
+\end{enumerate}
+\leanref{\lean{Reached}, \lean{reached_collapse}, \lean{reached_outward_cases},
+\lean{reached_two_ends}, \lean{reached_eval}, \lean{exists_code_of_reached}, \lean{AboveEndo},
+\lean{reached_eq_empty_or_aboveEndo}, \lean{reached_reducible_aboveEndo}}{\noax}
+\end{theorem}
+
+\noindent For a reached type, (i) is a disjunction, a proposition; for a code, which end it
+denotes is computed from the code (Theorem~\ref{thm:binary}). So the syntax adds exactly the
+decision, and (iv) is the form without syntax of Theorem~\ref{thm:first}. Statements (i), (ii)
+and (iv) use the universe of types and no recursive data type (Table~\ref{tab:commit}).
+
 % ===========================================================================
 \section{Two registers and reversal-crossings}\label{sec:crossings}
 % ===========================================================================
@@ -569,6 +630,65 @@ no element of $X$ passes to the adjoined point.
 \lean{carry_passage_injective}, \lean{carry_passage_ne_section}}{\noax}
 \end{proposition}
 
+\paragraph{The numbers before the naturals.} Before $\Nat$, the numbers are obtained from the
+universe of types alone, in the manner of Frege and Dedekind~\cite{frege1884,dedekind1888}
+(module N14, which does not use $\Nat$).
+
+\begin{definition}
+A type $X$ is a \emph{number} when every property of types that respects isomorphism, holds of
+$\Empty$ and passes from $Y$ to $\carry\,Y$ holds of $X$. Two numbers are equal when they are
+isomorphic (Hume's principle). $X$ is \emph{canonical} when the same holds for every property of
+types, respecting isomorphism or not.
+\leanref{\lean{IsoInvariant}, \lean{IsNumber}, \lean{isNumber_def}, \lean{Number},
+\lean{Number.Eqv}, \lean{IsCanon}, \lean{isCanon_def}, \lean{Canon}}{\noax}
+\end{definition}
+
+\begin{theorem}[Peano's axioms from the universe of types]\label{thm:frege}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+\item $\Empty$ is a number and the carry of a number is a number; no carry of a number is
+  isomorphic to $\Empty$; $X \oplus \Unit \cong Y \oplus \Unit$ gives $X \cong Y$, for all types,
+  constructively; and induction holds for properties of numbers that respect equality.
+\item The carry is injective on numbers and misses $\Empty$, so the numbers are
+  Dedekind-infinite: infinity comes from the universe of types, not from an axiom of infinity.
+\item No number $X$ admits an injection $X \oplus \Unit \to X$: each number is Dedekind-finite.
+\item Numbers are closed under $\oplus$ and $\times$, and the recursion equations of addition and
+  multiplication, commutativity, associativity and distributivity hold up to isomorphism.
+\item Isomorphic canonical types are equal. Hence Peano's axioms hold for the canonical numbers
+  with equality, and every number is isomorphic to exactly one canonical number.
+\end{enumerate}
+\leanref{\lean{isNumber_empty}, \lean{isNumber_carry}, \lean{iso_of_iso_carry},
+\lean{Number.peano}, \lean{Number.dedekind_infinite}, \lean{number_finite}, \lean{isNumber_sum},
+\lean{isNumber_prod}, \lean{Number.add_zero}, \lean{Number.add_succ}, \lean{Number.mul_zero},
+\lean{Number.mul_succ}, \lean{Number.add_comm}, \lean{Number.mul_comm}, \lean{Number.add_assoc},
+\lean{Number.mul_assoc}, \lean{Number.mul_add}, \lean{canon_eq_of_iso}, \lean{Canon.peano},
+\lean{Canon.eq_iff_eqv}, \lean{Canon.exists_eqv_toNumber}}{\noax}
+\end{theorem}
+
+Defining a function on the numbers by recursion needs more. For a type $B$ with
+$s : B \oplus \Unit \to B$, the fold of $s$ exists as a relation: the least relation that relates
+$\Empty$ to $s$ of the adjoined point and passes from $(Y, c)$ to $(\carry\,Y, s\,c)$. Turning
+it into a function is \emph{unique choice}: from a proof that exactly one element satisfies a
+predicate, that element. A proof of an existential cannot in general be turned into data in
+Lean, and unique choice is not provable there (a metatheorem, not proved here;
+Section~\ref{sec:limits}); it holds in every topos, where a functional relation is a
+morphism~\cite{johnstone2002}. We use it only as a hypothesis.
+
+\begin{theorem}[the fold, and unique choice]\label{thm:uniqueChoice}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+\item On canonical types the fold relation is total and single-valued, every map out of the
+  canonical numbers commuting with the carry lies in it, and any two such maps agree pointwise.
+\item Given unique choice into the universe of $B$, the canonical numbers are an initial algebra
+  of adjoining a point: every $s$ has a fold commuting with the carry, unique pointwise.
+\item Any two initial algebras of adjoining a point in the same universe, each with folds into
+  that universe, are isomorphic (uniqueness of initial algebras).
+\end{enumerate}
+\leanref{\lean{Graph}, \lean{exists_graph}, \lean{graph_unique}, \lean{Canon.hom_graph},
+\lean{Canon.hom_unique}, \lean{UniqueChoice}, \lean{InitialCarry}, \lean{Canon.initialCarry},
+\lean{InitialCarry.iso}}{\noax}
+\end{theorem}
+
 \begin{theorem}[the naturals as the initial fixed point]\label{thm:natInitial}
 $\Nat \cong \carry\,\Nat$. For every $A$ with $a : \carry\,A \to A$ there is a map $\Nat \to A$
 commuting with the carry, and every map commuting with the carry agrees with it pointwise.
@@ -578,6 +698,10 @@ commuting with the carry, and every map commuting with the carry agrees with it 
 
 No declaration before this one uses $\Nat$, also through the terms Lean compiles from pattern
 matching (Section~\ref{sec:method}); from here on, $\Nat$ is used as this initial fixed point.
+In the terms of Theorem~\ref{thm:uniqueChoice}, $\Nat$ is an initial algebra of adjoining a point
+(\lean{natInitialCarry}, \noax), so by (iii) it is unique up to isomorphism among such algebras
+in $\Type$; its relation to the canonical numbers, one universe up, is
+Theorem~\ref{thm:countOf}.
 
 \begin{definition}
 $\cnt : \Nat \to \Type$ is the map that Theorem~\ref{thm:natInitial} gives for the carry on types
@@ -619,6 +743,23 @@ $\cnt\,m$ and to $\cnt\,n$ has $m = n$.
 \leanref{\lean{IsCover}, \lean{isCover_def}, \lean{isCover_count}, \lean{isCover_seg},
 \lean{cover_index_unique}}{\noax}
 \end{theorem}
+
+\begin{theorem}[the naturals and the canonical numbers]\label{thm:countOf}
+Counting lands in the canonical numbers and is a bijection onto them as a proposition: different
+naturals count different canonical numbers, and every canonical number is a count. Its inverse as
+data, reading off the count of a canonical number, is interchangeable with an initial-algebra
+structure on the canonical numbers extending zero and the carry, and unique choice provides it;
+with it, $\Nat$ is isomorphic to the canonical numbers.
+\leanref{\lean{countC}, \lean{countC_eq_foldCarry}, \lean{countC_injective},
+\lean{countC_surjective}, \lean{CountOf}, \lean{countOf_of_initialCarry},
+\lean{initialCarry_of_countOf}, \lean{countOf_of_uniqueChoice}, \lean{natIsoCanon}}{\noax}
+\end{theorem}
+
+\noindent So Peano's axioms, with addition and multiplication, follow from properties and the
+universe of types. For computation, unique choice suffices: with $\Nat$ in hand, its single
+instance that reads off the count of a canonical number is interchangeable with an
+initial-algebra structure on the canonical numbers. Nothing here shows that $\Nat$ yields unique
+choice, or even that instance.
 
 With the naturals in hand, the first reduction can also be measured.
 
@@ -957,19 +1098,52 @@ of one list, finding it in the other by (i), cancelling it from both products, a
 \section{Method: keeping the derivation axiom-free}\label{sec:method}
 % ===========================================================================
 
-The audit of the companion paper~\cite{paperI} now covers three libraries. It builds the
-project, scans the comment-stripped sources for escape hatches (\lean{sorry}, \lean{Classical},
+The audit of the companion paper~\cite{paperI} covers every library of the project. It builds
+the project, scans the comment-stripped sources for escape hatches (\lean{sorry}, \lean{Classical},
 \lean{native_decide}, \lean{decide}, \lean{unsafe}, \lean{opaque}, \lean{extern},
 \lean{implemented_by}, imports outside the project), and computes, with Lean's
-\lean{collectAxioms}, the axioms of every declaration in the three libraries. It fails unless
+\lean{collectAxioms}, the axioms of every declaration in the libraries. It fails unless
 each set is contained in $\{\lean{propext}, \lean{Quot.sound}\}$. A deliberately planted classical
 theorem makes both checks fail. A third check follows every named declaration of the companion
-library, of \lean{Distinction} and of the isomorphism toolkit through its type and its proof
-term, including the auxiliary terms compiled from pattern matching, and fails if any reaches
+library, of \lean{Distinction}, of the isomorphism toolkit and of module N14 through its type and
+its proof term, including the auxiliary terms compiled from pattern matching, and fails if any reaches
 $\Nat$. Lean generates $\Nat$-valued constructor indices and size functions for every inductive
 type; none of our declarations uses them. (Pattern matching on equations between constructors
 compiles to a lemma about such indices, so the proofs in Section~\ref{sec:first} use Lean's
 eliminators directly.)
+
+\paragraph{Commitments.} A fourth meta-program (\texttt{scripts/Commitments.lean}) tags every
+declaration with the join of what its statement, definitions and proofs reach beyond
+intuitionistic higher-order logic: \textbf{A}, a universe used as a term (a quantifier over types
+inside a statement, a type computed from data such as $\cnt\,n$ or $\eval\,c$, an equality of
+types); \textbf{N}, a recursive data type ($\Nat$, $\Code$, \ldots) or a numeral; \textbf{K},
+Lean's primitive quotient; \textbf{X}, \lean{propext} or \lean{Quot.sound}; \textbf{L}, none of
+these. Recursion on an accessibility proof also counts as N. Types that occur only as schematic
+parameters of a statement or as the type a definition returns, and universes that occur only as
+type arguments of equality transport (so an equality of types counts only in a statement), in the
+helpers Lean generates for constructor disjointness and recursion, or in binder annotations, are
+not counted as A. Table~\ref{tab:commit} gives the counts per module.
+
+\begin{table}[ht]
+\centering
+\small
+\input{commitments.tex}
+\caption{Commitment tags of the declarations of Appendix~\ref{app:inventory}, per module
+(labelled as there).}
+\label{tab:commit}
+\end{table}
+
+\noindent Module N14 uses the universe and no recursive data type. From N15 on, results that use
+$\Nat$ are N, and A+N only where a type is computed from a natural or a code ($\cnt$, $\eval$,
+products of segments) or where the canonical numbers and initial algebras of N14 are used.
+The reading is the companion paper's: given the standard soundness of constructive dependent type
+theory with an impredicative type of propositions in toposes, L results hold in every topos, A
+results in every topos with a universe closed under the type formers used, and N results in every
+topos with a natural numbers object, which by Theorem~\ref{thm:uniqueChoice} and unique choice is
+every topos with such a universe. Results that put types built from $\Nat$ into the universe,
+such as $\Seg\,n$ in Theorem~\ref{thm:naturals}, need the natural numbers inside the universe,
+which Theorem~\ref{thm:uniqueChoice} provides only one universe up. This is a reading, not a
+theorem about Lean's semantics.
 
 \paragraph{Extensional and equality forms.} Function extensionality is derived in Lean from
 \lean{Quot.sound}. Every statement in this paper that asserts the \emph{equality} of two
@@ -990,14 +1164,14 @@ on \lean{Classical.choice}, nor \lean{omega}, whose proofs do too. Three order l
 \lean{Nat.exists_eq_add_of_le}, depend on \lean{propext}; we use direct proofs and
 \lean{Nat.le.dest} instead.
 
-\paragraph{Footprint.} The modules this paper covers contain 478 named declarations: 368
-theorems, 106 definitions and four inductive types (\lean{Code}, the predicate \lean{Code.Sub},
-and the structures \lean{Frac} and \lean{SFrac}); the counts include the structures' field
-projections. Of these, 470 depend on no axioms. The remaining 8 depend only on \lean{Quot.sound}, and all 8 are in
+\paragraph{Footprint.} The modules this paper covers contain 617 named declarations: 468
+theorems, 144 definitions and five inductive types (\lean{Code}, the predicate \lean{Code.Sub},
+and the structures \lean{InitialCarry}, \lean{Frac} and \lean{SFrac}); the counts include the
+structures' field projections. Of these, 609 depend on no axioms. The remaining 8 depend only on \lean{Quot.sound}, and all 8 are in
 \lean{Distinction.Extensional}. No named declaration in these modules depends on \lean{propext},
-on \lean{Classical.choice}, or on any axiom we declared. (Three injectivity lemmas that Lean
-generates automatically for \lean{Code}, \lean{Frac} and \lean{SFrac} depend on
-\lean{propext}; none of our declarations uses them.) Nothing used from the companion
+on \lean{Classical.choice}, or on any axiom we declared. (Four injectivity lemmas that Lean
+generates automatically for \lean{Code}, \lean{InitialCarry}, \lean{Frac} and \lean{SFrac}
+depend on \lean{propext}; none of our declarations uses them.) Nothing used from the companion
 development depends on \lean{propext}: Fact~\ref{fact:fixedArrow} and the two results recalled in
 Section~\ref{sec:binary} (\lean{Potentiality.iff_false_or_iff_true_iff_em},
 \lean{Potentiality.not_not_iff_self_iff_em}) are stated with $\leftrightarrow$, and their forms
@@ -1034,9 +1208,13 @@ in~\cite[ch.~13]{troelstra1988b} and~\cite{johnstone2002}.
 \paragraph{Arithmetic as isomorphism.} Proving arithmetic identities by explicit bijections is
 classical combinatorics, where such proofs are called bijective~\cite[\S1.1]{stanley2011};
 reading $+$ and $\times$ as $\oplus$ and $\times$ of finite sets is where Baez and Dolan begin
-their account of categorification~\cite[\S3]{baezdolan2001}. That $\Nat$, with zero and
-successor, is an initial algebra of $X \mapsto X \oplus 1$ is Dedekind's theorem of definition by
-induction~\cite[\S126; see also \S132]{dedekind1888}; that an initial algebra is a fixed point,
+their account of categorification~\cite[\S3]{baezdolan2001}. The numbers as the types reached from
+$\Empty$ by adjoining points, compared by isomorphism, are Frege's definition of number through
+the ancestral and equinumerosity~\cite{frege1884}, in Dedekind's form of the least system closed
+under a successor~\cite{dedekind1888}; Dedekind also proved that any two simply infinite systems
+are isomorphic~\cite[\S132]{dedekind1888}. That $\Nat$, with
+zero and successor, is an initial algebra of $X \mapsto X \oplus 1$ is Dedekind's theorem of
+definition by induction~\cite[\S126; see also \S132]{dedekind1888}; that an initial algebra is a fixed point,
 here $\Nat \cong \Nat \oplus 1$, is Lambek's lemma, stated there in the dual form for terminal
 coalgebras~\cite[Lemma~2.2]{lambek1968}. The rational and integer
 constructions by cross-multiplication and by differences underlie the radial and isometric views
@@ -1068,7 +1246,9 @@ indecomposable covers, and the first decomposable cover as the binary read again
 
 \paragraph{Computational metaphysics.} Most mechanized metaphysics embeds a theory in a
 higher-order prover and adds its axioms~\cite{fitelson2007,benzmuller2014,kirchner2022thesis}. As in
-the companion paper, we do the opposite: nothing is postulated, and the audit enforces it.
+the companion paper, we do the opposite: no axiom is postulated, the audit enforces it, and the
+commitments the derivation does make, the universe of types and, for computation, Lean's
+naturals, for which unique choice suffices, are named and tagged.
 
 \paragraph{Determinables.} The binary of Section~\ref{sec:binary}, with its two modes, and the
 reading of properties as reductions continue the theme of determination as negation that runs
@@ -1094,6 +1274,13 @@ determinates~\cite{johnson1921}.
   $\Nat$. Nothing uses $\Nat$ before Theorem~\ref{thm:natInitial} shows it to be the initial fixed
   point of adjoining a point, and Theorem~\ref{thm:naturals} identifies it with the covers built
   by carrying; but the order $<$ used in $\Seg$ is core's.
+\item \textbf{Posits.} The universe of types is a posit: the numbers of Theorem~\ref{thm:frege}
+  and the reached types of Theorem~\ref{thm:reached} quantify over it. Unique choice enters
+  Theorems~\ref{thm:uniqueChoice} and~\ref{thm:countOf} only as a hypothesis; that Lean cannot
+  prove it is a metatheorem, not proved here. It yields an initial algebra one universe up
+  ($\Type\,1$), not a small one like $\Nat$; nothing shows that $\Nat$ yields unique choice. That the results hold in every topos (with the stated structure)
+  rests on the commitment tags and the standard semantics of constructive type theory, not on a
+  formalized semantics.
 \item \textbf{The rationals as a setoid.} The integers and the rationals are setoids, not
   quotient types (Theorems~\ref{thm:integers} and~\ref{thm:rationals}): every ordered-field
   axiom holds up to equality of fractions, but we do not form the quotient, since proving
@@ -1106,15 +1293,17 @@ determinates~\cite{johnson1921}.
 \section{Conclusion}\label{sec:conclusion}
 % ===========================================================================
 
-Starting from nothing but Lean's encoding of properties, the companion paper derived a spectrum
-of undifferentiated states with two extremes and an exchange. Here, adding only Lean's other
+Starting from Lean's encoding of properties, the companion paper derived a spectrum of
+undifferentiated states with two extremes and an exchange. Here, adding only Lean's other
 built-in type formers, we made that structure relate to itself. This yields more than one might
 expect from so little. The empty type admits no reduction, and its self-relation is the first
 construction on which a property can exclude something; the outward order compares types exactly
 by whether they admit one. Closing it under self-relation gives a Boolean binary inside a
 logic that does not assume excluded middle. The two orders are carried into one another by reversal, and reversal twice
 is mediation. Self-relation by adjoining points, a section of the forced coupling into $\Unit$,
-characterizes the naturals first and then gives counting, addition and multiplication. The exchange of the two ends of the fixed arrow then has, apart from the degenerate zero
+reaches the numbers from the universe of types, with Peano's axioms and infinity; unique choice
+suffices to obtain the naturals from them, and the naturals give counting, addition and
+multiplication. The exchange of the two ends of the fixed arrow then has, apart from the degenerate zero
 weight, exactly one fixed class, which is $1/2$ in one view and $0$ in the other. The two views
 are reading and composing, and on finite types the outward order is refinement up to reading; it
 cannot see the fixed point, while refinement and comparison through maps locate it.
@@ -1133,13 +1322,14 @@ mediation, and factorials as counts of self-isomorphisms. We leave these to a se
 The complete Lean development is available at \url{https://github.com/jean-moorman/ARD}
 (\texttt{git clone https://github.com/jean-moorman/ARD.git}). This paper covers the libraries
 \texttt{Distinction} (modules D05--D08, with \texttt{Extensional}) and
-\texttt{NumberTheory} (\texttt{Isos} and modules N15--N23), which build on the companion
+\texttt{NumberTheory} (\texttt{Isos} and modules N14--N23), which build on the companion
 paper's library \texttt{Potentiality}; the repository also contains the developments of the
 sequels. It needs only Lean v4.37.1, pinned in \texttt{lean-toolchain}, and has no other
 dependencies. \texttt{lake build} checks every proof, and \texttt{./scripts/audit.sh} rebuilds
 the project, scans the sources for escape hatches and checks the axiom footprint of every
 declaration (Section~\ref{sec:method}). The file \texttt{CLAIMS.md} maps each claim to its Lean
-statements, and \texttt{scripts/InventoryII.lean} regenerates Appendix~\ref{app:inventory}.
+statements. \texttt{scripts/InventoryII.lean} regenerates Appendix~\ref{app:inventory}, and
+\texttt{scripts/Commitments.lean} computes the tags of Table~\ref{tab:commit}.
 
 \section*{Acknowledgements}
 
@@ -1173,6 +1363,8 @@ reduction is possible. & Propositions~\ref{prop:emptyEndo} and~\ref{prop:firstRe
 Theorems~\ref{thm:reducible} and~\ref{thm:first} \\
 D05 (measured in N18): it is the shortest inhabited code. & Theorem~\ref{thm:shortest} \\
 D06: the ends of potentiality are the minimal binary. & Theorem~\ref{thm:binary} \\
+D06 (refoundation): the same binary, and the first reduction, without syntax. &
+Theorem~\ref{thm:reached} \\
 D06: non-reinforcing mode (leaving, $\Empty \to$) and reinforcing mode (returning, $\to \Unit$).
 & Proposition~\ref{prop:modes} \\
 D06: the exchange is exact on the binary and has no fixed point in $\Prop$. &
@@ -1182,9 +1374,14 @@ Theorem~\ref{thm:crossings} \\
 D08: six forward couplings. & Theorem~\ref{thm:forward} \\
 D08: the return flow $\Unit \to \Unit$, fully reduced, is $\Unit \to \Empty$, reached by
 reduction, not by a map. & Theorem~\ref{thm:return} \\
+N14: the carry from emptiness reaches the numbers: Peano's axioms and infinity from the universe
+of types; with unique choice, an initial algebra. & Theorems~\ref{thm:frege}
+and~\ref{thm:uniqueChoice} \\
 N15--N18: carrying is counting, with the naturals characterized first; composing is addition;
 reading is multiplication; the covers are the naturals. & Theorems~\ref{thm:natInitial},
 \ref{thm:pigeonhole}, \ref{thm:arith} and~\ref{thm:naturals} \\
+N15: given unique choice, the canonical numbers are isomorphic to the naturals. &
+Theorem~\ref{thm:countOf} \\
 N19: radial collapse to $1/2$ and isometric collapse to $0$ are the unique fixed point of the
 exchange. & Theorem~\ref{thm:fixed} \\
 N19: the isometric register is composing with a cover and the radial register is reading against

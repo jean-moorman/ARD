@@ -1,4 +1,4 @@
-import NumberTheory.Isos
+import NumberTheory.«14_TheCarryFromEmptinessReachesTheNumbers»
 
 /-!
 # 15 — Carrying self-relation is counting
@@ -20,6 +20,13 @@ import NumberTheory.Isos
 * `count n ≅ Seg n` (`countIsoSeg`), and `count m ≅ count n` iff `m = n`
   (`nonempty_iso_count_iff`). Carrying once more is one more: `Seg (n + 1) ≅ carry (Seg n)`
   (`segSuccIso`).
+
+* `Nat` is an initial carry-algebra in the sense of 14 (`natInitialCarry`). Counting lands in the
+  canonical numbers of 14 and is a bijection onto them, as a proposition (`countC_injective`,
+  `countC_surjective`). The inverse as data, reading off the count (`CountOf`), is exactly an
+  initial carry-algebra structure on `Canon` (`countOf_of_initialCarry`,
+  `initialCarry_of_countOf`); unique choice supplies it (`countOf_of_uniqueChoice`), and with it
+  `Nat ≅ Canon` (`natIsoCanon`).
 
 The pigeonhole principle is proved directly: core's `div`/`mod` and some order lemmas carry
 axioms, and none are needed here. No axioms.
@@ -61,7 +68,7 @@ theorem carry_passage_injective (X : Type u) (x y : X) (h : passage X x = passag
 /-- The adjoined point is new: no content passes to it. -/
 theorem carry_passage_ne_section (X : Type u) (x : X) (t : Unit) :
     passage X x ≠ carrySection X t :=
-  fun h => nomatch (h : (Sum.inl x : X ⊕ Unit) = Sum.inr t)
+  fun h => inl_ne_inr h
 
 /-! ## `Nat` is the initial fixed point of the carry -/
 
@@ -245,5 +252,115 @@ theorem nonempty_iso_count_iff (m n : Nat) : Nonempty (Iso (count m) (count n)) 
   ⟨fun ⟨i⟩ => (nonempty_iso_seg_iff m n).1
       ⟨((countIsoSeg m).symm.trans i).trans (countIsoSeg n)⟩,
    fun e => e ▸ ⟨Iso.refl _⟩⟩
+
+/-! ## `Nat` and the canonical numbers (14)
+
+`Nat` is an initial carry-algebra (`natInitialCarry`), so by the uniqueness of initial algebras
+(14) it is, up to isomorphism, the initial carry-algebra in `Type`. Counting lands in the canonical numbers of 14 and
+is a bijection onto them as a proposition (`countC_injective`, `countC_surjective`), with no
+further hypothesis. The inverse as data is one function, reading off the count of a canonical
+type (`CountOf`); it is exactly what an initial carry-algebra structure on `Canon` provides
+(`countOf_of_initialCarry`, `initialCarry_of_countOf`), and unique choice provides it
+(`countOf_of_uniqueChoice`).
+-/
+
+universe w
+
+/-- `carryMap` agrees with module 14's `carryMapT`. -/
+theorem carryMap_eq_carryMapT {X : Type u} {Y : Type v} (h : X → Y) :
+    ∀ c, carryMap h c = carryMapT h c
+  | .inl _ => rfl
+  | .inr _ => rfl
+
+/-- `Nat`, with `0` and `· + 1`, is an initial carry-algebra. -/
+def natInitialCarry : InitialCarry.{0, w} Nat where
+  alg := natIsoCarry.invFun
+  fold := fun b => foldCarry b
+  fold_hom := fun b c => (foldCarry_hom b c).trans (congrArg b (carryMap_eq_carryMapT _ c))
+  fold_unique := fun b h hh =>
+    foldCarry_unique b h fun c => (hh c).trans (congrArg b (carryMap_eq_carryMapT h c).symm)
+
+/-- Every count is canonical. -/
+theorem isCanon_count : ∀ n, IsCanon (count n)
+  | 0 => isCanon_empty
+  | n + 1 => isCanon_carry (isCanon_count n)
+
+/-- Counting, into the canonical numbers. -/
+def countC (n : Nat) : Canon := ⟨count n, isCanon_count n⟩
+
+/-- `countC` is the fold of `Nat` into `Canon`. -/
+theorem countC_eq_foldCarry : ∀ n, countC n = foldCarry Canon.alg n
+  | 0 => rfl
+  | n + 1 => congrArg Canon.succ (countC_eq_foldCarry n)
+
+/-- Different naturals count different canonical numbers. -/
+theorem countC_injective {m n : Nat} (h : countC m = countC n) : m = n :=
+  (nonempty_iso_count_iff m n).1 ⟨isoOfEq (congrArg Subtype.val h)⟩
+
+/-- Every canonical number is a count. -/
+theorem countC_surjective (c : Canon) : ∃ n, countC n = c :=
+  Canon.induction (fun c => ∃ n, countC n = c) ⟨0, rfl⟩
+    (fun _ ⟨n, e⟩ => ⟨n + 1, congrArg Canon.succ e⟩) c
+
+/-- Reading off the count of a canonical number, as data. -/
+def CountOf : Type 1 := (c : Canon) → {n : Nat // countC n = c}
+
+/-- `CountOf` unfolds to its defining type. -/
+theorem countOf_def : CountOf = ((c : Canon) → {n : Nat // countC n = c}) := rfl
+
+/-- Unique choice reads off the count. -/
+def countOf_of_uniqueChoice (uc : UniqueChoice.{0}) : CountOf := fun c =>
+  uc (fun n => countC n = c) ((countC_surjective c).elim fun n e =>
+    ⟨n, e, fun _ e' => countC_injective (e'.trans e.symm)⟩)
+
+/-- Given the counts as data, `Nat` and the canonical numbers are isomorphic. -/
+def natIsoCanon (r : CountOf) : Iso Nat Canon :=
+  ⟨countC, fun c => (r c).1, fun n => countC_injective (r (countC n)).2, fun c => (r c).2⟩
+
+/-- An initial carry-algebra structure on `Canon` extending zero and the successor reads off the
+count. -/
+def countOf_of_initialCarry (I : InitialCarry.{1, 0} Canon) (hI : ∀ c, I.alg c = Canon.alg c) :
+    CountOf := fun c =>
+  ⟨I.fold natIsoCarry.invFun c,
+   Canon.induction (fun c => countC (I.fold natIsoCarry.invFun c) = c)
+     (by
+       have e : I.fold natIsoCarry.invFun Canon.zero = 0 :=
+         (congrArg (I.fold natIsoCarry.invFun) (hI (Sum.inr ()))).symm.trans
+           (I.fold_hom natIsoCarry.invFun (Sum.inr ()))
+       rw [e]; rfl)
+     (fun d ih => by
+       have e : I.fold natIsoCarry.invFun (Canon.succ d) = I.fold natIsoCarry.invFun d + 1 :=
+         (congrArg (I.fold natIsoCarry.invFun) (hI (Sum.inl d))).symm.trans
+           (I.fold_hom natIsoCarry.invFun (Sum.inl d))
+       rw [e]; exact congrArg Canon.succ ih)
+     c⟩
+
+/-- The count of zero is `0`, and of a successor one more. -/
+theorem countOf_zero (r : CountOf) : (r Canon.zero).1 = 0 :=
+  countC_injective (r Canon.zero).2
+
+theorem countOf_succ (r : CountOf) (c : Canon) : (r (Canon.succ c)).1 = (r c).1 + 1 :=
+  countC_injective ((r (Canon.succ c)).2.trans (congrArg Canon.succ (r c).2).symm)
+
+/-- Folding the count commutes with the carry. -/
+theorem foldCarry_countOf_hom (r : CountOf) {B : Type w} (b : carry B → B) :
+    ∀ c, foldCarry b (r (Canon.alg c)).1 = b (carryMapT (fun c => foldCarry b (r c).1) c)
+  | .inl d => by
+    show foldCarry b (r (Canon.succ d)).1 = b (.inl (foldCarry b (r d).1))
+    rw [countOf_succ]; rfl
+  | .inr () => by
+    show foldCarry b (r Canon.zero).1 = b (.inr ())
+    rw [countOf_zero]; rfl
+
+/-- The counts as data make `Canon` an initial carry-algebra, for folds into every universe. -/
+def initialCarry_of_countOf (r : CountOf) : InitialCarry.{1, w} Canon where
+  alg := Canon.alg
+  fold := fun b c => foldCarry b (r c).1
+  fold_hom := foldCarry_countOf_hom r
+  fold_unique := fun b h hh =>
+    Canon.hom_unique b h (fun c => foldCarry b (r c).1) hh (foldCarry_countOf_hom r b)
+
+theorem initialCarry_of_countOf_alg (r : CountOf) :
+    (initialCarry_of_countOf.{w} r).alg = Canon.alg := rfl
 
 end NumberTheory

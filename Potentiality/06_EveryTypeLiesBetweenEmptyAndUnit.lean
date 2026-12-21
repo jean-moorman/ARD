@@ -29,13 +29,15 @@ theorem factorization (X : Sort u) :
 /-- `X ≅ Empty` iff `X` is empty. -/
 theorem nonempty_iso_empty_iff (X : Sort u) : Nonempty (Iso X Empty) ↔ (X → False) :=
   ⟨fun ⟨i⟩ x => (nomatch i.toFun x),
-   fun h => ⟨isoEmptyOfIsInitial ((isInitial_iff.{u, 0} X).2 h)⟩⟩
+   fun h => ⟨⟨fun x => (h x).elim, (fun e => nomatch e), fun x => (h x).elim,
+     (fun e => nomatch e)⟩⟩⟩
 
 /-- `X ≅ Unit` iff `X` is an inhabited subsingleton. -/
 theorem nonempty_iso_unit_iff (X : Sort u) :
     Nonempty (Iso X Unit) ↔ Nonempty X ∧ Subsingleton X :=
-  ⟨fun ⟨i⟩ => (isTerminal_iff.{u, 0} X).1 (isTerminal_of_iso_unit i),
-   fun h => nonempty_iso_unit_of_isTerminal ((isTerminal_iff.{u, 0} X).2 h)⟩
+  ⟨fun ⟨i⟩ => ⟨⟨i.invFun ()⟩, ⟨fun a b => (i.left_inv a).symm.trans
+      ((congrArg i.invFun (rfl : i.toFun a = i.toFun b)).trans (i.left_inv b))⟩⟩,
+   fun ⟨⟨t⟩, ⟨hs⟩⟩ => ⟨⟨fun _ => (), fun _ => t, fun t' => hs t t', fun () => rfl⟩⟩⟩
 
 /-- `PLift p ≅ Empty` iff `¬ p`. -/
 theorem plift_iso_empty_iff (p : Prop) : Nonempty (Iso (PLift p) Empty) ↔ ¬ p :=

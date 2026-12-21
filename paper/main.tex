@@ -55,7 +55,7 @@
 \newcommand{\leanref}[2]{\par\smallskip{\small\raggedright\noindent Lean: #1\quad[#2]\par}}
 
 \title{Determination as Negation from a Proof Assistant's Kernel:\\
-A Premise-Free, Constructive Lean Formalization and a\\
+An Axiom-Free, Constructive Lean Formalization and a\\
 Constructive Refinement of Lawvere's Nothing/Being Opposition}
 
 \author{Jean Moorman\\ {\small Unaffiliated} \\ {\small \texttt{jeanmmoorman@gmail.com}}}
@@ -71,8 +71,8 @@ We show that a small metaphysics of \emph{determination as negation} can be deri
 postulated, from the way the Lean~4 proof assistant encodes properties. In Lean a property of a
 domain is a $\Prop$-valued predicate, its bearers form a subtype, and negation is implication into
 the empty proposition. From these built-in constructs alone, with no library beyond Lean's core,
-no classical logic, and no axioms at all, we prove the following; restating some results as
-equalities, which needs Lean's \lean{propext} or \lean{Quot.sound}, is kept in a separate module. Properties are reductions:
+no classical logic, and no axioms at all, we prove the following; equality forms, needing \lean{propext} or \lean{Quot.sound}, stay
+apart. Properties are reductions:
 their bearers embed into the domain because proofs are irrelevant, a guarantee that can fail for
 type-valued families. Having no properties is the unique maximum of the refinement order.
 Undifferentiated types are exactly the subsingletons. The undifferentiated states form a
@@ -87,7 +87,8 @@ fixed by negation. As an application, we
 mechanize incompatibility semantics over an intuitionistic base: entailment defined from
 incompatibility is exactly refinement into double negation, which makes precise an informal
 diagnosis of why the Brandom--Aker semantics is classical. An automated audit enforces the
-premise-free discipline.
+axiom-free discipline and tags what each result needs beyond intuitionistic higher-order
+logic; its truth-value core holds in any Heyting algebra.
 \end{abstract}
 
 % ===========================================================================
@@ -110,7 +111,7 @@ any object; the same reading appears, as a suggestion, on the nLab~\cite{nlab-un
 Formal treatments of metaphysical theses usually proceed by \emph{embedding} a theory in a prover
 and \emph{postulating} its axioms~\cite{fitelson2007,oppenheimer2011,benzmuller2014,kirchner2019,kirchner2022thesis}.
 This paper takes the opposite route. We ask how far the thesis above can be \emph{derived} from
-the way a proof assistant already encodes properties, with nothing added. Lean~4~\cite{demoura2021lean4}
+the way a proof assistant already encodes properties, with no axiom added. Lean~4~\cite{demoura2021lean4}
 encodes a property of a domain $\alpha$ as a predicate $P : \alpha \to \Prop$. The bearers of $P$
 form the subtype $\sub{x : \alpha}{P\,x}$, and negation is defined by $\neg p := p \to \FF$. We show
 that these constructs alone yield the whole picture sketched above, in a precise and constructive
@@ -118,18 +119,32 @@ form.
 
 \paragraph{Discipline.} The development uses only core Lean: no Mathlib~\cite{mathlib2020}. It
 never uses \lean{Classical.choice}, and therefore neither excluded middle nor any choice
-principle. No named declaration of the development proper depends on any axiom (one unused
-lemma that Lean generates for the structure $\mathsf{Iso}$ aside). A separate module
+principle. No named declaration of the development proper depends on any axiom (two unused
+lemmas that Lean generates for the structures $\mathsf{Iso}$ and $\mathsf{HeytingAlg}$ aside). A separate module
 restates some results as equalities of propositions or of functions; its declarations depend on
 Lean's built-in axioms \lean{propext} (propositional extensionality) or \lean{Quot.sound} (from
-which function extensionality is derived), and nothing else uses them. Of the 154 named
-declarations, 133 depend on no axioms at all. No premise is stated in prose. Each defined notion other than the structure $\mathsf{Iso}$ is a one-line abbreviation of a
+which function extensionality is derived), and nothing else uses them. Of the 226 named
+declarations, 205 depend on no axioms at all. No premise is stated in prose. Each defined notion
+of Sections~\ref{sec:reductions}--\ref{sec:brandom} other than the structure $\mathsf{Iso}$ is a one-line abbreviation of a
 core construct, accompanied by a lemma, proved by \lean{rfl}, certifying its unfolding. An automated audit (Section~\ref{sec:method})
 rejects any dependence outside this footprint.
 
+\paragraph{Commitments.} Lean's type theory is richer than the logic these results need. A second
+meta-program (Section~\ref{sec:commitments}) tags every declaration with what it reaches beyond
+intuitionistic higher-order logic, the internal logic of elementary toposes~\cite{johnstone2002}:
+a universe of types used as a term, Lean's primitive quotient, or the two axioms above. Of the 226
+declarations, 171 use logic alone; 31 use a universe, because a statement or a definition
+quantifies over types (initiality, terminality, two excluded-middle forms), stores a type as data
+($\mathsf{AnyThing}$), or states an equality of types (unfolding lemmas); none uses a recursive
+data type such as the natural numbers. The results are thus derived within intuitionistic
+higher-order logic from the encoding of properties, with one named posit, an ambient universe of
+types, used only in these places. We also prove the truth-value core once for an arbitrary
+Heyting algebra, and restate the results that use Lean's definitional proof irrelevance so that
+they depend on it only through a single lemma.
+
 \paragraph{Contributions.}
 \begin{enumerate}[leftmargin=*]
-\item \textbf{A premise-free derivation} (Sections~\ref{sec:reductions}--\ref{sec:spectrum}) of
+\item \textbf{An axiom-free derivation} (Sections~\ref{sec:reductions}--\ref{sec:spectrum}) of
   five claims. (i) Properties are reductions, and this is not true by definition: it holds for
   $\Prop$-valued families because proofs are irrelevant, and can fail for $\Type$-valued ones.
   (ii) Having no properties is the unique maximum of refinement. (iii) Being undifferentiated is
@@ -156,7 +171,11 @@ rejects any dependence outside this footprint.
   and Peregrin's, that this definition of entailment leads ``almost inescapably'' to classical
   logic~\cite[p.~107]{peregrin2008}.
 \item \textbf{A reusable audit} (Section~\ref{sec:method}) that mechanically enforces the
-  premise-free discipline, together with a claim-to-statement mapping.
+  axiom-free discipline, together with a claim-to-statement mapping.
+\item \textbf{An account of the commitments} (Section~\ref{sec:commitments}): a per-declaration
+  tag of what each result uses beyond intuitionistic higher-order logic; the core for truth values
+  in any Heyting algebra, specializing to Lean's $\Prop$ and to the classical $\mathsf{Bool}$;
+  and the results that use proof irrelevance restated for arbitrary subsingleton types.
 \end{enumerate}
 
 \paragraph{What we do not claim.} No individual theorem here is new mathematics. Each is standard,
@@ -168,8 +187,9 @@ subtype of a predicate as the \emph{possibilities it leaves open}. We isolate th
 definition and return to it in Section~\ref{sec:limits}.
 
 \paragraph{Artifact.} The development consists of seven modules, \texttt{00}--\texttt{06},
-corresponding to Sections~\ref{sec:reductions}--\ref{sec:brandom}, and a module
-\texttt{Extensional} of equality forms. It is checked with Lean
+corresponding to Sections~\ref{sec:reductions}--\ref{sec:brandom}, a module
+\texttt{Extensional} of equality forms, and two modules, \texttt{HeytingValued} and
+\texttt{SubsingletonPropositions}, for Section~\ref{sec:commitments}. It is checked with Lean
 v4.37.1 and has no dependencies. Each formal statement below is followed by the Lean
 declaration that proves it and its axiom footprint. Appendix~\ref{app:inventory} lists every
 declaration. The source is available at \url{https://github.com/jean-moorman/ARD}.
@@ -216,8 +236,9 @@ development proper uses them. The first two appear only in the module of equalit
 of an equality of propositions we state $\leftrightarrow$, and in place of an equality of
 functions, agreement at every point.
 
-\paragraph{The defined notions.} Table~\ref{tab:defs} lists every notion the development
-introduces other than the structure $\mathsf{Iso}$. Each is a one-line abbreviation of a core
+\paragraph{The defined notions.} Table~\ref{tab:defs} lists every notion that
+Sections~\ref{sec:reductions}--\ref{sec:brandom} introduce other than the structure
+$\mathsf{Iso}$ (those of Section~\ref{sec:commitments} are defined there). Each is a one-line abbreviation of a core
 construct and comes with an unfolding lemma proved by \lean{rfl}. Isomorphism is
 $\mathsf{Iso}\,A\,B$, a pair of mutually inverse functions, which we write $A \cong B$. Core Lean
 has no equivalence type.
@@ -646,6 +667,115 @@ incompatibility semantics, but we make no priority claim, since parts of that li
 not been checked.
 
 % ===========================================================================
+\section{Commitments: what the derivation uses}\label{sec:commitments}
+% ===========================================================================
+
+Lean's kernel offers more than the results need: a hierarchy of universes, inductive types,
+quotients, definitional proof irrelevance. This section records which of these each result uses,
+proves the core in a setting that has none of them, and isolates the one place where proof
+irrelevance is used.
+
+\paragraph{Commitment tags.} A meta-program (\texttt{scripts/Commitments.lean}) follows each
+declaration's statement, definitions and proofs through the whole dependency chain, including core
+library lemmas, and tags it with the join of what it reaches. \textbf{L}: logic only (predicates,
+$\Prop$, the connectives and quantifiers, $\Empty$, $\Unit$, sums, products), with types only as
+schematic parameters. \textbf{A}: a universe used as a term, that is, a quantifier over types
+inside a statement or a definition, a type stored as data, or an equality of types stated as
+such. \textbf{N}: a recursive data type such as $\mathbb{N}$, or recursion on an accessibility
+proof. \textbf{K}: Lean's primitive quotient $\Quot$. \textbf{X}: \lean{propext} or
+\lean{Quot.sound}. Types that occur only as schematic parameters or as the type a definition
+returns (as for $\Pot$), and universes that appear only as type arguments of equality transport
+(as in a rewrite), in the constructor-disjointness and recursion helpers that Lean generates, or
+in binder annotations, are not counted as A: in a topos these are substitution,
+disjoint coproducts and recursion, which need no universe object. Table~\ref{tab:commit} gives the
+counts per module; the tag of every declaration is in the repository
+(\texttt{scripts/commitments.tsv}).
+
+\begin{table}[t]
+\centering
+\small
+\input{commitments.tex}
+\caption{Commitment tags of the declarations of Appendix~\ref{app:inventory}, per module
+(labelled as there). No declaration uses a recursive data type (N).}\label{tab:commit}
+\end{table}
+
+\paragraph{Reading.} Intuitionistic higher-order logic is sound for elementary
+toposes~\cite{johnstone2002}, and so, by the standard interpretation, is the constructive dependent
+type theory with an impredicative type of propositions that the L results use (dependent pairs and
+families included). Given that soundness, the L results hold in every topos, the A results in
+every topos with a universe that contains every proposition and is closed under $\Empty$,
+$\Unit$, sums, products, function types and subtypes (as Lean's is; a universe of finite types
+alone does not suffice for \lean{subsingleton_iso_empty_or_unit_iff_em}), and the K results
+(Section~\ref{sec:subsingleton}) wherever quotients exist with unique choice, as in every topos.
+This reading rests on the tags and on that standard soundness; it is not itself a theorem about
+Lean's semantics, which we do not formalize. For the core
+of the paper, the next paragraph makes it a theorem for a Heyting algebra given as a Lean
+structure.
+
+\paragraph{The core for any Heyting algebra.} A Heyting algebra up to its order
+($\mathsf{HeytingAlg}\,H$) is a preorder with least and greatest elements $\bot$, $\top$, meets,
+joins, and an implication right adjoint to the meet. Its laws are stated with $\le$, so that no
+equality of truth values, and no \lean{propext}, is needed. Negation is
+$\neg a := a \Rightarrow \bot$, and $a \approx b$ means $a \le b$ and $b \le a$.
+
+\begin{theorem}[Truth values in any Heyting algebra]\label{thm:heyting}
+In every Heyting algebra $H$:
+(i) $a$ is outward-above $b$ (every $r$ that $b$ entails, $a$ entails) if and only if $a \le b$;
+(ii) negation reverses $\le$, $a \le \neg\neg a$, and $\neg\neg\neg a \approx \neg a$;
+(iii) $\neg\neg(a \sqcup \neg a) \approx \top$;
+(iv) if $a \approx \neg a$ then $\top \le \bot$;
+(v) the pairs $(p, q)$ with $\neg q \approx p$, $\neg p \approx q$ and $p \le q$ are exactly
+those with $p \approx \bot$ and $q \approx \top$;
+(vi) $\top \le a \sqcup \neg a$ for every $a$ if and only if $\neg\neg a \le a$ for every $a$;
+(vii) for $H$-valued predicates, incompatibility-entailment is refinement into double negation.
+\leanref{\lean{HeytingAlg.outward_iff_le}, \lean{HeytingAlg.neg_le_neg}, \lean{HeytingAlg.le_neg_neg},
+\lean{HeytingAlg.neg_neg_neg}, \lean{HeytingAlg.neg_neg_em}, \lean{HeytingAlg.top_le_bot_of_eqv_neg},
+\lean{HeytingAlg.swapped_with_arrow_iff}, \lean{HeytingAlg.em_iff_dne},
+\lean{HeytingAlg.incompatEntails_iff}}{\noax}
+\end{theorem}
+
+\noindent These are the order-theoretic forms of results of Sections~\ref{sec:exchange}
+and~\ref{sec:brandom}. Two instances recover the extremes of the constructive picture. For $\Prop$
+with implication, (vii) is Theorem~\ref{thm:ient} (\lean{HeytingAlg.prop_incompatEntails_iff},
+\noax), and excluded middle in the sense of (vi), like the collapse of every truth value to $\bot$
+or $\top$, is equivalent to $\forall p,\ p \lor \neg p$ (\lean{HeytingAlg.prop_em_iff},
+\lean{HeytingAlg.prop_bot_or_top_iff}, \noax). For $\mathsf{Bool}$ with Boolean implication,
+excluded middle and double-negation elimination hold, every truth value is $\bot$ or $\top$, and
+$\top \not\le \bot$ (\lean{HeytingAlg.bool_em}, \lean{HeytingAlg.bool_dne},
+\lean{HeytingAlg.bool_bot_or_top}, \lean{HeytingAlg.bool_not_top_le_bot}, \noax): the spectrum
+collapses. Completeness (infinite joins) is not assumed, and the core needs none; constructively,
+$\mathsf{Bool}$ is not complete (not formalized here). The algebra is external, a Lean structure; the internal truth
+values of a topos are covered only through the standard semantics.
+
+\paragraph{Proof irrelevance, isolated.} Section~\ref{sec:lean} noted that Lean identifies any two
+proofs of a proposition definitionally. In the development this rule matters where a subtype's
+projection is injective (Theorem~\ref{thm:reduce}), where $\TT \cong \Unit$, where a proposition
+or $\PLift\,p$ is terminal or isomorphic to $\Unit$ exactly when it holds, and where the total
+quotient of a type maps to $\Nonempty$ (Section~\ref{sec:subsingleton}). The module
+\texttt{SubsingletonPropositions} uses the rule once, in the lemma that the proofs of a
+proposition form a subsingleton (\lean{prop_subsingleton}, \noax), and states each of these results
+for an arbitrary subsingleton type, a type any two of whose elements are equal. They then hold
+wherever propositions are subsingletons, whether or not proofs are definitionally equal.
+
+\begin{theorem}[Fibres decide reduction]\label{thm:fibres}
+For a family $S : \alpha \to \Sort\,v$, the first projection of $(x : \alpha) \times' S\,x$ is
+injective if and only if every fibre $S\,x$ is a subsingleton.
+\leanref{\lean{psigma_fst_injective_iff}}{\noax}
+\end{theorem}
+
+\noindent Theorem~\ref{thm:reduce} has the analogue for the fibres $P\,x$, and
+Proposition~\ref{prop:sigma} the analogue for the fibre $\mathsf{Bool}$, which is not a
+subsingleton. A
+subsingleton type is isomorphic to $\Unit$ exactly when it is inhabited, and terminal exactly when
+it is inhabited, which gives back the cases of $\Prop$ and $\PLift\,p$. Finally, every subsingleton
+type is isomorphic to $\Empty$ or to $\Unit$ if and only if excluded middle holds, a form for types
+of Theorem~\ref{thm:open}. The map from the total quotient to $\Nonempty$ is restated in the
+same way.
+\leanref{\lean{potential_val_injective'}, \lean{nonempty_of_quot_total'}, \lean{psigma_unit_bool_fst_not_injective},
+\lean{nonempty_iso_unit_iff_of_subsingleton}, \lean{isTerminal_iff_nonempty_of_subsingleton},
+\lean{subsingleton_iso_empty_or_unit_iff_em}}{\noax}
+
+% ===========================================================================
 \section{Method: enforcing the discipline}\label{sec:method}
 % ===========================================================================
 
@@ -663,8 +793,9 @@ from outside the project.
 \paragraph{Canary test.} Both checks were confirmed to fail when a theorem proved by
 \lean{Classical.em} was temporarily added.
 
-\paragraph{Transparent definitions.} Each defined notion other than the structure
-$\mathsf{Iso}$ is accompanied by an unfolding lemma proved by \lean{rfl} (Table~\ref{tab:defs}). The kernel thereby certifies that every name is
+\paragraph{Transparent definitions.} Each defined notion of
+Sections~\ref{sec:reductions}--\ref{sec:brandom} other than the structure $\mathsf{Iso}$ is
+accompanied by an unfolding lemma proved by \lean{rfl} (Table~\ref{tab:defs}). The kernel thereby certifies that every name is
 exactly its core expansion, and these lemmas pass through the audit like everything else.
 
 \paragraph{Claim-to-statement mapping.} A separate document pairs each informal claim with the
@@ -673,17 +804,19 @@ weaker or different from their first wording were reworded. Examples: ``bears no
 became ``bears no \emph{distinguishing} properties''; ``the arrow is the exchange'' became ``the
 arrow is the exchange's fixed arrow''.
 
-\paragraph{Footprint.} Of 154 named declarations (128 theorems, 25 definitions, 1 structure), 133
-depend on no axioms: every declaration of modules \texttt{00}--\texttt{06}. The other 21 are in the
+\paragraph{Footprint.} Of 226 named declarations (182 theorems, 42 definitions, 2 structures), 205
+depend on no axioms: every declaration of modules \texttt{00}--\texttt{06},
+\texttt{HeytingValued} and \texttt{SubsingletonPropositions}. The other 21 are in the
 module \texttt{Extensional}, and each restates an axiom-free result with equalities: 10 depend only
 on \lean{propext} (equalities of propositions), 9 only on \lean{Quot.sound} (equalities of
 functions, through function extensionality, including the isomorphisms built with them, or of
 elements of a quotient), and 2 on both. The counts include the field projections of
-$\mathsf{Iso}$. None
+$\mathsf{Iso}$ and $\mathsf{HeytingAlg}$. None
 depends on \lean{Classical.choice} (Appendix~\ref{app:inventory}). Several statements about
 $\Unit$ that one would prove with function extensionality hold by definition instead, by the eta
 rule for unit-like types. (The injectivity lemma \lean{Iso.mk.injEq} that Lean generates for
-the structure $\mathsf{Iso}$ depends on \lean{propext}; none of our declarations uses it.)
+the structure $\mathsf{Iso}$ depends on \lean{propext}, as does \lean{HeytingAlg.mk.injEq} for
+$\mathsf{HeytingAlg}$; none of our declarations uses them.)
 
 % ===========================================================================
 \section{Related work}\label{sec:related}
@@ -769,6 +902,9 @@ validity~\cite{fermuller2022}, a point related to, but different from, ours. We 
 \item \textbf{Lawvere's modality is not formalized}, only its objects and arrows.
 \item \textbf{Incompatibility is treated semantically only.} Brandom's pragmatic and normative
   apparatus is not modelled.
+\item \textbf{Models.} That the L results hold in every topos rests on the commitment tags and the
+  standard soundness of constructive dependent type theory in toposes; it is a theorem here only for the
+  core of Theorem~\ref{thm:heyting}, and there for Heyting algebras given as Lean structures.
 \end{itemize}
 
 % ===========================================================================
@@ -789,13 +925,15 @@ from incompatibility sees exactly the double-negation shadow of refinement.
 \section*{Code availability}
 
 The complete Lean development is available at \url{https://github.com/jean-moorman/ARD}
-(\texttt{git clone https://github.com/jean-moorman/ARD.git}). This paper covers the library
-\texttt{Potentiality}, modules \texttt{00}--\texttt{06} and \texttt{Extensional}; the repository also contains the
-developments of the sequels. It needs only Lean v4.37.1, pinned in \texttt{lean-toolchain}, and
+(\texttt{git clone https://github.com/jean-moorman/ARD.git}). This paper covers the modules
+\texttt{00}--\texttt{06}, \texttt{Extensional}, \texttt{HeytingValued} and
+\texttt{SubsingletonPropositions} of the library \texttt{Potentiality}. The repository also
+contains the developments of the sequels. It needs only Lean v4.37.1, pinned in \texttt{lean-toolchain}, and
 has no other dependencies. \texttt{lake build} checks every proof, and \texttt{./scripts/audit.sh}
 rebuilds the project, scans the sources for escape hatches and checks the axiom footprint of every
 declaration (Section~\ref{sec:method}). The file \texttt{CLAIMS.md} maps each claim to its Lean
-statements, and \texttt{scripts/Inventory.lean} regenerates Appendix~\ref{app:inventory}.
+statements. \texttt{scripts/Inventory.lean} regenerates Appendix~\ref{app:inventory}, and
+\texttt{scripts/Commitments.lean} computes the tags of Table~\ref{tab:commit}.
 
 \section*{Acknowledgements}
 

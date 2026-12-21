@@ -78,3 +78,13 @@ resolve; only tool and keyword names remain unresolved: `Classical`, `collectAxi
 - [ ] Visual check of the PDF (needs `poppler-utils`).
 - [ ] Post Papers I–III first; then add their arXiv identifiers to `paperI`, `paperII`,
       `paperIII` in `refs.bib`.
+- [ ] **Refoundation wording (2026-12-21).** "from nothing but" / "with nothing added" reworded
+      (abstract, `arxiv_abstract.txt` synced, 1,900 characters); Method paragraph "Commitments"
+      with Table `tab:commit`; Limits item "Posits". Independent audit: pending.
+- [x] **Independent audit (2026-12-21)** of the reworded passages: counts verified (L 55, N 773);
+      fixed "the universe of types" as a commitment (this paper uses none: the only commitment is
+      recursive data), "Nat (equivalently, unique choice)" → unique choice suffices, the tag
+      description, and the topos fact marked as background. The approved abstract's "without a
+      single axiom" (of the companion papers) was slightly too strong; changed to "with no axiom
+      added (equality forms aside)", **approved by the author 2026-12-21** (1,919 characters,
+      `arxiv_abstract.txt` synced).

@@ -32,10 +32,13 @@ lake env lean scripts/Inventory.lean > paper/inventory.tsv
 python3 -I paper/gen_inventory.py paper/inventory.tsv paper/inventory.tex
 ```
 
-If the counts change, update the numbers in the abstract, Section 1 ("Discipline") and
-Section 10 ("Footprint"). They currently read 154 declarations: 128 theorems, 25 definitions and
-1 structure. Of these, 133 use no axioms (all of modules 00–06); the 21 equality forms in
-`Potentiality/Extensional.lean` use only `Quot.sound` (9), only `propext` (10), or both (2).
+If the counts change, update the numbers in Section 1 ("Discipline", "Commitments") and the
+Method section ("Footprint"). They currently read 226 declarations: 182 theorems, 42 definitions
+and 2 structures. Of these, 205 use no axioms (all of modules 00–06, `HeytingValued` and
+`SubsingletonPropositions`); the 21 equality forms in `Potentiality/Extensional.lean` use only
+`Quot.sound` (9), only `propext` (10), or both (2). Commitment tags (Table `tab:commit`,
+`commitments.tex`, from `python3 -I scripts/gen_commitments.py scripts/commitments.tsv paper`):
+L 171, A 29, K 5, X 10, K+X 9, A+K+X 2.
 
 ## Before submission
 
@@ -64,3 +67,28 @@ Section 10 ("Footprint"). They currently read 154 declarations: 128 theorems, 25
       and wording items (unused generated `Iso.mk.injEq` acknowledged; the fixed arrow is unique on
       truth values up to equivalence; `swapped_iff` needs no axiom; precise footprint glosses),
       all verified and fixed. Papers II and III remain correct as written.
+- [ ] **Refoundation revision (2026-12-21).** New Section "Commitments: what the derivation uses"
+      (commitment tags, the core for any Heyting algebra, proof irrelevance isolated); intro
+      paragraph "Commitments", contribution 5, Limits item "Models", counts 154 → 225; "with
+      nothing added" → "with no axiom added". **The abstract changed (to stay under 1,920 characters):
+      the audit sentence now adds "and records what each result needs beyond intuitionistic
+      higher-order logic; the core holds in any Heyting algebra", and the approved clause on
+      equality forms was shortened to "equality forms, which need propext or Quot.sound, are kept
+      apart" (`arxiv_abstract.txt` synced): **approved by the author 2026-12-21.**
+      Title: "Premise-Free" → **"Axiom-Free"** (2026-12-21, at the author's instruction to change it
+      if inaccurate: the paper now names a posit, the ambient universe, so "premise-free" no
+      longer fits; "premise-free derivation/discipline" → "axiom-free" throughout, and the
+      `paperI` entries of Papers II–IV updated). Abstract now 1,914 characters. Independent audit: pending.
+- [x] **Independent audit of the refoundation revision (2026-12-21).** No formal failure; counts
+      reproduced. Fixed: the A tag over-explained (six module-06 theorems re-proved directly, now
+      L; prose lists the real reasons, 31 use a universe); the topos reading narrowed (dependent
+      type theory with impredicative Prop; universe containing the propositions and closed under
+      subtypes, since a universe of finite types alone fails for
+      `subsingleton_iso_empty_or_unit_iff_em`); "the core" → "its truth-value core"; outward
+      direction in Theorem thm:heyting (i); the quotient map to `Nonempty` added to the
+      proof-irrelevance list (`nonempty_of_quot_total'`); Iso/HeytingAlg counts and the "defined
+      notions" scope; `audit.sh` now regenerates the tags. Abstract re-measured: 1,916 characters.
+      **Still to commit** the untracked files the paper cites (`HeytingValued.lean`,
+      `SubsingletonPropositions.lean`, `scripts/Commitments.lean`, `scripts/commitments.tsv`,
+      `scripts/gen_commitments.py`, `commitments.tex`) when the author asks.
+

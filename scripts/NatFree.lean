@@ -2,6 +2,9 @@ import Lean
 import Potentiality
 import Distinction
 import NumberTheory.Isos
+import NumberTheory.«14_TheCarryFromEmptinessReachesTheNumbers»
+import NumberTheory.«15_CarryingSelfRelationIsCounting»
+import Geometry.«09_TheAmbientIsLocallyAndGloballyExtendedToPoints»
 
 /-! Checks that no named declaration built before `NumberTheory/15` (where `Nat` is shown to be
 the initial fixed point of the carry) depends on `Nat`, following types, definition bodies and
@@ -41,6 +44,12 @@ def isGenerated (n : Name) : Bool :=
        (last.startsWith "eq_" && (last.drop 3).all Char.isDigit)
    | _ => false)
 
+/-- The declarations of `NumberTheory/15` that precede `natIsoCarry` (the carry itself). -/
+def preNat : List Name :=
+  [`NumberTheory.carry, `NumberTheory.coupling, `NumberTheory.carrySection, `NumberTheory.passage,
+   `NumberTheory.carry_coupling_section, `NumberTheory.carry_section_injective,
+   `NumberTheory.carry_passage_injective, `NumberTheory.carry_passage_ne_section]
+
 elab "#nat_free" : command => do
   let env ← getEnv
   let mut bad : Array Name := #[]
@@ -49,7 +58,10 @@ elab "#nat_free" : command => do
     let some idx := env.getModuleIdxFor? n | continue
     let mod := env.header.moduleNames[idx.toNat]!
     unless (`Potentiality).isPrefixOf mod || (`Distinction).isPrefixOf mod ||
-      mod == `NumberTheory.Isos do continue
+      mod == `NumberTheory.Isos ||
+      mod == `NumberTheory.«14_TheCarryFromEmptinessReachesTheNumbers» ||
+      mod == `Geometry.«09_TheAmbientIsLocallyAndGloballyExtendedToPoints» ||
+      preNat.contains n do continue
     if isGenerated n then continue
     if let .ctorInfo _ := ci then continue
     checked := checked + 1

@@ -13,6 +13,7 @@ MODULES = {
     "Distinction.08_SelfRelationHasSixForwardCouplingsAndAReturnFlow": ("D08", "Couplings and the return flow"),
     "Distinction.Extensional": ("Ext", "What funext adds"),
     "NumberTheory.Isos": ("Isos", "Isomorphism combinators"),
+    "NumberTheory.14_TheCarryFromEmptinessReachesTheNumbers": ("N14", "The numbers from the carry"),
     "NumberTheory.15_CarryingSelfRelationIsCounting": ("N15", "Carrying is counting"),
     "NumberTheory.16_ComposingSelfRelationIsAddition": ("N16", "Composing is addition"),
     "NumberTheory.17_ReadingSelfRelationIsMultiplication": ("N17", "Reading is multiplication"),

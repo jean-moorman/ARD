@@ -24,6 +24,11 @@ import Distinction.«05_EmptinessIdentifyingIsTheFirstReductionOfPotentiality»
   Non-reinforcing (out of a subsingleton, e.g. `Empty →`): the image has no distinctions
   (`subsingleton_fun_apply_eq`), but leaving an inhabited subsingleton is a choice: two maps
   `Unit → Bool` differ (`exists_unit_bool_ne`).
+* Without codes (no recursive data type): `Reached X E`, the types reached from `Empty` by `→`
+  with agreement at every input, defined impredicatively. Each is an extensional subsingleton,
+  empty or inhabited (`reached_collapse`); they are exactly the types of codes (`reached_eval`,
+  `exists_code_of_reached`); up to the outward order they are `Empty` and `Empty → Empty`
+  (`reached_outward_cases`).
 * `neg c := arrow c empty` flips the value; on codes it is an exact involution with no fixed
   value. In `Prop`, `¬` has no fixed point either (`not_iff_not_self`), which gives Cantor's
   theorem for predicates (`not_surjective_pred`).
@@ -220,5 +225,132 @@ theorem not_surjective_pred {α : Sort u} (f : α → (α → Prop)) :
     let ⟨a, e⟩ := h fun x => ¬ f x x
     have e' : f a a = ¬ f a a := congrFun e a
     not_iff_not_self (f a a) ⟨fun hp => cast e' hp, fun hn => cast e'.symm hn⟩
+
+/-! ## The binary without codes: the types reached from `Empty` by `→`
+
+`Code` is syntax, a recursive data type. The same binary is reached without it: `Reached X E`
+says that the type `X`, with the relation `E` (agreement at every input), is obtained from
+`Empty` by forming function types, as a proposition quantifying over all such properties
+(Frege's ancestral, as in `NumberTheory/14`). Every reached type is an extensional subsingleton
+that is empty or inhabited (`reached_collapse`); the reached types are exactly the types of codes
+(`reached_eval`, `exists_code_of_reached`); and up to the outward order there are exactly two of
+them, `Empty` and `Empty → Empty` (`reached_outward_cases`), the second being the first type that
+admits a predicate excluding a point (05). The codes add the computed decision
+(`Code.decideEval`). -/
+
+/-- The type `X` with the relation `E` is reached from `Empty` by `→`: every property of types
+with a relation that holds of `Empty` with the total relation, and passes to `Y → Z` with
+agreement at every input, holds of `X` with `E`. -/
+def Reached (X : Type) (E : X → X → Prop) : Prop :=
+  ∀ P : (X : Type) → (X → X → Prop) → Prop, P Empty (fun _ _ => True) →
+    (∀ (Y : Type) (EY : Y → Y → Prop) (Z : Type) (EZ : Z → Z → Prop), P Y EY → P Z EZ →
+      P (Y → Z) (fun f g => ∀ y, EZ (f y) (g y))) → P X E
+
+/-- `Reached X E` unfolds to its defining statement. -/
+theorem reached_def (X : Type) (E : X → X → Prop) : Reached X E =
+    ∀ P : (X : Type) → (X → X → Prop) → Prop, P Empty (fun _ _ => True) →
+      (∀ (Y : Type) (EY : Y → Y → Prop) (Z : Type) (EZ : Z → Z → Prop), P Y EY → P Z EZ →
+        P (Y → Z) (fun f g => ∀ y, EZ (f y) (g y))) → P X E := rfl
+
+theorem reached_empty : Reached Empty (fun _ _ => True) := fun _ h0 _ => h0
+
+theorem reached_arrow {Y Z : Type} {EY : Y → Y → Prop} {EZ : Z → Z → Prop}
+    (hY : Reached Y EY) (hZ : Reached Z EZ) :
+    Reached (Y → Z) (fun f g => ∀ y, EZ (f y) (g y)) :=
+  fun P h0 hs => hs Y EY Z EZ (hY P h0 hs) (hZ P h0 hs)
+
+/-- **The two-valued collapse, without codes:** every reached type is an extensional
+subsingleton (any two elements are related) and is empty or inhabited. No axioms. -/
+theorem reached_collapse {X : Type} {E : X → X → Prop} (h : Reached X E) :
+    (∀ x y, E x y) ∧ ((X → False) ∨ Nonempty X) :=
+  h (fun X E => (∀ x y, E x y) ∧ ((X → False) ∨ Nonempty X))
+    ⟨fun _ _ => trivial, Or.inl fun e => nomatch e⟩
+    (fun _ _ _ _ ⟨_, dY⟩ ⟨hZ, dZ⟩ =>
+      ⟨fun f g y => hZ (f y) (g y),
+       dY.elim (fun hy => Or.inr ⟨fun y => (hy y).elim⟩)
+         (fun ⟨y⟩ => dZ.elim (fun hz => Or.inl fun f => hz (f y))
+           (fun ⟨z⟩ => Or.inr ⟨fun _ => z⟩))⟩)
+
+/-- Every code's type, with agreement at every input, is reached. -/
+theorem reached_eval : ∀ c : Code, Reached c.eval (Code.ExtEq c)
+  | .empty => reached_empty
+  | .arrow a b => reached_arrow (reached_eval a) (reached_eval b)
+
+/-- Every reached type is the type of a code. -/
+theorem exists_code_of_reached {X : Type} {E : X → X → Prop} (h : Reached X E) :
+    ∃ c : Code, c.eval = X :=
+  h (fun X _ => ∃ c : Code, c.eval = X) ⟨.empty, rfl⟩
+    (fun Y _ Z _ ⟨a, ha⟩ ⟨b, hb⟩ =>
+      ⟨.arrow a b, by show (a.eval → b.eval) = (Y → Z); rw [ha, hb]⟩)
+
+/-- Up to the outward order, every reached type is `Empty` or `Empty → Empty` (with
+`reached_two_ends`: both occur and differ). -/
+theorem reached_outward_cases {X : Type} {E : X → X → Prop} (h : Reached X E) :
+    (Outward X Empty ∧ Outward Empty X) ∨
+      (Outward X (Empty → Empty) ∧ Outward (Empty → Empty) X) :=
+  (reached_collapse h).2.elim
+    (fun hx => Or.inl ⟨fun _ _ x => (hx x).elim, outward_empty X⟩)
+    (fun hn => Or.inr ⟨outward_to_empty_endo X, (outward_empty_endo_iff X).2 hn⟩)
+
+/-- Both ends occur among the reached types, and they are not outward-equivalent:
+`Empty → Empty` is not outward-above `Empty`. -/
+theorem reached_two_ends :
+    Reached Empty (fun _ _ => True) ∧
+      Reached (Empty → Empty) (fun f g => ∀ y, (fun _ _ => True : Empty → Empty → Prop) (f y) (g y)) ∧
+      ¬ Outward (Empty → Empty) Empty :=
+  ⟨reached_empty, reached_arrow reached_empty reached_empty,
+   fun h => h False (fun e => nomatch e) id⟩
+
+/-! ### Containment, without codes
+
+05 shows that every code other than `empty` contains `arrow empty empty`. For reached types,
+"contains `Empty → Empty`" is the least class of types containing `Empty → Empty` and closed under
+forming `Y → Z` from reached `Y`, `Z` when one of them is already in the class (`AboveEndo`). -/
+
+/-- `X` is reached for some relation. -/
+def ReachedType (X : Type) : Prop := ∃ E : X → X → Prop, Reached X E
+
+theorem reachedType_def (X : Type) : ReachedType X = ∃ E : X → X → Prop, Reached X E := rfl
+
+/-- `X` is built by `→` from reached types, with `Empty → Empty` occurring. -/
+def AboveEndo (X : Type) : Prop :=
+  ∀ P : Type → Prop, P (Empty → Empty) →
+    (∀ Y Z, ReachedType Y → ReachedType Z → (P Y ∨ P Z) → P (Y → Z)) → P X
+
+theorem aboveEndo_def (X : Type) : AboveEndo X = ∀ P : Type → Prop, P (Empty → Empty) →
+    (∀ Y Z, ReachedType Y → ReachedType Z → (P Y ∨ P Z) → P (Y → Z)) → P X := rfl
+
+theorem aboveEndo_base : AboveEndo (Empty → Empty) := fun _ h0 _ => h0
+
+theorem aboveEndo_arrow {Y Z : Type} (hY : ReachedType Y) (hZ : ReachedType Z)
+    (h : AboveEndo Y ∨ AboveEndo Z) : AboveEndo (Y → Z) :=
+  fun P h0 hs => hs Y Z hY hZ (h.elim (fun h => Or.inl (h P h0 hs)) (fun h => Or.inr (h P h0 hs)))
+
+/-- **Every reached type is `Empty` or contains `Empty → Empty`.** -/
+theorem reached_eq_empty_or_aboveEndo {X : Type} {E : X → X → Prop} (h : Reached X E) :
+    X = Empty ∨ AboveEndo X :=
+  (h (fun X _ => ReachedType X ∧ (X = Empty ∨ AboveEndo X))
+    ⟨⟨_, reached_empty⟩, Or.inl rfl⟩
+    (fun Y _ Z _ ⟨hY, iY⟩ ⟨hZ, iZ⟩ =>
+      ⟨let ⟨_, hY'⟩ := hY; let ⟨_, hZ'⟩ := hZ; ⟨_, reached_arrow hY' hZ'⟩,
+       Or.inr (iY.elim
+         (fun eY => iZ.elim
+           (fun eZ => by subst eY; subst eZ; exact aboveEndo_base)
+           (fun aZ => aboveEndo_arrow hY hZ (Or.inr aZ)))
+         (fun aY => aboveEndo_arrow hY hZ (Or.inl aY)))⟩)).2
+
+/-- **Containment, without codes:** every reached type admitting a predicate that excludes a
+point contains `Empty → Empty`; `Empty → Empty` itself is reached and admits one, and `Empty`,
+the only reached type not containing it, admits none. -/
+theorem reached_reducible_aboveEndo {X : Type} {E : X → X → Prop} (h : Reached X E)
+    (hr : Reducible X) : AboveEndo X :=
+  (reached_eq_empty_or_aboveEndo h).elim
+    (fun e => ((not_reducible_iff Empty).2 (fun x => nomatch x) (e ▸ hr)).elim) id
+
+theorem reached_endo_first :
+    Reached (Empty → Empty) (fun f g => ∀ y, (fun _ _ => True : Empty → Empty → Prop) (f y) (g y)) ∧
+      Reducible (Empty → Empty) ∧ ¬ Reducible Empty :=
+  ⟨reached_arrow reached_empty reached_empty, ⟨fun _ => False, id, id⟩,
+   (not_reducible_iff Empty).2 fun x => nomatch x⟩
 
 end Distinction

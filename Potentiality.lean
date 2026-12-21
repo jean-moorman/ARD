@@ -6,3 +6,5 @@ import Potentiality.«04_PriorAndPosteriorAreExchanged»
 import Potentiality.«05_IncompatibilityEntailmentIsDoubleNegatedRefinement»
 import Potentiality.«06_EveryTypeLiesBetweenEmptyAndUnit»
 import Potentiality.Extensional
+import Potentiality.HeytingValued
+import Potentiality.SubsingletonPropositions

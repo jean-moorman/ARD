@@ -16,10 +16,10 @@ elab "#inventory_potentiality" : command => do
     if n.isInternal then continue
     let s := n.toString
     if (s.splitOn ".match_").length > 1 || (s.splitOn ".proof_").length > 1 then continue
-    if [`Potentiality.Iso.casesOn, `Potentiality.Iso.ctorIdx, `Potentiality.Iso.mk,
-        `Potentiality.Iso.noConfusion, `Potentiality.Iso.noConfusionType, `Potentiality.Iso.rec,
-        `Potentiality.Iso.recOn, `Potentiality.Iso.mk.inj, `Potentiality.Iso.mk.injEq,
-        `Potentiality.Iso.mk.noConfusion, `Potentiality.Iso.mk.sizeOf_spec].contains n then continue
+    -- auxiliaries Lean generates for the structures `Iso` and `HeytingAlg`
+    if [`Potentiality.Iso, `Potentiality.HeytingAlg].any fun st =>
+        [`casesOn, `ctorIdx, `mk, `noConfusion, `noConfusionType, `rec, `recOn, `mk.inj,
+         `mk.injEq, `mk.noConfusion, `mk.sizeOf_spec].any fun sfx => n == st ++ sfx then continue
     let kind := match ci with
       | .thmInfo _ => "theorem" | .defnInfo _ => "def" | .inductInfo _ => "structure"
       | .ctorInfo _ => "constructor" | .recInfo _ => "recursor" | _ => "other"

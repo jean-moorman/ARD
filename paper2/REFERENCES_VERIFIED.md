@@ -47,4 +47,6 @@ the primary text.
 
 Lang (Grothendieck group location); Troelstra–van Dalen vol. II ch. 13 §4 page and vol. I
 Glivenko location; Bishop–Bridges pp. 15–16 and the rationals; Stanley's printed example
-numbering; Dedekind's 1888 title-page wording.
+numbering; Dedekind's 1888 title-page wording. Frege 1884 (`frege1884`, added 2026-12-21 for the
+Frege–Dedekind numbers, cited without pinpoint): metadata (Breslau: Wilhelm Koebner, 1884) not
+yet checked against a library record.

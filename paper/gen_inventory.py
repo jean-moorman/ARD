@@ -15,6 +15,8 @@ MODULES = {
     "05_IncompatibilityEntailmentIsDoubleNegatedRefinement": ("05", "Incompatibility entailment"),
     "06_EveryTypeLiesBetweenEmptyAndUnit": ("06", "Every type between Empty and Unit"),
     "Extensional": ("Ext", "Equality forms (propext, funext)"),
+    "HeytingValued": ("HV", "Truth values in any Heyting algebra"),
+    "SubsingletonPropositions": ("SP", "Proof irrelevance, isolated"),
 }
 
 def module_key(raw):
