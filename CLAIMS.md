@@ -693,7 +693,7 @@ componentwise.
 
 ---
 
-# Part IV — The limit step (modules 32–)
+# Part IV — The limit step (modules 32–39)
 
 Paper IV: the reals as the limit of the halving tower, `scaleAddress`, and the complex register.
 Decisions recorded in Part III ("Registers and mediation") and `NEXT_SESSION.md`: regular
@@ -815,5 +815,33 @@ of reals compared componentwise. No axioms.
 | It is a commutative ring containing the reals | `Cpx.add_congr`, `Cpx.neg_congr`, `Cpx.mul_congr`, `Cpx.add_assoc`, `Cpx.add_comm`, `Cpx.add_zero`, `Cpx.add_neg`, `Cpx.mul_comm`, `Cpx.mul_one`, `Cpx.mul_assoc`, `Cpx.mul_add`, `Cpx.cring`, `Cpx.ofReal_eqv_iff`, `Cpx.ofReal_mul` | Exact | Up to componentwise equality; the reals embed faithfully and multiplicatively. |
 | It hosts the radial mediator, off the line | `Cpx.i_mul_i`, `Cpx.i_not_real` | Exact | `i · i = −1`, and `i` is not a real. |
 | It hosts exactly two radial mediators | `Cpx.mul_self_eqv_neg_one_iff`, `Cpx.mid_phi_psi_iff`, `Cpx.apart_zero_of_mul_self_eqv`, `Cpx.eqv_zero_of_mul_eqv_zero`, `Cpx.neg_i_mul_neg_i` | Exact | The square roots of `−1`, and the geometric means of `φ` and `ψ`, are exactly `i` and `−i`. The case split uses apartness (`b² = 1 + a² > 0`, so `b` is invertible, hence positive or negative), not decided equality. |
-| The radial mediator *forces* the complex register | the rows above | Partial | Lean shows that the reals do not host it and that the complex register hosts exactly two. It does not show that the complex register is forced in the sense of minimality: that every ring extending the reals with a square root of `−1` contains it (the "minimal host" statement, open problem 3 in `FUTURE_DIRECTIONS.md`; wording to agree). |
+| The radial mediator *forces* the complex register | the rows above; `Cpx.initial_host`, `Cpx.exists_hom_iff_commutes`, `Cpx.lift_injective` (39) | Exact (reading chosen and wording approved by the author 2026-12-20) | Read as initiality with injectivity, for all rings, commutative or not (module 39): every ring extending the reals that hosts the radial mediator of `φ, ψ`, with the mediator commuting with the reals, receives the complex register by exactly one ring map that extends the reals and sends `i` to the chosen mediator, faithfully when the ring is nontrivial. The commuting condition is necessary, not a restriction of the proof: the complex register is commutative, so any such map forces it (`Cpx.commutes_of_hom`); it holds in every commutative ring and whenever the reals are central (e.g. the quaternions). Before module 39 this row was Partial. |
 
+## 39 — The complex register is the initial host of the radial mediator
+
+Title approved by the author 2026-12-20, with the reading of "forces" chosen the same day:
+**initiality with injectivity**, extended at the author's request (2026-12-20) to
+**noncommutative hosts**. A *ring* is `Ring.NCRing`: an associative ring with `1` up to a
+relation, not necessarily commutative (every `Ring.CRing` is one, `Ring.CRing.toNCRing`). An
+*extension of the reals* is such a ring `K` with a ring map `f : Ring.Hom Real.ring K`; a *host*
+of the radial mediator is an extension with a geometric mean `m` of `f φ` and `f ψ`. The statement
+has the same shape as N15's characterization of `Nat` (`foldCarry_hom`, `foldCarry_unique`): a
+map exists, and every map with the same properties agrees with it pointwise. No axioms (Lean's
+generated, unused injectivity lemmas of structures aside).
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Rings, not necessarily commutative, and ring maps | `Ring.NCRing`, `Ring.CRing.toNCRing`, `Ring.NCRing.mul_zero`, `Ring.NCRing.zero_mul`, `Ring.NCRing.neg_mul_left`, `Ring.NCRing.neg_mul_right`, `Ring.NCRing.neg_mul_neg`, `Ring.NCRing.mul_mul_swap`, `Ring.NCRing.mul_mul_mul_sq`, `Ring.Hom`, `Ring.Hom.map_zero`, `Ring.Hom.map_neg`, `Real.ring`, `Cpx.ring` | Exact (definitions) | Ring maps respect the relations, sums, products and `1`; `0` and negation follow. The normalizer is for commutative rings only, so the noncommutative steps are written out. |
+| In every extension of the reals, the radial mediator of `φ, ψ` is a square root of `−1` | `Cpx.mid_phi_psi_iff_mul_self` | Exact | Since `φ ψ = −1` (`Real.phi_mul_psi`, 38). |
+| The complex register is a host | `Cpx.ofRealHom`, `Cpx.ofRealHom_toFun`, `Cpx.ofReal_neg_one`, `Cpx.i_mul_i_neg_one`, `Cpx.mid_phi_psi_iff` (38) | Exact | The reals on the line are a ring map into `Cpx`, and `±i` are the means. |
+| A host receives the complex register exactly when its mediator commutes with the reals | `Cpx.exists_hom_iff_commutes`, `Cpx.commutes_of_hom` | Exact | Necessity: `Cpx` is commutative, so a ring map out of it extending `f` with `i ↦ m` gives `f x · m ≈ m · f x`. Automatic in commutative hosts and when the reals are central. |
+| …by the lift | `Cpx.lift`, `Cpx.lift_def`, `Cpx.lift_congr`, `Cpx.lift_add`, `Cpx.lift_mul`, `Cpx.liftHom`, `Cpx.liftHom_toFun`, `Cpx.lift_ofReal`, `Cpx.lift_i` | Exact | `a + b i ↦ f a + f b · m` is a ring map extending `f` and sending `i` to `m`, when `m · m = −1` and `m` commutes with the reals. |
+| …in exactly one way | `Cpx.eqv_add_mul_i`, `Cpx.eqv_lift_of_extends` | Exact | Every point is `a + b i`, so every ring map extending `f` and sending `i` to `m` agrees with the lift at every point, up to the relation of `K`. |
+| …faithfully, when the host is nontrivial | `Cpx.lift_injective`, `Cpx.eqv_zero_of_lift_eqv_zero`, `Real.pos_mul_self_of_apart_zero` | Exact | If `¬ 1 ≈ 0` in `K`, the lift reflects the relation. If `f a + f b · m ≈ 0` then `f (a² + b²) ≈ 0`; were `a` or `b` apart from `0`, `a² + b²` would be positive, hence invertible, giving `1 ≈ 0`. Tightness (34) then gives `a ≈ 0` and `b ≈ 0`; no equality of reals is decided. |
+| The complex register is the initial host | `Cpx.initial_host`, `Cpx.initial_host_of_comm` | Exact | Existence, uniqueness and faithfulness together, for every host whose mediator commutes with the reals; for commutative hosts with no condition. |
+| Every ring map from the complex register picks a mediator | `Cpx.Hom.map_i_mul_self`, `Cpx.Hom.restrict`, `Cpx.Hom.mid_map_i` | Exact | A ring map `h` sends `i` to a geometric mean of `h φ` and `h ψ`; with uniqueness, ring maps out of `Cpx` over `f` correspond to the mediators of `f φ, f ψ` that commute with the reals. |
+| Exactly two ring maps when the host has exactly two mediators | `Cpx.hom_cases`, `Cpx.lift_neg_ne`, `Cpx.not_eqv_neg_of_mul_self`, `Cpx.commutes_neg`, `Ring.Hom.not_two_eqv_zero`, `Real.two_mul_half` | Exact | If the means are exactly `j` and `−j`, every ring map extending `f` agrees with the lift at `j` or at `−j`; in a nontrivial host they differ at `i` (`j ≈ −j` would give `1 + 1 ≈ 0`, while `1 + 1` has the inverse `f ½`). Echoes the two scalar mediations of 27. |
+| In the complex register itself: the identity and conjugation | `Cpx.conj`, `Cpx.conj_def`, `Cpx.lift_ofRealHom_i`, `Cpx.lift_ofRealHom_neg_i`, `Cpx.conjHom`, `Cpx.conjHom_eqv`, `Cpx.hom_over_reals_cases` | Exact | The ring maps `Cpx → Cpx` fixing the reals are exactly the identity and conjugation, up to agreement at every point, and the two differ at `i`. |
+| A noncommutative host: the quaternions | `Quad`, `Quad.hadd`, `Quad.hneg`, `Quad.hmul`, `Quat`, `Quat.Eqv`, `Quat.eqv_def`, `Quat.ofReal`, `Quat.i`, `Quat.j`, `Quat.k`, `Quat.add`, `Quat.neg`, `Quat.mul`, `Quat.ring`, `Quat.ofRealHom`, `Quat.ofReal_mul_comm`, `Quat.i_mul_i`, `Quat.j_mul_j`, `Quat.k_mul_k`, `Quat.i_mul_j`, `Quat.j_mul_i`, `Quat.not_mul_comm_i_j`, `Quat.one_not_eqv_zero`, `Real.one_not_eqv_neg_one` | Exact | Hamilton's product on real quadruples is a ring up to componentwise equality (laws by the normalizer, componentwise: `Quat.evalQ`, `Quat.eqv_of_check`); the reals are central; `i j = k` and `j i = −k`, so the ring is not commutative. |
+| In a noncommutative host the mediator is not two-fold | `Quat.host_of_mul_self`, `Quat.three_embeddings`, `Quat.i_not_eqv_j`, `Quat.i_not_eqv_k`, `Quat.j_not_eqv_k` | Exact | Every square root of `−1` in the quaternions is a geometric mean of `φ, ψ` and the image of `i` under an injective ring map from `Cpx` over the reals; `i`, `j`, `k` are three pairwise different ones. So "exactly two" (27, 38) is a fact of commutative hosts. |
+| Scope | — | — | Hosts are associative rings with `1`. Nonassociative hosts (e.g. the octonions, outline module 13) are outside the statement. `Cpx` is not shown to be a field here (open problem 3's second half). |

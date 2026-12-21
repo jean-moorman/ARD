@@ -1,9 +1,153 @@
 # Plan for the next session
 
-Written 2026-12-19 at the end of the session that built `Distinction/` and `NumberTheory/` and
-drafted Paper II. Read this first, then `CLAIMS.md`.
+Written 2026-12-20, at the end of the session that restructured the build order, made Paper I
+axiom-free, and finished modules 37–38 (last commit `c3d3e2c`). Read this first, then `CLAIMS.md`;
+`CLAUDE.md` holds the working rules. Everything below the "Archive" line is history, in the module
+numbers of its time.
 
-## Restructure of 2026-12-20 (read first)
+---
+
+## 0. State
+
+### Lean (core Lean v4.37.1, no dependencies)
+
+| Library | Modules | Content |
+|---|---|---|
+| `Potentiality` | 00–06, `Extensional` | Paper I. 00–06 use **no axioms**; the 21 equality forms (of propositions, functions, quotient elements) are in `Extensional`, the only Part I file with axioms. |
+| `Distinction` | 05–08, `Extensional` | Paper II part 1, no `Nat`: first reduction (`Reducible`, containment in `arrow empty empty`), the minimal binary, reversal-crossings, couplings and return flow. `Extensional`: 8 `Quot.sound` equality forms. |
+| `NumberTheory` | `Isos`, 15–23 | Paper II part 2: `Nat` characterized first (15: initial fixed point of the carry, then `count` as the fold, `Seg`, pigeonhole); `+`, `·`, covers, code sizes (16–18); the fixed point of the exchange with the registers as composing and reading (19); integers, rationals, division, primes (20–23). |
+| | 24–31, `Ring`, `RingInstances` | Paper III: factorials, Gaussian rationals, exponentiation, deciding is counting, mediators, the golden binary; the ring normalizer. |
+| | `RationalTools`, 32–39 | Paper IV (not yet drafted): dyadic tower, reals, apartness, completeness, square roots and `φ`, scale addressing on the tower (37), the complex register (38), the complex register as the initial host of the radial mediator (39). |
+
+- `./scripts/audit.sh` passes: **2192 declarations** (clean rebuild, 2026-12-20, after module 39), axioms within {`propext`, `Quot.sound`},
+  and only in the two `Extensional` files; `scripts/NatFree.lean` (part of the audit) checks that
+  the 274 named declarations before N15 do not use `Nat`, including through compiled `match`.
+- Untracked on purpose: the two session transcripts (`deriving-*.txt`).
+
+### Papers
+
+| Paper | Scope | Count | Status |
+|---|---|---|---|
+| I (`paper/`) | `Potentiality` | 154 declarations, 133 axiom-free | Abstract approved 2026-12-20; independent audit of the axiom-free restatement done; **visual check pending**; not posted. |
+| II (`paper2/`) | D05–D08, N15–N23 | 478, 470 axiom-free, 8 `Quot.sound` | Restructured to the build order; abstract approved 2026-12-20 (1,910 chars); audit done; cites only axiom-free forms of Paper I; **visual check pending**; posted after Paper I. |
+| III (`paper3/`) | N24–N31, `Ring` | 409, all axiom-free | Renumbered; **visual check pending**; **author check** of the sentences changed by the restructure (listed in `paper3/README.md`). |
+| IV | N32–N39 | — | Not drafted; scope decided 2026-12-20: write it now that 39 is done (see §2). |
+
+Posting order is fixed: Paper I, then II, then III (each cites the earlier ones' arXiv ids).
+
+---
+
+## 1. Small items first
+
+1. **Visual check of all three PDFs.** No renderer is installed: the user runs
+   `! sudo apt-get install poppler-utils`; then render each `build/main.pdf` and read the pages
+   (Read on the PDF works once `pdftoppm` exists). Tick the open items in the three READMEs.
+2. **Paper III author check:** the introduction's summary of Paper II, the kernel-table row for
+   `Nat`, Table 2's Paper II rows, the opening of the exponentiation section, the registers
+   sentence in Section 7 (`paper3/README.md`).
+3. **Posting (the author's action).** Paper I first; arXiv category to decide (cs.LO is the
+   safest; first-time submitters may need an endorsement; PhilArchive optional). Then fill
+   `paperI` (and later `paperII`) in `paper2/refs.bib` and `paper3/refs.bib`, rebuild, and post
+   Paper II, then Paper III.
+4. Optional reference checks: Hlobil–Brandom 2024 and Peregrin 2014 (Paper I); the folklore
+   Heyting-algebra fact behind Paper II's Theorem 4.2.
+
+---
+
+## 2. Main work (order decided 2026-12-20: A done, then the Paper IV draft, then B)
+
+### A. The minimal host (module 39): DONE 2026-12-20
+
+`NumberTheory/39_TheComplexRegisterIsTheInitialHostOfTheRadialMediator.lean` (title and reading
+chosen by the author 2026-12-20: **initiality with injectivity**, then extended at the author's
+request to **noncommutative hosts**; 184 declarations, no axioms, 2.2 s to compile).
+`Ring.NCRing` (associative rings with `1` up to a relation; `CRing.toNCRing`), `Ring.Hom`;
+`Cpx.mid_phi_psi_iff_mul_self`; `Cpx.lift`/`liftHom` (existence, given that `m` commutes with the
+reals), `Cpx.exists_hom_iff_commutes` (that condition is necessary, since `Cpx` is commutative),
+`Cpx.eqv_lift_of_extends` (uniqueness), `Cpx.lift_injective` (faithful when `¬ 1 ≈ 0`, via
+positivity of `a² + b²` and tightness), packaged as `Cpx.initial_host` (`initial_host_of_comm`
+for commutative hosts); `Cpx.hom_cases`, `Cpx.lift_neg_ne` (exactly two maps when the host has
+exactly two mediators); `Cpx.hom_over_reals_cases` (identity and conjugation); quaternions
+`Quat` (ring laws by the normalizer componentwise, reals central, `ij ≠ ji`) with three
+mediators `i, j, k`, each the image of `i` under an injective map (`Quat.three_embeddings`).
+`CLAIMS.md`: table 39; 38's "forces" row Exact under the chosen reading.
+38's row wording approved by the author 2026-12-20 (hosts: rings, commutative or not, whose
+mediator commutes with the reals; nonassociative hosts such as the octonions are not covered).
+Still open: `Cpx` as a field.
+
+### C. Paper IV draft (next)
+
+"The continuum from the halving tower": modules 32–39. Scope decided 2026-12-20: write it now,
+with "forces the complex register" as a theorem (39); the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` (B) is
+the named next step (possibly Paper V or a later revision), and the second thesis ("one tower,
+two presentations") is stated on the tower's points (37). Theses in `FUTURE_DIRECTIONS.md` §3.
+Same discipline as Papers I–III: claims table, generated inventory (extend
+`scripts/InventoryII.lean` or add a Paper IV script), name check, independent audit, author
+approvals.
+
+### B. `scaleAddress` as an isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` (several modules and sessions)
+
+Decided by the author (2026-12-20): **maps both ways up to equality**, as for every setoid in the
+project; **any base `b > 1`**, with `φ²` the normalization (module 37 is the case `b = φ²` on the
+tower's points). Staging, checked against the code:
+- **Stage 0, an order library for the reals** (missing today): `Le x y := Real.NonNeg (y − x)` with
+  reflexivity, transitivity, congruence; `Real.NonNeg` closed under `+` and `·`; monotonicity of `·`
+  by nonnegatives; `√` monotone and multiplicative (`√(xy) ≈ √x √y`, from uniqueness of
+  nonnegative roots, `Real.eqv_of_mul_self_eqv`); `1 ≤ x ⇒ 1 ≤ √x`.
+- **Data, not propositions:** `Real.Pos` is an `∃` (a `Prop`) and `Real.invOfBound` needs its bound as
+  data, so the base comes with an explicit bound (`b ≥ 1 + 1/2ʲ`, `j` given), and the positive
+  reals of the isomorphism carry a lower-bound witness, or the logarithm finds one by an
+  axiom-free unbounded search (decidable property, termination from the `∃`; check the
+  footprint of `WellFounded.fix` before relying on it).
+- **(1)** the tower of any base, `tower b 0 = b`, `tower b (n + 1) = √(tower b n)` (then
+  `radial n` is `tower (φ·φ) n` by the same recursion), and integer exponents on all dyadics
+  (negative ones through the inverse of the base, or `b⁻¹`'s tower and `√` multiplicativity);
+  well defined; sums to products.
+- **(2)** Bernoulli upper bound `r_n − 1 ≤ (b − 1)/2ⁿ` (if `r_{n+1} = 1 + x` then
+  `r_n = (1 + x)² ≥ 1 + 2x`), giving a Lipschitz bound on bounded sets of dyadics.
+- **(3)** extension to all reals: a real is a regular dyadic sequence (33); map it term by term
+  (indices shifted by the real's computed bound) and take the limit by completeness (35); equal
+  reals get equal addresses; positivity; sums to products (limits commute with products, using
+  33's bounds).
+- **(4)** strictly increasing with a rate, from a lower bound `r_n − 1 ≥ c/2ⁿ`
+  (`r_{n+1} − 1 = (r_n − 1)/(r_{n+1} + 1)`, with `∏ (r_k + 1)/2` bounded); injectivity from
+  tightness.
+- **(5)** the logarithm by bisection: approximate splitting on rational approximations
+  (comparisons of rationals are decidable), with (4)'s rate making the sequence regular.
+- **(6)** packaging: maps both ways respecting equality, round trips equal to the identity,
+  sums to products.
+Then: `CLAIMS.md` 37 row "on all reals" from Missing; FUTURE_DIRECTIONS problem 2. With the
+complex register, this leads to `e^{iθ}` and the full circle (currently out of scope).
+
+---
+
+## 3. Method notes from the 2026-12-20 session
+
+- **Nothing before N15 may use `Nat`**, even through compiled terms: `nomatch`/`match` on an
+  equation between constructors compiles to `Nat`-valued constructor indices. Use the eliminators
+  and `T.noConfusion` (as in D05); `scripts/NatFree.lean` enforces this.
+- **Equality forms go to `Extensional` files**; main modules state `↔` and pointwise forms. Maps
+  into `Unit` are equal by `rfl` (eta for unit-like types), so they need no `funext`.
+- **Name arguments involving computed reals** (`φ`, square roots): inferring them can make the
+  elaborator unfold the reals' sequences (module 38 used more than 6 GB until two arguments were
+  named). For heavy compiles, use a memory watchdog and bisect in a scratch copy (`#exit`, or
+  `sorry` in one direction at a time); `ulimit -v` breaks Lean's thread creation.
+- **Another session may share the working tree**: check `git log` and the session list before
+  editing papers; commit only what this session changed; commit to `main` only when asked.
+- **Audits**: independent, read-only, no context; verify every finding by compiling it; a check
+  script is better than a one-off claim (the `Nat`-free claim needed one).
+
+### Renumbering key for the archive below
+
+Before 2026-12-20 the module numbers were: D08 the fixed point (now N19); D09 the couplings (now
+D08); `Distinction/Counting` (now in N15); N19–N37 (now N20–N38). Paper I's equality forms were in
+00–04 (now in `Potentiality/Extensional`).
+
+---
+
+# Archive: earlier notes (module numbers of their time)
+
+### Restructure of 2026-12-20 (read first)
 
 `Nat` is no longer used before it is derived, and the fixed point of the exchange comes after
 reading (author's decisions, 2026-12-20; recorded in `CLAIMS.md`, "Wording decisions"):
@@ -26,7 +170,7 @@ reading (author's decisions, 2026-12-20; recorded in `CLAIMS.md`, "Wording decis
   III: counts unchanged (409); visual check pending (`paper3/README.md`).
 - Audit: passes, 2060 declarations (module 38 is not yet in the root file).
 
-## Next: `scaleAddress` as an isomorphism (decisions taken 2026-12-20)
+### Next: `scaleAddress` as an isomorphism (decisions taken 2026-12-20)
 
 Isomorphism = maps both ways up to equality; any base `b > 1`, `φ²` the normalization. Start with
 stage 0 (an order library for the reals) and the data/Prop point (bounds as data); full staging in
@@ -34,7 +178,7 @@ stage 0 (an order library for the reals) and the data/Prop point (bounds as data
 is the cheaper alternative; its reading (recommended: initiality plus injectivity) is still to be
 chosen by the author.
 
-## Module 38 and Paper II (2026-12-20)
+### Module 38 and Paper II (2026-12-20)
 
 Module 38's memory blow-up is fixed (explicit arguments in `Cpx.mid_phi_psi_iff`; 2 s, ~300 MB,
 axiom-free). Titles approved: 37 `ScaleAddressingCarriesTheIsometricMediatorToTheRadial`, 38
@@ -43,7 +187,7 @@ axiom-free). Titles approved: 37 `ScaleAddressingCarriesTheIsometricMediatorToTh
 Paper I's `↔` forms, so nothing it uses from Paper I needs `propext`; its abstract's last clause
 changed, approved by the author on 2026-12-20.
 
-## Paper I made axiom-free (2026-12-20)
+### Paper I made axiom-free (2026-12-20)
 
 Modules `Potentiality/00–06` use no axioms: every `propext` use is restated with `↔` and every
 `Quot.sound` use pointwise (eight `funext` uses were unnecessary: maps into `Unit` are equal by
@@ -53,9 +197,9 @@ axiom-free. Paper I's two revised abstract sentences were approved by the author
 the independent audit is done and its findings fixed; a visual check is pending (`paper/README.md`). Paper II's
 revised abstract was approved by the author on 2026-12-20.
 
-## 0. Where things stand
+### 0. Where things stand
 
-### Lean (all in `~/ARD`, Lean v4.37.1, core only, no Mathlib; git, remote github.com/jean-moorman/ARD)
+#### Lean (all in `~/ARD`, Lean v4.37.1, core only, no Mathlib; git, remote github.com/jean-moorman/ARD)
 
 | Library | Modules | Role |
 |---|---|---|
@@ -72,7 +216,7 @@ revised abstract was approved by the author on 2026-12-20.
 - `CLAIMS.md`: every row in Parts II–III is **Exact**. The only non-Exact row anywhere is Part I's
   "Missing (by design)" (not-onto ⇒ something excluded is not constructively provable).
 
-### Papers
+#### Papers
 
 - **Paper I** (`paper/`): near-final draft on `Potentiality/`. Not yet posted. Placeholders and
   `VERIFY` references remain (see `paper/README.md`).
@@ -97,7 +241,7 @@ revised abstract was approved by the author on 2026-12-20.
   minor findings, all verified and fixed; see `paper3/README.md`). N26 narrowed to "exactly two scalar mediations" (approved 2026-12-20; module renamed). New references (`boutin1997`, `gregoire2005`,
   `hardywright2008`) not yet verified.
 
-### Commands
+#### Commands
 
 ```sh
 cd ~/ARD
@@ -117,13 +261,13 @@ Distinction.Code NumberTheory` plus one `#check @name` per name to a scratch fil
 
 ---
 
-## 1. (Done) Section 9 audit
+### 1. (Done) Section 9 audit
 
 Processed in the previous session; see "Papers" above. Optional follow-up: prove that equal
 counts imply a permutation (hand-made `Perm` predicate) so the paper can say "unique up to order"
 again.
 
-## 2. Finish Paper I and post it (blocks Paper II)
+### 2. Finish Paper I and post it (blocks Paper II)
 
 **Progress 2026-12-19.** Placeholders filled (author, "Unaffiliated", email, December 18, 2026,
 repository URL); AI-assistance acknowledgement approved by the author 2026-12-20 (both papers). Every `refs.bib`
@@ -183,7 +327,7 @@ Remaining items below: 3 (visual check), 5 (category), plus library-access gaps.
    endorsement) and possibly PhilArchive for the philosophical reading. Posting is the user's
    action.
 
-## 3. Finish Paper II
+### 3. Finish Paper II
 
 1. After task 1: one final independent audit of the **whole** paper (the first audit predates
    Sections 7.x additions on integers/rationals and all of Section 9; Appendix B also had no
@@ -200,7 +344,7 @@ Remaining items below: 3 (visual check), 5 (category), plus library-access gaps.
 6. Re-run `CLAIMS.md` sync: every theorem in the paper should appear in a CLAIMS row and vice
    versa for the covered modules.
 
-## 4. Lean: the sequel (Paper III), in build order
+### 4. Lean: the sequel (Paper III), in build order
 
 Discipline for every new module (see also "Conventions" below): core Lean only; no axioms beyond
 `propext` and `Quot.sound`, preferably none; no `Classical`, `omega`, `ac_rfl`, `decide`,
@@ -208,7 +352,7 @@ Discipline for every new module (see also "Conventions" below): core Lean only; 
 `#print axioms` before use (many `Nat` lemmas carry `propext`, several carry `Classical.choice`);
 pointwise `Iso` fields to avoid `funext`; setoids instead of quotient types.
 
-### 23 — Factorials as counts of self-isomorphisms (DONE)
+#### 23 — Factorials as counts of self-isomorphisms (DONE)
 - `NumberTheory/23_TheReadingsOfSelfRelationAreTheFactorials.lean`, 48 declarations, no axioms.
   Self-isomorphisms are counted up to pointwise agreement (`Agree`), via `SIso` (isomorphisms of
   types carrying relations). Key step `autCarry`: a self-isomorphism of `carry X` is where the
@@ -216,7 +360,7 @@ pointwise `Iso` fields to avoid `funext`; setoids instead of quotient types.
   `aut_size_unique`. Lesson: in Lean 4.37 `Decidable` is a structure; do not re-type `match` on
   decisions in `show`; define steps with `@ite` and use `ite_eq_left/right`.
 
-### 24 — Gaussian rationals as a first complex register (DONE)
+#### 24 — Gaussian rationals as a first complex register (DONE)
 - `NumberTheory/24_TheDoubledRegisterHostsMediation.lean`, 33 declarations, no axioms.
   Squares are nonnegative, `−1` is negative, so no rational mediation (`SFrac.no_mediation`).
   `GQ` pairs; `rotate (a, b) := (−b, a)` squares to negation by definition; `mul i` is `rotate`;
@@ -230,14 +374,14 @@ pointwise `Iso` fields to avoid `funext`; setoids instead of quotient types.
   local infix to write setoid `calc` chains.
 - Optional: a computed rational inverse (a function, not just existence), giving `GQ.inv` as data.
 
-### 27 — Exponentiation as self-relation (DONE 2026-12-20; title and wording approved)
+#### 27 — Exponentiation as self-relation (DONE 2026-12-20; title and wording approved)
 - `NumberTheory/27_RelatingCoversIsExponentiation.lean`, 22 declarations, no axioms. Maps are
   compared pointwise (`FunAgree`). `mapsSeg m n`: the maps `Seg m → Seg n` correspond to
   `Seg (n ^ m)`; `maps_size_unique`; `nonempty_siso_maps_iff`. `mapsEmptyEmpty`: the first
   reduction `Empty → Empty` is `Seg (0 ^ 0)`. `codeCard_arrow`: on `Code`, implication is
   `b ^ a` over `{0, 1}` (`codeCount`). With 16–17, `⊕ × →` on segments are `+ · ^`.
 
-### 28 — Deciding potential is counting it (DONE 2026-12-20; title and wording approved)
+#### 28 — Deciding potential is counting it (DONE 2026-12-20; title and wording approved)
 - `NumberTheory/28_DecidingPotentialIsCountingIt.lean`, 23 declarations, no axioms.
   Decided predicates on `Seg n`, up to pointwise `↔`, correspond to `Seg (2 ^ n)` (`decidedSeg`,
   `decided_size_unique`). Counting all predicates of an inhabited type by any type with decidable
@@ -248,7 +392,7 @@ pointwise `Iso` fields to avoid `funext`; setoids instead of quotient types.
   `scripts/InventoryII.lean` now also prints 27–28, so `paper2/inventory.tsv` would gain rows if
   regenerated.
 
-### 29 — Registers and mediators (DONE 2026-12-20; title approved)
+#### 29 — Registers and mediators (DONE 2026-12-20; title approved)
 - `NumberTheory/29_EachRegisterHostsTheOthersMediator.lean`, 35 declarations, no axioms. Author's
   readings recorded in `CLAIMS.md` ("Registers and mediation", 2026-12-20): mediation is the
   exchange of the two registers; each register cannot host its own mediator; Lean defines both
@@ -265,7 +409,7 @@ pointwise `Iso` fields to avoid `funext`; setoids instead of quotient types.
   `GQ.mid_one_neg_one_iff_opMediator`, reading approved 2026-12-20); (d) dyadic `scaleAddress` (`φ^(k/2^n)`) as
   the radial halving tower, then the reals.
 
-### 30 — The golden binary is where the exchanges agree (DONE 2026-12-20; title chosen)
+#### 30 — The golden binary is where the exchanges agree (DONE 2026-12-20; title chosen)
 - `NumberTheory/30_TheGoldenBinaryIsWhereTheExchangesAgree.lean`, 76 declarations, no axioms.
   `Q5` = `ℚ(√5)` as pairs. `Q5.phi_add_psi`, `Q5.phi_mul_psi`, `Q5.phi_sq`,
   `Q5.mid_phi_psi_half` (½ hosted), `Q5.no_mid_phi_psi` (no geometric mean of φ, ψ),
@@ -277,7 +421,7 @@ pointwise `Iso` fields to avoid `funext`; setoids instead of quotient types.
 - Done: `Q5i.mid_phi_psi_iff`, the geometric means of φ, ψ are exactly `±i` (`Q5i` rebuilt as
   `u + v√5` over `GQ` to reuse 25–26; `GQ.mul_eqv_zero`, `GQ.no_five_sq_eqv_neg_one`).
 
-### Bridge and normalizer (DONE 2026-12-20)
+#### Bridge and normalizer (DONE 2026-12-20)
 - **Bridge (module 29):** `mid_iff_opMediator`: for any associative operation with a unit, `m`
   is a point mediator of `{a, b}` iff acting by `m` twice is acting by `op a b`; instances
   `SFrac/GQ.radMid_iff_opMediator` (geometric mean ⇔ multiplying by `m` is a square root of
@@ -296,7 +440,7 @@ pointwise `Iso` fields to avoid `funext`; setoids instead of quotient types.
 - Pitfall: a `match` with an overlapping catch-all (`| _, _ => …`) can make the match compiler
   use `Classical.choice`; write disjoint patterns.
 
-### 31+ — The reals as the limit of the halving tower (largest)
+#### 31+ — The reals as the limit of the halving tower (largest)
 - **Decisions (author, 2026-12-20):** Paper IV covers the reals *and* the complex register. The
   halving tower is one tower with an isometric (dyadic) and a radial (`φ^(k/2ⁿ)`) presentation.
   Apartness and approximate splitting are used where necessary. Construction (author,
@@ -343,7 +487,7 @@ pointwise `Iso` fields to avoid `funext`; setoids instead of quotient types.
   4. Completeness (regular sequences of reals converge) and the Archimedean property.
 - Expect several modules; keep each axiom-free and audited.
 
-### Later — Complex register over the reals; outline modules 12–14
+#### Later — Complex register over the reals; outline modules 12–14
 - Complex numbers as pairs of reals; "minimal host for mediation" as a precise statement to be
   agreed with the user before formalizing.
 - Module 12 (self-doubling): user's reading — each pole of the minimal binary (outward vs
@@ -357,14 +501,14 @@ pointwise `Iso` fields to avoid `funext`; setoids instead of quotient types.
 - Module 14 ("self-relational closure must carry"): relate to module 15's carry; needs a
   definition from the user.
 
-### Optional strengthenings
+#### Optional strengthenings
 - Compare the setoid integers with core `Int` (check core `Int` lemma axioms first); same for
   rationals vs a normalized representation.
 - Bézout/gcd constructively (not needed for the fundamental theorem, but natural).
 - Automate the CLAIMS/paper name check as `scripts/check_names.sh`.
 - Initialise git (user's decision) so the Lean development and papers are versioned.
 
-## 5. Paper III outline (draft)
+### 5. Paper III outline (draft)
 
 *Title (working):* Number from Self-Relation, Continued: Factorials, the Complex Register, and the
 Reals from a Proof Assistant's Encoding of Properties.
@@ -377,7 +521,7 @@ Reals from a Proof Assistant's Encoding of Properties.
 7. Method, footprint, limits, related work (Bishop–Bridges; constructive reals in Coq/Lean/Agda;
    Cayley–Dickson; Hurwitz).
 
-## Conventions to keep
+### Conventions to keep
 
 - **Claims discipline**: every framework claim gets a `CLAIMS.md` row with Lean names and a fit
   verdict (Exact / Partial / Differs / Missing). Wording changes that turn rows Exact are proposed

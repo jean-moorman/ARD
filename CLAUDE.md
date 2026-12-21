@@ -205,6 +205,7 @@ run `lake env lean` on it, and grep for `unknown`. Only plain words and keywords
 | `NumberTheory/34` | (Paper IV) the reals are distinguished by apartness: positivity, order, approximate splitting, tight apartness, inverses, decided cuts give reals |
 | `NumberTheory/35–36` | (Paper IV) completeness (limits of regular sequences of reals); square roots, `φ`, the radial tower |
 | `NumberTheory/37–38` | (Paper IV) scale addressing on the tower carries the isometric mediator to the radial (sums to products, levels to levels); the complex register: the reals do not host the radial mediator of `φ, ψ`, `Cpx` hosts exactly `±i` |
+| `NumberTheory/39` | (Paper IV) the complex register is the initial host of the radial mediator: rings not necessarily commutative (`Ring.NCRing`) and ring maps (`Ring.Hom`); every ring extending ℝ with a mean of `φ, ψ` commuting with ℝ receives `Cpx` by exactly one ring map over ℝ, injective when nontrivial (commuting is necessary); the self-maps of `Cpx` over ℝ are the identity and conjugation; the quaternions as a noncommutative host with three mediators `i, j, k` |
 | `CLAIMS.md` | claim-to-theorem map with fit verdicts (Parts I–III) |
 | `NEXT_SESSION.md` | current plan and project status |
 | `RELATED_WORK.md` | literature notes |

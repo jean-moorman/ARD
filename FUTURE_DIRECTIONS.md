@@ -89,7 +89,7 @@ claim-to-theorem map). Everything listed as a *tool* is proved in core Lean unde
 1. **Module 38: done (2026-12-20).** The slow step is fixed (two inferred arguments in
    `Cpx.mid_phi_psi_iff` made the elaborator unfold `Real.phi`); titles of 37–38 approved; 38 is
    in the root file; audit passes (2140 declarations); 37–38 recorded in `CLAIMS.md` (38's title
-   claim is Partial until the minimal-host statement, problem 3, is agreed and proved).
+   claim was Partial until the minimal-host statement, problem 3, was proved in module 39).
 2. **`scaleAddress` as an isomorphism `(ℝ, +) ≅ (ℝ>0, ×)`.** Needs:
    - negative exponents (via inverses);
    - continuity, from a Bernoulli-type bound `(radial n) − 1 ≤ C/2ⁿ`;
@@ -118,9 +118,14 @@ claim-to-theorem map). Everything listed as a *tool* is proved in core Lean unde
      a lower bound `r_n − 1 ≥ c/2ⁿ`; (5) the logarithm by bisection with approximate splitting on
      rational approximations (decidable comparisons); (6) packaging as maps both ways up to
      equality. Estimate: several modules, several sessions.
-3. **The "minimal host" statement** (wording to approve). Candidate: `ℂ` embeds as a ring in every
-   ring extension of `ℝ` containing a square root of `−1`. Also `ℂ` as a field (`z` invertible iff
-   `|z|² # 0`).
+3. **The "minimal host" statement: done (2026-12-20), module 39.** Reading chosen by the author:
+   initiality with injectivity, for all rings, commutative or not (`Ring.NCRing`). For every ring
+   `K` with a ring map `f` from the reals and a geometric mean `m` of `f φ` and `f ψ` (equivalently
+   `m² = −1`) that commutes with the reals, there is exactly one ring map `Cpx → K` extending `f`
+   with `i ↦ m`, injective when `K` is nontrivial (`Cpx.initial_host`); the commuting condition is
+   necessary (`Cpx.exists_hom_iff_commutes`). The quaternions are a noncommutative host with three
+   different mediators `i, j, k` (`Quat.three_embeddings`). Still open: `ℂ` as a field (`z`
+   invertible iff `|z|² # 0`), and nonassociative hosts (octonions; outline module 13).
 4. **The mediator bridge beyond actions**: operation mediators that are not actions by an element.
 5. **Older gaps:** unique factorization "up to order" (needs a permutation predicate); transport
    across universe levels (Paper I's axioms are now confined to `Potentiality/Extensional.lean`,
