@@ -126,7 +126,19 @@ calculus (`close_symm/congr/mono/trans/add`, `close_of_eqv'`), bridges `close_of
 `distLe_of_close` (slack 5), `exists_dyadic_lt_of_pos`, `eqv_of_close_dyadic`; part B,
 `tower_sub_one_le` (Bernoulli), `natR`, `pow_sub_one_le`, `dexp_le_dexp_add`,
 `sub_le_of_mul_pow` (abstract Lipschitz core), `dexp_add_sub_le`.
-**Part C to do** (the extension):
+**Part C progress (2026-12-21):** done: `refineW`, `dexp_refineW`, `dyad_refineW`,
+`exists_nat_of_zle`, `dyad_sub_eqv`, `dexp_le_of_dyad_le` (monotone in the tower point),
+`dexp_sub_le_of_zle`, `close_dexp` (closeness at one level), `dexp_le_pow`, `le_natR_bound`,
+`natR_pow`, `le_two_pow`, approximants `apxW`/`apx`/`apxVal`, `dist_apx_apx`, `apx_le_bound`,
+`lipC`, `lipC_bound`, `close_apxVal`, `mul_lip_le`, `expSeq` (regular), **`Real.expR` defined on all
+reals** (limit, module 35), `tendsto_expR`, vanishing slack (`le_of_le_add_slack`,
+`close_of_close_slack`). **Remaining laws:** (a) `close_apxVal_expR`: `apxVal x m` within
+`C·d_m` of `expR x` (from `tendsto_expR` + `close_apxVal` + vanishing slack); (b) cross-level
+closeness `close_dexp_dexp` (refine both to level `N₁ + N₂`, transport by `Nat.add_comm`); then
+(c) congruence (`x ≈ y`), (d) agreement with `dexp` at tower points, (e) sums to products
+(product closeness with nonnegative bounded factors), (f) positivity (lower bound `(1/b)^M`),
+(g) strictly increasing (via (e) and `expR w ≥ 1` for `w ≥ 0`, `expR (1/2ᵏ) = t_k > 1`).
+Original plan for part C:
 1. iterated refinement `refineW k j` (`k ↦ 2ʲk`) with `dexp (refineW k j) (n+j) ≈ dexp k n` and
    `dyad (refineW k j) (n+j) ≈ dyad k n`;
 2. integer comparison at one level: `Nat.le_total` on `K₀ + k₁` vs `k₀ + K₁`, then `Nat.le.dest`
