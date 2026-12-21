@@ -786,7 +786,7 @@ presentation of the halving tower (the author's reading: one tower, two presenta
 | The golden ratio as a real | `Real.sqrt5`, `Real.sqrt5_mul_self`, `Real.phi`, `Real.phi_nonneg`, `Real.phi_mul_self` | Exact | `φ = (1 + √5)/2`, `φ² = φ + 1` (one normalizer identity plus three vanishing terms). |
 | The radial tower: each level squares to the last and is the geometric mean of 1 and the last | `Real.radial`, `Real.radial_nonneg`, `Real.radial_succ_mul_self`, `Real.radial_mid` | Exact | Levels `φ², φ, √φ, …`, matching the isometric levels `1, ½, ¼, …` (32). |
 | `√φ` is the geometric mean of 1 and φ | `Real.radial_one`, `Real.radial_two_mul_self`, `Real.mid_one_phi_radial_two` | Exact | `√φ` (absent from `ℚ(√5)`, 31) exists as a real. |
-| One tower, two presentations, carried by `scaleAddress` | `Real.scaleDyad`, `Real.scaleDyad_one`, `Real.scaleDyad_add`, `Real.mid_scaleDyad` (37) | Partial | On the tower's points `k/2ⁿ` (37); `scaleAddress` on all reals, and its being an isomorphism, are not proved. |
+| One tower, two presentations, carried by `scaleAddress` | `Real.scaleDyad`, `Real.scaleDyad_one`, `Real.scaleDyad_add`, `Real.mid_scaleDyad` (37); `Real.scale_iso_phi_sq`, `Real.mid_expR`, `Real.mid_logR` (40–42) | Exact | On the tower's points (37) and, since 2026-12-21, on the continua: `scaleAddress` is an isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` carrying means to means both ways (42). |
 
 ## 37 — Scale addressing carries the isometric mediator to the radial
 
@@ -802,7 +802,7 @@ halving tower: the address of `k/2ⁿ` is `(radial n)ᵏ`, the `k`-th power of t
 | One tower, two presentations | `Real.scaleDyad_one`, `Real.scaleDyad_one_zero` | Exact | The isometric level `1/2ⁿ` goes to the radial level `n`, and `1` to `φ²`. |
 | Scale addressing turns sums into products | `Real.scaleDyad_add` | Exact | For points of one level: the address of `(k + l)/2ⁿ` is the product of the addresses. |
 | It carries the isometric mediator to the radial mediator | `Real.mid_scaleDyad`, `Real.mid_scaleDyad_consecutive` | Exact | If `m` is the arithmetic mean of `k` and `l`, the address of `m/2ⁿ` is a geometric mean of the addresses of `k/2ⁿ` and `l/2ⁿ`; in particular the midpoint `(2k+1)/2ⁿ⁺¹` of consecutive points goes to the radial mediator of their addresses. |
-| `scaleAddress` on all reals, an isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` | — | Missing | Needs negative exponents, continuity, extension by completeness, and the logarithm (open problem 2 in `FUTURE_DIRECTIONS.md`). Formal reading decided by the author (2026-12-20): maps both ways up to equality, for any base `b > 1`, with `φ²` the normalization. |
+| `scaleAddress` on all reals, an isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` | `Real.expR`, `Real.logR`, `Real.scale_iso`, `Real.scale_iso_phi_sq` (40–42) | Exact | Proved 2026-12-21 in modules 40–42: maps both ways up to equality, for any base `b > 1`, with `φ²` the normalization (the author's reading, 2026-12-20). |
 
 ## 38 — The radial mediator forces the complex register
 
@@ -879,7 +879,7 @@ Stage 1 of the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)`: module 37's scale address
 | Means to means | `Real.mid_dexp` | Exact | If `m + m = k + l`, the value at `m/2ⁿ` is a geometric mean of those at `k/2ⁿ`, `l/2ⁿ`. |
 | The normalization `φ²` gives module 37 | `Real.one_le_phi_sq`, `Real.dexp_phi_sq` | Exact | At natural numerators, `dexp (φ²) k n ≈ scaleDyad k n`. |
 
-## 41 — The limits of scale addressing are scale addressing (title proposed, awaiting the author)
+## 41 — The limits of scale addressing are scale addressing (title approved by the author 2026-12-21)
 
 Stage 2 of the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)`: the dyadic exponential of module 40 extended to all
 reals, for any base `b ≥ 1`. No axioms; no choice.
@@ -896,3 +896,22 @@ reals, for any base `b ≥ 1`. No axioms; no choice.
 | It is positive and bounded | `Real.expR_ge`, `Real.expR_pos`, `Real.expR_le_pow`, `Real.neg_bound_le_apx` | Exact | `(1/b)ᴹ ≤ E(x) ≤ bᴹ` with `M = bound x + 1`. |
 | For `b > 1` it is strictly increasing and injective | `Real.one_le_expR`, `Real.one_lt_expR`, `Real.expR_lt`, `Real.eqv_of_expR_eqv` | Exact | `x < y ⇒ E(x) < E(y)`; `E(x) = E(y) ⇒ x = y` by tightness. |
 | The normalization `φ²` | `Real.expR_phi_sq_dyad` | Exact | At the tower's points, scale addressing for the base `φ²` is module 37's `Real.scaleDyad`. |
+
+## 42 — The continua of the two registers are one (title proposed, awaiting the author)
+
+Stage 3: the logarithm and the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)`, maps both ways up to equality, for
+every base `b > 1`, with `φ²` the normalization (the author's reading, 2026-12-20; `ℝ>0` the plain
+subtype `{y // Pos y}` with bounds found by search, chosen 2026-12-21). No axioms; no choice.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Unbounded search for a computed decision | `natSearchFrom`, `natSearch_acc`, `natSearch`, `SFrac.decLt`, `SFrac.room_spec` | Exact | Recursion on accessibility; termination from an existence statement. |
+| Positivity and approximate splitting as data | `Real.posIdx`, `Real.posBound`, `Real.split` | Exact | `Real.split` returns `PSum` (a computed choice), where module 34's `Real.lt_or_lt_of_lt` gives `∨`. |
+| Cuts and the order | `Real.seq_sub_le`, `Real.le_seq_add`, `Real.below_iff_lt`, `Real.above_iff_lt`, `Real.dyadic_succ_add_le`, `Real.lt_ofRat_up`, `Real.ofRat_down_lt`, `Real.exists_ofRat_between`, `Real.eqv_of_lt_iff` | Exact | `q` below `x` iff `q < x`; equal cuts give equal reals. |
+| More on scale addressing | `Real.expR_add_dyadic`, `Real.lipX`, `Real.expR_mul_le_lipX`, `Real.expR_add_dyadic_sub_le`, `Real.expR_sub_sub_dyadic_le`, `Real.lt_of_expR_lt`, `Real.expR_le`, `Real.dyadic_succ_le_of_bound`, `Real.one_add_le_pow`, `Real.expR_ofNat`, `Real.expR_neg_mul`, `Real.baseIdx`, `Real.one_add_le_base`, `Real.natR_mul_two_pow_dyadic` | Exact | Lipschitz steps up and down; reflection `E(x) < E(y) ⇒ x < y`; Bernoulli's growth. |
+| The logarithm as a decided cut | `Real.logHi`, `Real.lt_expR_logHi`, `Real.posIdxOf`, `Real.logLo`, `Real.expR_logLo_lt`, `Real.lower_up`, `Real.upper_down`, `Real.logCut`, `Real.logDCut`, `Real.logR`, `Real.logR_def`, `Real.lt_logR_iff`, `Real.logR_lt_iff` | Exact (definition) | Lower `q` iff `E(q) < y`, upper iff `y < E(q)`; locatedness decided by `Real.split`; the logarithm is `DecidedCut.toReal` (module 34). Thesis 1's construction builds the inverse of thesis 2's map. |
+| The round trips | `Real.eqv_expR_of_cut`, `Real.expR_logR`, `Real.logR_expR` | Exact | `E(log y) = y` and `log(E x) = x`, up to equality. |
+| The logarithm respects equality, products to sums, means to means | `Real.logR_congr`, `Real.logR_mul`, `Real.mid_logR` | Exact | A geometric mean goes to an arithmetic mean. |
+| **The isomorphism `(ℝ, +) ≅ (ℝ>0, ×)`** | `PosReal`, `PosReal.Eqv`, `PosReal.eqv_def`, `PosReal.mul`, `Real.expPos`, `Real.logPos`, `Real.expPos_val`, `Real.expPos_congr`, `Real.logPos_congr`, `Real.logPos_expPos`, `Real.expPos_logPos`, `Real.expPos_add`, `Real.logPos_mul`, `Real.scale_iso` | Exact | For every base `b > 1`: maps both ways respecting equality, inverse up to equality, sums to products and products to sums. |
+| The normalization `φ²` | `Real.pos_phi`, `Real.one_lt_phi_sq`, `Real.scale_iso_phi_sq` | Exact | `φ² > 1`; the isomorphism for the base `φ²` agrees with module 37's scale addressing at the tower's points. |
+| `scaleAddress` on all reals, an isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` (row 37) | `Real.scale_iso_phi_sq`, `Real.expR_phi_sq_dyad`, `Real.mid_expR`, `Real.mid_logR` | Exact | Formerly Missing in row 37; now proved (modules 40–42). |

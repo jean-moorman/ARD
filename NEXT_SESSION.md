@@ -120,7 +120,16 @@ computed inverse `1/b` and its tower (inverse level by level), `Real.dexp b hb k
 increasing for `b > 1`, means to means, `φ²` gives `scaleDyad`. No search needed yet. Audit: 2422.
 Next: stage 2 (module 41).
 
-Stage 2 DONE (2026-12-21): module 41 complete (title proposed, awaiting the author), axiom-free,
+**Stage 3 DONE (2026-12-21): module 42 `42_TheContinuaOfTheTwoRegistersAreOne` (title proposed,
+awaiting the author).** The isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` for every base `b > 1`
+(`Real.scale_iso`) and for `φ²` with agreement with module 37 (`Real.scale_iso_phi_sq`); the
+logarithm as a decided cut (`Real.logR`), round trips, products to sums, means to means both
+ways. Axiom-free, no sorry; audit 2637. **Next: update Paper IV** (new sections for the
+order library, the dyadic exponential, scale addressing on all reals, the logarithm and the
+isomorphism; the second thesis now on the continua; abstract, counts, claims appendix;
+regenerate inventory; name check; new independent audit; reference check for new citations).
+
+Stage 2 DONE (2026-12-21): module 41 complete (title approved by the author 2026-12-21), axiom-free,
 no sorry; audit 2544. `Real.expR b hb x` on all reals for `b ≥ 1`: `expR_congr`, `expR_dyad`,
 `expR_zero`, `expR_one`, `expR_dyadic`, `expR_add` (sums to products), `mid_expR`, `expR_pos`,
 `expR_le_pow`, `close_expR_dexp` (Lipschitz), and for `b > 1` `expR_lt` (strictly increasing),

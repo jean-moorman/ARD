@@ -3,7 +3,7 @@ import NumberTheory.«40_RadialHalvingOfEveryBaseIsTheDyadicExponential»
 /-!
 # 41 — The limits of scale addressing are scale addressing
 
-(Title proposed, to be approved by the author.)
+(Title approved by the author 2026-12-21.)
 
 Stage 2 of the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)`: the dyadic exponential of module 40 extends to
 all reals. No axioms.

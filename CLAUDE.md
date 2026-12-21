@@ -176,6 +176,12 @@ run `lake env lean` on it, and grep for `unknown`. Only plain words and keywords
   The same holds, much worse, for placeholders (`_`) whose solution involves computed reals such
   as `Real.phi` (a square-root sequence): module 38's `ofReal_mul _ _` exhausted 6 GB of memory,
   while `ofReal_mul Real.phi Real.psi` compiles in a second. Name such arguments explicitly.
+- Give intermediate inequalities explicit types (`have h : Le a b := …`). A congruence oriented the
+  wrong way makes Lean try to unfold `Le`/`Real.Eqv` down to sequences and time out at `whnf`; so
+  can a normalizer call whose variables are `let`s bound to search results, or a projection such
+  as `(expPos x).1` when `x` is a computed real. Remedies: state the algebra as a lemma over
+  abstract reals and instantiate it; route projections through a one-line lemma; bisect with
+  `sorry` in a scratch copy.
 - For ring identities in setoid rings (`SFrac`, `GQ`, `Q5`), use the normalizer
   (`Ring.eqv_of_check K (Ring.env K [vars]) e₁ e₂ rfl`) instead of hand-written chains.
 
@@ -206,6 +212,7 @@ run `lake env lean` on it, and grep for `unknown`. Only plain words and keywords
 | `NumberTheory/35–36` | (Paper IV) completeness (limits of regular sequences of reals); square roots, `φ`, the radial tower |
 | `NumberTheory/37–38` | (Paper IV) scale addressing on the tower carries the isometric mediator to the radial (sums to products, levels to levels); the complex register: the reals do not host the radial mediator of `φ, ψ`, `Cpx` hosts exactly `±i` |
 | `NumberTheory/39` | (Paper IV) the complex register is the initial host of the radial mediator: rings not necessarily commutative (`Ring.NCRing`) and ring maps (`Ring.Hom`); every ring extending ℝ with a mean of `φ, ψ` commuting with ℝ receives `Cpx` by exactly one ring map over ℝ, injective when nontrivial (commuting is necessary); the self-maps of `Cpx` over ℝ are the identity and conjugation; the quaternions as a noncommutative host with three mediators `i, j, k` |
+| `NumberTheory/RealOrder.lean`, `NumberTheory/40–42` | (Paper IV) the order of the reals; the dyadic exponential of every base `b ≥ 1` (40); scale addressing on all reals as a limit, sums to products, strictly increasing (41); the logarithm as a decided cut and the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` for every base `b > 1`, with `φ²` the normalization (42) |
 | `CLAIMS.md` | claim-to-theorem map with fit verdicts (Parts I–III) |
 | `NEXT_SESSION.md` | current plan and project status |
 | `RELATED_WORK.md` | literature notes |
