@@ -1,0 +1,10 @@
+import Geometry.«09_TheAmbientIsLocallyAndGloballyExtendedToPoints»
+import Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»
+import Geometry.«44_SelfDoublingIsCappedAtTheOctonions»
+import Geometry.«45_TheMediatorIsAHopfFibration»
+import Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»
+import Geometry.«47_HalvingTheTurnIsTheTowerOfRotations»
+import Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»
+import Geometry.«49_TheLimitsOfTheTurnAreThePhaseCircle»
+import Geometry.«50_TheWholeTurnsAreTheOnlyReturns»
+import Geometry.«51_GluingTheCarriesOfSelfRelationIsALine»

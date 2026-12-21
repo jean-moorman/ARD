@@ -2,8 +2,9 @@ import Lean
 import Potentiality
 import Distinction
 import NumberTheory
+import Geometry
 
-/-! Fails unless every declaration in the `Potentiality`, `Distinction` and `NumberTheory` modules depends only on
+/-! Fails unless every declaration in the `Potentiality`, `Distinction`, `NumberTheory` and `Geometry` modules depends only on
 `propext` and `Quot.sound` (Lean's built-in, constructively acceptable axioms),
 and no `axiom` is declared there. `Classical.choice`, `sorryAx`, `Lean.ofReduceBool`
 (native_decide) and any user axiom are rejected. -/
@@ -20,7 +21,7 @@ elab "#audit_potentiality" : command => do
     let some idx := env.getModuleIdxFor? n | continue
     let mod := env.header.moduleNames[idx.toNat]!
     unless (`Potentiality).isPrefixOf mod || (`Distinction).isPrefixOf mod ||
-      (`NumberTheory).isPrefixOf mod do continue
+      (`NumberTheory).isPrefixOf mod || (`Geometry).isPrefixOf mod do continue
     if let .axiomInfo _ := ci then bad := bad.push m!"declared axiom {n}"
     if n.isInternal then continue
     let axs ← collectAxioms n

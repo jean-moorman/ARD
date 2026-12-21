@@ -1,5 +1,5 @@
 name = "potentiality"
-defaultTargets = ["Potentiality", "Distinction", "NumberTheory"]
+defaultTargets = ["Potentiality", "Distinction", "NumberTheory", "Geometry"]
 
 [[lean_lib]]
 name = "Potentiality"
@@ -9,3 +9,6 @@ name = "Distinction"
 
 [[lean_lib]]
 name = "NumberTheory"
+
+[[lean_lib]]
+name = "Geometry"

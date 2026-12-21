@@ -1,6 +1,6 @@
 """Fail if Lean sources (comments stripped) contain non-native escape hatches."""
 import re, sys, pathlib
-FORBIDDEN = re.compile(r'\b(axiom|sorry|admit|Classical|native_decide|decide|implemented_by|extern|unsafe|opaque|partial)\b|^\s*import\s+(?!Potentiality|Distinction|NumberTheory)', re.M)
+FORBIDDEN = re.compile(r'\b(axiom|sorry|admit|Classical|native_decide|decide|implemented_by|extern|unsafe|opaque|partial)\b|^\s*import\s+(?!Potentiality|Distinction|NumberTheory|Geometry)', re.M)
 def strip(src):
     out, i, depth = [], 0, 0
     while i < len(src):
