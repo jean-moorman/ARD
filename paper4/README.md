@@ -55,8 +55,12 @@ resolve; only tool and keyword names remain unresolved: `Classical`, `collectAxi
 - [ ] Title chosen by the author.
 - [ ] Abstract approved by the author; then a plain-text `arxiv_abstract.txt` (ASCII, under
       arXiv's 1920-character limit).
-- [ ] Independent statement audit of the 2026-12-21 update (Sections 5.4, 10, 11; abstract,
-      introduction, method, limits, claims appendix).
+- [x] Independent statement audit of the 2026-12-21 update (Sections 5.4, 10, 11; abstract,
+      introduction, method, limits, claims appendix): no substantive findings; 13 minor ones, the
+      formal ones verified by compiling (the logarithm does not reduce by `rfl` even with a `def`
+      termination proof, so the stated cause was corrected; the one-level estimates are module 41),
+      all fixed. References checked: Bishop–Bridges ch. 2 §7 already prove exp and ln inverse
+      (acknowledged); Coq's `ConstructiveEpsilon` credited for the search.
 - [x] Independent statement audit (CLAUDE.md §3), 2026-12-20: 2 overclaims, 3 mismatches, 9 minor
       findings, 0 footprint; all verified by compiling the auditor's checks and fixed. Lean added:
       `Real.locate`, `DecidedCut.ofReal` and `Real.toDecidedCut` (module 34: a real decides its

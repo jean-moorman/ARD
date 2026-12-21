@@ -31,7 +31,7 @@ numbers of its time.
 | I (`paper/`) | `Potentiality` | 154 declarations, 133 axiom-free | Abstract approved 2026-12-20; independent audit of the axiom-free restatement done; **visual check pending**; not posted. |
 | II (`paper2/`) | D05–D08, N15–N23 | 478, 470 axiom-free, 8 `Quot.sound` | Restructured to the build order; abstract approved 2026-12-20 (1,910 chars); audit done; cites only axiom-free forms of Paper I; **visual check pending**; posted after Paper I. |
 | III (`paper3/`) | N24–N31, `Ring` | 409, all axiom-free | Renumbered; **visual check pending**; **author check** of the sentences changed by the restructure (listed in `paper3/README.md`). |
-| IV (`paper4/`) | N32–N39, `RationalTools` | 583, all axiom-free | **Drafted 2026-12-20** (27 pages, clean build, name check passes). Working title and draft abstract **await the author**; independent audit done and fixed (converse `Real.locate`/`DecidedCut.ofReal` added, 34); references verified and corrected (decided-cut construction acknowledged as prior work: HoTT §11.4, Booij's locators); visual check pending. Audit: 2337 declarations. |
+| IV (`paper4/`) | N32–N42, `RationalTools`, `RealOrder` | 828, all axiom-free | **Drafted 2026-12-20** (27 pages, clean build, name check passes). Working title and draft abstract **await the author**; independent audit done and fixed (converse `Real.locate`/`DecidedCut.ofReal` added, 34); references verified and corrected (decided-cut construction acknowledged as prior work: HoTT §11.4, Booij's locators); visual check pending. Audit: 2337 declarations. |
 
 Posting order is fixed: Paper I, then II, then III (each cites the earlier ones' arXiv ids).
 
@@ -124,7 +124,8 @@ Next: stage 2 (module 41).
 by the author 2026-12-21).** The isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` for every base `b > 1`
 (`Real.scale_iso`) and for `φ²` with agreement with module 37 (`Real.scale_iso_phi_sq`); the
 logarithm as a decided cut (`Real.logR`), round trips, products to sums, means to means both
-ways. Axiom-free, no sorry; audit 2637. **Next: update Paper IV** (new sections for the
+ways. Axiom-free, no sorry; audit 2637. **Paper IV updated 2026-12-21** (37 pages; audit and reference check done and fixed;
+abstract and title await the author). Was: update Paper IV (new sections for the
 order library, the dyadic exponential, scale addressing on all reals, the logarithm and the
 isomorphism; the second thesis now on the continua; abstract, counts, claims appendix;
 regenerate inventory; name check; new independent audit; reference check for new citations).

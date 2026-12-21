@@ -81,10 +81,10 @@ apartness rather than by decided equality, with square roots. Two theses organiz
 First, a cut is the cut of a real exactly when its locatedness can be given as a decision: the
 property presentation and the decided presentation of a real part where decisions are missing.
 Second, the tower has two presentations, isometric (halving, $k/2^n$) and radial (taking square
-roots, $\varphi^2, \varphi, \sqrt\varphi, \ldots$), and they are one: scale addressing, the dyadic
-exponential of the radial tower extended to all reals, is an isomorphism
-$(\mathbb{R}, +) \cong (\mathbb{R}_{>0}, \times)$ for every base $b > 1$ and the normalization
-$\varphi^2$, carrying arithmetic means to geometric means and back. Its inverse, the logarithm, is
+roots, $\varphi^2, \varphi, \sqrt\varphi, \ldots$), and they are one: scale addressing, built from
+the tower of square roots of a base and extended to all reals, is an isomorphism
+$(\mathbb{R}, +) \cong (\mathbb{R}_{>0}, \times)$ for every base $b > 1$, and for the
+normalization $\varphi^2$, carrying arithmetic means to geometric means and back. Its inverse, the logarithm, is
 built by the first thesis, as the real of a decided cut, located by an approximate splitting that
 an axiom-free search makes computable. Finally, the geometric mean of $\varphi$ and its conjugate
 $\psi$, whose product is $-1$, is not a real; the complex numbers host exactly $\pm i$ and are
@@ -145,8 +145,8 @@ rationals.
   $k/2^n \mapsto (\text{radial level } n)^k$, that is $s \mapsto \varphi^{2s}$ on the tower's
   points, turns sums into products and carries the isometric mediator to the radial one. Extended
   to all reals by continuity, for every base $b > 1$, it is an isomorphism
-  $(\R, +) \cong (\R_{>0}, \times)$; its inverse, the logarithm, is a decided cut, so that the
-  first thesis builds the inverse of the second thesis's map. Arithmetic means go to geometric
+  $(\R, +) \cong (\R_{>0}, \times)$; its inverse, the logarithm, is the real of a decided cut, so
+  that the first thesis builds the inverse of the second thesis's map. Arithmetic means go to geometric
   means, and back, on the continua.
 \item \textbf{The complex register is forced} (Section~\ref{sec:complex}). No real is a geometric
   mean of $\varphi$ and $\psi$; the complex numbers host exactly $\pm i$; and they are the initial
@@ -160,8 +160,10 @@ regular sequences are Bishop's~\cite{bishop1985}, and Section~\ref{sec:related} 
 standard counterparts. What is new is the derivation from a kernel's encoding of properties, the
 constructive sharpening (decisions computed, never assumed), the machine-checked axiom-free status,
 and the organization of the material around the framework's two theses. The exponential and the
-logarithm are classical, and have constructive developments~\cite{bishop1985}; ours are built from
-the radial tower of square roots and from a decided cut. Several section titles use
+logarithm are classical, and have constructive developments in which they are proved mutually
+inverse~\cite[ch.~2, \S7]{bishop1985}, so that the isomorphism of Section~\ref{sec:iso} is in
+substance known; ours are built from the tower of square roots of the base and from a decided
+cut. Several section titles use
 the vocabulary of the framework (``register'', ``mediator'', ``host''); in each case the claim
 we prove is the formal statement that follows. The number $1/2$ appears as the first halving and
 as an arithmetic mean; nothing here concerns the Riemann zeta function.
@@ -407,7 +409,8 @@ nonnegative reals, and extends the order of the rationals. Nonnegative reals are
 products (since $xy = (\sqrt x\sqrt y)^2$); squaring is strictly monotone on them; square roots
 are monotone and multiplicative; and $1 \le x$ gives $1 \le \sqrt x$.
 \leanref{\lean{Real.nonNeg_iff_not_pos_neg}, \lean{Real.nonNeg_mul}, \lean{Real.Le},
-\lean{Real.le_iff_not_lt}, \lean{Real.le_trans'}, \lean{Real.le_antisymm'},
+\lean{Real.le_iff_not_lt}, \lean{Real.le_refl'}, \lean{Real.le_trans'}, \lean{Real.le_antisymm'},
+\lean{Real.le_congr'}, \lean{Real.add_le_add'}, \lean{Real.lt_ofRat_iff},
 \lean{Real.mul_le_mul_of_nonNeg_left}, \lean{Real.le_ofRat_iff}, \lean{Real.mul_self_lt_mul_self},
 \lean{Real.sqrt_le_sqrt}, \lean{Real.sqrt_mul}, \lean{Real.one_le_sqrt}}{\noax}
 \end{proposition}
@@ -590,7 +593,7 @@ instance; nothing in the construction uses its algebra.
 
 \begin{definition}[the tower of a base, the dyadic exponential]\label{def:dexp}
 For a real $b \ge 1$, the tower of $b$ (\lean{Real.tower}) is $t_0 = b$, $t_{n+1} = \sqrt{t_n}$.
-The inverse $1/b$ is computed from the bound $\tfrac12$ that the terms of $b$ eventually exceed
+The inverse $1/b$ is computed from the bound $\tfrac12$ that the terms of $b$ eventually reach
 (\lean{Real.invOfOneLe}). For an integer $k = k_+ - k_-$ (a pair of naturals) and a level $n$, the
 dyadic exponential is $\lean{Real.dexp}\,b\,k\,n = t_n^{k_+} \cdot t'_n{}^{k_-}$, where $t'_n$
 is level $n$ of the tower of $1/b$.
@@ -617,7 +620,7 @@ Let $b \ge 1$.
 \lean{Real.dexp_pos}, \lean{Real.dexp_lt_dexp}, \lean{Real.mid_dexp}, \lean{Real.dexp_phi_sq}}{\noax}
 \end{theorem}
 
-Negative exponents need no case split on signs: $\sqrt{1/b}\,\sqrt{b} = \sqrt{1} = 1$
+The algebra of negative exponents needs no case split on signs: $\sqrt{1/b}\,\sqrt{b} = \sqrt{1} = 1$
 (Proposition~\ref{prop:order}), so the two towers are inverse at every level, and an integer
 $k_+ - k_-$ is read off both.
 
@@ -649,7 +652,8 @@ Let $b \ge 1$ and $E = \lean{Real.expR}$ for the base $b$.
   geometric mean.
 \item $E$ is positive and bounded: $(1/b)^M \le E(x) \le b^M$ with $M$ one more than the computed
   bound of $x$; and $E$ is Lipschitz near the tower's points: if the terms of $x$ stay within
-  $e + 2^{-n}$ of a point $p$, then $E(x)$ is within a computed multiple of $e$ of $E(p)$.
+  $e + 2^{-n}$ of a tower point $p \le M_p$ ($M_p$ a natural), then $E(x)$ is within $e$ times a
+  computed natural, depending on $x$ and $M_p$, of the dyadic exponential at $p$.
 \item For $b > 1$, $E$ is strictly increasing ($x < y$ gives $E(x) < E(y)$) and hence injective
   up to equality, by tightness.
 \item For $b = \varphi^2$, at the tower's points $E$ is the scale addressing of
@@ -689,8 +693,12 @@ approximate splitting becomes a computed choice: if $x < y$, then for every $z$ 
 \lean{Real.split}}{\noax}
 \end{proposition}
 
-The search assumes nothing: the existence of a witness is proved, and only its location is
-computed; no form of Markov's principle is used.
+The search assumes nothing beyond its inputs, a decision of each $P(n)$ and a proof of
+$\exists n\,P(n)$. Markov's principle would infer $\exists n\,P(n)$ from $\neg\neg\exists n\,P(n)$;
+here the existence is proved, and no form of that principle is used. The search only converts a
+propositional existence, which in Lean cannot be eliminated into data, into a witness given as
+data: the existence proof yields a proof that the search is accessible, and the recursion runs on
+that proof, as in Coq's \texttt{ConstructiveEpsilon}~\cite{coqConstructiveEpsilon}.
 
 \begin{theorem}[cuts and the order]\label{thm:cutorder}
 A rational $q$ lies below a real $x$ exactly when $q < x$, and above it exactly when $x < q$.
@@ -708,14 +716,16 @@ $b^H \ge 1 + H\delta$ (Bernoulli's growth).
 \lean{Real.lt_of_expR_lt}, \lean{Real.expR_le}, \lean{Real.one_add_le_pow}}{\noax}
 \end{theorem}
 
-Reflection is the one place where data splitting is used inside a proof: to show $x < y$ from
-$E(x) < E(y)$, split $x + 2^{-m-1} < x + 2^{-m}$ against $y$, with $m$ chosen so that the step
+Inside proofs, data splitting appears only in reflection and in the locatedness of the cut of
+Definition~\ref{def:log}, where the propositional form would suffice; its data form is needed for
+the decision of locatedness. To show $x < y$ from $E(x) < E(y)$, split $x + 2^{-m-1} < x + 2^{-m}$ against $y$, with $m$ chosen so that the step
 $E(x + 2^{-m}) - E(x)$ is smaller than the gap; the second alternative contradicts the gap.
 
 \begin{definition}[the logarithm]\label{def:log}
 Let $b > 1$ and $y > 0$. The cut of the logarithm (\lean{Real.logCut}) has the rationals $q$ with
-$E(q) < y$ below and those with $y < E(q)$ above. A rational below and one above are computed from
-dyadic bounds on $b - 1$ and on $y$ found by search, through Bernoulli's growth
+$E(q) < y$ below and those with $y < E(q)$ above. A rational below and one above are computed, through
+Bernoulli's growth, from dyadic lower bounds on $b - 1$ and on $y$ found by search and from the
+computed natural bound of $y$
 (\lean{Real.logLo}, \lean{Real.logHi}); and for $q < r$ the locatedness is decided by splitting
 $E(q) < E(r)$ against $y$ (\lean{Real.logDCut}). The logarithm $\log y$ (\lean{Real.logR}) is the
 real of this decided cut (Theorem~\ref{thm:cuts}(ii)).
@@ -735,8 +745,8 @@ Let $b > 1$.
   $y < E(q)$.
 \item \emph{Round trips:} $E(\log y) = y$ for every $y > 0$, and $\log E(x) = x$ for every real
   $x$.
-\item The logarithm respects equality, turns products into sums, and carries a geometric mean of
-  positive reals to an arithmetic mean.
+\item The logarithm respects equality, turns products into sums, and carries a positive geometric
+  mean of positive reals to an arithmetic mean.
 \end{enumerate}
 \leanref{\lean{Real.lt_logR_iff}, \lean{Real.logR_lt_iff}, \lean{Real.eqv_expR_of_cut},
 \lean{Real.expR_logR}, \lean{Real.logR_expR}, \lean{Real.logR_congr}, \lean{Real.logR_mul},
@@ -898,15 +908,15 @@ or an apartness. Where only a proposition is available, as for apartness or the 
 arbitrary cut, the results say what follows from it (an inverse as an existence statement; no
 real), and nothing more. Where data is needed from a proposition whose witness can be checked, as
 for positivity, it is found by an unbounded search whose termination is proved
-(Proposition~\ref{prop:search}). The logarithm is computable in this sense (the search runs), but
-it cannot be evaluated by reduction inside a proof, because its termination argument is a
-theorem, which Lean's reduction does not unfold.
+(Proposition~\ref{prop:search}). The logarithm is computable in this sense (compiled evaluation
+runs the search), but it cannot be evaluated by reduction inside a proof: its recursion on an
+accessibility proof does not reduce by \lean{rfl}.
 
 \paragraph{Elaboration.} One practical lesson: arguments involving computed reals such as
 $\varphi$ must be given explicitly. When Lean was left to infer them, its elaborator unfolded the
 square-root sequence behind $\varphi$ while checking definitional equality, and one compilation
 exceeded 6~GB of memory; naming the two arguments brought it to a few seconds. The same cause
-behind several elaboration timeouts in Sections~\ref{sec:cont}--\ref{sec:iso}: a congruence
+lay behind several elaboration timeouts in Sections~\ref{sec:cont}--\ref{sec:iso}: a congruence
 stated the wrong way round, or a projection of a computed real, made Lean unfold the order or the
 equality of reals down to their sequences. Stating each intermediate inequality with its type,
 and proving the algebra as lemmas over arbitrary reals, removed every such case.
@@ -942,10 +952,13 @@ Theorem~\ref{thm:cuts}(ii)--(iii) is that correspondence, in both directions, in
 setting without quotient types.
 
 \paragraph{Exponential and logarithm.} The exponential and the logarithm are developed
-constructively by Bishop and Bridges~\cite{bishop1985}. Ours differ in construction: the
-exponential is the dyadic exponential of the tower of square roots extended by continuity, and the
-logarithm is the real of a decided cut, rather than either being defined by a series or an
-integral.
+constructively by Bishop and Bridges~\cite[ch.~2, \S7]{bishop1985}: $\exp$ is defined by its power
+series, $\ln x$ by $\int_1^x t^{-1}\,dt$, and the two are proved inverse, so that $\exp$ is an
+isomorphism of $(\R, +)$ onto $(\R_{>0}, \times)$. Ours differ in construction: the exponential is
+the dyadic exponential of the tower of square roots extended by continuity, and the logarithm is
+constructed directly as its inverse, as the real of a decided cut, an approach Bishop and Bridges
+set aside in favour of the integral. The search of Proposition~\ref{prop:search} is the one of
+Coq's \texttt{ConstructiveEpsilon}~\cite{coqConstructiveEpsilon}.
 
 \paragraph{Formalized reals.} Constructive reals have been formalized in Coq, axiomatically and
 by construction~\cite{geuversniqui2002}, and with efficient exact arithmetic in the CoRN
@@ -1003,7 +1016,7 @@ theses organize the material. A cut, a real presented by properties, is the cut 
 exactly when its locatedness can be given as a decision. And the tower has two presentations, halving and taking
 square roots, between which scale addressing carries sums to products and arithmetic means to
 geometric means: on the continua it is an isomorphism $(\R, +) \cong (\R_{>0}, \times)$, whose
-inverse, the logarithm, is itself a decided cut. The two theses meet there.
+inverse, the logarithm, is the real of a decided cut. The two theses meet there.
 
 \paragraph{Future work.} With the complex register, the full circle $\theta \mapsto e^{i\theta}$;
 and doubling beyond the complex register, toward the quaternions studied here as a host and the
@@ -1062,9 +1075,9 @@ N39: the complex register is the initial host of the radial mediator (rings, com
 whose mediator commutes with the reals). & Theorems~\ref{thm:initial}, \ref{thm:maps}
 and~\ref{thm:quat} \\
 Infrastructure: the order of the reals. & Proposition~\ref{prop:order} \\
-N40: radial halving of every base is the dyadic exponential. & Theorems~\ref{thm:dexp}
-and~\ref{thm:bernoulli} \\
-N41: the limits of scale addressing are scale addressing. & Theorem~\ref{thm:expR} \\
+N40: radial halving of every base is the dyadic exponential. & Theorem~\ref{thm:dexp} \\
+N41: the limits of scale addressing are scale addressing. & Theorems~\ref{thm:bernoulli}
+and~\ref{thm:expR} \\
 N42: the continua of the two registers are one: the isomorphism
 $(\R, +) \cong (\R_{>0}, \times)$, for every base $b > 1$ and the normalization $\varphi^2$. &
 Proposition~\ref{prop:search}, Theorems~\ref{thm:cutorder}--\ref{thm:iso} \\
