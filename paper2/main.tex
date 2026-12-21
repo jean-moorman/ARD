@@ -101,7 +101,7 @@ to equality of fractions. Reading back is division with remainder; the indecompo
 types are exactly the primes, primality is decided by a computed search, and every positive
 natural factors into primes with unique multiplicities. Of the 478 named declarations, 470 use no
 axioms and 8 use only \lean{Quot.sound}, through function extensionality; none uses
-\lean{propext} or classical logic, though one fact used from the companion paper does.
+\lean{propext} or classical logic, nor does anything used from the companion paper.
 \end{abstract}
 
 % ===========================================================================
@@ -279,9 +279,10 @@ A type is initial iff it is empty, and terminal iff it is an inhabited subsingle
 \end{fact}
 
 \begin{fact}[the fixed arrow~\cite{paperI}]\label{fact:fixedArrow}
-Among pairs $(p, q)$ of propositions swapped by negation ($\neg q = p$ and $\neg p = q$), those
-carrying an arrow $p \to q$ are exactly $(\FF, \TT)$.
-\leanref{\lean{swapped_with_arrow_iff}}{\ax{propext}}
+Among pairs $(p, q)$ of propositions swapped by negation ($\neg q \leftrightarrow p$ and
+$\neg p \leftrightarrow q$), those carrying an arrow $p \to q$ are exactly those with
+$p \leftrightarrow \FF$ and $q \leftrightarrow \TT$: up to equivalence, $(\FF, \TT)$.
+\leanref{\lean{iff_swapped_with_arrow_iff}}{\noax}
 \end{fact}
 
 % ===========================================================================
@@ -996,10 +997,13 @@ projections. Of these, 470 depend on no axioms. The remaining 8 depend only on \
 \lean{Distinction.Extensional}. No named declaration in these modules depends on \lean{propext},
 on \lean{Classical.choice}, or on any axiom we declared. (Three injectivity lemmas that Lean
 generates automatically for \lean{Code}, \lean{Frac} and \lean{SFrac} depend on
-\lean{propext}; none of our declarations uses them.) Of the facts used from the companion
-development, one, Fact~\ref{fact:fixedArrow}, depends on \lean{propext}, as do the two results
-recalled from it in Section~\ref{sec:binary} (\lean{Potentiality.eq_false_or_eq_true_iff_em},
-\lean{Potentiality.not_not_eq_iff_em}).
+\lean{propext}; none of our declarations uses them.) Nothing used from the companion
+development depends on \lean{propext}: Fact~\ref{fact:fixedArrow} and the two results recalled in
+Section~\ref{sec:binary} (\lean{Potentiality.iff_false_or_iff_true_iff_em},
+\lean{Potentiality.not_not_iff_self_iff_em}) are stated with $\leftrightarrow$, and their forms
+with equality of propositions, which need \lean{propext}, are not used. The one companion result
+used that needs an axiom is the isomorphism $(\Empty \to \Empty) \cong \Unit$ of
+Section~\ref{sec:first} (\lean{Quot.sound}).
 
 % ===========================================================================
 \section{Related work}\label{sec:related}

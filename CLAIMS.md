@@ -401,7 +401,7 @@ declarations keep their names (namespace `Distinction`, except where marked `Num
 | Claim | Lean | Fit | Notes |
 |---|---|---|---|
 | The exchange has no fixed truth value | `not_iff_not_self` (06) | Exact | The collapse cannot happen at the level of truth values. |
-| Its unique fixed cell is the arrow `False → True` | `Potentiality.iff_swapped_with_arrow_iff` (04); equality form `Potentiality.swapped_with_arrow_iff` (Part I, Ext) | Exact | Up to `↔`, no axioms; as an equality, with `propext` (cited in Paper II). |
+| Its unique fixed cell is the arrow `False → True` | `Potentiality.iff_swapped_with_arrow_iff` (04); equality form `Potentiality.swapped_with_arrow_iff` (Part I, Ext) | Exact | Up to `↔`, no axioms (cited in Papers II and III); as an equality, with `propext`. |
 | The exchange swaps the arrow's ends | `endProp`, `not_endProp_iff` | Exact | Negation acts on the ends as `!` on `Bool`. |
 | Each end carries a cover | `Weight`, `xch`; `NumberTheory.IsCover`, `NumberTheory.cover_index_unique` (18), `NumberTheory.natIsoCarry`, `NumberTheory.foldCarry_unique` (15) | Exact | A weight assigns each end a natural; by 15 and 18 the naturals are exactly the covers built by carrying from `Empty`, up to isomorphism. `xch` is induced by `not_endProp_iff`. |
 | Radial view: ratio; isometric view: difference | `Radial`, `Isometric`, `radial_scale`, `NumberTheory.radial_scale_iff` (21), `isometric_translate`, `NumberTheory.isometric_translate_iff` (20), `radial_xch`, `isometric_xch` | Exact (definitions) | Radial is invariant under scaling, isometric under translation; the exchange preserves both. |

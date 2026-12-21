@@ -86,7 +86,10 @@ claim-to-theorem map). Everything listed as a *tool* is proved in core Lean unde
 
 ## 2. Open problems
 
-1. **Finish module 38.** Fix the slow step; add to the root; audit; record in `CLAIMS.md`.
+1. **Finish module 38.** The slow step is fixed (2026-12-20: two inferred arguments in
+   `Cpx.mid_phi_psi_iff` made the elaborator unfold `Real.phi`; naming them, the module compiles in
+   2 s and ~300 MB, axiom-free). Remaining: titles for 37–38, add 38 to the root, audit, record
+   37–38 in `CLAIMS.md`.
 2. **`scaleAddress` as an isomorphism `(ℝ, +) ≅ (ℝ>0, ×)`.** Needs:
    - negative exponents (via inverses);
    - continuity, from a Bernoulli-type bound `(radial n) − 1 ≤ C/2ⁿ`;

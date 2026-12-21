@@ -82,3 +82,9 @@ paper labels its modules D05–D08 (`Distinction`) and N15–N23 (`NumberTheory`
       ("derived" → "characterized" for `Nat`; the outward order as refinement up to reading
       restricted to finite types; reductions of `Empty → Empty` only up to pointwise agreement)
       and minor items, all verified (counterexample compiled) and fixed.
+- [x] **Axiom-free citations of Paper I (2026-12-20).** Fact 2.3 (the fixed arrow) and the two
+      excluded-middle results recalled in Section 4 now cite Paper I's `↔` forms
+      (`iff_swapped_with_arrow_iff`, `iff_false_or_iff_true_iff_em`, `not_not_iff_self_iff_em`),
+      so nothing used from Paper I needs `propext`; the abstract's last clause changed
+      accordingly ("nor does anything used from the companion paper", `arxiv_abstract.txt`,
+      1,910 characters), approved by the author 2026-12-20.

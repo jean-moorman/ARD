@@ -173,6 +173,9 @@ run `lake env lean` on it, and grep for `unknown`. Only plain words and keywords
   match compiler use `Classical.choice`; write disjoint, exhaustive patterns.
 - A long term chaining `le_congr`/`le_trans` with inferred middle terms can time out at `whnf`
   (`le` unfolds to large `Nat` terms); give each piece a named `have` with its full type.
+  The same holds, much worse, for placeholders (`_`) whose solution involves computed reals such
+  as `Real.phi` (a square-root sequence): module 38's `ofReal_mul _ _` exhausted 6 GB of memory,
+  while `ofReal_mul Real.phi Real.psi` compiles in a second. Name such arguments explicitly.
 - For ring identities in setoid rings (`SFrac`, `GQ`, `Q5`), use the normalizer
   (`Ring.eqv_of_check K (Ring.env K [vars]) e₁ e₂ rfl`) instead of hand-written chains.
 

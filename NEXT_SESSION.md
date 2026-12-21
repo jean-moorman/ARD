@@ -26,6 +26,13 @@ reading (author's decisions, 2026-12-20; recorded in `CLAIMS.md`, "Wording decis
   III: counts unchanged (409); visual check pending (`paper3/README.md`).
 - Audit: passes, 2060 declarations (module 38 is not yet in the root file).
 
+## Module 38 and Paper II (2026-12-20)
+
+Module 38's memory blow-up is fixed (explicit arguments in `Cpx.mid_phi_psi_iff`; 2 s, ~300 MB,
+axiom-free); it is still outside the root file until its title is chosen. Paper II now cites
+Paper I's `↔` forms, so nothing it uses from Paper I needs `propext`; its abstract's last clause
+changed, approved by the author on 2026-12-20.
+
 ## Paper I made axiom-free (2026-12-20)
 
 Modules `Potentiality/00–06` use no axioms: every `propext` use is restated with `↔` and every
