@@ -846,3 +846,17 @@ generated, unused injectivity lemmas of structures aside).
 | A noncommutative host: the quaternions | `Quad`, `Quad.hadd`, `Quad.hneg`, `Quad.hmul`, `Quat`, `Quat.Eqv`, `Quat.eqv_def`, `Quat.ofReal`, `Quat.i`, `Quat.j`, `Quat.k`, `Quat.add`, `Quat.neg`, `Quat.mul`, `Quat.ring`, `Quat.ofRealHom`, `Quat.ofReal_mul_comm`, `Quat.i_mul_i`, `Quat.j_mul_j`, `Quat.k_mul_k`, `Quat.i_mul_j`, `Quat.j_mul_i`, `Quat.not_mul_comm_i_j`, `Quat.one_not_eqv_zero`, `Real.one_not_eqv_neg_one` | Exact | Hamilton's product on real quadruples is a ring up to componentwise equality (laws by the normalizer, componentwise: `Quat.evalQ`, `Quat.eqv_of_check`); the reals are central; `i j = k` and `j i = −k`, so the ring is not commutative. |
 | In a noncommutative host the mediator is not two-fold | `Quat.host_of_mul_self`, `Quat.three_embeddings`, `Quat.i_not_eqv_j`, `Quat.i_not_eqv_k`, `Quat.j_not_eqv_k` | Exact | Every square root of `−1` in the quaternions is a geometric mean of `φ, ψ` and the image of `i` under an injective ring map from `Cpx` over the reals; `i`, `j`, `k` are three pairwise different ones. So "exactly two" (27, 38) is a fact of commutative hosts. |
 | Scope | — | — | Hosts are associative rings with `1`. Nonassociative hosts (e.g. the octonions, outline module 13) are outside the statement. `Cpx` is not shown to be a field here (open problem 3's second half). |
+
+## Infrastructure: the order of the reals (`NumberTheory/RealOrder.lean`, 2026-12-21)
+
+Groundwork for scale addressing on all reals and the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` (author's
+decision, 2026-12-21: included in Paper IV). No axioms.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Nonnegativity is not being negative | `Real.nonNeg_iff_not_pos_neg` | Exact | `x ≥ 0 ↔ ¬ (−x > 0)`; the converse direction decides a comparison of rationals at each index. |
+| Nonnegativity respects equality and is closed under sums and products | `Real.nonNeg_congr`, `Real.nonNeg_zero`, `Real.nonNeg_one`, `Real.nonNeg_of_pos`, `Real.nonNeg_add`, `Real.nonNeg_mul`, `Real.eqv_zero_of_nonNeg_of_nonNeg_neg`, `Real.nonNeg_of_le` | Exact | Products through square roots: `x y = (√x √y)²`. |
+| The order of the reals | `Real.Le`, `Real.le_def`, `Real.le_iff_not_lt`, `Real.not_lt_of_le`, `Real.le_of_not_lt`, `Real.le_congr'`, `Real.le_refl'`, `Real.le_of_eqv`, `Real.le_trans'`, `Real.le_antisymm'`, `Real.le_of_lt'`, `Real.lt_of_lt_of_le'`, `Real.lt_of_le_of_lt'`, `Real.le_zero_iff_nonNeg`, `Real.pos_of_pos_of_le` | Exact | `x ≤ y` iff `y − x ≥ 0` iff `¬ y < x`; transitive by approximate splitting, antisymmetric up to equality by tightness. |
+| The order respects addition and multiplication by nonnegatives | `Real.add_le_add_right'`, `Real.add_le_add'`, `Real.mul_le_mul_of_nonNeg_left`, `Real.mul_le_mul'` | Exact | — |
+| It extends the order of the rationals | `Real.le_ofRat_iff`, `Real.lt_ofRat_iff` | Exact | — |
+| Squares and square roots | `Real.mul_self_lt_mul_self`, `Real.mul_self_le_mul_self`, `Real.sqrt_le_sqrt`, `Real.sqrt_mul`, `Real.one_le_sqrt`, `Real.sqrt_one` | Exact | Squaring is strictly monotone on nonnegative reals; `√` is monotone and multiplicative; `1 ≤ x ⇒ 1 ≤ √x`. |

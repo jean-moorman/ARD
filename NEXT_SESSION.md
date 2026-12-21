@@ -77,6 +77,14 @@ Still open: `Cpx` as a field.
 
 ### C. Paper IV draft: DRAFTED 2026-12-20 (`paper4/`); next: author's title/abstract, audit fixes, references
 
+**Decision (author, 2026-12-21): Paper IV is held until the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` is
+proved and included** (maps both ways up to equality, any base `b > 1`, `φ²` the normalization), so
+that the second thesis ("one tower, two presentations") holds for the continua, not only on the
+tower's points. Order of work: B below (order library, then the isomorphism), then update the
+draft (new section, abstract, counts, audit). Reason recorded: without it the second thesis is
+nearly definitional (module 37 is `(radial n)ᵏ` with `pow_add`), and Paper III's
+`SFrac.no_exp_reaches_two` asks for the positive counterpart on the reals.
+
 "The continuum from the halving tower": modules 32–39. Scope decided 2026-12-20: write it now,
 with "forces the complex register" as a theorem (39); the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` (B) is
 the named next step (possibly Paper V or a later revision), and the second thesis ("one tower,
@@ -86,6 +94,34 @@ Same discipline as Papers I–III: claims table, generated inventory (extend
 approvals.
 
 ### B. `scaleAddress` as an isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` (several modules and sessions)
+
+**Progress 2026-12-21.** Stage 0 DONE: `NumberTheory/RealOrder.lean` (infrastructure, after 39;
+39 declarations, no axioms): `NonNeg x ↔ ¬ Pos (−x)` (decided per index), `Real.Le` with
+transitivity (approximate splitting), antisymmetry (tightness), congruence, `+` and `·` by
+nonnegatives, `NonNeg` closed under `·` (via `x y = (√x √y)²`), `≤`/`<` on rationals, squaring
+strictly monotone, `√` monotone and multiplicative, `1 ≤ x ⇒ 1 ≤ √x`. In `CLAIMS.md`; in
+`paper4/gen_inventory.py` (inventory **not** regenerated: the held draft still reads 583).
+
+**Unbounded search is axiom-free** (tested 2026-12-21, scratch): recursion on
+`Acc (fun a b => a = b + 1 ∧ ¬ P b)` with a computed decision of `P`, termination proved from
+`∃ k, P k`; `#eval` runs it, `#print axioms` empty (kernel `rfl` does not reduce through the
+termination proof, which only matters for evaluation inside proofs). So `ℝ>0` can be the subtype
+`{x // Pos x}`, and the base `1 < b` a proposition: the logarithm and the tower find their
+dyadic bounds by search. (Author to choose; see the question of 2026-12-21.)
+
+Refined plan (three modules, titles to agree):
+- **(1) the tower of any base and the dyadic exponential:** `t₀ = b`, `tₙ₊₁ = √tₙ`, `tₙ ≥ 1`,
+  inverse of `tₙ` computed from the bound `½` on its terms; `E(k/2ⁿ) = tₙᵏ` for integer `k`
+  (negative through the inverse); compatible with refinement, sums to products, `E(0) = 1`,
+  `E(1) = b`, positive; for `b = φ²` it is `Real.scaleDyad` on natural `k`.
+- **(2) Bernoulli bounds and extension:** upper `tₙ − 1 ≤ (b − 1)/2ⁿ`; lower `tₙ − 1 ≥ c/2ⁿ`;
+  Lipschitz bounds for dyadics in `[−M, M]`; `E` on all reals as the limit (35) of `E` at the
+  tower sequence (33) with an index shift computed from `M` and a natural bound of `b`; respects
+  equality, sums to products (needs `|ab − a'b'|` bounds through `Real.Le`, and a bridge
+  `DistLe x y ε ↔ x − y ≤ ε ∧ y − x ≤ ε`), positive, strictly increasing (hence injective).
+- **(3) the logarithm and the isomorphism:** bisection on dyadics with approximate splitting
+  (rational comparisons), regular by (2)'s lower bound; round trips up to equality; package;
+  `φ²` normalization agrees with module 37; means to means on all reals (`mid_map`).
 
 Decided by the author (2026-12-20): **maps both ways up to equality**, as for every setoid in the
 project; **any base `b > 1`**, with `φ²` the normalization (module 37 is the case `b = φ²` on the

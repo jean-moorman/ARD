@@ -7,7 +7,10 @@ module `RationalTools`, and recalls the path through Papers I–III (Section 2, 
 `refs.bib` is Paper III's bibliography plus the entries under "NEW in Paper IV". `inventory.tex`
 is the appendix table, generated from the Lean environment.
 
-Scope decided by the author (2026-12-20): write Paper IV now, with "forces the complex register"
+**Held (author's decision, 2026-12-21) until the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` is proved and
+added** (maps both ways up to equality, any base `b > 1`, `φ²` the normalization); the second
+thesis will then hold for the continua. Earlier scope decision (2026-12-20, superseded on this
+point): write Paper IV now, with "forces the complex register"
 a theorem (module 39); the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` is the named next step, and the second
 thesis ("one tower, two presentations") is stated on the tower's points (module 37).
 

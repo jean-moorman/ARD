@@ -16,6 +16,7 @@ MODULES = {
     "NumberTheory.37_ScaleAddressingCarriesTheIsometricMediatorToTheRadial": ("N37", "Scale addressing"),
     "NumberTheory.38_TheRadialMediatorForcesTheComplexRegister": ("N38", "The complex register"),
     "NumberTheory.39_TheComplexRegisterIsTheInitialHostOfTheRadialMediator": ("N39", "The initial host"),
+    "NumberTheory.RealOrder": ("RO", "The order of the reals"),
 }
 
 # Modules outside this paper's scope are skipped (none at present).
