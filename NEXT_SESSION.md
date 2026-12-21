@@ -120,7 +120,18 @@ computed inverse `1/b` and its tower (inverse level by level), `Real.dexp b hb k
 increasing for `b > 1`, means to means, `φ²` gives `scaleDyad`. No search needed yet. Audit: 2422.
 Next: stage 2 (module 41).
 
-Stage 2 IN PROGRESS (2026-12-21): `NumberTheory/41_TheLimitsOfScaleAddressingAreScaleAddressing.lean`
+Stage 2 DONE (2026-12-21): module 41 complete (title proposed, awaiting the author), axiom-free,
+no sorry; audit 2544. `Real.expR b hb x` on all reals for `b ≥ 1`: `expR_congr`, `expR_dyad`,
+`expR_zero`, `expR_one`, `expR_dyadic`, `expR_add` (sums to products), `mid_expR`, `expR_pos`,
+`expR_le_pow`, `close_expR_dexp` (Lipschitz), and for `b > 1` `expR_lt` (strictly increasing),
+`eqv_of_expR_eqv` (injective); `expR_phi_sq_dyad` (normalization). Next: stage 3, module 42: the
+logarithm on `{y // Pos y}` as a decided cut (`DecidedCut.toReal`, module 34): lower `q` iff
+`E(q) < y`, upper iff `y < E(q)`; locatedness decided by searching a gap witness for
+`E(q) < E(r)` (positivity of `E(r) − E(q)` found by the axiom-free search) and comparing rational
+approximations; then `E(log y) ≈ y` and `log(E x) ≈ x` (needs "equal cuts give equal reals":
+if `x < y`, a rational lies strictly between), and the packaged isomorphism.
+
+(Earlier notes on stage 2:) `NumberTheory/41_TheLimitsOfScaleAddressingAreScaleAddressing.lean`
 (title proposed), in the root file, compiles, axiom-free (audit 2455). Done: part A, `Real.Close`
 calculus (`close_symm/congr/mono/trans/add`, `close_of_eqv'`), bridges `close_of_distLe`,
 `distLe_of_close` (slack 5), `exists_dyadic_lt_of_pos`, `eqv_of_close_dyadic`; part B,

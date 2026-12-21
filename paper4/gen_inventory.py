@@ -18,6 +18,7 @@ MODULES = {
     "NumberTheory.39_TheComplexRegisterIsTheInitialHostOfTheRadialMediator": ("N39", "The initial host"),
     "NumberTheory.RealOrder": ("RO", "The order of the reals"),
     "NumberTheory.40_RadialHalvingOfEveryBaseIsTheDyadicExponential": ("N40", "The dyadic exponential"),
+    "NumberTheory.41_TheLimitsOfScaleAddressingAreScaleAddressing": ("N41", "Scale addressing on all reals"),
 }
 
 # Modules outside this paper's scope are skipped (none at present).

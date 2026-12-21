@@ -19,7 +19,24 @@ all reals. No axioms.
   at most `(j/2ᴺ)(b − 1)` times the new value (`Real.dexp_add_sub_le`), and never lowers it
   (`Real.dexp_le_dexp_add`).
 
-(In progress: the extension to all reals; see `NEXT_SESSION.md`.)
+* **The extension.** A real `x` has approximants at the tower's levels (`Real.apx`: a point of
+  level `n + 2` within `1/2ⁿ⁺²` of `x_{n+2}`), whose values (`Real.apxVal`) are close by the
+  Lipschitz bound and refinement; shifted by a computed natural (`Real.lipC`) they form a regular
+  sequence (`Real.expSeq`), and **scale addressing on all reals** (`Real.expR b hb x`) is its limit
+  (module 35). No choice: every index is computed.
+* **Laws.** For every base `b ≥ 1`, `E = Real.expR b hb`:
+  - respects equality (`Real.expR_congr`), and agrees with the dyadic exponential at the tower's
+    points (`Real.expR_dyad`); `E(0) = 1`, `E(1) = b`, `E(1/2ᵏ)` is level `k` of the tower;
+  - **turns sums into products** (`Real.expR_add`), hence carries arithmetic means to geometric
+    means on all reals (`Real.mid_expR`);
+  - is positive (`Real.expR_pos`, above `(1/b)ᴹ`) and bounded (`Real.expR_le_pow`);
+  - a general Lipschitz bound (`Real.close_expR_dexp`);
+  - for `b > 1`, is **strictly increasing** (`Real.expR_lt`, through `E(z) > 1` for `z > 0`) and
+    hence **injective** up to equality (`Real.eqv_of_expR_eqv`, by tightness).
+* **The normalization `φ²`** gives module 37's scale addressing at the tower's points
+  (`Real.expR_phi_sq_dyad`).
+
+The logarithm (the map back, onto the positive reals) is module 42.
 -/
 
 namespace NumberTheory
@@ -662,6 +679,514 @@ theorem le_of_le_add_slack {u v : Real} {e : SFrac} (c : Nat)
 theorem close_of_close_slack {u v : Real} {e : SFrac} (c : Nat)
     (h : ∀ n, Close u v (SFrac.add e (SFrac.mul (ofNat c) (dyadic n)))) : Close u v e :=
   ⟨le_of_le_add_slack c fun n => (h n).1, le_of_le_add_slack c fun n => (h n).2⟩
+
+/-- Reals within `c/2ᵐ` for every `m` are equal. -/
+theorem eqv_of_close_mul {u v : Real} (c : Nat)
+    (h : ∀ m, Close u v (SFrac.mul (ofNat c) (dyadic m))) : Eqv u v :=
+  eqv_of_close_dyadic fun k => close_mono (h (k + c)) (mul_dyadic_le (le_two_pow c) k)
+
+/-- `ofNat (c + 1) · d = d · c + d`. -/
+theorem ofNat_succ_mul (c : Nat) (d : SFrac) :
+    SFrac.Eqv (SFrac.add (SFrac.mul d (ofNat c)) d) (SFrac.mul (ofNat (c + 1)) d) :=
+  SFrac.eqv_trans (Ring.eqv_of_check SFrac.cring (Ring.env SFrac.cring [d, ofNat c])
+      (Ring.v 0 * Ring.v 1 + Ring.v 0) ((Ring.v 1 + 1) * Ring.v 0) rfl)
+    (SFrac.mul_congr (SFrac.eqv_symm (SFrac.ofNat_add c 1)) (SFrac.eqv_refl _))
+
+section Laws
+
+variable {b : Real} (hb : Le one b)
+
+/-- Each approximant's value is within `C/2ᵐ⁺¹` of the limit. -/
+theorem close_apxVal_expR (x : Real) (m : Nat) :
+    Close (apxVal hb x m) (expR hb x) (SFrac.mul (dyadic (m + 1)) (ofNat (lipC (b := b) x))) :=
+  let C := lipC (b := b) x
+  close_of_close_slack (C + 1) fun n =>
+    have h1 := close_apxVal hb x (m := m) (n := n + m + C)
+      (Nat.le_trans (Nat.le_add_left m n) (Nat.le_add_right _ _))
+    have h2 : Close (expSeq hb x (n + m)) (expR hb x) (dyadic (n + m)) :=
+      close_of_distLe (tendsto_expR hb x (n + m))
+    close_mono (close_trans h1 h2)
+      (le_congr (Ring.eqv_of_check SFrac.cring
+          (Ring.env SFrac.cring [dyadic (m + 1), dyadic (n + m + C + 1), ofNat C, dyadic (n + m)])
+          (Ring.v 0 * Ring.v 2 + (Ring.v 1 * Ring.v 2 + Ring.v 3))
+          ((Ring.v 0 + Ring.v 1) * Ring.v 2 + Ring.v 3) rfl)
+        (SFrac.add_congr (SFrac.eqv_refl _) (ofNat_succ_mul C (dyadic n)))
+        (add_le_add_left _ (add_le_add
+          (SFrac.mul_le_mul_of_nonneg_right (dyadic_anti (Nat.le_trans (Nat.le_add_right n m)
+            (Nat.le_trans (Nat.le_add_right _ C) (Nat.le_succ _)))) (ofNat_nonneg C))
+          (dyadic_anti (Nat.le_add_right n m)))))
+
+include hb in
+/-- The general Lipschitz constant: `(b − 1) bᴹ ≤ (bound b)^{M+1}`. -/
+theorem lip_bound (M : Nat) :
+    Le (mul (add b (neg one)) (pow b M)) (ofRat (ofNat (bound b ^ (M + 1)))) :=
+  have hB : NonNeg (add b (neg one)) := hb
+  have hb0 : NonNeg b := nonNeg_of_le nonNeg_one hb
+  have h1 : Le (add b (neg one)) (natR (bound b)) := le_trans' (sub_one_le_self b) (le_natR_bound b)
+  have h2 : Le (pow b M) (natR (bound b ^ M)) :=
+    le_congr' (eqv_refl _) (natR_pow _ _) (pow_le_pow_of_le hb0 (le_natR_bound b) _)
+  le_congr' (eqv_refl _)
+    (eqv_trans (Ring.CRing.mul_comm cring _ _) (eqv_trans (eqv_symm (ofRat_mul _ _))
+      ((ofRat_eqv_iff _ _).2 (SFrac.eqv_symm (SFrac.ofNat_mul _ _)))))
+    (mul_le_mul' h1 h2 hB (natR_nonneg _))
+
+include hb in
+/-- For `b ≥ 1`, powers of `b` grow with the exponent. -/
+theorem pow_le_pow_add (M j : Nat) : Le (pow b M) (pow b (M + j)) :=
+  le_congr' (mul_one _) (eqv_symm (pow_add b M j))
+    (mul_le_mul_of_nonNeg_left (one_le_pow hb j) (pow_nonneg (nonNeg_of_le nonNeg_one hb) M))
+
+/-- Closeness of the dyadic exponential at tower points of different levels. -/
+theorem close_dexp_dexp {K k : Weight} {N₁ N₂ : Nat} {U : Real} {e C : SFrac}
+    (hK : Le (dexp b hb K N₁) U) (hk : Le (dexp b hb k N₂) U)
+    (he₁ : le (SFrac.add (dyad k N₂) (SFrac.neg (dyad K N₁))) e)
+    (he₂ : le (SFrac.add (dyad K N₁) (SFrac.neg (dyad k N₂))) e)
+    (hC : Le (mul (add b (neg one)) U) (ofRat C)) (heC : le SFrac.zero (SFrac.mul e C)) :
+    Close (dexp b hb K N₁) (dexp b hb k N₂) (SFrac.mul e C) :=
+  let K' := refineW K N₂
+  let k' := refineW k N₁
+  let N := N₁ + N₂
+  have eN : N₂ + N₁ = N := Nat.add_comm N₂ N₁
+  have hKv : Eqv (dexp b hb K' N) (dexp b hb K N₁) := dexp_refineW hb K N₁ N₂
+  have hkv : Eqv (dexp b hb k' N) (dexp b hb k N₂) :=
+    Eq.subst (motive := fun L => Eqv (dexp b hb k' L) (dexp b hb k N₂)) eN
+      (dexp_refineW hb k N₂ N₁)
+  have hKd : SFrac.Eqv (dyad K' N) (dyad K N₁) := dyad_refineW K N₁ N₂
+  have hkd : SFrac.Eqv (dyad k' N) (dyad k N₂) :=
+    Eq.subst (motive := fun L => SFrac.Eqv (dyad k' L) (dyad k N₂)) eN (dyad_refineW k N₂ N₁)
+  close_congr hKv hkv
+    (close_dexp hb (le_congr' (eqv_symm hKv) (eqv_refl _) hK)
+      (le_congr' (eqv_symm hkv) (eqv_refl _) hk)
+      (le_congr (SFrac.add_congr (SFrac.eqv_symm hkd) (SFrac.neg_congr (SFrac.eqv_symm hKd)))
+        (SFrac.eqv_refl _) he₁)
+      (le_congr (SFrac.add_congr (SFrac.eqv_symm hKd) (SFrac.neg_congr (SFrac.eqv_symm hkd)))
+        (SFrac.eqv_refl _) he₂) hC heC)
+
+/-- Two-sided bounds from a distance bound. -/
+theorem sub_le_of_dist_le {a c e : SFrac} (h : le (dist a c) e) :
+    le (SFrac.add a (SFrac.neg c)) e ∧ le (SFrac.add c (SFrac.neg a)) e :=
+  ⟨le_trans (le_abs _) h, le_trans (le_abs _) (le_congr (dist_comm _ _) (SFrac.eqv_refl _) h)⟩
+
+/-- Equal reals have close approximants: `|apx x m − apx y m| ≤ 1/2ᵐ`. -/
+theorem dist_apx_of_eqv {x y : Real} (h : Eqv x y) (m : Nat) :
+    le (dist (apx x m) (apx y m)) (dyadic m) :=
+  let xm := x.seq (m + 2)
+  let ym := y.seq (m + 2)
+  let d := dyadic (m + 2)
+  have h1 : le (dist (apx x m) xm) d := le_congr (dist_comm _ _) (SFrac.eqv_refl _) (dist_seq_apx x m)
+  have h2 : le (dist xm ym) (SFrac.add d d) := close_of_eqv h (m + 2)
+  have h3 : le (dist ym (apx y m)) d := dist_seq_apx y m
+  le_trans (dist_triangle _ xm _) (le_trans (add_le_add h1 (le_trans (dist_triangle xm ym _)
+    (add_le_add h2 h3))) (le_congr (SFrac.eqv_refl _)
+      (SFrac.eqv_trans (Ring.eqv_of_check SFrac.cring (Ring.env SFrac.cring [d])
+          ((Ring.v 0 + Ring.v 0) + (Ring.v 0 + Ring.v 0)) (Ring.v 0 + ((Ring.v 0 + Ring.v 0) + Ring.v 0))
+          rfl |> SFrac.eqv_symm)
+        (SFrac.eqv_trans (SFrac.add_congr (dyadic_add_dyadic (m + 1)) (dyadic_add_dyadic (m + 1)))
+          (dyadic_add_dyadic m)))
+      (le_refl _)))
+
+/-- **Scale addressing respects equality.** -/
+theorem expR_congr {x y : Real} (h : Eqv x y) : Eqv (expR hb x) (expR hb y) :=
+  let Cx := lipC (b := b) x
+  let Cy := lipC (b := b) y
+  let M := expBound x + expBound y
+  let C' := bound b ^ (M + 1)
+  eqv_of_close_mul (Cx + C' + Cy) fun m =>
+    have hU₁ : Le (apxVal hb x m) (pow b M) :=
+      le_trans' (apxVal_le hb x m) (pow_le_pow_add hb _ _)
+    have hU₂ : Le (apxVal hb y m) (pow b M) :=
+      le_trans' (apxVal_le hb y m)
+        (le_congr' (eqv_refl _) (Eq.subst (motive := fun L => Eqv (pow b (expBound y + expBound x))
+          (pow b L)) (Nat.add_comm _ _) (eqv_refl _)) (pow_le_pow_add hb _ _))
+    have hd := sub_le_of_dist_le (dist_apx_of_eqv h m)
+    have hmid : Close (apxVal hb x m) (apxVal hb y m) (SFrac.mul (dyadic m) (ofNat C')) :=
+      close_dexp hb hU₁ hU₂ hd.2 hd.1 (lip_bound hb M)
+        (SFrac.mul_nonneg (dyadic_nonneg m) (ofNat_nonneg _))
+    have hx := close_symm (close_apxVal_expR hb x m)
+    have hy := close_apxVal_expR hb y m
+    close_mono (close_trans (close_trans hx hmid) hy)
+      (le_congr (SFrac.eqv_refl _)
+        (SFrac.eqv_trans (Ring.eqv_of_check SFrac.cring
+            (Ring.env SFrac.cring [dyadic m, ofNat Cx, ofNat C', ofNat Cy])
+            (Ring.v 0 * Ring.v 1 + Ring.v 0 * Ring.v 2 + Ring.v 0 * Ring.v 3)
+            ((Ring.v 1 + Ring.v 2 + Ring.v 3) * Ring.v 0) rfl)
+          (SFrac.mul_congr (SFrac.eqv_symm (SFrac.eqv_trans (SFrac.ofNat_add (Cx + C') Cy)
+            (SFrac.add_congr (SFrac.ofNat_add Cx C') (SFrac.eqv_refl _)))) (SFrac.eqv_refl _)))
+        (add_le_add (add_le_add
+          (SFrac.mul_le_mul_of_nonneg_right (dyadic_anti (Nat.le_succ m)) (ofNat_nonneg Cx))
+          (le_refl _))
+          (SFrac.mul_le_mul_of_nonneg_right (dyadic_anti (Nat.le_succ m)) (ofNat_nonneg Cy))))
+
+/-- `d·C + d·C' = ofNat (C + C') · d`. -/
+theorem ofNat_add_mul (C C' : Nat) (d : SFrac) :
+    SFrac.Eqv (SFrac.add (SFrac.mul d (ofNat C)) (SFrac.mul d (ofNat C')))
+      (SFrac.mul (ofNat (C + C')) d) :=
+  SFrac.eqv_trans (Ring.eqv_of_check SFrac.cring (Ring.env SFrac.cring [d, ofNat C, ofNat C'])
+      (Ring.v 0 * Ring.v 1 + Ring.v 0 * Ring.v 2) ((Ring.v 1 + Ring.v 2) * Ring.v 0) rfl)
+    (SFrac.mul_congr (SFrac.eqv_symm (SFrac.ofNat_add C C')) (SFrac.eqv_refl _))
+
+/-- **Lipschitz bound for scale addressing.** If the terms of `x` stay within `e + 1/2ⁿ` of the
+tower point `p = K/2ᴺ ≤ Mₚ`, then `E(x)` is within `e · C'` of `E(p)`. -/
+theorem close_expR_dexp (x : Real) {K : Weight} {N Mp : Nat} {e : SFrac}
+    (hx : ∀ n, le (dist (x.seq n) (dyad K N)) (SFrac.add e (dyadic n)))
+    (hp : le (dyad K N) (ofNat Mp)) :
+    Close (expR hb x) (dexp b hb K N) (SFrac.mul e (ofNat (bound b ^ (expBound x + Mp + 1)))) :=
+  let M := expBound x + Mp
+  let C' := bound b ^ (M + 1)
+  let C := lipC (b := b) x
+  close_of_close_slack (C + C') fun m =>
+    let q := dyadic (m + 2)
+    have h1 : Close (expR hb x) (apxVal hb x m) (SFrac.mul (dyadic (m + 1)) (ofNat C)) :=
+      close_symm (close_apxVal_expR hb x m)
+    have hd : le (dist (apx x m) (dyad K N)) (SFrac.add q (SFrac.add e q)) :=
+      le_trans (dist_triangle _ (x.seq (m + 2)) _)
+        (add_le_add (le_congr (dist_comm _ _) (SFrac.eqv_refl _) (dist_seq_apx x m)) (hx (m + 2)))
+    have hsub := sub_le_of_dist_le hd
+    have hU₁ : Le (apxVal hb x m) (pow b M) :=
+      le_trans' (apxVal_le hb x m) (pow_le_pow_add hb _ _)
+    have hU₂ : Le (dexp b hb K N) (pow b M) :=
+      le_trans' (dexp_le_pow hb hp)
+        (le_congr' (eqv_refl _) (Eq.subst (motive := fun L => Eqv (pow b (Mp + expBound x))
+          (pow b L)) (Nat.add_comm _ _) (eqv_refl _)) (pow_le_pow_add hb _ _))
+    have he0 : le SFrac.zero (SFrac.add q (SFrac.add e q)) :=
+      le_trans (dist_nonneg _ _) hd
+    have h2 : Close (apxVal hb x m) (dexp b hb K N)
+        (SFrac.mul (SFrac.add q (SFrac.add e q)) (ofNat C')) :=
+      close_dexp_dexp hb hU₁ hU₂ hsub.2 hsub.1 (lip_bound hb M)
+        (SFrac.mul_nonneg he0 (ofNat_nonneg _))
+    have hqq : le (SFrac.add q q) (dyadic m) :=
+      le_congr (SFrac.eqv_symm (dyadic_add_dyadic (m + 1))) (SFrac.eqv_refl _)
+        (dyadic_anti (Nat.le_succ m))
+    close_mono (close_trans h1 h2)
+      (le_congr (Ring.eqv_of_check SFrac.cring
+          (Ring.env SFrac.cring [dyadic (m + 1), ofNat C, q, e, ofNat C'])
+          (Ring.v 3 * Ring.v 4 + (Ring.v 0 * Ring.v 1 + (Ring.v 2 + Ring.v 2) * Ring.v 4))
+          (Ring.v 0 * Ring.v 1 + (Ring.v 2 + (Ring.v 3 + Ring.v 2)) * Ring.v 4) rfl)
+        (SFrac.add_congr (SFrac.eqv_refl _) (ofNat_add_mul C C' (dyadic m)))
+        (add_le_add_left _ (add_le_add
+          (SFrac.mul_le_mul_of_nonneg_right (dyadic_anti (Nat.le_succ m)) (ofNat_nonneg C))
+          (SFrac.mul_le_mul_of_nonneg_right hqq (ofNat_nonneg C')))))
+
+/-- **Scale addressing agrees with the dyadic exponential at the tower's points.** -/
+theorem expR_dyad (K : Weight) (N : Nat) : Eqv (expR hb (ofRat (dyad K N))) (dexp b hb K N) :=
+  let p := dyad K N
+  have h := close_expR_dexp hb (ofRat p) (e := SFrac.zero) (Mp := bound (ofRat p))
+    (fun n => le_congr (SFrac.eqv_symm (dist_self p)) (SFrac.eqv_symm (SFrac.zero_add _))
+      (dyadic_nonneg n))
+    (le_trans (le_abs _) (abs_le_bound (ofRat p) 0))
+  eqv_of_close_dyadic fun k => close_mono h
+    (le_congr (SFrac.eqv_symm (SFrac.zero_mul _)) (SFrac.eqv_refl _) (dyadic_nonneg k))
+
+/-- Scale addressing is at most `b^M` with `M = bound x + 1`. -/
+theorem expR_le_pow (x : Real) : Le (expR hb x) (pow b (expBound x)) :=
+  let C := lipC (b := b) x
+  le_of_sub_le_zero (le_of_le_add_slack (e := SFrac.zero) C fun n =>
+    le_trans' (le_congr' (Ring.eqv_of_check cring
+        (Ring.env cring [expR hb x, apxVal hb x n, pow b (expBound x)])
+        ((Ring.v 0 - Ring.v 1) + (Ring.v 1 - Ring.v 2)) (Ring.v 0 - Ring.v 2) rfl)
+      (eqv_symm (ofRat_add _ _))
+      (add_le_add' (close_apxVal_expR hb x n).2 (sub_le_zero_of_le (apxVal_le hb x n))))
+    ((le_ofRat_iff _ _).2 (le_congr (SFrac.eqv_symm (SFrac.add_zero _))
+      (SFrac.eqv_trans (SFrac.eqv_symm (SFrac.zero_add _)) (SFrac.add_congr (SFrac.eqv_refl _)
+        (SFrac.mul_comm _ _)))
+      (SFrac.mul_le_mul_of_nonneg_right (dyadic_anti (Nat.le_succ n)) (ofNat_nonneg C)))))
+
+/-- Monotonicity across levels of the tower. -/
+theorem dexp_le_dexp_of_dyad_le {K k : Weight} {N₁ N₂ : Nat} (h : le (dyad K N₁) (dyad k N₂)) :
+    Le (dexp b hb K N₁) (dexp b hb k N₂) :=
+  let K' := refineW K N₂
+  let k' := refineW k N₁
+  let N := N₁ + N₂
+  have eN : N₂ + N₁ = N := Nat.add_comm N₂ N₁
+  have hKv : Eqv (dexp b hb K' N) (dexp b hb K N₁) := dexp_refineW hb K N₁ N₂
+  have hkv : Eqv (dexp b hb k' N) (dexp b hb k N₂) :=
+    Eq.subst (motive := fun L => Eqv (dexp b hb k' L) (dexp b hb k N₂)) eN
+      (dexp_refineW hb k N₂ N₁)
+  have hKd : SFrac.Eqv (dyad K' N) (dyad K N₁) := dyad_refineW K N₁ N₂
+  have hkd : SFrac.Eqv (dyad k' N) (dyad k N₂) :=
+    Eq.subst (motive := fun L => SFrac.Eqv (dyad k' L) (dyad k N₂)) eN (dyad_refineW k N₂ N₁)
+  le_congr' hKv hkv (dexp_le_of_dyad_le hb (le_congr (SFrac.eqv_symm hKd) (SFrac.eqv_symm hkd) h))
+
+/-- The approximants of `x` are at least `−(bound x + 1)`. -/
+theorem neg_bound_le_apx (x : Real) (n : Nat) : le (dyad (zneg (zofNat (expBound x))) 0) (apx x n) :=
+  let x' := x.seq (n + 2)
+  let a := apx x n
+  have h1 : le (SFrac.add x' (SFrac.neg a)) (dyadic (n + 2)) :=
+    (sub_le_of_dist_le (dist_seq_apx x n)).1
+  have h2 : le (SFrac.neg x') (ofNat (bound x)) :=
+    le_trans (neg_le_abs _) (abs_le_bound x (n + 2))
+  have h3 : le (SFrac.neg a) (ofNat (expBound x)) :=
+    le_congr (Ring.eqv_of_check SFrac.cring (Ring.env SFrac.cring [x', a])
+        ((Ring.v 0 - Ring.v 1) + -Ring.v 0) (-Ring.v 1) rfl)
+      (SFrac.eqv_trans (SFrac.add_comm _ _) (SFrac.eqv_symm (SFrac.ofNat_add (bound x) 1)))
+      (add_le_add h1 h2 |> fun h => le_trans h
+        (add_le_add_right _ (dyadic_anti (Nat.zero_le (n + 2)))))
+  le_congr (SFrac.eqv_refl _) (SFrac.neg_neg a) (neg_le_neg h3)
+
+/-- **Scale addressing is positive**: `E(x) ≥ (1/b)^M > 0`. -/
+theorem expR_ge (x : Real) : Le (dexp b hb (zneg (zofNat (expBound x))) 0) (expR hb x) :=
+  let L := dexp b hb (zneg (zofNat (expBound x))) 0
+  let C := lipC (b := b) x
+  le_of_sub_le_zero (le_of_le_add_slack (e := SFrac.zero) C fun n =>
+    le_trans' (le_congr' (Ring.eqv_of_check cring
+        (Ring.env cring [L, apxVal hb x n, expR hb x])
+        ((Ring.v 0 - Ring.v 1) + (Ring.v 1 - Ring.v 2)) (Ring.v 0 - Ring.v 2) rfl)
+      (eqv_symm (ofRat_add _ _))
+      (add_le_add' (sub_le_zero_of_le (dexp_le_dexp_of_dyad_le hb (neg_bound_le_apx x n)))
+        (close_apxVal_expR hb x n).1))
+    ((le_ofRat_iff _ _).2 (le_congr (SFrac.eqv_symm (SFrac.zero_add _))
+      (SFrac.eqv_trans (SFrac.eqv_symm (SFrac.zero_add _)) (SFrac.add_congr (SFrac.eqv_refl _)
+        (SFrac.mul_comm _ _)))
+      (SFrac.mul_le_mul_of_nonneg_right (dyadic_anti (Nat.le_succ n)) (ofNat_nonneg C)))))
+
+theorem expR_pos (x : Real) : Pos (expR hb x) :=
+  pos_of_pos_of_le (dexp_pos hb _ 0) (expR_ge hb x)
+
+end Laws
+
+/-- Closeness of products of nonnegative bounded reals. -/
+theorem close_mul_of_nonNeg {a a' c c' : Real} {e e' A B : SFrac}
+    (h₁ : Close a a' e) (h₂ : Close c c' e') (ha : NonNeg a) (hc' : NonNeg c')
+    (hA : Le a (ofRat A)) (hB : Le c' (ofRat B)) (he : le SFrac.zero e) (he' : le SFrac.zero e') :
+    Close (mul a c) (mul a' c') (SFrac.add (SFrac.mul A e') (SFrac.mul e B)) :=
+  have hE : NonNeg (ofRat e) := nonNeg_ofRat he
+  have hE' : NonNeg (ofRat e') := nonNeg_ofRat he'
+  have eR : Eqv (add (mul (ofRat A) (ofRat e')) (mul (ofRat e) (ofRat B)))
+      (ofRat (SFrac.add (SFrac.mul A e') (SFrac.mul e B))) :=
+    eqv_symm (eqv_trans (ofRat_add _ _) (add_congr (ofRat_mul _ _) (ofRat_mul _ _)))
+  -- a(c − c') ≤ a e' ≤ A e'   and   c'(a − a') ≤ c' e ≤ B e
+  have p₁ : Le (mul a (add c (neg c'))) (mul (ofRat A) (ofRat e')) :=
+    le_trans' (mul_le_mul_of_nonNeg_left h₂.1 ha) (mul_le_mul' hA (le_refl' _) ha hE')
+  have p₂ : Le (mul c' (add a (neg a'))) (mul (ofRat e) (ofRat B)) :=
+    le_trans' (mul_le_mul_of_nonNeg_left h₁.1 hc')
+      (le_congr' (Ring.CRing.mul_comm cring (ofRat e) c') (eqv_refl _)
+        (mul_le_mul_of_nonNeg_left hB hE))
+  have q₁ : Le (mul a (add c' (neg c))) (mul (ofRat A) (ofRat e')) :=
+    le_trans' (mul_le_mul_of_nonNeg_left h₂.2 ha) (mul_le_mul' hA (le_refl' _) ha hE')
+  have q₂ : Le (mul c' (add a' (neg a))) (mul (ofRat e) (ofRat B)) :=
+    le_trans' (mul_le_mul_of_nonNeg_left h₁.2 hc')
+      (le_congr' (Ring.CRing.mul_comm cring (ofRat e) c') (eqv_refl _)
+        (mul_le_mul_of_nonNeg_left hB hE))
+  ⟨le_congr' (Ring.eqv_of_check cring (Ring.env cring [a, a', c, c'])
+      (Ring.v 0 * (Ring.v 2 - Ring.v 3) + Ring.v 3 * (Ring.v 0 - Ring.v 1))
+      (Ring.v 0 * Ring.v 2 - Ring.v 1 * Ring.v 3) rfl) eR (add_le_add' p₁ p₂),
+   le_congr' (Ring.eqv_of_check cring (Ring.env cring [a, a', c, c'])
+      (Ring.v 0 * (Ring.v 3 - Ring.v 2) + Ring.v 3 * (Ring.v 1 - Ring.v 0))
+      (Ring.v 1 * Ring.v 3 - Ring.v 0 * Ring.v 2) rfl) eR (add_le_add' q₁ q₂)⟩
+
+/-- At one level, tower points add as their numerators. -/
+theorem dyad_zadd (k l : Weight) (N : Nat) :
+    SFrac.Eqv (dyad (zadd k l) N) (SFrac.add (dyad k N) (dyad l N)) :=
+  SFrac.eqv_trans (dyad_eqv_mul _ N)
+    (SFrac.eqv_trans (SFrac.mul_congr (ofInt_zadd k l) (SFrac.eqv_refl _))
+      (SFrac.eqv_trans (Ring.eqv_of_check SFrac.cring
+          (Ring.env SFrac.cring [ofInt k, ofInt l, dyadic N])
+          ((Ring.v 0 + Ring.v 1) * Ring.v 2) (Ring.v 0 * Ring.v 2 + Ring.v 1 * Ring.v 2) rfl)
+        (SFrac.add_congr (SFrac.eqv_symm (dyad_eqv_mul k N))
+          (SFrac.eqv_symm (dyad_eqv_mul l N)))))
+
+/-- A term of `x` and an approximant are within `1/2ⁿ⁺¹ + 1/2ᵐ⁺¹`. -/
+theorem dist_seq_succ_apx (x : Real) (m n : Nat) :
+    le (dist (x.seq (n + 1)) (apx x m))
+      (SFrac.add (dyadic (n + 1)) (SFrac.add (dyadic (m + 2)) (dyadic (m + 2)))) :=
+  le_trans (dist_triangle _ (x.seq (m + 2)) _)
+    (le_congr (SFrac.eqv_refl _) (SFrac.add_assoc _ _ _)
+      (add_le_add (x.reg (n + 1) (m + 2)) (dist_seq_apx x m)))
+
+section Product
+
+variable {b : Real} (hb : Le one b)
+
+/-- **Scale addressing turns sums into products.** -/
+theorem expR_add (x y : Real) : Eqv (expR hb (add x y)) (mul (expR hb x) (expR hb y)) :=
+  let Mx := expBound x
+  let My := expBound y
+  let C1 := bound b ^ (expBound (add x y) + (Mx + My) + 1)
+  let A := bound b ^ Mx
+  let Bc := bound b ^ My
+  let Cx := lipC (b := b) x
+  let Cy := lipC (b := b) y
+  eqv_of_close_mul (C1 + A * Cy + Cx * Bc) fun m =>
+    let K := zadd (apxW x m) (apxW y m)
+    let N := m + 2
+    let ax := apx x m
+    let ay := apx y m
+    have hK : SFrac.Eqv (dyad K N) (SFrac.add ax ay) := dyad_zadd _ _ N
+    have hdist : ∀ n, le (dist ((add x y).seq n) (dyad K N)) (SFrac.add (dyadic m) (dyadic n)) :=
+      fun n =>
+        let q := dyadic (m + 2)
+        let r := dyadic (n + 1)
+        le_trans (le_congr (dist_congr (SFrac.eqv_refl _) (SFrac.eqv_symm hK)) (SFrac.eqv_refl _)
+          (dist_add_add _ _ _ _ |> fun h => le_trans h
+            (add_le_add (dist_seq_succ_apx x m n) (dist_seq_succ_apx y m n))))
+          (le_congr (SFrac.eqv_symm (Ring.eqv_of_check SFrac.cring (Ring.env SFrac.cring [r, q])
+              ((Ring.v 0 + (Ring.v 1 + Ring.v 1)) + (Ring.v 0 + (Ring.v 1 + Ring.v 1)))
+              ((Ring.v 1 + Ring.v 1 + (Ring.v 1 + Ring.v 1)) + (Ring.v 0 + Ring.v 0)) rfl))
+            (SFrac.eqv_refl _)
+            (add_le_add (le_congr (SFrac.eqv_symm (SFrac.add_congr (dyadic_add_dyadic (m + 1))
+                (dyadic_add_dyadic (m + 1)))) (SFrac.eqv_refl _)
+                (le_congr (SFrac.eqv_symm (dyadic_add_dyadic m)) (SFrac.eqv_refl _) (le_refl _)))
+              (le_congr (SFrac.eqv_symm (dyadic_add_dyadic n)) (SFrac.eqv_refl _) (le_refl _))))
+    have hp : le (dyad K N) (ofNat (Mx + My)) :=
+      le_congr (SFrac.eqv_symm hK) (SFrac.eqv_symm (SFrac.ofNat_add Mx My))
+        (add_le_add (apx_le_bound x m) (apx_le_bound y m))
+    have hG := close_expR_dexp hb (add x y) hdist hp
+    have hprod : Eqv (dexp b hb K N) (mul (apxVal hb x m) (apxVal hb y m)) := dexp_add hb _ _ N
+    have hA : Le (apxVal hb x m) (ofRat (ofNat A)) :=
+      le_trans' (apxVal_le hb x m)
+        (le_congr' (eqv_refl _) (natR_pow _ _)
+          (pow_le_pow_of_le (nonNeg_of_le nonNeg_one hb) (le_natR_bound b) Mx))
+    have hB : Le (expR hb y) (ofRat (ofNat Bc)) :=
+      le_trans' (expR_le_pow hb y)
+        (le_congr' (eqv_refl _) (natR_pow _ _)
+          (pow_le_pow_of_le (nonNeg_of_le nonNeg_one hb) (le_natR_bound b) My))
+    have hP := close_mul_of_nonNeg (close_apxVal_expR hb x m) (close_apxVal_expR hb y m)
+      (nonNeg_of_pos (dexp_pos hb _ _)) (nonNeg_of_pos (expR_pos hb y)) hA hB
+      (SFrac.mul_nonneg (dyadic_nonneg _) (ofNat_nonneg _))
+      (SFrac.mul_nonneg (dyadic_nonneg _) (ofNat_nonneg _))
+    let dm := dyadic m
+    let d1 := dyadic (m + 1)
+    let Kc := SFrac.add (SFrac.mul (ofNat A) (ofNat Cy)) (SFrac.mul (ofNat Cx) (ofNat Bc))
+    have hKc : le SFrac.zero Kc :=
+      SFrac.le_trans (SFrac.le_refl _) (le_congr (SFrac.zero_add _) (SFrac.eqv_refl _)
+        (add_le_add (SFrac.mul_nonneg (ofNat_nonneg _) (ofNat_nonneg _))
+          (SFrac.mul_nonneg (ofNat_nonneg _) (ofNat_nonneg _))))
+    close_mono (close_trans (close_congr (eqv_refl _) hprod hG) hP)
+      (le_congr (Ring.eqv_of_check SFrac.cring
+          (Ring.env SFrac.cring [dm, d1, ofNat C1, ofNat A, ofNat Cy, ofNat Cx, ofNat Bc])
+          (Ring.v 0 * Ring.v 2 + Ring.v 1 * (Ring.v 3 * Ring.v 4 + Ring.v 5 * Ring.v 6))
+          (Ring.v 0 * Ring.v 2 + (Ring.v 3 * (Ring.v 1 * Ring.v 4) + (Ring.v 1 * Ring.v 5) * Ring.v 6))
+          rfl)
+        (SFrac.eqv_trans (Ring.eqv_of_check SFrac.cring
+            (Ring.env SFrac.cring [dm, ofNat C1, ofNat A, ofNat Cy, ofNat Cx, ofNat Bc])
+            (Ring.v 0 * Ring.v 1 + Ring.v 0 * (Ring.v 2 * Ring.v 3 + Ring.v 4 * Ring.v 5))
+            ((Ring.v 1 + Ring.v 2 * Ring.v 3 + Ring.v 4 * Ring.v 5) * Ring.v 0) rfl)
+          (SFrac.mul_congr (SFrac.eqv_symm (SFrac.eqv_trans (SFrac.ofNat_add (C1 + A * Cy) (Cx * Bc))
+            (SFrac.add_congr (SFrac.eqv_trans (SFrac.ofNat_add C1 (A * Cy))
+              (SFrac.add_congr (SFrac.eqv_refl _) (SFrac.ofNat_mul A Cy)))
+              (SFrac.ofNat_mul Cx Bc)))) (SFrac.eqv_refl _)))
+        (add_le_add_left _ (SFrac.mul_le_mul_of_nonneg_right (dyadic_anti (Nat.le_succ m)) hKc
+          |> fun h => le_congr (SFrac.mul_comm _ _) (SFrac.mul_comm _ _) h |>
+            fun h => le_congr (SFrac.mul_comm _ _) (SFrac.mul_comm _ _) h)))
+
+/-- For `w ≥ 0`, `E(w) ≥ 1`. -/
+theorem one_le_expR (w : Real) (hw : NonNeg w) : Le one (expR hb w) :=
+  let M := expBound w
+  let C' := bound b ^ (M + 1)
+  let C := lipC (b := b) w
+  have hone : Eqv (dexp b hb (zofNat 0) 0) one := dexp_zero hb 0
+  have hU₀ : Le (dexp b hb (zofNat 0) 0) (pow b M) :=
+    le_congr' (eqv_symm hone) (eqv_refl _) (one_le_pow hb M)
+  have h0 : SFrac.Eqv (dyad (zofNat 0) 0) SFrac.zero := rfl
+  -- in both cases `1 − E(apx) ≤ C'/2ᵐ⁺¹`
+  have side : ∀ m, Le (add one (neg (apxVal hb w m)))
+      (ofRat (SFrac.mul (dyadic (m + 1)) (ofNat C'))) := fun m =>
+    let a := apx w m
+    let w' := w.seq (m + 2)
+    let d₂ := dyadic (m + 2)
+    (SFrac.le_total SFrac.zero a).elim
+      (fun hpos =>
+        le_trans' (sub_le_zero_of_le (le_congr' hone (eqv_refl _)
+            (dexp_le_dexp_of_dyad_le hb (le_congr (SFrac.eqv_symm h0) (SFrac.eqv_refl _) hpos))))
+          ((le_ofRat_iff _ _).2 (SFrac.mul_nonneg (dyadic_nonneg _) (ofNat_nonneg _))))
+      (fun hneg =>
+        -- a ≥ w' − d₂ ≥ −d₂ − d₂ = −d_{m+1}
+        have h1 : le (SFrac.add w' (SFrac.neg a)) d₂ := (sub_le_of_dist_le (dist_seq_apx w m)).1
+        have h2 : le (SFrac.neg w') d₂ :=
+          le_congr (SFrac.eqv_refl _) (SFrac.neg_neg d₂) (neg_le_neg (hw (m + 2)))
+        have hlow : le (SFrac.neg a) (dyadic (m + 1)) :=
+          le_congr (Ring.eqv_of_check SFrac.cring (Ring.env SFrac.cring [w', a])
+              ((Ring.v 0 - Ring.v 1) + -Ring.v 0) (-Ring.v 1) rfl)
+            (dyadic_add_dyadic (m + 1)) (add_le_add h1 h2)
+        have ea : SFrac.Eqv a (SFrac.add a (SFrac.neg (dyad (zofNat 0) 0))) :=
+          SFrac.eqv_trans (Ring.eqv_of_check SFrac.cring (Ring.env SFrac.cring [a])
+              (Ring.v 0) (Ring.v 0 - 0) rfl)
+            (SFrac.add_congr (SFrac.eqv_refl _) (SFrac.neg_congr (SFrac.eqv_symm h0)))
+        have ena : SFrac.Eqv (SFrac.neg a) (SFrac.add (dyad (zofNat 0) 0) (SFrac.neg a)) :=
+          SFrac.eqv_trans (Ring.eqv_of_check SFrac.cring (Ring.env SFrac.cring [a])
+              (-Ring.v 0) (0 + -Ring.v 0) rfl)
+            (SFrac.add_congr (SFrac.eqv_symm h0) (SFrac.eqv_refl _))
+        have hd₁ : le (SFrac.add a (SFrac.neg (dyad (zofNat 0) 0))) (dyadic (m + 1)) :=
+          le_trans (le_congr ea (SFrac.eqv_refl _) hneg) (dyadic_nonneg _)
+        have hd₂ : le (SFrac.add (dyad (zofNat 0) 0) (SFrac.neg a)) (dyadic (m + 1)) :=
+          le_congr ena (SFrac.eqv_refl _) hlow
+        have hc := close_dexp_dexp hb (k := apxW w m) (N₂ := m + 2) hU₀ (apxVal_le hb w m)
+          hd₁ hd₂ (lip_bound hb M) (SFrac.mul_nonneg (dyadic_nonneg _) (ofNat_nonneg _))
+        le_congr' (add_congr hone (eqv_refl _)) (eqv_refl _) hc.1)
+  le_of_sub_le_zero (le_of_le_add_slack (e := SFrac.zero) (C' + C) fun m =>
+    le_trans' (le_congr' (Ring.eqv_of_check cring
+        (Ring.env cring [one, apxVal hb w m, expR hb w])
+        ((Ring.v 0 - Ring.v 1) + (Ring.v 1 - Ring.v 2)) (Ring.v 0 - Ring.v 2) rfl)
+      (eqv_symm (ofRat_add _ _))
+      (add_le_add' (side m) (close_apxVal_expR hb w m).1))
+    ((le_ofRat_iff _ _).2 (le_congr (SFrac.eqv_refl _)
+      (SFrac.eqv_trans (ofNat_add_mul C' C (dyadic m)) (SFrac.eqv_symm (SFrac.zero_add _)))
+      (add_le_add (SFrac.mul_le_mul_of_nonneg_right (dyadic_anti (Nat.le_succ m)) (ofNat_nonneg C'))
+        (SFrac.mul_le_mul_of_nonneg_right (dyadic_anti (Nat.le_succ m)) (ofNat_nonneg C))))))
+
+/-- `E(1/2ᵏ)` is level `k` of the tower of `b`. -/
+theorem expR_dyadic (k : Nat) : Eqv (expR hb (ofRat (dyadic k))) (tower b k) :=
+  Eq.subst (motive := fun q => Eqv (expR hb (ofRat q)) (tower b k)) (dyadic_eq_dyad k).symm
+    (eqv_trans (expR_dyad hb (zofNat 1) k) (eqv_trans (dexp_ofNat hb 1 k) (pow_one _)))
+
+/-- `E(0) = 1`. -/
+theorem expR_zero : Eqv (expR hb zero) one :=
+  eqv_trans (expR_congr hb ((ofRat_eqv_iff SFrac.zero (dyad (zofNat 0) 0)).2 rfl))
+    (eqv_trans (expR_dyad hb (zofNat 0) 0)
+    (dexp_zero hb 0))
+
+/-- `E(1) = b`. -/
+theorem expR_one : Eqv (expR hb one) b :=
+  eqv_trans (expR_congr hb ((ofRat_eqv_iff SFrac.one (dyad (zofNat 1) 0)).2 rfl))
+    (eqv_trans (expR_dyad hb (zofNat 1) 0)
+    (dexp_one hb))
+
+/-- **Means to means on all reals:** an arithmetic mean goes to a geometric mean. -/
+theorem mid_expR {a c m : Real} (h : Mid Eqv add a c m) :
+    Mid Eqv mul (expR hb a) (expR hb c) (expR hb m) :=
+  eqv_trans (eqv_symm (expR_add hb m m)) (eqv_trans (expR_congr hb h) (expR_add hb a c))
+
+/-- For `b > 1` and `z > 0`, `E(z) > 1`. -/
+theorem one_lt_expR (hb' : Lt one b) (z : Real) (hz : Pos z) : Lt one (expR hb z) :=
+  let ⟨k, hk⟩ := exists_dyadic_lt_of_pos hz
+  let w := add z (neg (ofRat (dyadic k)))
+  have hw : NonNeg w := nonNeg_of_pos hk
+  have ez : Eqv z (add (ofRat (dyadic k)) w) :=
+    Ring.eqv_of_check cring (Ring.env cring [z, ofRat (dyadic k)]) (Ring.v 0)
+      (Ring.v 1 + (Ring.v 0 - Ring.v 1)) rfl
+  have e1 : Eqv (expR hb z) (mul (tower b k) (expR hb w)) :=
+    eqv_trans (expR_congr hb ez) (eqv_trans (expR_add hb _ _)
+      (mul_congr (expR_dyadic hb k) (eqv_refl _)))
+  have hle : Le (tower b k) (mul (tower b k) (expR hb w)) :=
+    le_congr' (mul_one _) (eqv_refl _)
+      (mul_le_mul_of_nonNeg_left (one_le_expR hb w hw) (tower_nonneg (nonNeg_of_le nonNeg_one hb) k))
+  lt_of_lt_of_le' (one_lt_tower hb' k) (le_congr' (eqv_refl _) (eqv_symm e1) hle)
+
+/-- **For `b > 1`, scale addressing is strictly increasing.** -/
+theorem expR_lt (hb' : Lt one b) {x y : Real} (h : Lt x y) : Lt (expR hb x) (expR hb y) :=
+  let z := add y (neg x)
+  have ey : Eqv y (add x z) :=
+    Ring.eqv_of_check cring (Ring.env cring [x, y]) (Ring.v 1) (Ring.v 0 + (Ring.v 1 - Ring.v 0)) rfl
+  have e : Eqv (expR hb y) (mul (expR hb x) (expR hb z)) :=
+    eqv_trans (expR_congr hb ey) (expR_add hb x z)
+  pos_congr (eqv_trans (Ring.eqv_of_check cring (Ring.env cring [expR hb x, expR hb z])
+      (Ring.v 0 * (Ring.v 1 - 1)) (Ring.v 0 * Ring.v 1 - Ring.v 0) rfl)
+      (add_congr (eqv_symm e) (eqv_refl _)))
+    (pos_mul (expR_pos hb x) (one_lt_expR hb hb' z h))
+
+/-- **For `b > 1`, scale addressing is injective**, by tightness of apartness. -/
+theorem eqv_of_expR_eqv (hb' : Lt one b) {x y : Real} (h : Eqv (expR hb x) (expR hb y)) :
+    Eqv x y :=
+  eqv_of_not_apart fun ha => not_apart_of_eqv h
+    (ha.elim (fun hlt => Or.inl (expR_lt hb hb' hlt)) (fun hgt => Or.inr (expR_lt hb hb' hgt)))
+
+end Product
+
+/-- **The normalization `φ²`:** at the tower's points, scale addressing on all reals is module 37's
+scale addressing. -/
+theorem expR_phi_sq_dyad (k n : Nat) :
+    Eqv (expR one_le_phi_sq (ofRat (dyad (zofNat k) n))) (scaleDyad k n) :=
+  eqv_trans (expR_dyad one_le_phi_sq (zofNat k) n) (dexp_phi_sq k n)
 
 end Real
 

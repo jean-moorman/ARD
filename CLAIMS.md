@@ -878,3 +878,21 @@ Stage 1 of the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)`: module 37's scale address
 | Sums to products; positive; strictly increasing | `Real.dexp_add`, `Real.dexp_pos`, `Real.dexp_lt_dexp` | Exact | Strictly increasing in the numerator for `b > 1`. |
 | Means to means | `Real.mid_dexp` | Exact | If `m + m = k + l`, the value at `m/2ⁿ` is a geometric mean of those at `k/2ⁿ`, `l/2ⁿ`. |
 | The normalization `φ²` gives module 37 | `Real.one_le_phi_sq`, `Real.dexp_phi_sq` | Exact | At natural numerators, `dexp (φ²) k n ≈ scaleDyad k n`. |
+
+## 41 — The limits of scale addressing are scale addressing (title proposed, awaiting the author)
+
+Stage 2 of the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)`: the dyadic exponential of module 40 extended to all
+reals, for any base `b ≥ 1`. No axioms; no choice.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Closeness of reals and its calculus | `Real.Close`, `Real.close_def`, `Real.close_symm`, `Real.close_congr`, `Real.close_mono`, `Real.close_trans`, `Real.close_of_eqv'`, `Real.close_add`, `Real.close_of_distLe`, `Real.distLe_of_close`, `Real.exists_dyadic_lt_of_pos`, `Real.eqv_of_close_dyadic`, `Real.eqv_of_close_mul`, `Real.le_of_le_add_slack`, `Real.close_of_close_slack`, `Real.close_mul_of_nonNeg` | Exact | Two-sided bounds by rationals; bridges to module 35's distance; reals close at every dyadic precision are equal; vanishing slack; products of nonnegative bounded reals. |
+| Bernoulli's bound on the tower | `Real.tower_sub_one_le` | Exact | `tₙ − 1 ≤ (b − 1)/2ⁿ`. |
+| Powers | `Real.natR`, `Real.pow_sub_one_le`, `Real.pow_nonneg`, `Real.pow_le_pow_of_le`, `Real.natR_pow`, `Real.pow_le_pow_add` | Exact | `xʲ − 1 ≤ j(x − 1)xʲ` for `x ≥ 1`. |
+| Lipschitz and monotonicity at and across levels | `Real.dexp_le_dexp_add`, `Real.sub_le_of_mul_pow`, `Real.dexp_add_sub_le`, `Real.refineW`, `Real.dexp_refineW`, `Real.dyad_refineW`, `Real.exists_nat_of_zle`, `Real.dyad_sub_eqv`, `Real.dexp_le_of_dyad_le`, `Real.dexp_sub_le_of_zle`, `Real.close_dexp`, `Real.close_dexp_dexp`, `Real.dexp_le_dexp_of_dyad_le`, `Real.dexp_le_pow`, `Real.lip_bound` | Exact | Raising a tower point by `j/2ᴺ` raises the value by at most `(j/2ᴺ)(b − 1)` times the new value; points at different levels are compared after refining both to the sum of the levels. |
+| Approximants and the extension | `Real.apxW`, `Real.apx`, `Real.apx_def`, `Real.apxVal`, `Real.dist_apx_apx`, `Real.apx_le_bound`, `Real.expBound`, `Real.lipC`, `Real.lipC_bound`, `Real.close_apxVal`, `Real.expSeq`, `Real.expSeq_close`, `Real.expSeq_reg`, `Real.expR`, `Real.expR_def`, `Real.tendsto_expR`, `Real.close_apxVal_expR` | Exact (definition) | `E(x)` is the limit of the values of `x`'s approximants at the tower's levels, shifted by a computed natural to be regular. |
+| It respects equality and agrees with the tower | `Real.expR_congr`, `Real.expR_dyad`, `Real.expR_dyadic`, `Real.expR_zero`, `Real.expR_one`, `Real.close_expR_dexp` | Exact | `E(k/2ᴺ) = dexp b k N`; `E(0) = 1`, `E(1) = b`, `E(1/2ᵏ) = tₖ`. |
+| It turns sums into products, and means into means, on all reals | `Real.expR_add`, `Real.mid_expR`, `Real.dyad_zadd` | Exact | `E(x + y) = E(x) E(y)`; an arithmetic mean goes to a geometric mean. |
+| It is positive and bounded | `Real.expR_ge`, `Real.expR_pos`, `Real.expR_le_pow`, `Real.neg_bound_le_apx` | Exact | `(1/b)ᴹ ≤ E(x) ≤ bᴹ` with `M = bound x + 1`. |
+| For `b > 1` it is strictly increasing and injective | `Real.one_le_expR`, `Real.one_lt_expR`, `Real.expR_lt`, `Real.eqv_of_expR_eqv` | Exact | `x < y ⇒ E(x) < E(y)`; `E(x) = E(y) ⇒ x = y` by tightness. |
+| The normalization `φ²` | `Real.expR_phi_sq_dyad` | Exact | At the tower's points, scale addressing for the base `φ²` is module 37's `Real.scaleDyad`. |
