@@ -125,7 +125,8 @@ by the author 2026-12-21).** The isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` for ever
 (`Real.scale_iso`) and for `φ²` with agreement with module 37 (`Real.scale_iso_phi_sq`); the
 logarithm as a decided cut (`Real.logR`), round trips, products to sums, means to means both
 ways. Axiom-free, no sorry; audit 2637. **Paper IV updated 2026-12-21** (37 pages; audit and reference check done and fixed;
-abstract and title await the author). Was: update Paper IV (new sections for the
+abstract approved and title chosen by the author 2026-12-21: *Arithmetic and Geometric Means:
+From Repeated Halving to the Real Line, the Exponential, and the Complex Numbers*). Was: update Paper IV (new sections for the
 order library, the dyadic exponential, scale addressing on all reals, the logarithm and the
 isomorphism; the second thesis now on the continua; abstract, counts, claims appendix;
 regenerate inventory; name check; new independent audit; reference check for new citations).

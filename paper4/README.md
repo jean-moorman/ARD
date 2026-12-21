@@ -1,8 +1,8 @@
 # Paper IV preprint (draft)
 
-`main.tex` is the preprint, working title *The Continuum from the Halving Tower: Constructive
-Reals, Square Roots and the Complex Register Without Axioms* (**title and abstract to be chosen
-or approved by the author**). It covers the `NumberTheory` modules N32–N42 and the infrastructure
+`main.tex` is the preprint: *Arithmetic and Geometric Means: From Repeated Halving to the Real
+Line, the Exponential, and the Complex Numbers* (title chosen by the author 2026-12-21; abstract
+approved 2026-12-21). It covers the `NumberTheory` modules N32–N42 and the infrastructure
 modules `RationalTools` and `RealOrder`, and recalls the path through Papers I–III (Section 2, Table 1).
 `refs.bib` is Paper III's bibliography plus the entries under "NEW in Paper IV". `inventory.tex`
 is the appendix table, generated from the Lean environment.
@@ -10,7 +10,7 @@ is the appendix table, generated from the Lean environment.
 **Updated 2026-12-21 with the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)`** (modules 40–42, the order library
 `RealOrder`; the author's decision to include it, 2026-12-21): new Sections 10 ("Scale addressing on
 the continuum") and 11 ("The logarithm and the isomorphism"), Proposition 5.4 (the order); the
-second thesis now holds for the continua; abstract revised (**awaits the author's approval**).
+second thesis now holds for the continua; abstract revised and **approved by the author 2026-12-21**.
 Earlier scope decision (2026-12-20, superseded on this
 point): write Paper IV now, with "forces the complex register"
 a theorem (module 39); the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` is the named next step, and the second
@@ -52,9 +52,9 @@ resolve; only tool and keyword names remain unresolved: `Classical`, `collectAxi
 
 ## Before submission
 
-- [ ] Title chosen by the author.
-- [ ] Abstract approved by the author; then a plain-text `arxiv_abstract.txt` (ASCII, under
-      arXiv's 1920-character limit).
+- [x] Title chosen by the author (2026-12-21).
+- [x] Abstract approved by the author (2026-12-21); plain-text `arxiv_abstract.txt` written (ASCII,
+      under arXiv's 1920-character limit; the LaTeX abstract is about 1,898 characters).
 - [x] Independent statement audit of the 2026-12-21 update (Sections 5.4, 10, 11; abstract,
       introduction, method, limits, claims appendix): no substantive findings; 13 minor ones, the
       formal ones verified by compiling (the logarithm does not reduce by `rfl` even with a `def`
