@@ -3,7 +3,7 @@ import NumberTheory.«41_TheLimitsOfScaleAddressingAreScaleAddressing»
 /-!
 # 42 — The continua of the two registers are one
 
-(Title proposed, to be approved by the author.)
+(Title approved by the author 2026-12-21.)
 
 Stage 3 of the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)`: the logarithm, and the two maps packaged. No
 axioms.

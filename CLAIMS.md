@@ -897,7 +897,7 @@ reals, for any base `b ≥ 1`. No axioms; no choice.
 | For `b > 1` it is strictly increasing and injective | `Real.one_le_expR`, `Real.one_lt_expR`, `Real.expR_lt`, `Real.eqv_of_expR_eqv` | Exact | `x < y ⇒ E(x) < E(y)`; `E(x) = E(y) ⇒ x = y` by tightness. |
 | The normalization `φ²` | `Real.expR_phi_sq_dyad` | Exact | At the tower's points, scale addressing for the base `φ²` is module 37's `Real.scaleDyad`. |
 
-## 42 — The continua of the two registers are one (title proposed, awaiting the author)
+## 42 — The continua of the two registers are one (title approved by the author 2026-12-21)
 
 Stage 3: the logarithm and the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)`, maps both ways up to equality, for
 every base `b > 1`, with `φ²` the normalization (the author's reading, 2026-12-20; `ℝ>0` the plain

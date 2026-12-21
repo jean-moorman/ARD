@@ -2,14 +2,16 @@
 
 `main.tex` is the preprint, working title *The Continuum from the Halving Tower: Constructive
 Reals, Square Roots and the Complex Register Without Axioms* (**title and abstract to be chosen
-or approved by the author**). It covers the `NumberTheory` modules N32–N39 and the infrastructure
-module `RationalTools`, and recalls the path through Papers I–III (Section 2, Table 1).
+or approved by the author**). It covers the `NumberTheory` modules N32–N42 and the infrastructure
+modules `RationalTools` and `RealOrder`, and recalls the path through Papers I–III (Section 2, Table 1).
 `refs.bib` is Paper III's bibliography plus the entries under "NEW in Paper IV". `inventory.tex`
 is the appendix table, generated from the Lean environment.
 
-**Held (author's decision, 2026-12-21) until the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` is proved and
-added** (maps both ways up to equality, any base `b > 1`, `φ²` the normalization); the second
-thesis will then hold for the continua. Earlier scope decision (2026-12-20, superseded on this
+**Updated 2026-12-21 with the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)`** (modules 40–42, the order library
+`RealOrder`; the author's decision to include it, 2026-12-21): new Sections 10 ("Scale addressing on
+the continuum") and 11 ("The logarithm and the isomorphism"), Proposition 5.4 (the order); the
+second thesis now holds for the continua; abstract revised (**awaits the author's approval**).
+Earlier scope decision (2026-12-20, superseded on this
 point): write Paper IV now, with "forces the complex register"
 a theorem (module 39); the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` is the named next step, and the second
 thesis ("one tower, two presentations") is stated on the tower's points (module 37).
@@ -25,7 +27,7 @@ grep -ciE undefined build/main.log   # must be 0
 grep -c Overfull build/main.log      # must be 0
 ```
 
-The source is ASCII-only. The build is clean (28 pages; no undefined references, no overfull or
+The source is ASCII-only. The build is clean (37 pages; no undefined references, no overfull or
 underfull boxes). The rendered PDF has not been visually inspected (no PDF renderer available).
 
 ## Regenerate the appendix after changing the Lean code
@@ -39,7 +41,7 @@ python3 -I paper4/gen_inventory.py paper4/inventory.tsv paper4/inventory.tex
 ```
 
 If the counts change, update the abstract, the introduction, Section 11 ("Footprint") and this
-file. They currently read 583 declarations: 439 theorems, 136 definitions and 8 inductive types,
+file. They currently read 828 declarations: 651 theorems, 169 definitions and 8 inductive types,
 all with no axioms. Eight auto-generated `injEq` lemmas use `propext` and are not used.
 
 ## Name check
@@ -53,6 +55,8 @@ resolve; only tool and keyword names remain unresolved: `Classical`, `collectAxi
 - [ ] Title chosen by the author.
 - [ ] Abstract approved by the author; then a plain-text `arxiv_abstract.txt` (ASCII, under
       arXiv's 1920-character limit).
+- [ ] Independent statement audit of the 2026-12-21 update (Sections 5.4, 10, 11; abstract,
+      introduction, method, limits, claims appendix).
 - [x] Independent statement audit (CLAUDE.md §3), 2026-12-20: 2 overclaims, 3 mismatches, 9 minor
       findings, 0 footprint; all verified by compiling the auditor's checks and fixed. Lean added:
       `Real.locate`, `DecidedCut.ofReal` and `Real.toDecidedCut` (module 34: a real decides its
