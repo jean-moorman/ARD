@@ -17,6 +17,7 @@ MODULES = {
     "NumberTheory.38_TheRadialMediatorForcesTheComplexRegister": ("N38", "The complex register"),
     "NumberTheory.39_TheComplexRegisterIsTheInitialHostOfTheRadialMediator": ("N39", "The initial host"),
     "NumberTheory.RealOrder": ("RO", "The order of the reals"),
+    "NumberTheory.40_RadialHalvingOfEveryBaseIsTheDyadicExponential": ("N40", "The dyadic exponential"),
 }
 
 # Modules outside this paper's scope are skipped (none at present).

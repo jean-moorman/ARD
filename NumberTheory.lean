@@ -28,3 +28,4 @@ import NumberTheory.«37_ScaleAddressingCarriesTheIsometricMediatorToTheRadial»
 import NumberTheory.«38_TheRadialMediatorForcesTheComplexRegister»
 import NumberTheory.«39_TheComplexRegisterIsTheInitialHostOfTheRadialMediator»
 import NumberTheory.RealOrder
+import NumberTheory.«40_RadialHalvingOfEveryBaseIsTheDyadicExponential»

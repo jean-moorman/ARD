@@ -860,3 +860,21 @@ decision, 2026-12-21: included in Paper IV). No axioms.
 | The order respects addition and multiplication by nonnegatives | `Real.add_le_add_right'`, `Real.add_le_add'`, `Real.mul_le_mul_of_nonNeg_left`, `Real.mul_le_mul'` | Exact | — |
 | It extends the order of the rationals | `Real.le_ofRat_iff`, `Real.lt_ofRat_iff` | Exact | — |
 | Squares and square roots | `Real.mul_self_lt_mul_self`, `Real.mul_self_le_mul_self`, `Real.sqrt_le_sqrt`, `Real.sqrt_mul`, `Real.one_le_sqrt`, `Real.sqrt_one` | Exact | Squaring is strictly monotone on nonnegative reals; `√` is monotone and multiplicative; `1 ≤ x ⇒ 1 ≤ √x`. |
+
+## 40 — Radial halving of every base is the dyadic exponential (title proposed, awaiting the author)
+
+Stage 1 of the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)`: module 37's scale addressing generalized to any base
+`b ≥ 1` and integer numerators. No axioms.
+
+| Claim | Lean | Fit | Notes |
+|---|---|---|---|
+| Positivity of a factor; computed inverses of reals at least 1 | `Real.pos_of_mul_pos_of_pos`, `Real.half_le_abs_seq_of_one_le`, `Real.invOfOneLe`, `Real.mul_invOfOneLe`, `Real.pos_of_one_le`, `Real.invOfOneLe_pos` | Exact | `ab > 0`, `b > 0` ⇒ `a > 0` (via invertibility and apartness); a real `≥ 1` has terms `≥ ½` from index 2, so its inverse is computed. |
+| The tower of a base | `Real.tower`, `Real.tower_zero`, `Real.tower_succ`, `Real.tower_nonneg`, `Real.tower_succ_mul_self`, `Real.one_le_tower`, `Real.one_lt_tower` | Exact | `t₀ = b`, `tₙ₊₁ = √tₙ`; each level squares to the last; `≥ 1` for `b ≥ 1`, `> 1` for `b > 1`. |
+| The tower of `1/b` is inverse to the tower of `b` | `Real.tower_mul_tower_inv` | Exact | Level by level, since `√c √b = √(cb) = √1`. |
+| For `b = φ²` the tower is the radial tower | `Real.tower_phi_sq` | Exact | Equality of terms (same recursion). |
+| Powers | `Real.pow_one_eqv`, `Real.pow_mul_distrib`, `Real.pow_pos`, `Real.pow_mul_pow_absorb`, `Real.one_le_pow`, `Real.one_lt_pow_succ` | Exact | Auxiliary. |
+| The dyadic exponential | `Real.dexp`, `Real.dexp_def`, `Real.dexp_ofNat`, `Real.dexp_zero`, `Real.dexp_one` | Exact (definition) | Integer `k = k₊ − k₋` at level `n` ↦ `tₙ^{k₊} (1/tₙ)^{k₋}`; `0 ↦ 1`, `1 ↦ b`. |
+| It is well defined and compatible with refining the tower | `Real.dexp_congr`, `Real.dexp_refine` | Exact | Equal integers give equal values; `2k/2ⁿ⁺¹` and `k/2ⁿ` give the same value. |
+| Sums to products; positive; strictly increasing | `Real.dexp_add`, `Real.dexp_pos`, `Real.dexp_lt_dexp` | Exact | Strictly increasing in the numerator for `b > 1`. |
+| Means to means | `Real.mid_dexp` | Exact | If `m + m = k + l`, the value at `m/2ⁿ` is a geometric mean of those at `k/2ⁿ`, `l/2ⁿ`. |
+| The normalization `φ²` gives module 37 | `Real.one_le_phi_sq`, `Real.dexp_phi_sq` | Exact | At natural numerators, `dexp (φ²) k n ≈ scaleDyad k n`. |

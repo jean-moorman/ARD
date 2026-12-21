@@ -107,7 +107,18 @@ strictly monotone, `√` monotone and multiplicative, `1 ≤ x ⇒ 1 ≤ √x`. 
 `∃ k, P k`; `#eval` runs it, `#print axioms` empty (kernel `rfl` does not reduce through the
 termination proof, which only matters for evaluation inside proofs). So `ℝ>0` can be the subtype
 `{x // Pos x}`, and the base `1 < b` a proposition: the logarithm and the tower find their
-dyadic bounds by search. (Author to choose; see the question of 2026-12-21.)
+dyadic bounds by search. **Chosen by the author 2026-12-21: the plain subtype `{x // Pos x}` and
+`1 < b` as a proposition, with bounds found by search.** Module titles: **mediation-centred style**
+(e.g. 40 `RadialHalvingOfEveryBaseIsTheDyadicExponential`, 41
+`TheLimitsOfScaleAddressingAreScaleAddressing`, 42 `TheContinuaOfTheTwoRegistersAreOne`), each
+final title proposed once its module is proved and approved by the author.
+
+Stage 1 DONE 2026-12-21: `NumberTheory/40_RadialHalvingOfEveryBaseIsTheDyadicExponential.lean`
+(**title proposed, awaiting the author**; 46 declarations, no axioms): tower of any base `b ≥ 1`,
+computed inverse `1/b` and its tower (inverse level by level), `Real.dexp b hb k n` for integer `k`
+(`tₙ^{k₊} (1/tₙ)^{k₋}`): congruence, refinement, sums to products, positivity, strictly
+increasing for `b > 1`, means to means, `φ²` gives `scaleDyad`. No search needed yet. Audit: 2422.
+Next: stage 2 (module 41).
 
 Refined plan (three modules, titles to agree):
 - **(1) the tower of any base and the dyadic exponential:** `t₀ = b`, `tₙ₊₁ = √tₙ`, `tₙ ≥ 1`,
