@@ -1,0 +1,68 @@
+# Paper IV preprint (draft)
+
+`main.tex` is the preprint, working title *The Continuum from the Halving Tower: Constructive
+Reals, Square Roots and the Complex Register Without Axioms* (**title and abstract to be chosen
+or approved by the author**). It covers the `NumberTheory` modules N32–N39 and the infrastructure
+module `RationalTools`, and recalls the path through Papers I–III (Section 2, Table 1).
+`refs.bib` is Paper III's bibliography plus the entries under "NEW in Paper IV". `inventory.tex`
+is the appendix table, generated from the Lean environment.
+
+Scope decided by the author (2026-12-20): write Paper IV now, with "forces the complex register"
+a theorem (module 39); the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` is the named next step, and the second
+thesis ("one tower, two presentations") is stated on the tower's points (module 37).
+
+## Build
+
+With Tectonic (installed at `~/.local/opt/tectonic-0.17.0/`), which runs BibTeX automatically:
+
+```sh
+mkdir -p build
+~/.local/opt/tectonic-0.17.0/tectonic -X compile main.tex --outdir build --keep-logs --keep-intermediates
+grep -ciE undefined build/main.log   # must be 0
+grep -c Overfull build/main.log      # must be 0
+```
+
+The source is ASCII-only. The build is clean (28 pages; no undefined references, no overfull or
+underfull boxes). The rendered PDF has not been visually inspected (no PDF renderer available).
+
+## Regenerate the appendix after changing the Lean code
+
+From the repository root:
+
+```sh
+./scripts/audit.sh
+lake env lean scripts/InventoryII.lean > paper4/inventory.tsv
+python3 -I paper4/gen_inventory.py paper4/inventory.tsv paper4/inventory.tex
+```
+
+If the counts change, update the abstract, the introduction, Section 11 ("Footprint") and this
+file. They currently read 583 declarations: 439 theorems, 136 definitions and 8 inductive types,
+all with no axioms. Eight auto-generated `injEq` lemmas use `propext` and are not used.
+
+## Name check
+
+After any edit, every `\lean{...}` name must resolve (see `CLAUDE.md` §5). Currently all names
+resolve; only tool and keyword names remain unresolved: `Classical`, `collectAxioms`, `extern`,
+`implemented_by`, `native_decide`.
+
+## Before submission
+
+- [ ] Title chosen by the author.
+- [ ] Abstract approved by the author; then a plain-text `arxiv_abstract.txt` (ASCII, under
+      arXiv's 1920-character limit).
+- [x] Independent statement audit (CLAUDE.md §3), 2026-12-20: 2 overclaims, 3 mismatches, 9 minor
+      findings, 0 footprint; all verified by compiling the auditor's checks and fixed. Lean added:
+      `Real.locate`, `DecidedCut.ofReal` and `Real.toDecidedCut` (module 34: a real decides its
+      cut, so "a cut is the cut of a real exactly when its locatedness is decided" holds in both
+      directions as constructions), `Real.phi_add_psi`, `Real.mid_phi_psi_half` (module 38).
+      Corrected: `nearDyad` is a near (truncated) point, not the nearest; `Real.bound` is the
+      numerator's absolute value plus 2 (Lean docstrings and `CLAIMS.md` too); "exactly one ring
+      map" now says "sending i to the mean", and "faithfully" says "when nontrivial"; minor wording
+      (parity and apartness are proved disjunctions, not computed decisions).
+- [x] NEW `refs.bib` entries verified 2026-12-20 (`REFERENCES_VERIFIED.md`): DOIs and fields added;
+      `fourmanhyland1979` added; Remark 6.3 recited to Troelstra–van Dalen Vol. II and
+      Fourman–Hyland; the decided-cut construction acknowledged as prior work (HoTT §11.4,
+      Booij's locators); CoRN and ℂ-universal-property sentences corrected.
+- [ ] Visual check of the PDF (needs `poppler-utils`).
+- [ ] Post Papers I–III first; then add their arXiv identifiers to `paperI`, `paperII`,
+      `paperIII` in `refs.bib`.

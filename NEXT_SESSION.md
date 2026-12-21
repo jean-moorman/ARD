@@ -31,7 +31,7 @@ numbers of its time.
 | I (`paper/`) | `Potentiality` | 154 declarations, 133 axiom-free | Abstract approved 2026-12-20; independent audit of the axiom-free restatement done; **visual check pending**; not posted. |
 | II (`paper2/`) | D05–D08, N15–N23 | 478, 470 axiom-free, 8 `Quot.sound` | Restructured to the build order; abstract approved 2026-12-20 (1,910 chars); audit done; cites only axiom-free forms of Paper I; **visual check pending**; posted after Paper I. |
 | III (`paper3/`) | N24–N31, `Ring` | 409, all axiom-free | Renumbered; **visual check pending**; **author check** of the sentences changed by the restructure (listed in `paper3/README.md`). |
-| IV | N32–N39 | — | Not drafted; scope decided 2026-12-20: write it now that 39 is done (see §2). |
+| IV (`paper4/`) | N32–N39, `RationalTools` | 583, all axiom-free | **Drafted 2026-12-20** (27 pages, clean build, name check passes). Working title and draft abstract **await the author**; independent audit done and fixed (converse `Real.locate`/`DecidedCut.ofReal` added, 34); references verified and corrected (decided-cut construction acknowledged as prior work: HoTT §11.4, Booij's locators); visual check pending. Audit: 2337 declarations. |
 
 Posting order is fixed: Paper I, then II, then III (each cites the earlier ones' arXiv ids).
 
@@ -75,7 +75,7 @@ mediators `i, j, k`, each the image of `i` under an injective map (`Quat.three_e
 mediator commutes with the reals; nonassociative hosts such as the octonions are not covered).
 Still open: `Cpx` as a field.
 
-### C. Paper IV draft (next)
+### C. Paper IV draft: DRAFTED 2026-12-20 (`paper4/`); next: author's title/abstract, audit fixes, references
 
 "The continuum from the halving tower": modules 32–39. Scope decided 2026-12-20: write it now,
 with "forces the complex register" as a theorem (39); the isomorphism `(ℝ, +) ≅ (ℝ>0, ×)` (B) is

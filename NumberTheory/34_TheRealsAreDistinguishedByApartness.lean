@@ -25,9 +25,13 @@ Equality of reals is not decidable, so distinctions between reals are witnessed,
 * **The converse comparison.** A cut whose locatedness comes as a decision, with a rational below
   and one above (`DecidedCut`), gives a real (`DecidedCut.toReal`): narrow the bracket by asking
   about the points a quarter in from each end, which shrinks it to `3/4`, and read the lower ends.
-  The cut of that real is the original cut (`DecidedCut.toCut_toReal`). With `Real.toCut`
-  (module 33): sequences give cuts freely, and cuts give sequences exactly when their locatedness
-  is decided.
+  The cut of that real is the original cut (`DecidedCut.toCut_toReal`).
+* **Conversely, a real decides its cut.** The locatedness of the cut of a real is computed, as
+  data (`Real.locate`), by one comparison of rationals; so every cut that agrees with the cut of
+  a real is a decided cut (`DecidedCut.ofReal`, `DecidedCut.ofReal_toCut`), and every real gives
+  one (`Real.toDecidedCut`). With `Real.toCut` (module 33): sequences give cuts freely, and a cut
+  is the cut of a real exactly when its locatedness can be given as a decision, both directions
+  as constructions.
 
 No axioms.
 -/
@@ -670,5 +674,79 @@ theorem toCut_toReal (q : SFrac) :
   ⟨below_toReal_iff q, above_toReal_iff q⟩
 
 end DecidedCut
+
+/-! ## Conversely, a real decides its cut -/
+
+namespace Real
+
+open SFrac
+
+/-- The locatedness of the cut of a real, as a decision: for `q < r`, one comparison of
+rationals at index `n = den (r − q) + 2` returns `q` below or `r` above. -/
+def locate (x : Real) (q r : SFrac) (hqr : lt q r) : PSum (Below x q) (Above x r) :=
+  let ε := SFrac.add r (SFrac.neg q)
+  let n := ε.den + 2
+  match decLe (x.seq n) (SFrac.add q (dyadic n)) with
+  | isFalse h => PSum.inl ⟨n, h⟩
+  | isTrue h => PSum.inr ⟨n, by
+      -- xₙ + dₙ ≤ q + (dₙ + dₙ) = q + d_{N+1} < q + d_N ≤ q + ε = r
+      have h1 : le (SFrac.add (x.seq n) (dyadic n))
+          (SFrac.add q (dyadic (ε.den + 1))) :=
+        le_trans (add_le_add_right _ h) (le_congr (SFrac.eqv_refl _)
+          (SFrac.eqv_trans (SFrac.add_assoc _ _ _)
+            (SFrac.add_congr (SFrac.eqv_refl _) (dyadic_add_dyadic (ε.den + 1)))) (le_refl _))
+      exact lt_of_le_of_lt h1 (lt_of_lt_of_le (add_lt_add_left q (dyadic_succ_lt ε.den))
+        (le_congr (SFrac.eqv_refl _) (Ring.eqv_of_check SFrac.cring (Ring.env SFrac.cring [q, r])
+          (Ring.v 0 + (Ring.v 1 - Ring.v 0)) (Ring.v 1) rfl)
+          (add_le_add_left q (dyadic_le (sub_pos_of_lt hqr)))))⟩
+
+/-- A rational below a real: `x₀ − 2`. -/
+def lowerPt (x : Real) : SFrac := SFrac.add (x.seq 0) (SFrac.neg (SFrac.add (dyadic 0) (dyadic 0)))
+
+/-- A rational above a real: `x₀ + 2`. -/
+def upperPt (x : Real) : SFrac := SFrac.add (x.seq 0) (SFrac.add (dyadic 0) (dyadic 0))
+
+theorem below_lowerPt (x : Real) : Below x (lowerPt x) :=
+  let u := dyadic 0
+  ⟨0, lt_congr (SFrac.eqv_symm (Ring.eqv_of_check SFrac.cring (Ring.env SFrac.cring [x.seq 0, u])
+      ((Ring.v 0 - (Ring.v 1 + Ring.v 1)) + Ring.v 1) (Ring.v 0 - Ring.v 1) rfl))
+    (sub_add_cancel (x.seq 0) u)
+    (lt_add_of_pos (SFrac.add (x.seq 0) (SFrac.neg u)) (dyadic_pos 0))⟩
+
+theorem above_upperPt (x : Real) : Above x (upperPt x) :=
+  let u := dyadic 0
+  ⟨0, add_lt_add_left (x.seq 0) (lt_add_of_pos u (dyadic_pos 0))⟩
+
+end Real
+
+namespace DecidedCut
+
+/-- A cut that agrees with the cut of a real `x` is a decided cut: its locatedness is decided
+through `x` (`Real.locate`). -/
+def ofReal (c : Cut) (x : Real)
+    (h : ∀ q, (c.lower q ↔ Real.Below x q) ∧ (c.upper q ↔ Real.Above x q)) : DecidedCut :=
+  { c with
+    lo := Real.lowerPt x
+    hi := Real.upperPt x
+    lo_lower := (h _).1.2 (Real.below_lowerPt x)
+    hi_upper := (h _).2.2 (Real.above_upperPt x)
+    locate := fun q r hqr =>
+      match Real.locate x q r hqr with
+      | PSum.inl hb => PSum.inl ((h q).1.2 hb)
+      | PSum.inr ha => PSum.inr ((h r).2.2 ha) }
+
+/-- The decided cut `ofReal c x h` has the cut `c`. -/
+theorem ofReal_toCut (c : Cut) (x : Real)
+    (h : ∀ q, (c.lower q ↔ Real.Below x q) ∧ (c.upper q ↔ Real.Above x q)) :
+    (ofReal c x h).toCut = c := rfl
+
+end DecidedCut
+
+/-- Every real gives a decided cut, whose cut is the real's cut. -/
+def Real.toDecidedCut (x : Real) : DecidedCut :=
+  DecidedCut.ofReal (Real.toCut x) x fun _ => ⟨Iff.rfl, Iff.rfl⟩
+
+/-- The cut of `Real.toDecidedCut x` is the cut of `x`. -/
+theorem Real.toDecidedCut_toCut (x : Real) : (Real.toDecidedCut x).toCut = Real.toCut x := rfl
 
 end NumberTheory

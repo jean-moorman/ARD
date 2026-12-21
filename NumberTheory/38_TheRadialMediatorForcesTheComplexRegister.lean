@@ -5,7 +5,8 @@ import NumberTheory.«37_ScaleAddressingCarriesTheIsometricMediatorToTheRadial»
 
 * **The reals do not host the radial mediator of the golden binary.** No real squares to `−1`
   (`Real.no_sqrt_neg_one`); with `ψ = 1 − φ`, `φ ψ = −1` (`Real.phi_mul_psi`), so `φ` and `ψ` have
-  no geometric mean among the reals (`Real.no_mid_phi_psi`).
+  no geometric mean among the reals (`Real.no_mid_phi_psi`), while their arithmetic mean `½` is
+  real (`Real.phi_add_psi`, `Real.mid_phi_psi_half`).
 * **The complex register** `Cpx`: pairs of reals, compared componentwise, with
   `(a, b)(c, d) = (ac − bd, ad + bc)`. It is a commutative ring (`Cpx.cring`), and `i = (0, 1)`
   squares to `−1` (`Cpx.i_mul_i`).
@@ -54,6 +55,15 @@ theorem phi_mul_psi : Eqv (mul phi psi) (neg one) :=
 /-- `φ` and `ψ` have no geometric mean among the reals. -/
 theorem no_mid_phi_psi (m : Real) : ¬ Mid Eqv mul phi psi m := fun h =>
   no_sqrt_neg_one m (eqv_trans h phi_mul_psi)
+
+/-- `φ + ψ = 1`. -/
+theorem phi_add_psi : Eqv (add phi psi) one :=
+  Ring.eqv_of_check cring (Ring.env cring [phi]) (Ring.v 0 + (1 - Ring.v 0)) 1 rfl
+
+/-- `½` is the arithmetic mean of `φ` and `ψ` among the reals. -/
+theorem mid_phi_psi_half : Mid Eqv add phi psi (ofRat SFrac.half) :=
+  eqv_trans (eqv_of_pointwise (x := add (ofRat SFrac.half) (ofRat SFrac.half)) (y := one)
+    fun _ => rfl) (eqv_symm phi_add_psi)
 
 end Real
 

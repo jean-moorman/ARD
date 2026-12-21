@@ -11,12 +11,14 @@ eventually within `1/2ᵏ` (`Real.Eqv`); this is an equivalence (`Real.eqv_refl`
 
 * **The limits of the tower.** Every real is equal to a real whose `n`-th term lies on level
   `n + 2` of the tower (`Real.towerSeq`, `Real.towerSeq_eqv`, `Real.towerSeq_atLevel`): the
-  nearest tower point is computed (`SFrac.nearDyad`), not chosen.
+  tower point within `1/2ⁿ⁺²` of `xₙ₊₂` is computed by division, truncating toward zero
+  (`SFrac.nearDyad`), not chosen.
 * **The rationals embed faithfully** as constant sequences (`Real.ofRat`, `Real.ofRat_eqv_iff`).
 * **Addition and negation** respect equality and satisfy the laws of an abelian group
   (`Real.add_congr`, `Real.neg_congr`, `Real.add_comm`, `Real.add_assoc`, `Real.add_zero`,
   `Real.add_neg`).
-* **Multiplication.** Every real has a computed natural bound, `|xₙ| ≤ ⌈|x₀|⌉ + 2`
+* **Multiplication.** Every real has a computed natural bound `B(x)`, the absolute value of the
+  numerator of `x₀` plus `2`, with `|xₙ| ≤ B(x)`
   (`Real.bound`, `Real.abs_le_bound`); the product reads both sequences that much further along,
   `(x y)ₙ = x_{n+s} y_{n+s}` with `s` the sum of the bounds (`Real.mul`). It respects equality and
   makes the reals a commutative ring up to equality (`Real.mul_congr`, `Real.mul_comm`,
@@ -128,12 +130,13 @@ theorem le_of_le_add_dyadic {a b : SFrac} (h : ∀ j, le a (add b (dyadic j))) :
     absurd (lt_of_le_of_lt (dyadic_le (sub_pos_of_lt hlt))
       (lt_of_le_of_lt (sub_le_of_le_add (h (ε.den + 1))) (dyadic_succ_lt ε.den))) (lt_irrefl _)
 
-/-! ## The nearest point of a level, computed -/
+/-! ## A near point of a level, computed -/
 
 /-- The quotient of `m · 2ⁿ` by `d`, computed. -/
 def nearNat (m d : Nat) (hd : 0 < d) (n : Nat) : Nat := (divModAux d hd (m * 2 ^ n)).1.1
 
-/-- The numerator of the nearest point of level `n` to `±m / d`. -/
+/-- The numerator of a point of level `n` within `1/2ⁿ` of `±m / d`: the quotient of `m · 2ⁿ` by
+`d`, with the sign (truncation toward zero, not the nearest point). -/
 def nearW (d : Nat) (hd : 0 < d) (n : Nat) : Bool × Nat → Weight
   | (false, m) => zofNat (nearNat m d hd n)
   | (true, m) => zneg (zofNat (nearNat m d hd n))
@@ -350,8 +353,8 @@ theorem ofRat_eqv_iff (p q : SFrac) : Eqv (ofRat p) (ofRat q) ↔ p ≈q q :=
 
 /-! ## The limits of the halving tower -/
 
-/-- The tower sequence of a real: its `n`-th term is the computed point of level `n + 2` nearest
-to `x_{n+2}`. -/
+/-- The tower sequence of a real: its `n`-th term is the computed point of level `n + 2` within
+`1/2ⁿ⁺²` of `x_{n+2}` (`SFrac.nearDyad`). -/
 def towerSeq (x : Real) : Real :=
   ⟨fun n => dyad (nearDyad (x.seq (n + 2)) (n + 2)) (n + 2), fun m n => by
     let ym := dyad (nearDyad (x.seq (m + 2)) (m + 2)) (m + 2)
@@ -484,7 +487,7 @@ theorem eqv_of_const_four {u v : Real} (c : Nat)
   ⟨(k + 2) + c, fun n hn => le_trans (h n)
     (le_congr (SFrac.eqv_refl _) (four_succ_succ k) (mul_four_le hn))⟩
 
-/-- A natural bound for a real: `|x₀|` rounded up, plus `2`. -/
+/-- A natural bound for a real: the absolute value of the numerator of `x₀`, plus `2`. -/
 def bound (x : Real) : Nat := (sm (x.seq 0)).2 + 2
 
 theorem bound_def (x : Real) : bound x = (sm (x.seq 0)).2 + 2 := rfl
