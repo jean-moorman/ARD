@@ -13,3 +13,11 @@
 .DS_Store
 *~
 *.swp
+
+# Working notes and session material (kept locally, not published)
+/CLAUDE.md
+/NEXT_SESSION.md
+/FUTURE_DIRECTIONS.md
+/RELATED_WORK.md
+/deriving-*.txt
+/.claude/

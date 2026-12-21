@@ -46,7 +46,8 @@ all with no axioms. Eight auto-generated `injEq` lemmas use `propext` and are no
 
 ## Name check
 
-After any edit, every `\lean{...}` name must resolve (see `CLAUDE.md` §5). Currently all names
+After any edit, every `\lean{...}` name must resolve (a scratch file importing the three
+libraries, with one `#check @name` per name, compiled with `lake env lean`). Currently all names
 resolve; only tool and keyword names remain unresolved: `Classical`, `collectAxioms`, `extern`,
 `implemented_by`, `native_decide`.
 
@@ -61,7 +62,7 @@ resolve; only tool and keyword names remain unresolved: `Classical`, `collectAxi
       termination proof, so the stated cause was corrected; the one-level estimates are module 41),
       all fixed. References checked: Bishop–Bridges ch. 2 §7 already prove exp and ln inverse
       (acknowledged); Coq's `ConstructiveEpsilon` credited for the search.
-- [x] Independent statement audit (CLAUDE.md §3), 2026-12-20: 2 overclaims, 3 mismatches, 9 minor
+- [x] Independent statement audit (a fresh, read-only, adversarial reviewer), 2026-12-20: 2 overclaims, 3 mismatches, 9 minor
       findings, 0 footprint; all verified by compiling the auditor's checks and fixed. Lean added:
       `Real.locate`, `DecidedCut.ofReal` and `Real.toDecidedCut` (module 34: a real decides its
       cut, so "a cut is the cut of a real exactly when its locatedness is decided" holds in both

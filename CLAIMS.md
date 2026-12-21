@@ -696,7 +696,7 @@ componentwise.
 # Part IV — The limit step (modules 32–39)
 
 Paper IV: the reals as the limit of the halving tower, `scaleAddress`, and the complex register.
-Decisions recorded in Part III ("Registers and mediation") and `NEXT_SESSION.md`: regular
+Decisions recorded in Part III ("Registers and mediation"): regular
 sequences with dyadic modulus, compared with Dedekind cuts; apartness and approximate splitting
 where necessary; the halving tower has an isometric and a radial presentation.
 

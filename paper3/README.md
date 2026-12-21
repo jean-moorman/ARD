@@ -36,7 +36,8 @@ Nine auto-generated `injEq` lemmas use `propext` and are not used.
 
 ## Name check
 
-After any edit, every `\lean{...}` name must resolve (see `CLAUDE.md` §5). Currently only tool and
+After any edit, every `\lean{...}` name must resolve (a scratch file importing the three
+libraries, with one `#check @name` per name, compiled with `lake env lean`). Currently only tool and
 keyword names remain unresolved: `Classical`, `ac_rfl`, `collectAxioms`, `extern`,
 `implemented_by`, `native_decide`, `omega`, `ring`.
 
@@ -53,7 +54,7 @@ keyword names remain unresolved: `Classical`, `ac_rfl`, `collectAxioms`, `extern
       (ch. I, Prop. 2) and Johnstone 2002 (§A1.4, pp. 41–42), both read and verified 2026-12-20;
       see `REFERENCES_VERIFIED.md`.
 - [x] Title chosen by the author (2026-12-20).
-- [x] Independent statement audit (CLAUDE.md §3), 2026-12-20: 4 substantive and 9 minor findings,
+- [x] Independent statement audit (a fresh, read-only, adversarial reviewer), 2026-12-20: 4 substantive and 9 minor findings,
       all verified by compiling the auditor's checks and fixed (wording narrowed; Lean added:
       `decOfSIsoPred`/`decOfCountPred`/`countPredOfDecidable`/`decOfSomeCountPred`,
       `exchanges_agree_iff_cring`, `GQ.stretchRotate` and its lemmas, `agree_def`). Narrowing
