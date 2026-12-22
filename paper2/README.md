@@ -93,8 +93,8 @@ paper labels its modules D05–D08 (`Distinction`) and N15–N23 (`NumberTheory`
       choice) and the additions to D06 (the binary without syntax) and N15 (what `Nat` adds).
       New: intro paragraph "Commitments"; Theorems `thm:reached`, `thm:frege`,
       `thm:uniqueChoice`, `thm:countOf`; Method paragraph and Table `tab:commit`; Limits item
-      "Posits"; related work on Frege and Dedekind (new reference `frege1884`, metadata not yet
-      checked against a primary record); counts 478 → 616. **The abstract was revised to fit the
+      "Posits"; related work on Frege and Dedekind (new reference `frege1884`, checked 2026-12-21
+      against the Göttingen catalog record and the title page; see `REFERENCES_VERIFIED.md`); counts 478 → 616. **The abstract was revised to fit the
       new results (`arxiv_abstract.txt`): superseded by the audit fix below.**
       "with nothing postulated" → "with no axiom postulated". Independent audit: pending.
 - [x] **Independent audit of the refoundation revision (2026-12-21).** Counts and every name

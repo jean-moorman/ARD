@@ -47,6 +47,14 @@ the primary text.
 
 Lang (Grothendieck group location); Troelstra–van Dalen vol. II ch. 13 §4 page and vol. I
 Glivenko location; Bishop–Bridges pp. 15–16 and the rationals; Stanley's printed example
-numbering; Dedekind's 1888 title-page wording. Frege 1884 (`frege1884`, added 2026-12-21 for the
-Frege–Dedekind numbers, cited without pinpoint): metadata (Breslau: Wilhelm Koebner, 1884) not
-yet checked against a library record.
+numbering; Dedekind's 1888 title-page wording.
+
+**`frege1884` — corrected (checked 2026-12-21).** Record of truth: SUB Göttingen catalog record via
+Deutsche Digitale Bibliothek (item 2LXFRIIS5QYASQ7C2HTSBZWFGNOE7LPG; PPN606796916; "Breslau :
+Koebner, 1884", "XI, 119 S"), and the title page of the first edition (Project Gutenberg #48312,
+transcribed from the Harvard copy): "Die Grundlagen der Arithmetik. Eine logisch mathematische
+Untersuchung über den Begriff der Zahl von Dr. G. Frege … Breslau. Verlag von Wilhelm Koebner.
+1884." Changes: subtitle without the hyphen ("logisch mathematische"), capitals protected from
+BibTeX; pinpoint §§63, 79 added (table of contents: §63 "Die Möglichkeit der eindeutigen Zuordnung
+als solches", §79 "Definition des Folgens in einer Reihe"; body text of those sections not
+re-read).
