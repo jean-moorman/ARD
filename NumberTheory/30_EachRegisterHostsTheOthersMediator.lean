@@ -20,7 +20,8 @@ geometric means.
 point (`fixed_unique_of_antitone`); so arithmetic means of rationals are unique
 (`SFrac.isoMid_unique`).
 
-**No register hosts its own mediator:**
+**No register hosts its own mediator**, in the sense named in each case (the class of maps matters: as a
+bare map, negation of the integers does have a square root, `Geometry.Middle.bareRoot_mediates`, 67):
 * *Refinement (`Prop`).* Negation has no fixed point (`not_iff_not_self`, 06) and no square root
   respecting `↔` (`no_opMediator_not`).
 * *Isometric (integers).* No integer is the arithmetic mean of `0` and `1` (`no_int_mid_zero_one`);
