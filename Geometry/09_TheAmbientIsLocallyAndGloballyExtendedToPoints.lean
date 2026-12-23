@@ -16,8 +16,10 @@ every structure in this project (setoids, not quotients). No `Nat`, no axioms.
   (`Torsor.vadd_eqv_iff`).
 * **Undifferentiated at every position** (`Torsor.invariant_iff`): a property of points that
   respects equality and is preserved by every translation holds at one point exactly when it
-  holds at every point; no position is distinguished.
-* **An origin makes points vectors, and no origin is canonical**: for each `o`, `p ↦ p − o` and
+  holds at every point. And no position is distinguished: for any `p` and `q` the map
+  `x ↦ (x − p) + q` carries `p` to `q`, commutes with every translation and keeps every difference
+  (`Torsor.shift_base`, `Torsor.shift_equivariant`, `Torsor.shift_vsub`).
+* **An origin makes points vectors; changing the origin adds a constant vector**: for each `o`, `p ↦ p − o` and
   `v ↦ v + o` are inverse (`Torsor.toVec_ofVec`, `Torsor.ofVec_toVec`) and carry translation to
   addition (`Torsor.toVec_vadd`); two origins differ by a constant vector (Chasles,
   `Torsor.vsub_chasles`, `Torsor.toVec_change`).
@@ -122,9 +124,31 @@ theorem vsub_chasles (p o o' : P) :
     (T.ptrans (T.add_vadd _ _ o) (T.ptrans (T.vadd_congr (G.refl _) (T.vsub_vadd o' o))
       (T.vsub_vadd p o'))))
 
-/-- **No origin is canonical**: two origins identify points with vectors up to a constant. -/
+/-- **Changing the origin adds a constant vector**, on the right. -/
 theorem toVec_change (o o' p : P) :
     G.eqv (T.toVec o p) (G.add (T.toVec o' p) (T.vsub o' o)) := T.vsub_chasles p o o'
+
+/-! ## No position is distinguished: any point can be moved to any other -/
+
+/-- The map carrying `p` to `q` and keeping every difference: `x ↦ (x − p) + q`. -/
+def shift (p q : P) (x : P) : P :=
+  T.vadd (T.vsub x p) q
+
+/-- It carries `p` to `q`. -/
+theorem shift_base (p q : P) :
+    T.peqv (T.shift p q p) q :=
+  T.ptrans (T.vadd_congr (G.trans (T.vsub_congr (T.psymm (T.zero_vadd p)) (T.prefl p)) (T.vadd_vsub _ _)) (T.prefl q)) (T.zero_vadd q)
+
+/-- It commutes with every translation. -/
+theorem shift_equivariant (p q : P) (v : V) (x : P) :
+    T.peqv (T.shift p q (T.vadd v x)) (T.vadd v (T.shift p q x)) :=
+  T.ptrans (T.vadd_congr (T.toVec_vadd p v x) (T.prefl q)) (T.add_vadd _ _ _)
+
+/-- It keeps every difference of points. -/
+theorem shift_vsub (p q x y : P) :
+    G.eqv (T.vsub (T.shift p q x) (T.shift p q y)) (T.vsub x y) :=
+  G.symm ((T.vadd_eqv_iff _ _ _).1 (T.ptrans (T.psymm (shift_equivariant T p q _ y))
+    (T.vadd_congr (T.vsub_congr (T.vsub_vadd x y) (T.prefl p)) (T.prefl q))))
 
 end Torsor
 

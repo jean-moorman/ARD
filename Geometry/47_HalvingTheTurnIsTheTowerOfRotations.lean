@@ -3,7 +3,7 @@ import Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»
 /-!
 # 47 — Halving the turn is the tower of rotations
 
-(Working title; to be approved by the author. First stage of the outline module
+(Title approved by the author 2026-12-21. First stage of the outline module
 "A self-relating line is the phase circle": the dyadic points of the line.)
 
 The full turn is normalized to `1`, so that the dyadic tower of module 32 (levels `k/2ⁿ`) is
@@ -11,10 +11,10 @@ carried to the unit circle of the complex register. No axioms.
 
 * **Halving an angle** (`Circle.halfAngle`): for `z = c + s i` on the unit circle with
   `c, s ≥ 0`, the point `√((1 + c)/2) + √((1 − c)/2) i` is again such a point and squares to `z`
-  (`Circle.halfAngle_upper`, `Circle.halfAngle_mul_self`). Only square roots of nonnegative reals
+  (`Circle.halfAngle_quarter`, `Circle.halfAngle_mul_self`). Only square roots of nonnegative reals
   (module 36) are used; no inverse.
 * **The tower of rotations** (`Circle.rot`): `t₀ = 1` (the full turn), `t₁ = −1` (half),
-  `t₂ = i` (quarter), `tₙ₊₁ = halfAngle tₙ`; every level squares to the one below
+  `t₂ = i` (quarter), `tₙ₊₁ = halfAngle tₙ` for `n ≥ 2`; every level squares to the one below
   (`Circle.rot_succ_mul_self`) and lies on the circle (`Circle.rot_onCircle`).
 * **The dyadic angles** `k/2ⁿ ↦ tₙᵏ` (`Circle.cexpD`): refinement `(2k)/2ⁿ⁺¹ = k/2ⁿ`
   (`Circle.cexpD_refine`), sums to products (`Circle.cexpD_add`), period one turn
@@ -23,7 +23,7 @@ carried to the unit circle of the complex register. No axioms.
   (`Circle.rot_pow_eqv_one_iff`): an odd power of `tₙ₊₁` equal to `1` would give, squaring `n`
   times, `(−1)^odd = 1`. Hence two dyadic angles at a level give the same point exactly when they
   differ by whole turns (`Circle.cexpD_eqv_iff`): the dyadic line modulo its integers is carried
-  faithfully onto the circle.
+  faithfully into the circle (natural representatives, level by level; not onto it).
 -/
 
 namespace Geometry
@@ -336,7 +336,7 @@ theorem cexpD_period (k n : Nat) : Cpx.Eqv (cexpD (k + 2 ^ n) n) (cexpD k n) :=
   Cpx.eqv_trans (pow_add _ k _)
     (Cpx.eqv_trans (Cpx.mul_congr (Cpx.eqv_refl _) (rot_pow_two_pow n)) (Cpx.mul_one _))
 
-/-- **The dyadic line modulo its integers is carried faithfully onto the circle**: two dyadic
+/-- **The dyadic line modulo its integers is carried faithfully into the circle**: two dyadic
 angles at level `n` give the same point exactly when they differ by whole turns. -/
 theorem cexpD_eqv_iff (k l n : Nat) :
     Cpx.Eqv (cexpD k n) (cexpD l n) ↔ ∃ m, k = l + 2 ^ n * m ∨ l = k + 2 ^ n * m := by

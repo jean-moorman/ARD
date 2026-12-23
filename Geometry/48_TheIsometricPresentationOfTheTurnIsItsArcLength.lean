@@ -7,16 +7,18 @@ import Geometry.«47_HalvingTheTurnIsTheTowerOfRotations»
 
 The author's reading (2026-12-21/22): a full turn has two presentations, `1` (radial, supported by
 the outward order: the turn counted by repeated halving, module 47) and `2π` (isometric, supported
-by the refinement order: its arc length). This module proves that the radial turn has an
-isometric length and defines `2π` as it. No axioms.
+by the refinement order: its arc length). This module defines `2π` as the limit of the
+perimeters of the regular inscribed polygons; that no inscribed polygon is longer, so that it is the arc length, is
+proved at the end of module 50 (`Circle.polyLen_le`). No axioms.
 
 * **The modulus of a complex number** `|z| = √(x² + y²)` (`Circle.absC`): multiplicative,
   `1` on the circle, at least each of `±x`, `±y`, and the triangle inequality.
 * **The chord bound** `|t_{m+2} − 1| ≤ 2/2ᵐ` (`Circle.chord_le`), from `q(w²) = q(w)(4 − q(w))` on
   the circle (`q = |w − 1|²`) by the division-free invariant `4ᵐ q ≤ 4 − q`
-  (`Circle.chord_invariant`): Archimedes' inscribed and circumscribed polygons, multiplied out.
+  (`Circle.chord_invariant`): the circumscribed perimeters never exceed the first,
+  the square's `8`, multiplied out.
 * **The arc length.** The perimeters of the inscribed `2ᴺ`-gons, `P_m = 2^{m+2} |t_{m+2} − 1|`
-  (`Circle.per`), increase (`Circle.per_mono`), by at most `4/2ᵐ` at each step
+  (`Circle.per`; all sides are equal, `Circle.side_eq`), do not decrease (`Circle.per_mono`), by at most `4/2ᵐ` at each step
   (`Circle.per_succ_le`), and are bounded by `8` (`Circle.per_le_eight`). They form a regular
   sequence (`Circle.arc_reg`); its limit is **`2π`** (`Circle.twoPi`), with
   `P_m ≤ 2π` (`Circle.per_le_twoPi`) and `4 ≤ 2π ≤ 8` (`Circle.four_le_twoPi`,
@@ -279,8 +281,8 @@ theorem qC_le_two {z : Cpx} (hz : Quarter z) : Real.Le (qC z) (Real.add Real.one
       (Ring.v 0 + Ring.v 0) (1 + 1 + -((1 + 1) + -(Ring.v 0 + Ring.v 0))) rfl)
       (Real.nonNeg_add hz.1 hz.1))
 
-/-- **Archimedes' invariant**: `4ᵐ q ≤ 4 − q` for `q = |rotUp m − 1|²` (inscribed polygons
-stay below circumscribed ones). -/
+/-- **Archimedes' invariant**: `4ᵐ q ≤ 4 − q` for `q = |rotUp m − 1|²` (the circumscribed
+perimeters never exceed the circumscribed square's, `8`). -/
 theorem chord_invariant : (m : Nat) →
     Real.Le (Real.mul (pow4 m) (qC (rotUp m))) (Real.add fourR (Real.neg (qC (rotUp m))))
   | 0 => Real.le_of_eqv (Ring.eqv_of_check Real.cring (Ring.env Real.cring [])
@@ -696,7 +698,7 @@ theorem per_telescope (m : Nat) : (j : Nat) →
     Real.le_trans' (Real.le_congr' (Real.eqv_refl _) (four_eight_aux (ofRat_dyadic_add (m + j)))
       (Real.add_le_add_right' _ (per_succ_le (m + j)))) (per_telescope m j)
 
-/-- The perimeters from the eighth level on: `A n = P_{n+3}`. -/
+/-- The perimeters from level 5 (the 32-gon) on: `A n = P_{n+3}`. -/
 def arcSeq (n : Nat) : Real := per (n + 3)
 
 /-- `8a = 4(a + a)`, `4b = 2(b + b)`, `2c = c + c` (over abstract reals). -/
@@ -757,8 +759,8 @@ theorem arc_close (m n : Nat) :
 
 theorem arc_reg : Real.IsRegSeq arcSeq := fun m n => Real.distLe_of_close (arc_close m n)
 
-/-- **`2π`: the arc length of the turn**, the limit of the perimeters of the inscribed polygons
-`2ᴺ |t_N − 1|`. -/
+/-- **`2π`**, the limit of the perimeters of the regular inscribed polygons `2ᴺ |t_N − 1|`. It is the arc length of the
+turn: no inscribed polygon is longer (`Circle.polyLen_le`, module 50). -/
 def twoPi : Real := Real.lim arcSeq arc_reg
 
 theorem twoPi_def : twoPi = Real.lim arcSeq arc_reg := rfl
@@ -803,6 +805,17 @@ theorem four_le_twoPi : Real.Le fourR twoPi := Real.le_trans' four_le_per_zero (
 
 theorem nonNeg_twoPi : Real.NonNeg twoPi :=
   Real.nonNeg_of_le nonNeg_fourR four_le_twoPi
+
+/-- **Every side of the regular polygon `1, t, t², …` has the length of the first.** -/
+theorem side_eq (m k : Nat) :
+    Real.Eqv (absC (Cpx.add (cexpD (k + 1) (m + 2)) (Cpx.neg (cexpD k (m + 2))))) (chord m) :=
+  let P := pow (rot (m + 2)) k
+  let t := rotUp m
+  Real.eqv_trans (absC_congr (Ring.eqv_of_check Cpx.cring (Ring.env Cpx.cring [P, t])
+      (Ring.v 0 * Ring.v 1 + -Ring.v 0) (Ring.v 0 * (Ring.v 1 + -1)) rfl))
+    (Real.eqv_trans (absC_mul _ _) (Real.eqv_trans (Real.mul_congr
+      (absC_of_onCircle (onCircle_pow (rot_onCircle (m+2)) k)) (Real.eqv_refl _))
+      (Ring.CRing.one_mul Real.cring _)))
 
 end Circle
 

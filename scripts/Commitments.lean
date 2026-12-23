@@ -203,7 +203,11 @@ elab "#commitments" : command => do
     let mod := env.header.moduleNames[idx.toNat]!
     unless [`Potentiality, `Distinction, `NumberTheory, `Geometry].any (·.isPrefixOf mod) do
       continue
-    if isAux n then continue
+    -- `C.inj` is generated when `C` is a constructor; a structure field named `inj` is a declaration
+    let isField := match n with
+      | .str p "inj" => !((env.find? p).any (· matches .ctorInfo _))
+      | _ => false
+    if isAux n && !isField then continue
     if let .ctorInfo _ := ci then continue
     let kind := match ci with
       | .thmInfo _ => "theorem" | .defnInfo _ => "def" | .inductInfo _ => "inductive"

@@ -157,6 +157,10 @@ Geometry.«09_TheAmbientIsLocallyAndGloballyExtendedToPoints»	Geometry.Torsor.p
 Geometry.«09_TheAmbientIsLocallyAndGloballyExtendedToPoints»	Geometry.Torsor.ptrans	theorem	L	
 Geometry.«09_TheAmbientIsLocallyAndGloballyExtendedToPoints»	Geometry.Torsor.sameOrbit_def	theorem	L	
 Geometry.«09_TheAmbientIsLocallyAndGloballyExtendedToPoints»	Geometry.Torsor.sameOrbit_total	theorem	L	
+Geometry.«09_TheAmbientIsLocallyAndGloballyExtendedToPoints»	Geometry.Torsor.shift	def	L	
+Geometry.«09_TheAmbientIsLocallyAndGloballyExtendedToPoints»	Geometry.Torsor.shift_base	theorem	L	
+Geometry.«09_TheAmbientIsLocallyAndGloballyExtendedToPoints»	Geometry.Torsor.shift_equivariant	theorem	L	
+Geometry.«09_TheAmbientIsLocallyAndGloballyExtendedToPoints»	Geometry.Torsor.shift_vsub	theorem	L	
 Geometry.«09_TheAmbientIsLocallyAndGloballyExtendedToPoints»	Geometry.Torsor.toVec	def	L	
 Geometry.«09_TheAmbientIsLocallyAndGloballyExtendedToPoints»	Geometry.Torsor.toVec_change	theorem	L	
 Geometry.«09_TheAmbientIsLocallyAndGloballyExtendedToPoints»	Geometry.Torsor.toVec_def	theorem	L	
@@ -234,6 +238,8 @@ Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.double_
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.double_split	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.double_toOps	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.ell	def	L	
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.ell_anti_iff	theorem	L	
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.ell_comm_iff	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.ell_mul_ell	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.ell_mul_inl	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.ell_mul_inl'	theorem	L	
@@ -242,6 +248,7 @@ Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.eqv_of_
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.eqv_zero_of_eqv_add_self	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.inl	def	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.inl_add	theorem	L	
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.inl_congr	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.inl_conj	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.inl_mul	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.inl_mul_ell	theorem	L	
@@ -295,14 +302,30 @@ Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.nsq_congr	theor
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.nsq_zero	theorem	A+N	A:Geometry.CD N:Nat
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.octEnv	def	A+N	A:Geometry.CD N:Geometry.Real.octEnv
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.oct_assoc_counterexample	theorem	A+N	A:Geometry.CD N:Geometry.Real.oct_assoc_counterexample
+Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.oct_conj_mul_mul	theorem	A+N	A:Geometry.CD N:Geometry.Real.oct_conj_mul_mul
+Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.oct_division	theorem	A+N	A:Geometry.CD N:Geometry.Real.oct_division
+Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.oct_left_alt	theorem	A+N	A:Geometry.CD N:Geometry.Real.oct_left_alt
+Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.oct_mul_conj	theorem	A+N	A:Geometry.CD N:Geometry.Real.oct_mul_conj
+Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.oct_mul_conj'	theorem	A+N	A:Geometry.CD N:Geometry.Real.oct_mul_conj'
+Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.oct_mul_conj_mul	theorem	A+N	A:Geometry.CD N:Geometry.Real.oct_mul_conj_mul
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.oct_nsq_mul	theorem	A+N	A:Geometry.CD N:Geometry.Real.oct_nsq_mul
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.oct_pos_nsq_mul	theorem	A+N	A:Geometry.CD N:Geometry.Real.oct_pos_nsq_mul
+Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.oct_right_alt	theorem	A+N	A:Geometry.CD N:Geometry.Real.oct_right_alt
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.ofCpx	def	A+N	A:Geometry.CD N:Geometry.Real.ofCpx
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.ofCpx_toCpx	theorem	A+N	A:Geometry.CD N:Geometry.Real.ofCpx_toCpx
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.ofQuat	def	A+N	A:Geometry.CD N:Geometry.Real.ofQuat
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.ofQuat_toQuat	theorem	A+N	A:Geometry.CD N:Geometry.Real.ofQuat_toQuat
+Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.one_smul	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.sed_alt_witness	theorem	A+N	A:Geometry.CD N:Geometry.Real.sed_alt_witness
+Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.sed_not_alt	theorem	A+N	A:Geometry.CD N:Geometry.Real.sed_not_alt
+Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.sed_not_cancel	theorem	A+N	A:Geometry.CD N:Geometry.Real.sed_not_cancel
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.sed_not_nsq_mul	theorem	A+N	A:Geometry.CD N:Geometry.Real.sed_not_nsq_mul
+Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.sed_not_right_alt	theorem	A+N	A:Geometry.CD N:Geometry.Real.sed_not_right_alt
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.sed_zero_divisor	theorem	A+N	A:Geometry.CD N:Geometry.Real.sed_zero_divisor
+Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.smul	def	A+N	A:Geometry.CD N:Nat
+Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.smulE	def	A+N	A:Geometry.CD N:Nat
+Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.smul_congr	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.smul_smul	theorem	A+N	A:Geometry.CD N:Nat
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.toCpx	def	A+N	A:Geometry.CD N:Geometry.Real.toCpx
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.toCpx_add	theorem	A+N	A:Geometry.CD N:Geometry.Real.toCpx_add
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.toCpx_eqv_iff	theorem	A+N	A:Geometry.CD N:Geometry.Real.toCpx_eqv_iff
@@ -317,6 +340,7 @@ Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.toQuat_mul	theo
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.toQuat_ofQuat	theorem	A+N	A:Geometry.CD N:Nat
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.toQuat_one	theorem	A+N	A:Geometry.CD N:Geometry.Real.toQuat_one
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.unit	def	A+N	A:Geometry.CD N:Nat
+Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.Real.unsmul	theorem	A+N	A:Geometry.CD N:Geometry.Real.unsmul
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.bool_and_left	theorem	L	
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.bool_and_right	theorem	L	
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.checkCD	def	A+N	A:Geometry.CD N:Nat
@@ -339,6 +363,8 @@ Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.varsE	def	A+N	A:Geom
 Geometry.«45_TheMediatorIsAHopfFibration»	Geometry.Quat.NormOne	def	N	N:Nat
 Geometry.«45_TheMediatorIsAHopfFibration»	Geometry.Quat.OnCircle	def	N	N:Nat
 Geometry.«45_TheMediatorIsAHopfFibration»	Geometry.Quat.UnitImag	def	N	N:Nat
+Geometry.«45_TheMediatorIsAHopfFibration»	Geometry.Quat.chart_minus	theorem	N	N:Nat
+Geometry.«45_TheMediatorIsAHopfFibration»	Geometry.Quat.chart_plus	theorem	N	N:Nat
 Geometry.«45_TheMediatorIsAHopfFibration»	Geometry.Quat.circle_injective	theorem	N	N:Nat
 Geometry.«45_TheMediatorIsAHopfFibration»	Geometry.Quat.complex_of_hopf_eqv_i	theorem	N	N:Nat
 Geometry.«45_TheMediatorIsAHopfFibration»	Geometry.Quat.conj	def	N	N:Nat
@@ -421,17 +447,22 @@ Geometry.«45_TheMediatorIsAHopfFibration»	Geometry.Quat.tPlus	def	N	N:Nat
 Geometry.«45_TheMediatorIsAHopfFibration»	Geometry.Quat.tPlusE	def	N	N:Geometry.Quat.tPlusE
 Geometry.«45_TheMediatorIsAHopfFibration»	Geometry.Quat.two_sq_eqv	theorem	N	N:Geometry.Quat.two_sq_eqv
 Geometry.«45_TheMediatorIsAHopfFibration»	Geometry.Quat.unitImag_def	theorem	N	N:Nat
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Quat.third_axis_forced	theorem	N	N:Geometry.Quat.third_axis_forced
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.NsqMul	def	A+N	A:Geometry.CD N:Nat
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.QuatEmbedding	inductive	A+N	A:Geometry.CD N:Geometry.Real.QuatEmbedding
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.QuatEmbedding.assoc	theorem	A+N	A:Geometry.CD N:Geometry.Real.QuatEmbedding.assoc
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.QuatEmbedding.congr	theorem	A+N	A:Geometry.CD N:Geometry.Real.QuatEmbedding.congr
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.QuatEmbedding.inj	theorem	A+N	A:Geometry.CD N:Geometry.Real.QuatEmbedding.inj
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.QuatEmbedding.map_add	theorem	A+N	A:Geometry.CD N:Geometry.Real.QuatEmbedding.map_add
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.QuatEmbedding.map_mul	theorem	A+N	A:Geometry.CD N:Geometry.Real.QuatEmbedding.map_mul
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.QuatEmbedding.map_one	theorem	A+N	A:Geometry.CD N:Geometry.Real.QuatEmbedding.map_one
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.anti_assoc	theorem	A+N	A:Geometry.CD N:Geometry.Real.anti_assoc
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.assoc_ij_iff	theorem	A+N	A:Geometry.CD N:Geometry.Real.assoc_ij_iff
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.cd_conj_fixed_iff	theorem	A+N	A:Geometry.CD N:Nat
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.cd_conj_neg_iff	theorem	A+N	A:Geometry.CD N:Nat
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.cd_eqv_zero_of_add_self	theorem	A+N	A:Geometry.CD N:Nat
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.cd_neg_eqv_self_iff	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.cd_split	theorem	A+N	A:Geometry.CD N:Nat
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.embIJ	def	A+N	A:Geometry.CD N:Geometry.Real.embIJ
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.embIJE	def	A+N	A:Geometry.CD N:Geometry.Real.embIJE
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.embIJ_embedding	theorem	A+N	A:Geometry.CD N:Geometry.Real.embIJ_embedding
@@ -449,21 +480,36 @@ Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Rea
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.evalCD_embILE	theorem	A+N	A:Geometry.CD N:Geometry.Real.evalCD_embILE
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.evalCD_embJLE	theorem	A+N	A:Geometry.CD N:Geometry.Real.evalCD_embJLE
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.exactly_three	theorem	A+N	A:Geometry.CD N:Geometry.Real.exactly_three
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.four_axes	theorem	A+N	A:Geometry.CD N:Geometry.Real.four_axes
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.il	def	A+N	A:Geometry.CD N:Geometry.Real.il
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.im	def	A+N	A:Geometry.CD N:Nat
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.no_zero_div	theorem	A+N	A:Geometry.CD N:Geometry.Real.no_zero_div
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.not_one_unit	theorem	A+N	A:Geometry.CD N:Geometry.Real.not_one_unit
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.not_pos_nsq	theorem	A+N	A:Geometry.CD N:Nat
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.nsqMul_def	theorem	A+N	A:Geometry.CD N:Nat
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.nsqMul_down	theorem	A+N	A:Geometry.CD N:Nat
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.nsqMul_iff	theorem	A+N	A:Geometry.CD N:Geometry.Real.nsqMul_iff
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.nsqMul_of_succ	theorem	A+N	A:Geometry.CD N:Geometry.Real.nsqMul_of_succ
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.nsq_inl	theorem	A+N	A:Geometry.CD N:Geometry.Real.nsq_inl
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.nsq_nonneg	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.nsq_toQuat	theorem	A+N	A:Geometry.CD N:Geometry.Real.nsq_toQuat
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.oct_ell_independent	theorem	A+N	A:Geometry.CD N:Geometry.Real.oct_ell_independent
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.oct_k_forced	theorem	A+N	A:Geometry.CD N:Geometry.Real.oct_k_forced
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.oct_root_mediates	theorem	A+N	A:Geometry.CD N:Geometry.Real.oct_root_mediates
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.oct_three_axes	theorem	A+N	A:Geometry.CD N:Geometry.Real.oct_three_axes
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.ofRealCD	def	A+N	A:Geometry.CD N:Nat
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.pairs_in_copies	theorem	A+N	A:Geometry.CD N:Geometry.Real.pairs_in_copies
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.re	def	A+N	A:Geometry.CD N:Nat
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.rootE	def	A+N	A:Geometry.CD N:Geometry.Real.rootE
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.sedYE	def	A+N	A:Geometry.CD N:Geometry.Real.sedYE
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.sed_root_not_mediator	theorem	A+N	A:Geometry.CD N:Geometry.Real.sed_root_not_mediator
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.three_axes_reconciled	theorem	A+N	A:Geometry.CD N:Geometry.Real.three_axes_reconciled
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.toQuat_conj	theorem	A+N	A:Geometry.CD N:Geometry.Real.toQuat_conj
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.unit_anticomm	theorem	A+N	A:Geometry.CD N:Geometry.Real.unit_anticomm
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.unit_conj	theorem	A+N	A:Geometry.CD N:Geometry.Real.unit_conj
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.unit_mul_eqv	theorem	A+N	A:Geometry.CD N:Geometry.Real.unit_mul_eqv
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.unit_mul_self	theorem	A+N	A:Geometry.CD N:Geometry.Real.unit_mul_self
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.zero_div_up	theorem	A+N	A:Geometry.CD N:Geometry.Real.zero_div_up
 Geometry.«47_HalvingTheTurnIsTheTowerOfRotations»	Geometry.Circle.Quarter	def	N	N:Nat
 Geometry.«47_HalvingTheTurnIsTheTowerOfRotations»	Geometry.Circle.cexpD	def	N	N:Nat
 Geometry.«47_HalvingTheTurnIsTheTowerOfRotations»	Geometry.Circle.cexpD_add	theorem	N	N:Nat
@@ -596,6 +642,7 @@ Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»	Geometry.Circle.
 Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»	Geometry.Circle.qC_rel	theorem	N	N:Geometry.Circle.qC_rel
 Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»	Geometry.Circle.re_le_absC	theorem	N	N:Nat
 Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»	Geometry.Circle.rot_mul_conj	theorem	N	N:Nat
+Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»	Geometry.Circle.side_eq	theorem	N	N:Geometry.Circle.side_eq
 Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»	Geometry.Circle.sqrt_le_of_le_mul_self	theorem	N	N:Nat
 Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»	Geometry.Circle.sub1	def	N	N:Nat
 Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»	Geometry.Circle.sub1_mul_self	theorem	N	N:Geometry.Circle.sub1_mul_self
@@ -629,7 +676,9 @@ Geometry.«49_TheLimitsOfTheTurnAreThePhaseCircle»	Geometry.Circle.cexpR_dyad	t
 Geometry.«49_TheLimitsOfTheTurnAreThePhaseCircle»	Geometry.Circle.cexpR_onCircle	theorem	N	N:Geometry.Circle.cexpR_onCircle
 Geometry.«49_TheLimitsOfTheTurnAreThePhaseCircle»	Geometry.Circle.cexpR_one	theorem	N	N:Geometry.Circle.cexpR_one
 Geometry.«49_TheLimitsOfTheTurnAreThePhaseCircle»	Geometry.Circle.cexpR_zero	theorem	N	N:Geometry.Circle.cexpR_zero
+Geometry.«49_TheLimitsOfTheTurnAreThePhaseCircle»	Geometry.Circle.chord_as_e	theorem	N	N:Geometry.Circle.chord_as_e
 Geometry.«49_TheLimitsOfTheTurnAreThePhaseCircle»	Geometry.Circle.dist_seq_apx_le	theorem	N	N:Geometry.Circle.dist_seq_apx_le
+Geometry.«49_TheLimitsOfTheTurnAreThePhaseCircle»	Geometry.Circle.dy1	theorem	N	N:Geometry.Circle.dy1
 Geometry.«49_TheLimitsOfTheTurnAreThePhaseCircle»	Geometry.Circle.eSeq	def	N	N:Geometry.Circle.eSeq
 Geometry.«49_TheLimitsOfTheTurnAreThePhaseCircle»	Geometry.Circle.eSeq_cclose	theorem	N	N:Geometry.Circle.eSeq_cclose
 Geometry.«49_TheLimitsOfTheTurnAreThePhaseCircle»	Geometry.Circle.eight_add	theorem	N	N:Geometry.Circle.eight_add
@@ -646,6 +695,10 @@ Geometry.«49_TheLimitsOfTheTurnAreThePhaseCircle»	Geometry.Circle.sixteen_dyad
 Geometry.«49_TheLimitsOfTheTurnAreThePhaseCircle»	Geometry.Circle.sq_le_of_close	theorem	N	N:Geometry.Circle.sq_le_of_close
 Geometry.«49_TheLimitsOfTheTurnAreThePhaseCircle»	Geometry.Circle.sum_sq_le	theorem	N	N:Geometry.Circle.sum_sq_le
 Geometry.«49_TheLimitsOfTheTurnAreThePhaseCircle»	Geometry.Circle.twoPi_le_natR	theorem	N	N:Geometry.Circle.twoPi_le_natR
+Geometry.«49_TheLimitsOfTheTurnAreThePhaseCircle»	Geometry.Circle.twoPi_least	theorem	N	N:Geometry.Circle.twoPi_least
+Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.algA	theorem	N	N:Geometry.Circle.algA
+Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.algB	theorem	N	N:Geometry.Circle.algB
+Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.algC	theorem	N	N:Geometry.Circle.algC
 Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.c7	def	N	N:Geometry.Circle.c7
 Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.cexpR_eqv_iff	theorem	N	N:Geometry.Circle.cexpR_eqv_iff
 Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.cexpR_eqv_one_iff	theorem	N	N:Geometry.Circle.cexpR_eqv_one_iff
@@ -661,12 +714,15 @@ Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.intR_def	theorem	
 Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.le_neg_of_lt	theorem	N	N:Nat
 Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.le_of_add_self_le	theorem	N	N:Geometry.Circle.le_of_add_self_le
 Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.le_of_neg_le	theorem	N	N:Nat
+Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.lip_real	theorem	N	N:Geometry.Circle.lip_real
 Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.lower_of_close	theorem	N	N:Geometry.Circle.lower_of_close
 Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.neg_le_neg'	theorem	N	N:Geometry.Circle.neg_le_neg'
 Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.not_cexpR_eqv_one	theorem	N	N:Geometry.Circle.not_cexpR_eqv_one
 Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.not_dvd_small	theorem	N	N:Geometry.Circle.not_dvd_small
 Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.ofRat_neg	theorem	N	N:Nat
 Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.one_le_absC_far	theorem	N	N:Geometry.Circle.one_le_absC_far
+Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.polyLen	def	N	N:Nat
+Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.polyLen_le	theorem	N	N:Geometry.Circle.polyLen_le
 Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.pow_quarter_add	theorem	N	N:Geometry.Circle.pow_quarter_add
 Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.quarter_all	theorem	N	N:Geometry.Circle.quarter_all
 Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	Geometry.Circle.quarter_congr	theorem	N	N:Nat
@@ -698,6 +754,8 @@ Geometry.«51_GluingTheCarriesOfSelfRelationIsALine»	Geometry.RVec.line	def	N	N
 Geometry.«51_GluingTheCarriesOfSelfRelationIsALine»	Geometry.RVec.line_carry_back	theorem	N	N:Nat
 Geometry.«51_GluingTheCarriesOfSelfRelationIsALine»	Geometry.RVec.line_carry_forward	theorem	N	N:Nat
 Geometry.«51_GluingTheCarriesOfSelfRelationIsALine»	Geometry.RVec.line_def	theorem	N	N:Nat
+Geometry.«51_GluingTheCarriesOfSelfRelationIsALine»	Geometry.RVec.line_degenerate	theorem	N	N:Nat
+Geometry.«51_GluingTheCarriesOfSelfRelationIsALine»	Geometry.RVec.line_iff_carries	theorem	N	N:Geometry.RVec.line_iff_carries
 Geometry.«51_GluingTheCarriesOfSelfRelationIsALine»	Geometry.RVec.line_iff_span	theorem	N	N:Nat
 Geometry.«51_GluingTheCarriesOfSelfRelationIsALine»	Geometry.RVec.line_intR	theorem	N	N:Nat
 Geometry.«51_GluingTheCarriesOfSelfRelationIsALine»	Geometry.RVec.line_isAffine	theorem	N	N:Nat
@@ -4076,16 +4134,16 @@ Distinction.«05_EmptinessIdentifyingIsTheFirstReductionOfPotentiality»	«A+N»
 Distinction.«06_TheEndsOfPotentialityAreTheMinimalBinary»	«A+N» 13, L 11, A 16, N 13
 Distinction.«07_TheExchangeOfPotentialityIsMediation»	L 13
 Distinction.«08_SelfRelationHasSixForwardCouplingsAndAReturnFlow»	L 20, N 2
-Geometry.«09_TheAmbientIsLocallyAndGloballyExtendedToPoints»	L 48
-Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	«A+N» 18, L 85, N 5
-Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	«A+N» 43, L 11, N 3
-Geometry.«45_TheMediatorIsAHopfFibration»	N 85
-Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	«A+N» 43
+Geometry.«09_TheAmbientIsLocallyAndGloballyExtendedToPoints»	L 52
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	«A+N» 18, L 88, N 5
+Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	«A+N» 60, L 11, N 3
+Geometry.«45_TheMediatorIsAHopfFibration»	N 87
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	«A+N» 62, N 1
 Geometry.«47_HalvingTheTurnIsTheTowerOfRotations»	N 45
-Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»	N 95
-Geometry.«49_TheLimitsOfTheTurnAreThePhaseCircle»	N 42
-Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	N 37
-Geometry.«51_GluingTheCarriesOfSelfRelationIsALine»	L 3, N 30
+Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»	N 96
+Geometry.«49_TheLimitsOfTheTurnAreThePhaseCircle»	N 45
+Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	N 43
+Geometry.«51_GluingTheCarriesOfSelfRelationIsALine»	L 3, N 32
 Geometry.«52_TheHalfTurnPassesOnceFromUnityToTheExchange»	N 25
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	N 68
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	N 95

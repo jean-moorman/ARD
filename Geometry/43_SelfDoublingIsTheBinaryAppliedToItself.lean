@@ -266,6 +266,9 @@ def inl (a : R) : R × R := (a, K.zero)
 /-- The new unit `ℓ = (0, 1)`. -/
 def ell : R × R := (K.zero, K.one)
 
+/-- The old ring's equality is respected by its copy (and reflected, `eqv_of_inl_eqv`). -/
+theorem inl_congr {a b : R} (h : K.eqv a b) : K.double.eqv (K.inl a) (K.inl b) := ⟨h, K.refl _⟩
+
 /-- `(a, 0)(b, 0) = (ab, 0)`. -/
 theorem inl_mul (a b : R) : K.double.eqv (K.double.mul (K.inl a) (K.inl b)) (K.inl (K.mul a b)) :=
   ⟨K.trans (K.add_congr (K.refl _)
@@ -360,6 +363,20 @@ theorem inl_mul_snd (a b : R) :
 /-- `ℓ (a, 0) = (0, a*)`. -/
 theorem ell_mul_inl' (a : R) : K.double.eqv (K.double.mul K.ell (K.inl a)) (K.zero, K.conj a) :=
   K.double.trans (K.ell_mul_inl a) (K.inl_mul_ell (K.conj a))
+
+/-- The new unit commutes with exactly the old elements that conjugation fixes. -/
+theorem ell_comm_iff (a : R) :
+    K.double.eqv (K.double.mul K.ell (K.inl a)) (K.double.mul (K.inl a) K.ell) ↔ K.eqv (K.conj a) a :=
+  ⟨fun h => (K.double.trans (K.double.symm (K.ell_mul_inl' a)) (K.double.trans h (K.inl_mul_ell a))).2,
+   fun h => K.double.trans (K.ell_mul_inl' a)
+     (K.double.trans (show K.double.eqv (K.zero, K.conj a) (K.zero, a) from ⟨K.refl _, h⟩) (K.double.symm (K.inl_mul_ell a)))⟩
+
+/-- It anticommutes with exactly the old elements that conjugation negates. -/
+theorem ell_anti_iff (a : R) :
+    K.double.eqv (K.double.mul K.ell (K.inl a)) (K.double.neg (K.double.mul (K.inl a) K.ell)) ↔ K.eqv (K.conj a) (K.neg a) :=
+  ⟨fun h => (K.double.trans (K.double.symm (K.ell_mul_inl' a)) (K.double.trans h (K.double.neg_congr (K.inl_mul_ell a)))).2,
+   fun h => K.double.trans (K.ell_mul_inl' a)
+     (K.double.trans ⟨K.symm K.neg_zero, h⟩ (K.double.symm (K.double.neg_congr (K.inl_mul_ell a))))⟩
 
 /-- The double is commutative iff the ring is commutative with trivial conjugation. -/
 theorem double_comm_iff : K.double.Comm ↔ K.Comm ∧ K.ConjTriv := by

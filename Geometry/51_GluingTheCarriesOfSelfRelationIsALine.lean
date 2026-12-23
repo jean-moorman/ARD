@@ -15,8 +15,9 @@ Over the reals (module 33), up to relations. No axioms.
 * **The line through `p` and `q`** is `{t (q −ᵥ p) +ᵥ p}` (`line`): it contains `p` and `q`
   (`line_left`, `line_right`), is an affine subspace (`line_isAffine`), and lies in every
   affine subspace containing `p` and `q` (`line_minimal`). So it **is the affine span of
-  `{p, q}`** (`line_iff_span`).
-* **Gluing the carries**: the line is closed under carrying by its step `q −ᵥ p`, forward and
+  `{p, q}`** (`line_iff_span`). (If `q` is `p`, it is that one point, `line_degenerate`.)
+* **Gluing the carries**: the line is the least affine subspace containing every carry of `p`
+  (`line_iff_carries`). It is closed under carrying by its step `q −ᵥ p`, forward and
   backward (`line_carry_forward`, `line_carry_back`); the forward carries of `p` are the points
   `n (q −ᵥ p) +ᵥ p` (`carryPt_eqv`), and every integer multiple lies on the line
   (`line_intR`).
@@ -161,6 +162,22 @@ theorem carryPt_line (p q : P) (n : Nat) : M.line T p q (carryPt T p q n) := ⟨
 /-- Every integer multiple of the step lies on the line. -/
 theorem line_intR (p q : P) (k : Distinction.Weight) :
     M.line T p q (T.vadd (M.smul (Circle.intR k) (T.vsub q p)) p) := ⟨_, T.prefl _⟩
+
+/-- **Gluing the carries is the line**: the line is the least affine subspace containing every carry of `p`. -/
+theorem line_iff_carries (p q x : P) :
+    M.line T p q x ↔ ∀ S, M.IsAffineSubspace T S → (∀ n, S (carryPt T p q n)) → S x :=
+  ⟨fun hx _ hS h => M.line_minimal T hS (h 0) (hS.congr (T.vsub_vadd q p) (h 1)) hx,
+   fun h => h _ (M.line_isAffine T p q) (M.carryPt_line T p q)⟩
+
+/-- When `q` is `p`, the line is the single point `p`. -/
+theorem line_degenerate (p x : P)
+    (h : M.line T p p x) : T.peqv x p :=
+  M.line_minimal T (S := fun y => T.peqv y p)
+    ⟨fun e h => T.ptrans (T.psymm e) h, fun c {a b d} ha hb hd =>
+      T.ptrans (T.vadd_congr (G.trans (M.smul_congr (Real.eqv_refl c)
+        (G.trans (T.vsub_congr ha hb) (G.trans (T.vsub_congr (T.psymm (T.zero_vadd p)) (T.prefl p)) (T.vadd_vsub _ _))))
+        (G.eqv_zero_of_eqv_add_self (G.trans (M.smul_congr (Real.eqv_refl c) (G.symm (G.zero_add G.zero))) (M.smul_add c _ _)))) hd) (T.zero_vadd p)⟩
+    (T.prefl p) (T.prefl p) h
 
 end RVec
 

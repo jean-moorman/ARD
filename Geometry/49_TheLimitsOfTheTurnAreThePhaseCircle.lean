@@ -3,7 +3,7 @@ import Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»
 /-!
 # 49 — The limits of the turn are the phase circle
 
-(Working title; to be approved by the author. Stage 2 of "A self-relating line is the phase
+(Title approved by the author 2026-12-22; that the limits are the whole circle is module 53. Stage 2 of "A self-relating line is the phase
 circle", part 2: the extension to all reals.)
 
 The dyadic angles of module 47 extend to every real `θ` (in turns): `e(θ)` is the limit of the
@@ -18,8 +18,8 @@ each coordinate). No axioms.
   (`Circle.cexpR_congr`), lands on the unit circle (`Circle.cexpR_onCircle`), turns sums into
   products (`Circle.cexpR_add`), and has period one turn (`Circle.cexpR_add_one`), with
   `e(0) = 1` (`Circle.cexpR_zero`).
-* **Its Lipschitz constant is the arc length** (`Circle.absC_cexpR_sub_le`): if `|θ − φ| ≤ e`
-  then `|e(θ) − e(φ)| ≤ 2π e` (module 48's `2π`): the isometric presentation of the turn bounds
+* **Its least Lipschitz constant is `2π`** (`Circle.absC_cexpR_sub_le`, `Circle.twoPi_least`): if `|θ − φ| ≤ e`
+  then `|e(θ) − e(φ)| ≤ 2π e` (module 48's `2π`), and no smaller constant will do: the isometric presentation of the turn bounds
   how far the radial one moves.
 -/
 
@@ -160,7 +160,7 @@ theorem cclose_cexpW_cexpW {K k : Weight} {m₁ N₂ : Nat} {e : SFrac}
 
 /-! ## The extension -/
 
-/-- The point at the `n`-th approximant of `θ` (level `n + 4`). -/
+/-- The point at the `(n + 2)`-th approximant of `θ` (level `n + 4`). -/
 def eSeq (x : Real) (n : Nat) : Cpx := cexpW (Real.apxW x (n + 2)) (n + 2 + 2)
 
 /-- `8/2ᵐ⁺³ = 1/2ᵐ`. -/
@@ -435,7 +435,7 @@ theorem cexpR_add_one (x : Real) : Cpx.Eqv (cexpR (Real.add x Real.one)) (cexpR 
     (Cpx.eqv_trans (Cpx.mul_congr (Cpx.eqv_refl _) cexpR_one) (Cpx.mul_one _))
 
 
-/-! ## The Lipschitz constant is the arc length -/
+/-! ## The least Lipschitz constant is `2π` -/
 
 theorem natR_eight : Real.Eqv (Real.natR 8) eightR :=
   Real.eqv_trans (Real.natR_succ 7) (Real.eqv_trans (Real.add_congr (Real.eqv_trans (Real.natR_succ 6)
@@ -502,7 +502,7 @@ theorem final_bound_aux {N d P E F : Real} (hF : Real.Eqv F (Real.add E d)) :
       (Ring.v 0 * Ring.v 1 + (Ring.v 2 * (Ring.v 3 + Ring.v 1) + Ring.v 0 * Ring.v 1))
       (Ring.v 2 * Ring.v 3 + (Ring.v 0 + Ring.v 0 + Ring.v 2) * Ring.v 1) rfl)
 
-/-- **The Lipschitz constant of `e` is the arc length**: `|θ − φ| ≤ e` gives
+/-- **`2π` is a Lipschitz constant of `e`** (the least: `twoPi_least`): `|θ − φ| ≤ e` gives
 `|e(θ) − e(φ)| ≤ 2π e`. -/
 theorem absC_cexpR_sub_le {θ φ : Real} {e : SFrac} (h : Real.DistLe θ φ e) :
     Real.Le (absC (Cpx.add (cexpR θ) (Cpx.neg (cexpR φ)))) (Real.mul twoPi (Real.ofRat e)) := by
@@ -573,6 +573,45 @@ theorem absC_cexpR_sub_le {θ φ : Real} {e : SFrac} (h : Real.DistLe θ φ e) :
     (Real.ofRat_add e dn)
   exact Real.le_trans' htri (Real.le_congr' (Real.eqv_refl _) efin
     (Real.add_le_add' hA (Real.add_le_add' hmid hB)))
+
+theorem chord_as_e (m : Nat) :
+    Cpx.Eqv (cexpR (Real.ofRat (SFrac.dyad (zofNat 1) (m + 2)))) (rotUp m) :=
+  Cpx.eqv_trans (cexpR_dyad (zofNat 1) m) (Cpx.eqv_trans (cexpW_ofNat 1 (m+2)) (Ring.CRing.one_mul Cpx.cring _))
+
+theorem dy1 (n : Nat) : SFrac.Eqv (SFrac.dyad (zofNat 1) n) (SFrac.dyadic n) :=
+  Ring.eqv_of_check SFrac.cring (Ring.env SFrac.cring [SFrac.dyadic n]) (Ring.v 0) (Ring.v 0) rfl
+
+/-- **`2π` is the least**: any Lipschitz constant of `e` is at least `2π`. -/
+theorem twoPi_least {L : Real}
+    (h : ∀ θ φ e, Real.DistLe θ φ e →
+      Real.Le (absC (Cpx.add (cexpR θ) (Cpx.neg (cexpR φ)))) (Real.mul L (Real.ofRat e))) :
+    Real.Le twoPi L := by
+  have hper : ∀ m, Real.Le (per m) L := fun m => by
+    let D := SFrac.dyadic (m + 2)
+    let θ := Real.ofRat (SFrac.dyad (zofNat 1) (m + 2))
+    have hD : Real.NonNeg (Real.ofRat D) := Real.nonNeg_ofRat (SFrac.dyadic_nonneg _)
+    have hθ : Real.Eqv θ (Real.ofRat D) := (Real.ofRat_eqv_iff _ _).2 (dy1 _)
+    have hc : Real.Close θ Real.zero D :=
+      ⟨Real.le_of_eqv (Real.eqv_trans (Ring.eqv_of_check Real.cring (Ring.env Real.cring [θ])
+          (Ring.v 0 + -0) (Ring.v 0) rfl) hθ),
+       Real.nonNeg_congr (Real.eqv_trans (Real.add_congr (Real.eqv_refl _) (Real.eqv_symm hθ))
+          (Ring.eqv_of_check Real.cring (Ring.env Real.cring [θ, Real.ofRat D])
+          (Ring.v 1 + Ring.v 0) (Ring.v 1 + -(0 + -Ring.v 0)) rfl)) (Real.nonNeg_add hD hD)⟩
+    have h1 := h θ Real.zero D (Real.distLe_of_close hc)
+    have h2 : Real.Le (chord m) (Real.mul L (Real.ofRat D)) :=
+      Real.le_congr' (absC_congr (Cpx.add_congr (chord_as_e m) (Cpx.neg_congr cexpR_zero)))
+        (Real.eqv_refl _) h1
+    exact Real.le_congr' (Real.eqv_refl _)
+      (Real.eqv_trans (Ring.eqv_of_check Real.cring (Ring.env Real.cring [twoPowR (m+2), L, Real.ofRat D])
+        (Ring.v 0 * (Ring.v 1 * Ring.v 2)) (Ring.v 1 * (Ring.v 0 * Ring.v 2)) rfl)
+        (Real.eqv_trans (Real.mul_congr (Real.eqv_refl L) (twoPowR_mul_dyadic (m+2))) (Real.mul_one L)))
+      (Real.mul_le_mul_of_nonNeg_left h2 (nonNeg_twoPowR (m + 2)))
+  exact le_of_forall_le_add fun n =>
+    Real.le_trans' (Real.nonNeg_congr (Ring.eqv_of_check Real.cring
+        (Ring.env Real.cring [arcSeq n, twoPi, Real.ofRat (SFrac.dyadic n)])
+        (Ring.v 2 + -(Ring.v 1 + -Ring.v 0)) (Ring.v 0 + Ring.v 2 + -Ring.v 1) rfl)
+        (close_arcSeq_twoPi n).2)
+      (Real.add_le_add' (hper (n + 3)) (Real.le_refl' _))
 
 end Circle
 

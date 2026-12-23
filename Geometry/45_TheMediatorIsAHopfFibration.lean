@@ -23,7 +23,10 @@ as fibres. No axioms.
 * **The fibres are circles** (`Quat.hopf_fiber`): for `|q|² = |q'|² = 1`,
   `hopf q = hopf q'` iff `q' = q c` for a complex number `c` on the unit circle; `c ↦ q c` is
   injective (`Quat.circle_injective`), and the circle is exactly what fixes `i`
-  (`Quat.hopf_ofCpx`).
+  (`Quat.hopf_ofCpx`, `Quat.complex_of_hopf_eqv_i`).
+* **Over each of two charts the 3-sphere is the chart times the circle** (`Quat.chart_plus`, `Quat.chart_minus`). This is
+  the algebra of a fibration: continuity is not stated, and that no continuous section exists over the whole sphere is
+  classical and not formalized.
 -/
 
 namespace Geometry
@@ -576,6 +579,32 @@ theorem hopf_fiber {q q' : Quat} (hq : NormOne q) (hq' : NormOne q') :
   · intro ⟨z, hz, he⟩
     exact NumberTheory.Quat.eqv_symm (NumberTheory.Quat.eqv_trans (hopf_congr he)
       (NumberTheory.Quat.eqv_trans (hopf_mul_ofCpx q z) (smul_eqv_of_eqv_one hz _)))
+
+/-! ## Over each chart the 3-sphere is the chart times the circle -/
+
+/-- **Over the points with `x > −1`** (where `2(1 + x)` has the inverse `r²`): every point of the 3-sphere is the chosen point
+`qPlus r p` over its image `p`, times one point of the circle. -/
+theorem chart_plus {q : Quat} (hq : NormOne q) (r : Real)
+    (hr : Real.Eqv (Real.mul (Real.mul r r) (tPlus (hopf q).b)) Real.one) :
+    ∃ z : Cpx, OnCircle z ∧
+      NumberTheory.Quat.Eqv q (NumberTheory.Quat.mul (qPlus r (hopf q)) (ofCpx z)) ∧
+      ∀ w, NumberTheory.Quat.Eqv q (NumberTheory.Quat.mul (qPlus r (hopf q)) (ofCpx w)) → Cpx.Eqv z w :=
+  have s := hopf_qPlus _ (hopf_unitImag hq) r hr
+  let ⟨z, hz, e⟩ := (hopf_fiber s.1 hq).1 s.2
+  ⟨z, hz, e, fun _ hw => circle_injective s.1
+    (NumberTheory.Quat.eqv_trans (NumberTheory.Quat.eqv_symm e) hw)⟩
+
+/-- **Over the points with `x < 1`**, likewise. Every point of the sphere lies in one of the two charts (`hopf_onto`'s
+splitting). -/
+theorem chart_minus {q : Quat} (hq : NormOne q) (r : Real)
+    (hr : Real.Eqv (Real.mul (Real.mul r r) (tMinus (hopf q).b)) Real.one) :
+    ∃ z : Cpx, OnCircle z ∧
+      NumberTheory.Quat.Eqv q (NumberTheory.Quat.mul (qMinus r (hopf q)) (ofCpx z)) ∧
+      ∀ w, NumberTheory.Quat.Eqv q (NumberTheory.Quat.mul (qMinus r (hopf q)) (ofCpx w)) → Cpx.Eqv z w :=
+  have s := hopf_qMinus _ (hopf_unitImag hq) r hr
+  let ⟨z, hz, e⟩ := (hopf_fiber s.1 hq).1 s.2
+  ⟨z, hz, e, fun _ hw => circle_injective s.1
+    (NumberTheory.Quat.eqv_trans (NumberTheory.Quat.eqv_symm e) hw)⟩
 
 end Quat
 

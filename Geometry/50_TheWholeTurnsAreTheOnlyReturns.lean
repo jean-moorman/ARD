@@ -3,7 +3,7 @@ import Geometry.«49_TheLimitsOfTheTurnAreThePhaseCircle»
 /-!
 # 50 — The whole turns are the only returns
 
-(Working title; to be approved by the author. Stage 2 of "A self-relating line is the phase
+(Title approved by the author 2026-12-23. Stage 2 of "A self-relating line is the phase
 circle", part 3: the kernel.)
 
 `e(θ) = 1` exactly when `θ` is an integer (`Circle.cexpR_eqv_one_iff`), so two angles give the
@@ -21,6 +21,8 @@ same point exactly when they differ by whole turns (`Circle.cexpR_eqv_iff`). No 
   `δ ≤ (5/16)/2ʲ` for every `j` (apply the previous point to `2ʲδ`).
 * **The kernel**: round `θ` to an integer `K` with `|θ − K| ≤ 9/16` (approximate splitting decides
   between three candidates), and the doubling bound on `±(θ − K)` gives `θ = K`.
+* **`2π` is the arc length** (`Circle.polyLen_le`): a polygon inscribed at increasing angles is at most `2π` times the angle it
+  spans, so over one turn at most `2π`, the limit of the regular ones (48).
 -/
 
 namespace Geometry
@@ -408,7 +410,7 @@ theorem cexpR_eqv_one_iff (θ : Real) :
       exact finish (zofNat 0) (le_of_neg_le (Real.le_of_lt' hB2)) (Real.le_of_lt' hB)
         (Nat.le_of_ble_eq_true rfl) (Nat.le_of_ble_eq_true rfl)
 
-/-- **The line modulo its integers is the circle**: two angles give the same point exactly when
+/-- **The line modulo its integers embeds in the circle** (onto: module 53, `phase_circle`): two angles give the same point exactly when
 they differ by an integer. -/
 theorem cexpR_eqv_iff (θ φ : Real) :
     Cpx.Eqv (cexpR θ) (cexpR φ) ↔ ∃ K : Weight, Real.Eqv (Real.add θ (Real.neg φ)) (intR K) := by
@@ -428,6 +430,61 @@ theorem cexpR_eqv_iff (θ φ : Real) :
       (Cpx.eqv_trans (Cpx.mul_comm _ _) hinv))
   · exact Cpx.eqv_trans hθ (Cpx.eqv_trans (Cpx.mul_congr h (Cpx.eqv_refl _))
       (Ring.CRing.one_mul Cpx.cring _))
+
+/-! ## `2π` is the arc length: no inscribed polygon is longer -/
+
+theorem algA (P x d : Real) : Real.Eqv (Real.mul P (Real.add x (Real.add d d)))
+    (Real.add (Real.mul P x) (Real.mul (Real.add P P) d)) :=
+  Ring.eqv_of_check Real.cring (Ring.env Real.cring [P, x, d])
+      (Ring.v 0 * (Ring.v 1 + (Ring.v 2 + Ring.v 2))) (Ring.v 0 * Ring.v 1 + (Ring.v 0 + Ring.v 0) * Ring.v 2) rfl
+theorem algB (P a : Real) : Real.Eqv Real.zero (Real.mul P (Real.add a (Real.neg a))) :=
+  Ring.eqv_of_check Real.cring (Ring.env Real.cring [P, a]) 0 (Ring.v 0 * (Ring.v 1 + -Ring.v 1)) rfl
+theorem algC (P a b c : Real) : Real.Eqv (Real.add (Real.mul P (Real.add b (Real.neg a))) (Real.mul P (Real.add c (Real.neg b))))
+    (Real.mul P (Real.add c (Real.neg a))) :=
+  Ring.eqv_of_check Real.cring (Ring.env Real.cring [P, a, b, c])
+    (Ring.v 0 * (Ring.v 2 + -Ring.v 1) + Ring.v 0 * (Ring.v 3 + -Ring.v 2)) (Ring.v 0 * (Ring.v 3 + -Ring.v 1)) rfl
+
+/-- Lipschitz with a real increment. -/
+theorem lip_real {θ φ : Real} (h : Real.Le θ φ) :
+    Real.Le (absC (Cpx.add (cexpR θ) (Cpx.neg (cexpR φ)))) (Real.mul twoPi (Real.add φ (Real.neg θ))) := by
+  let x := Real.add φ (Real.neg θ)
+  have hx : Real.NonNeg x := h
+  refine le_of_forall_le_add_mul (C := Real.add twoPi twoPi) 16
+    (Real.le_congr' (Real.eqv_refl _) (Real.eqv_trans (Real.eqv_symm (Real.ofRat_add _ _))
+      ((Real.ofRat_eqv_iff _ _).2 (SFrac.eqv_symm (SFrac.ofNat_add 8 8))))
+      (Real.add_le_add' twoPi_le_natR twoPi_le_natR)) fun n => ?_
+  let q := Real.apx x n
+  let D := SFrac.dyadic n
+  have hc := close_apx x n
+  have e1 : Real.Le x (Real.ofRat (SFrac.add q D)) :=
+    Real.le_congr' (Real.eqv_refl _) (Real.eqv_symm (Real.ofRat_add _ _))
+      (Real.nonNeg_congr (Ring.eqv_of_check Real.cring (Ring.env Real.cring [x, Real.ofRat q, Real.ofRat D])
+        (Ring.v 2 + -(Ring.v 0 + -Ring.v 1)) (Ring.v 1 + Ring.v 2 + -Ring.v 0) rfl) hc.1)
+  have e2 : Real.Le (Real.ofRat (SFrac.add q D)) (Real.add x (Real.add (Real.ofRat D) (Real.ofRat D))) :=
+    Real.le_congr' (Real.eqv_symm (Real.ofRat_add _ _)) (Real.eqv_refl _)
+      (Real.nonNeg_congr (Ring.eqv_of_check Real.cring (Ring.env Real.cring [x, Real.ofRat q, Real.ofRat D])
+        (Ring.v 2 + -(Ring.v 1 + -Ring.v 0)) (Ring.v 0 + (Ring.v 2 + Ring.v 2) + -(Ring.v 1 + Ring.v 2)) rfl) hc.2)
+  have hE : Real.Le (Real.neg x) (Real.ofRat (SFrac.add q D)) :=
+    Real.le_trans' (Real.nonNeg_congr (Ring.eqv_of_check Real.cring (Ring.env Real.cring [x])
+      (Ring.v 0 + Ring.v 0) (Ring.v 0 + -(-Ring.v 0)) rfl) (Real.nonNeg_add hx hx)) e1
+  have hcl : Real.Close θ φ (SFrac.add q D) :=
+    ⟨Real.le_congr' (Ring.eqv_of_check Real.cring (Ring.env Real.cring [θ, φ])
+      (-(Ring.v 1 + -Ring.v 0)) (Ring.v 0 + -Ring.v 1) rfl) (Real.eqv_refl _) hE, e1⟩
+  exact Real.le_trans' (absC_cexpR_sub_le (Real.distLe_of_close hcl))
+    (Real.le_congr' (Real.eqv_refl _) (algA twoPi x (Real.ofRat D))
+      (Real.mul_le_mul_of_nonNeg_left e2 nonNeg_twoPi))
+
+/-- Length of the polygon through `e(p 0), …, e(p n)`. -/
+def polyLen (p : Nat → Real) : Nat → Real
+  | 0 => Real.zero
+  | n + 1 => Real.add (polyLen p n) (absC (Cpx.add (cexpR (p n)) (Cpx.neg (cexpR (p (n + 1))))))
+
+/-- Every inscribed polygon with increasing angles has length at most `2π` times the angle. -/
+theorem polyLen_le (p : Nat → Real) (hp : ∀ n, Real.Le (p n) (p (n + 1))) : (n : Nat) →
+    Real.Le (polyLen p n) (Real.mul twoPi (Real.add (p n) (Real.neg (p 0))))
+  | 0 => Real.le_of_eqv (algB twoPi (p 0))
+  | n + 1 => Real.le_congr' (Real.eqv_refl _) (algC twoPi (p 0) (p n) (p (n + 1)))
+      (Real.add_le_add' (polyLen_le p hp n) (lip_real (hp n)))
 
 end Circle
 

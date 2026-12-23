@@ -19,11 +19,14 @@ Concrete facts about the doubling tower of the reals (module 43), computed by th
   (`toCpx_mul`, `toQuat_mul`).
 * **Level 3 (octonions): the sum of squares is multiplicative** (`Real.oct_nsq_mul`, the
   eight-square identity), so a product of two elements apart from `0` is apart from `0`
-  (`Real.oct_pos_nsq_mul`): no zero divisors. It is not associative, with an explicit triple
+  (`Real.oct_pos_nsq_mul`): no zero divisors. Division holds on both sides, with unique solutions
+  (`Real.oct_division`), and so does alternativity (`Real.oct_left_alt`, `Real.oct_right_alt`). It is not associative, with an explicit triple
   (`Real.oct_assoc_counterexample`: `(e₁e₂)e₄ = e₇`, `e₁(e₂e₄) = −e₇`).
 * **Level 4 (sedenions) has zero divisors**: `(e₁ + e₁₀)(e₄ − e₁₅) = 0` with both factors apart
   from `0` (`Real.sed_zero_divisor`), so its sum of squares is not multiplicative
-  (`Real.sed_not_nsq_mul`).
+  (`Real.sed_not_nsq_mul`); nor is it alternative (`Real.sed_not_alt`). That every later level has zero divisors, and
+  that the sum of squares is multiplicative exactly up to level 3, is in module 46 (`Real.zero_div_up`,
+  `Real.nsqMul_iff`).
 -/
 
 namespace Geometry
@@ -242,6 +245,115 @@ theorem oct_pos_nsq_mul {x y : CD Real 3} (hx : Pos (nsq 3 x)) (hy : Pos (nsq 3 
     Pos (nsq 3 ((cd 3).mul x y)) :=
   pos_congr (eqv_symm (oct_nsq_mul x y)) (pos_mul hx hy)
 
+/-! ### Division and alternativity -/
+
+/-- Multiplying every component by a scalar, as an expression. -/
+def smulE : (n : Nat) → Ring.Expr → CD Ring.Expr n → CD Ring.Expr n
+  | 0, s, x => Ring.Expr.mul s x
+  | n+1, s, x => (smulE n s x.1, smulE n s x.2)
+
+/-- Multiplying every component by a real. -/
+def smul : (n : Nat) → Real → CD Real n → CD Real n
+  | 0, s, x => Real.mul s x
+  | n+1, s, x => (smul n s x.1, smul n s x.2)
+set_option maxRecDepth 100000 in
+/-- `x̄ (x y) = |x|² y`. -/
+theorem oct_conj_mul_mul (x y : CD Real 3) :
+    (cd 3).eqv ((cd 3).mul ((cd 3).conj x) ((cd 3).mul x y)) (smul 3 (nsq 3 x) y) := by
+  have h := eqv_of_checkCD (octEnv x y) 3
+    ((exprOps.iter 3).mul ((exprOps.iter 3).conj (varsE 3 0)) ((exprOps.iter 3).mul (varsE 3 0) (varsE 3 8)))
+    (smulE 3 (nsqE 3 (varsE 3 0)) (varsE 3 8)) rfl
+  rw [evalCD_mul, evalCD_conj, evalCD_mul] at h
+  exact h
+
+set_option maxRecDepth 100000 in
+/-- `x (x̄ y) = |x|² y`. -/
+theorem oct_mul_conj_mul (x y : CD Real 3) :
+    (cd 3).eqv ((cd 3).mul x ((cd 3).mul ((cd 3).conj x) y)) (smul 3 (nsq 3 x) y) := by
+  have h := eqv_of_checkCD (octEnv x y) 3
+    ((exprOps.iter 3).mul (varsE 3 0) ((exprOps.iter 3).mul ((exprOps.iter 3).conj (varsE 3 0)) (varsE 3 8)))
+    (smulE 3 (nsqE 3 (varsE 3 0)) (varsE 3 8)) rfl
+  rw [evalCD_mul, evalCD_mul, evalCD_conj] at h
+  exact h
+
+set_option maxRecDepth 100000 in
+/-- **Left alternativity**: `(x x) y = x (x y)`. -/
+theorem oct_left_alt (x y : CD Real 3) :
+    (cd 3).eqv ((cd 3).mul ((cd 3).mul x x) y) ((cd 3).mul x ((cd 3).mul x y)) := by
+  have h := eqv_of_checkCD (octEnv x y) 3
+    ((exprOps.iter 3).mul ((exprOps.iter 3).mul (varsE 3 0) (varsE 3 0)) (varsE 3 8))
+    ((exprOps.iter 3).mul (varsE 3 0) ((exprOps.iter 3).mul (varsE 3 0) (varsE 3 8))) rfl
+  rw [evalCD_mul, evalCD_mul, evalCD_mul, evalCD_mul] at h
+  exact h
+
+set_option maxRecDepth 100000 in
+/-- `(y x̄) x = |x|² y`. -/
+theorem oct_mul_conj (x y : CD Real 3) :
+    (cd 3).eqv ((cd 3).mul ((cd 3).mul y ((cd 3).conj x)) x) (smul 3 (nsq 3 x) y) := by
+  have h := eqv_of_checkCD (octEnv x y) 3
+    ((exprOps.iter 3).mul ((exprOps.iter 3).mul (varsE 3 8) ((exprOps.iter 3).conj (varsE 3 0))) (varsE 3 0))
+    (smulE 3 (nsqE 3 (varsE 3 0)) (varsE 3 8)) rfl
+  rw [evalCD_mul, evalCD_mul, evalCD_conj] at h
+  exact h
+
+set_option maxRecDepth 100000 in
+/-- `(y x) x̄ = |x|² y`. -/
+theorem oct_mul_conj' (x y : CD Real 3) :
+    (cd 3).eqv ((cd 3).mul ((cd 3).mul y x) ((cd 3).conj x)) (smul 3 (nsq 3 x) y) := by
+  have h := eqv_of_checkCD (octEnv x y) 3
+    ((exprOps.iter 3).mul ((exprOps.iter 3).mul (varsE 3 8) (varsE 3 0)) ((exprOps.iter 3).conj (varsE 3 0)))
+    (smulE 3 (nsqE 3 (varsE 3 0)) (varsE 3 8)) rfl
+  rw [evalCD_mul, evalCD_mul, evalCD_conj] at h
+  exact h
+
+set_option maxRecDepth 100000 in
+/-- **Right alternativity**: `(y x) x = y (x x)`. -/
+theorem oct_right_alt (x y : CD Real 3) :
+    (cd 3).eqv ((cd 3).mul ((cd 3).mul y x) x) ((cd 3).mul y ((cd 3).mul x x)) := by
+  have h := eqv_of_checkCD (octEnv x y) 3
+    ((exprOps.iter 3).mul ((exprOps.iter 3).mul (varsE 3 8) (varsE 3 0)) (varsE 3 0))
+    ((exprOps.iter 3).mul (varsE 3 8) ((exprOps.iter 3).mul (varsE 3 0) (varsE 3 0))) rfl
+  rw [evalCD_mul, evalCD_mul, evalCD_mul, evalCD_mul] at h
+  exact h
+
+theorem smul_congr : (n : Nat) → {s s' : Real} → {x y : CD Real n} → Eqv s s' → (cd n).eqv x y →
+    (cd n).eqv (smul n s x) (smul n s' y)
+  | 0, _, _, _, _, hs, h => mul_congr hs h
+  | n + 1, _, _, _, _, hs, h => ⟨smul_congr n hs h.1, smul_congr n hs h.2⟩
+
+theorem smul_smul : (n : Nat) → (s t : Real) → (x : CD Real n) → (cd n).eqv (smul n s (smul n t x)) (smul n (mul s t) x)
+  | 0, s, t, x => eqv_symm (mul_assoc s t x)
+  | n + 1, s, t, x => ⟨smul_smul n s t x.1, smul_smul n s t x.2⟩
+
+theorem one_smul : (n : Nat) → (x : CD Real n) → (cd n).eqv (smul n one x) x
+  | 0, x => Ring.CRing.one_mul Real.cring x
+  | n + 1, x => ⟨one_smul n x.1, one_smul n x.2⟩
+
+/-- Dividing by `|a|²`: with `|a|² c = 1`, `c (|a|² x) = x`. -/
+theorem unsmul {a c : Real} (h : Eqv (mul a c) one) (x : CD Real 3) : (cd 3).eqv (smul 3 c (smul 3 a x)) x :=
+  (cd 3).trans (smul_smul 3 c a x) ((cd 3).trans (smul_congr 3 (eqv_trans (mul_comm c a) h) ((cd 3).refl x)) (one_smul 3 x))
+
+/-- **Division in the octonions**: for `a` with `|a|² > 0` and every `b`, each of `a y = b` and `y a = b` has a
+solution, and only one. -/
+theorem oct_division {a : CD Real 3} (ha : Pos (nsq 3 a)) (b : CD Real 3) :
+    (∃ y, (cd 3).eqv ((cd 3).mul a y) b ∧ ∀ z, (cd 3).eqv ((cd 3).mul a z) b → (cd 3).eqv z y) ∧
+    (∃ y, (cd 3).eqv ((cd 3).mul y a) b ∧ ∀ z, (cd 3).eqv ((cd 3).mul z a) b → (cd 3).eqv z y) := by
+  obtain ⟨c, hc⟩ := exists_inv_of_apart_zero (Or.inr ((pos_iff_lt _).1 ha))
+  -- `b = |a|² (c b)`
+  have hb : (cd 3).eqv (smul 3 (nsq 3 a) (smul 3 c b)) b :=
+    (cd 3).trans (smul_smul 3 _ c b) ((cd 3).trans (smul_congr 3 hc ((cd 3).refl b)) (one_smul 3 b))
+  refine ⟨⟨(cd 3).mul ((cd 3).conj a) (smul 3 c b), (cd 3).trans (oct_mul_conj_mul a _) hb, fun z hz => ?_⟩,
+    ⟨(cd 3).mul (smul 3 c b) ((cd 3).conj a), (cd 3).trans (oct_mul_conj a _) hb, fun z hz => ?_⟩⟩
+  · -- `|a|² z = ā (a z) = ā b = ā (|a|² (c b)) = ā (a (ā (c b))) = |a|² (ā (c b))`
+    have e : (cd 3).eqv (smul 3 (nsq 3 a) z) (smul 3 (nsq 3 a) ((cd 3).mul ((cd 3).conj a) (smul 3 c b))) :=
+      (cd 3).trans ((cd 3).symm (oct_conj_mul_mul a z)) ((cd 3).trans ((cd 3).mul_congr ((cd 3).refl _)
+        ((cd 3).trans hz ((cd 3).symm ((cd 3).trans (oct_mul_conj_mul a _) hb)))) (oct_conj_mul_mul a _))
+    exact (cd 3).trans ((cd 3).symm (unsmul hc z)) ((cd 3).trans (smul_congr 3 (eqv_refl c) e) (unsmul hc _))
+  · have e : (cd 3).eqv (smul 3 (nsq 3 a) z) (smul 3 (nsq 3 a) ((cd 3).mul (smul 3 c b) ((cd 3).conj a))) :=
+      (cd 3).trans ((cd 3).symm (oct_mul_conj' a z)) ((cd 3).trans ((cd 3).mul_congr
+        ((cd 3).trans hz ((cd 3).symm ((cd 3).trans (oct_mul_conj a _) hb))) ((cd 3).refl _)) (oct_mul_conj' a _))
+    exact (cd 3).trans ((cd 3).symm (unsmul hc z)) ((cd 3).trans (smul_congr 3 (eqv_refl c) e) (unsmul hc _))
+
 /-- An explicit non-associative triple: `(e₁e₂)e₄ = e₇` and `e₁(e₂e₄) = −e₇`. -/
 theorem oct_assoc_counterexample :
     (cd 3).eqv ((cd 3).mul ((cd 3).mul (unit 3 1) (unit 3 2)) (unit 3 4)) (unit 3 7) ∧
@@ -260,7 +372,7 @@ theorem oct_assoc_counterexample :
 
 /-! ## Level 4: the sedenions have zero divisors -/
 
-/-- `(e₁ + e₁₀)(e₄ − e₁₅) = 0`, and both factors are apart from `0` (sum of squares `2`). -/
+/-- `(e₁ + e₁₀)(e₄ − e₁₅) = 0`, and both factors are apart from `0` (sum of squares `1 + 1`, computed in the proof). -/
 theorem sed_zero_divisor :
     (cd 4).eqv ((cd 4).mul ((cd 4).add (unit 4 1) (unit 4 10))
         ((cd 4).add (unit 4 4) ((cd 4).neg (unit 4 15)))) (cd 4).zero ∧
@@ -288,6 +400,57 @@ theorem sed_not_nsq_mul :
   let ⟨h0, hx, hy⟩ := sed_zero_divisor
   not_pos_zero (pos_congr (eqv_trans (eqv_symm (h _ _)) (eqv_trans (nsq_congr 4 h0) (nsq_zero 4)))
     (pos_mul hx hy))
+
+/-- For `x = e₁ + e₁₀` and `y = e₄ − e₁₅` at level 4: `x (x y) = 0`, while `(x x) y` is not `0` (it is `−2 y`). -/
+theorem sed_alt_witness :
+    (cd 4).eqv ((cd 4).mul ((cd 4).add (unit 4 1) (unit 4 10)) ((cd 4).mul ((cd 4).add (unit 4 1) (unit 4 10))
+      ((cd 4).add (unit 4 4) ((cd 4).neg (unit 4 15))))) (cd 4).zero ∧
+    ¬ (cd 4).eqv ((cd 4).mul ((cd 4).mul ((cd 4).add (unit 4 1) (unit 4 10)) ((cd 4).add (unit 4 1) (unit 4 10)))
+      ((cd 4).add (unit 4 4) ((cd 4).neg (unit 4 15)))) (cd 4).zero := by
+  have h0 := eqv_of_checkCD (fun _ => zero) 4
+    ((exprOps.iter 4).mul ((exprOps.iter 4).add (unitE 4 1) (unitE 4 10))
+      ((exprOps.iter 4).mul ((exprOps.iter 4).add (unitE 4 1) (unitE 4 10))
+        ((exprOps.iter 4).add (unitE 4 4) ((exprOps.iter 4).neg (unitE 4 15)))))
+    (exprOps.iter 4).zero rfl
+  have h1 := eqv_of_checkCD (fun _ => zero) 4
+    ((exprOps.iter 4).mul ((exprOps.iter 4).mul ((exprOps.iter 4).add (unitE 4 1) (unitE 4 10))
+      ((exprOps.iter 4).add (unitE 4 1) (unitE 4 10)))
+        ((exprOps.iter 4).add (unitE 4 4) ((exprOps.iter 4).neg (unitE 4 15))))
+    ((exprOps.iter 4).add ((exprOps.iter 4).neg ((exprOps.iter 4).add (unitE 4 4) (unitE 4 4)))
+      ((exprOps.iter 4).add (unitE 4 15) (unitE 4 15))) rfl
+  rw [evalCD_mul, evalCD_mul, evalCD_add, evalCD_add, evalCD_neg, evalCD_zero] at h0
+  rw [evalCD_mul, evalCD_mul, evalCD_add, evalCD_add, evalCD_neg] at h1
+  refine ⟨h0, fun h => ?_⟩
+  -- the component of `e₄`: `−2 = 0`
+  have t4 := ((cd 4).trans ((cd 4).symm h1) h).1.2.1.1
+  have e2 : Eqv (add one one) zero := eqv_trans
+    (Ring.eqv_of_check Real.cring (Ring.env Real.cring []) (1 + 1) (-(-(1 + 1) + (0 + 0))) rfl)
+    (eqv_trans (neg_congr t4) (Ring.CRing.neg_zero Real.cring))
+  exact not_pos_zero (pos_congr e2 (pos_add pos_one pos_one))
+
+/-- **Level 4 is not alternative**: the left law `(x x) y = x (x y)` fails. -/
+theorem sed_not_alt : ¬ ∀ x y : CD Real 4,
+    (cd 4).eqv ((cd 4).mul ((cd 4).mul x x) y) ((cd 4).mul x ((cd 4).mul x y)) := fun h =>
+  sed_alt_witness.2 ((cd 4).trans (h _ _) sed_alt_witness.1)
+
+/-- The right law `(y x) x = y (x x)` fails too, by conjugation. -/
+theorem sed_not_right_alt : ¬ ∀ x y : CD Real 4, (cd 4).eqv ((cd 4).mul ((cd 4).mul y x) x) ((cd 4).mul y ((cd 4).mul x x)) := fun h =>
+  sed_not_alt fun x y => by
+    have K := h ((cd 4).conj x) ((cd 4).conj y)
+    let S := cd 4
+    have a : S.eqv (S.conj (S.mul (S.mul (S.conj y) (S.conj x)) (S.conj x))) (S.mul x (S.mul x y)) :=
+      S.trans (S.conj_mul _ _) (S.mul_congr (S.conj_conj _) (S.trans (S.conj_mul _ _) (S.mul_congr (S.conj_conj _) (S.conj_conj _))))
+    have b : S.eqv (S.conj (S.mul (S.conj y) (S.mul (S.conj x) (S.conj x)))) (S.mul (S.mul x x) y) :=
+      S.trans (S.conj_mul _ _) (S.mul_congr (S.trans (S.conj_mul _ _) (S.mul_congr (S.conj_conj _) (S.conj_conj _))) (S.conj_conj _))
+    exact S.trans (S.symm b) (S.trans (S.symm (S.conj_congr K)) a)
+
+/-- **Level 4 has no division with unique solutions**: some `x` with positive sum of squares has `x y = x z` for different
+`y` and `z`. -/
+theorem sed_not_cancel : ∃ x y z : CD Real 4, Pos (nsq 4 x) ∧
+    (cd 4).eqv ((cd 4).mul x y) ((cd 4).mul x z) ∧ ¬ (cd 4).eqv y z :=
+  let ⟨h, hx, hy⟩ := sed_zero_divisor
+  ⟨_, _, (cd 4).zero, hx, (cd 4).trans h ((cd 4).symm ((cd 4).mul_zero _)),
+   fun e => not_pos_zero (pos_congr (eqv_trans (nsq_congr 4 e) (nsq_zero 4)) hy)⟩
 
 /-! ## Levels 1 and 2 are the complex numbers and the quaternions -/
 
