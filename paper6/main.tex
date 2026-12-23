@@ -1,0 +1,487 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\setlength{\LTcapwidth}{\textwidth}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\emergencystretch=3em
+
+% ---------------------------------------------------------------------------
+% Notation (shared with the companion papers where possible)
+% ---------------------------------------------------------------------------
+% Lean names in typewriter, with straight primes (a prime would otherwise print as a curly quote).
+\ExplSyntaxOn
+\tl_new:N \l__ard_lean_tl
+\NewDocumentCommand{\lean}{m}
+  {
+    \tl_set:Nx \l__ard_lean_tl { \detokenize{#1} }
+    \tl_replace_all:Nnn \l__ard_lean_tl { ' } { \textquotesingle }
+    \texttt { \l__ard_lean_tl }
+  }
+\ExplSyntaxOff
+\newcommand{\Prop}{\mathsf{Prop}}
+\newcommand{\Type}{\mathsf{Type}}
+\newcommand{\Empty}{\mathsf{Empty}}
+\newcommand{\Unit}{\mathsf{Unit}}
+\newcommand{\Bool}{\mathsf{Bool}}
+\newcommand{\Nat}{\mathsf{Nat}}
+\newcommand{\TT}{\mathsf{True}}
+\newcommand{\FF}{\mathsf{False}}
+\newcommand{\Seg}{\mathsf{Seg}}
+\newcommand{\Mid}{\mathsf{Mid}}
+\newcommand{\Real}{\mathsf{Real}}
+\newcommand{\Cpx}{\mathsf{Cpx}}
+\newcommand{\Quat}{\mathsf{Quat}}
+\newcommand{\Cut}{\mathsf{Cut}}
+\newcommand{\DCut}{\mathsf{DecidedCut}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Hq}{\mathbb{H}}
+\newcommand{\Oc}{\mathbb{O}}
+\newcommand{\Sed}{\mathbb{S}}
+\newcommand{\cj}[1]{{#1}^{*}}
+\newcommand{\Dbl}{\mathsf{D}}
+\newcommand{\apart}{\mathrel{\#}}
+\newcommand{\sub}[2]{\{#1 \mid #2\}}
+\newcommand{\ax}[1]{\textup{\textsc{#1}}}
+\newcommand{\noax}{\ax{no axioms}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{fact}[theorem]{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Each formal statement is followed by the Lean name(s) and axiom footprint.
+\newcommand{\leanref}[2]{\par\nopagebreak\smallskip{\normalfont\small\raggedright\noindent Lean: #1\nobreak\quad\mbox{[#2]}\par}}
+
+% Title chosen by the author 2026-12-23.
+\title{The Circle from Halving:\\ Angle, Arc Length and Winding Without Axioms in Lean~4}
+
+\author{Jean Moorman\\ {\small Unaffiliated} \\ {\small \texttt{jeanmmoorman@gmail.com}}}
+
+\date{December 23, 2026}
+
+\begin{document}
+
+\maketitle
+
+% Draft abstract; awaits the author.
+\begin{abstract}
+Constructive work on the winding of curves has long taken a theory of plane angles for granted. We build one from a single act, halving a
+turn, and use it to wrap a line into a circle, to measure the circle, and to unwind paths on it. From the quarter turn on, halves are found with square
+roots; halving again and again gives a point for every dyadic part of a turn, and a bound on the chords extends this to every
+real angle, with no power series, integrals or trigonometric functions. The full turn is the unit. Its length $2\pi$ appears as the
+limit of the perimeters of inscribed polygons, and we show that it is the least constant bounding how fast the point moves with the angle. Two angles
+give the same point exactly when they differ by whole turns, and every point has an angle. The result can be said without
+coordinates: a line is glued from the carries of one nondegenerate step, and the circle is that line with its carries identified. Finally, every
+uniformly continuous path on the circle has exactly one uniformly continuous lift to the line from any angle over its start, with an explicit
+modulus, and loops wind a whole number of times. The construction has classical relatives and the circle has been
+formalized before, also constructively; we know of no earlier formalization that starts from halving. All
+529 declarations covered are checked in Lean~4 to depend on no axioms.
+\end{abstract}
+
+% ===========================================================================
+\section{Introduction}\label{sec:intro}
+% ===========================================================================
+
+In 1975 Berg, Julian, Mines and Richman gave a constructive proof of the Jordan curve theorem~\cite{bjmr1975}. It rests on counting how often a
+closed curve goes around a point, by adding up small angles along a fine enough list of points of the curve. About the angles themselves they write
+that their constructive theory ``is straightforward and will be assumed''. This paper supplies such a theory for the unit circle, from the ground up, and
+checks it by machine.
+
+It starts from one act. A full turn brings a point back. A half turn sends it to its opposite. Half of that is a quarter turn, and
+from there on, half of a turn can be computed with square roots:
+\[
+  c + s\,i \ \longmapsto\ \sqrt{\tfrac{1 + c}{2}} + \sqrt{\tfrac{1 - c}{2}}\; i .
+\]
+Halving repeatedly gives a point for each angle $k/2^n$, measured in turns. Everything else in the paper is a consequence: the points
+at all real angles, the length of a turn, the angle of a given point, and the lifting of paths.
+
+\paragraph{Contributions.}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Points and lines} (Section~\ref{sec:line}). A line is the least affine subspace containing the carries of a step.
+\item \textbf{Halving} (Section~\ref{sec:halving}). The tower of rotations $1, -1, i, \sqrt i, \ldots$, and the exact answer to when two dyadic angles give the same point.
+\item \textbf{The length of a turn} (Section~\ref{sec:length}). $2\pi$ as the limit of the perimeters of inscribed $2^n$-gons.
+\item \textbf{All real angles} (Sections~\ref{sec:angles} and~\ref{sec:kernel}). A homomorphism $e$ from the reals to the circle, whose least Lipschitz constant is $2\pi$ and whose
+  kernel is exactly the integers.
+\item \textbf{The circle is a wrapped line} (Section~\ref{sec:wrap}). The angle of a point as a computed cut; every point has an angle; two points of a line with nondegenerate step fall together exactly when
+  carries lead from one to the other.
+\item \textbf{Paths and winding} (Section~\ref{sec:cover}). Local triviality, existence and uniqueness of lifts with explicit moduli, and winding numbers.
+\end{enumerate}
+
+\paragraph{What we do not claim.} The mathematics is not new. Grinberg and Hijab have recently given an account of angle measure by repeated bisection and polygons, with
+classical logic~\cite{grinberghijab2026}; Bourbaki has the homomorphism $e$ with one turn as unit~\cite{bourbaki1989}. That the reals modulo the integers are the circle has been proved
+constructively, on paper by Shulman~\cite{shulman2018} and in Cubical Agda by Turek-Grzybowski~\cite{turek2025}, in both cases through sine and cosine. Covering maps, lifting and winding numbers have been formalized classically in several systems, and the
+constructive winding number for continuous curves goes back to~\cite{bjmr1975}. We know the section on the winding number in Bishop and Bridges~\cite[Chapter~5, Section~4]{bishopbridges1985} only from its contents, the index and later papers. What we add is a constructive
+development in which halving is the only source of angles, lifting is proved with explicit moduli, and every
+declaration is checked to use no axiom. Section~\ref{sec:related} compares in detail.
+
+\paragraph{Artifact.} The paper covers nine modules of the library \texttt{Geometry}, G09 and G47--G54 (numbered after the modules of the companion
+papers~\cite{paperI,paperII,paperIII,paperIV,paperV}). Checked with Lean v4.37.1~\cite{demoura2021lean4}, they depend only on Lean's core, the companion
+libraries, and module G45 of~\cite{paperV}, which defines the unit circle. Appendix~\ref{app:claims} maps the framework's claims to theorems; Appendix~\ref{app:inventory} lists every declaration with its axioms. The source is at
+\url{https://github.com/jean-moorman/ARD}.
+
+% ===========================================================================
+\section{Setting}\label{sec:setting}
+% ===========================================================================
+
+\paragraph{Equality up to a relation.} Each structure carries its own equivalence relation $\approx$, respected by its operations; no
+quotients are formed. A real number is a regular sequence of rationals, and a complex number is a pair of reals~\cite{paperIV}. The \emph{circle} is the set of complex numbers
+$c + s\,i$ with $c^2 + s^2 \approx 1$ (\lean{Quat.OnCircle}).
+
+\paragraph{Deciding.} Equality of reals cannot be decided, nor can $x < y$. What can be done is \emph{approximate splitting}: if $a < b$, then for every $x$, $a < x$ or $x < b$. Case distinctions below
+are of this kind. Rationals are compared by computation.
+
+\paragraph{Square roots.} The companion paper~\cite{paperIV} provides $\sqrt x$ for every $x \ge 0$, respecting $\approx$ and monotone, and limits of regular sequences of reals.
+
+\paragraph{Integers.} The integers are pairs of naturals up to equal difference. We write $K$ for an integer and for the real it gives (\lean{Circle.intR}).
+
+% ===========================================================================
+\section{Points and lines}\label{sec:line}
+% ===========================================================================
+
+\begin{definition}[points]\label{def:torsor}
+A \emph{group} is a type with $\approx$, a composition written $+$, a neutral element and inverses; it is not assumed commutative. An
+\emph{affine space} over a group $V$ of vectors is a type $P$ of points, with at least one point, a translation $v + p$ of points by vectors, and a vector $p - q$ for every two points, such that $0 + p \approx p$,
+$(v + w) + p \approx v + (w + p)$, $(p - q) + q \approx p$ and $(v + p) - p \approx v$.
+\leanref{\lean{AddGrp}, \lean{Torsor}}{\noax}
+\end{definition}
+
+This is Mathlib's \lean{AddTorsor}, up to relations.
+
+\begin{theorem}[no point is distinguished]\label{thm:points}
+In an affine space:
+\begin{enumerate}[label=(\roman*)]
+\item any two points are related by a translation, and by only one;
+\item a property of points that respects $\approx$ and is preserved by all translations holds at one point if and only if it holds at any other;
+\item for any points $p$ and $q$, the map $x \mapsto (x - p) + q$ sends $p$ to $q$, commutes with translations and keeps differences.
+\end{enumerate}
+\leanref{\lean{Torsor.sameOrbit_total}, \lean{Torsor.free}, \lean{Torsor.invariant_iff}, \lean{Torsor.shift_base}, \lean{Torsor.shift_equivariant}, \lean{Torsor.shift_vsub}}{\noax}
+\end{theorem}
+
+Now let $V$ be a real vector space, up to $\approx$ (\lean{RVec}). A set of points is an \emph{affine subspace} if it respects $\approx$ and contains $c\,(p_1 - p_2) + p_3$ whenever it contains $p_1, p_2, p_3$, for every real $c$. For points $p, q$ the
+\emph{step} is the vector $q - p$, the \emph{line} is the set of all $t\,(q - p) + p$ with $t$ real, and the \emph{carries} of $p$ are $p$, $(q - p) + p$, and so on, the step added again and again.
+
+\begin{theorem}[a line is glued from its carries]\label{thm:line}
+The line through $p$ and $q$ is an affine subspace containing $p$ and $q$. A point is on it if and only if it lies in every affine subspace that contains $p$ and $q$, and also if and only if it lies in every affine subspace that contains all carries of
+$p$. The $n$-th carry is $n\,(q - p) + p$.
+\leanref{\lean{RVec.line}, \lean{RVec.line_isAffine}, \lean{RVec.line_left}, \lean{RVec.line_right}, \lean{RVec.line_iff_span}, \lean{RVec.line_iff_carries}, \lean{RVec.carryPt_eqv}}{\noax}
+\end{theorem}
+
+The real line itself is the line through $0$ and $1$ (\lean{Real.line_zero_one}).
+
+% ===========================================================================
+\section{Halving a turn}\label{sec:halving}
+% ===========================================================================
+
+\begin{theorem}[halving]\label{thm:halving}
+Let $z = c + s\,i$ be on the circle with $0 \le c \le 1$ and $0 \le s$. Then $\sqrt{(1 + c)/2} + \sqrt{(1 - c)/2}\,i$ is again such a point, and its square is $\approx z$.
+\leanref{\lean{Circle.Quarter}, \lean{Circle.halfAngle}, \lean{Circle.halfAngle_quarter}, \lean{Circle.halfAngle_mul_self}}{\noax}
+\end{theorem}
+
+\begin{definition}[the tower of rotations]\label{def:tower}
+$t_0 = 1$, $t_1 = -1$, $t_2 = i$, and $t_{n+1}$ is the half of $t_n$ for $n \ge 2$.
+\leanref{\lean{Circle.rotUp}, \lean{Circle.rot}}{\noax}
+\end{definition}
+
+Each $t_{n+1}^2 \approx t_n$, so $t_n$ stands for the angle $1/2^n$ of a turn, and $t_n^k$ for $k/2^n$.
+
+\begin{theorem}[dyadic angles]\label{thm:dyadic}
+For all naturals $n, k, l$:
+\begin{enumerate}[label=(\roman*)]
+\item $t_{n+1}^{2k} \approx t_n^k$, so the point depends only on the dyadic number; and $t_n^{k + l} \approx t_n^k\, t_n^l$;
+\item $t_n^k \approx 1$ if and only if $2^n$ divides $k$;
+\item $t_n^k \approx t_n^l$ if and only if $k$ and $l$ differ by a multiple of $2^n$.
+\end{enumerate}
+\leanref{\lean{Circle.rot_succ_mul_self}, \lean{Circle.cexpD_refine}, \lean{Circle.cexpD_add}, \lean{Circle.rot_pow_eqv_one_iff}, \lean{Circle.cexpD_eqv_iff}}{\noax}
+\end{theorem}
+
+For (ii), an odd power of $t_{n+1}$ that was $1$ would, after squaring $n$ times, make an odd power of $-1$ equal to $1$. No estimate is needed; the returns of the tower are a matter of algebra.
+
+% ===========================================================================
+\section{The length of a turn}\label{sec:length}
+% ===========================================================================
+
+The powers of $t_n$ are the corners of a regular polygon with $2^n$ sides, all of length $|t_n - 1|$ (\lean{Circle.side_eq}). Let $P_n = 2^n\,|t_n - 1|$ be its perimeter, for $n \ge 2$.
+
+\begin{theorem}[perimeters]\label{thm:perimeter}
+For $n \ge 2$: $P_n \le P_{n+1} \le P_n + 16/2^n$ and $P_n \le 8$. The perimeters therefore converge.
+\leanref{\lean{Circle.per}, \lean{Circle.per_mono}, \lean{Circle.per_succ_le}, \lean{Circle.per_le_eight}, \lean{Circle.arc_reg}}{\noax}
+\end{theorem}
+
+The bound comes from the squared chord $q(w) = |w - 1|^2$, which on the circle satisfies $q(w^2) = q(w)\,(4 - q(w))$. By induction $4^m\, q \le 4 - q$ at each level $m + 2$, and no division occurs. In particular $|t_n - 1| \le 8/2^n$ (\lean{Circle.chord_le}).
+
+\begin{definition}[$2\pi$]\label{def:twopi}
+$2\pi$ is the limit of the $P_n$.
+\leanref{\lean{Circle.twoPi}, \lean{Circle.per_le_twoPi}}{\noax}
+\end{definition}
+
+\begin{proposition}\label{prop:bounds}
+Every $P_n$ is at most $2\pi$, and $4\sqrt2 \le 2\pi \le 8$.
+\leanref{\lean{Circle.per_le_twoPi}, \lean{Circle.four_sqrt_two_le_twoPi}, \lean{Circle.twoPi_le_eight}}{\noax}
+\end{proposition}
+
+The lower bound is the perimeter of the inscribed square and the upper bound that of the circumscribed one. The construction computes $2\pi$ to any accuracy; we state no sharper bounds because none is used. That $2\pi$ deserves to be called the length of
+the circle is Theorem~\ref{thm:arc}.
+
+% ===========================================================================
+\section{All real angles}\label{sec:angles}
+% ===========================================================================
+
+Since $|z^k - 1| \le k\,|z - 1|$ on the circle, the chord bound shows that dyadic angles within $\varepsilon$ of each other have points within $8\varepsilon$. So the points at dyadic approximations of a real $\theta$ converge.
+
+\begin{definition}[the point at an angle]\label{def:e}
+$e(\theta)$ is the limit of the points at the dyadic approximations of $\theta$.
+\leanref{\lean{Circle.cexpR}, \lean{Circle.cclose_cexpR_cexpW}}{\noax}
+\end{definition}
+
+\begin{theorem}[a homomorphism]\label{thm:hom}
+The map $e$ respects $\approx$, its values lie on the circle, and $e(\theta + \varphi) \approx e(\theta)\,e(\varphi)$. At dyadic angles it agrees with the tower, $e(0) \approx 1$, and $e(\theta + 1) \approx e(\theta)$.
+\leanref{\lean{Circle.cexpR_congr}, \lean{Circle.cexpR_onCircle}, \lean{Circle.cexpR_add}, \lean{Circle.cexpR_dyad}, \lean{Circle.cexpR_zero}, \lean{Circle.cexpR_add_one}}{\noax}
+\end{theorem}
+
+\begin{theorem}[$2\pi$ is the speed of the turn]\label{thm:lipschitz}
+If $|\theta - \varphi| \le \varepsilon$ then $|e(\theta) - e(\varphi)| \le 2\pi\,\varepsilon$, for rational $\varepsilon$. If a real $L$ has this property in place of $2\pi$, then $2\pi \le L$.
+\leanref{\lean{Circle.absC_cexpR_sub_le}, \lean{Circle.twoPi_least}}{\noax}
+\end{theorem}
+
+\begin{theorem}[$2\pi$ is the length of the circle]\label{thm:arc}
+A polygon whose corners are $e(\theta_0), e(\theta_1), \ldots, e(\theta_n)$ with $\theta_0 \le \theta_1 \le \cdots \le \theta_n$ has length at most $2\pi\,(\theta_n - \theta_0)$. The regular polygon with $2^n$ corners, $n \ge 2$, has length $P_n$. Hence $2\pi$ is the least upper bound of the lengths
+of the polygons with $\theta_0 \approx 0$ and $\theta_n \approx 1$.
+\leanref{\lean{Circle.polyLen}, \lean{Circle.polyLen_le_fin}, \lean{Circle.polyLen_per}, \lean{Circle.twoPi_sup}}{\noax}
+\end{theorem}
+
+We define the length of no other curve.
+
+\begin{remark}[two measures of one turn]\label{rem:measures}
+This remark is interpretation; no theorem depends on it. The framework of the companion papers carries two orders, the \emph{outward} order, which sees only whether something is there, and \emph{refinement}, which
+sees how much~\cite{paperI,paperII}. It reads the two measures of a full turn accordingly: $1$ counts the turn, under the outward order, and $2\pi$ measures it, under refinement. Theorems~\ref{thm:kernel}, \ref{thm:lipschitz} and~\ref{thm:arc} are the formal
+counterparts: $1$ generates the returns, and $2\pi$ is the length per turn.
+\end{remark}
+
+% ===========================================================================
+\section{The only returns are whole turns}\label{sec:kernel}
+% ===========================================================================
+
+\begin{theorem}[the returns]\label{thm:kernel}
+$e(\theta) \approx 1$ if and only if $\theta \approx K$ for an integer $K$. Hence $e(\theta) \approx e(\varphi)$ if and only if $\theta - \varphi \approx K$ for an integer $K$.
+\leanref{\lean{Circle.cexpR_eqv_one_iff}, \lean{Circle.cexpR_eqv_iff}}{\noax}
+\end{theorem}
+
+For dyadic angles this was algebra. For real ones a point could return in the limit without returning at any stage, and that has to be excluded by an estimate. Points of the tower at a quarter to three quarters of a turn are at distance at least $1$ from $1$, because the first
+quarter of the tower stays in the first quadrant (\lean{Circle.quarter_all}, \lean{Circle.one_le_absC_far}). So there is no return between $5/16$ and $5/8$ of a turn. If $e(\delta) \approx 1$ with $0 \le \delta \le 5/8$, then also $e(2^j \delta) \approx 1$, and doubling pushes any positive $\delta$ into the
+forbidden range; so $\delta \le (5/16)/2^j$ for every $j$, and $\delta \approx 0$. A real $\theta$ can be rounded to an integer within $9/16$ by approximate splitting, which reduces the general case to this one.
+
+% ===========================================================================
+\section{The circle is a wrapped line}\label{sec:wrap}
+% ===========================================================================
+
+To find the angle of a point one has to invert $e$. On the upper half of the circle the real part is enough.
+
+\begin{theorem}[the real part decreases]\label{thm:decrease}
+If $0 \le x < y \le \tfrac12$, then $\operatorname{Re} e(y) < \operatorname{Re} e(x)$.
+\leanref{\lean{Circle.re_lt_re}, \lean{Circle.re_lt_re_real}}{\noax}
+\end{theorem}
+
+The difference is $2 \operatorname{Im} e(\tfrac{x + y}{2}) \operatorname{Im} e(\tfrac{y - x}{2})$, and the imaginary part is positive at rational angles strictly between $0$ and $\tfrac12$ (\lean{Circle.im_pos}). For reals, the same formula shows that the real part does not increase (\lean{Circle.re_le_re_real}), and two rationals between $x$ and $y$ make the decrease strict.
+
+\begin{definition}[the angle of a point]\label{def:angle}
+For $w$ on the circle, a rational $q$ is \emph{below the angle} of $w$ if $q < 0$, or $0 \le q \le \tfrac12$ and $\operatorname{Re} w < \operatorname{Re} e(q)$; it is \emph{above} if $q > \tfrac12$, or $0 \le q \le \tfrac12$ and $\operatorname{Re} e(q) < \operatorname{Re} w$. The
+\emph{angle} of $w$ is the real with this cut.
+\leanref{\lean{Circle.angleLower}, \lean{Circle.angleUpper}, \lean{Circle.angleLocate}, \lean{Circle.angleDCut}, \lean{Circle.angle}}{\noax}
+\end{definition}
+
+For the cut to define a real by the construction of~\cite{paperIV} one must decide, for rationals $q < r$, that $q$ is below or $r$ above. Strict decrease gives $\operatorname{Re} e(r) < \operatorname{Re} e(q)$, and approximate splitting places $\operatorname{Re} w$.
+
+\begin{theorem}[every point has an angle]\label{thm:onto}
+The angle of $w$ lies in $[0, \tfrac12]$, and if $\operatorname{Im} w \ge 0$, then $e$ takes it to $w$. Every point of the circle is $e(\theta)$ for some real $\theta$, which can be computed from it.
+\leanref{\lean{Circle.angle_nonneg}, \lean{Circle.angle_le_half}, \lean{Circle.cexpR_angle}, \lean{Circle.cexpR_onto}, \lean{Circle.angleData}}{\noax}
+\end{theorem}
+
+One cannot decide whether a point is in the upper or the lower half. Instead the circle is covered by four overlapping arcs, approximate splitting finds one that contains the point, and a turn by $\pm\tfrac18$ or $\pm\tfrac38$ brings it into the upper half. Which arc is found may depend on the sequences that
+represent the point, so the computed angle need not respect $\approx$: equal points can get angles that differ by a whole turn.
+
+Theorems~\ref{thm:hom}, \ref{thm:kernel} and~\ref{thm:onto} together say that $e$ is a homomorphism from the reals onto the circle whose fibres are the cosets of the integers (\lean{Circle.phase_circle}). In the terms of Section~\ref{sec:line} this needs no coordinates. Say that a step $q - p$ is
+\emph{nondegenerate} if $a(q - p) \approx b(q - p)$ only for $a \approx b$, and that \emph{whole carries lead from $y$ to $x$} if $x \approx K(q - p) + y$ for an integer $K$.
+
+\begin{theorem}[the circle is a line with its carries identified]\label{thm:wrap}
+Let $p, q$ be points of an affine space over a real vector space, with nondegenerate step, and send the point $t(q - p) + p$ of the line through them to $e(t)$. Every point of the circle is reached, and two points of the line are sent to the same point of the circle if and only if whole carries lead from one
+to the other.
+\leanref{\lean{RVec.circle_from_line}, \lean{RVec.wrap_iff}, \lean{RVec.pointAt}, \lean{RVec.SameUpToCarries}, \lean{RVec.Step}, \lean{Real.step_zero_one}}{\noax}
+\end{theorem}
+
+Here carries are taken in both directions, unlike in Theorem~\ref{thm:line}. So one nondegenerate step does two things. Its carries, glued, make a line (Theorem~\ref{thm:line}); its carries, identified, make the circle.
+
+\begin{proposition}[the half turn]\label{prop:half}
+The map $\theta \mapsto 1 - \theta$, which exchanges the two ends of a turn, fixes only $\tfrac12$. The point $e(\tfrac12)$ is $-1$; multiplying by it undoes itself and fixes no point of the circle. The complex numbers with square $e(\tfrac12)$ are exactly $e(\tfrac14) \approx i$ and $e(-\tfrac14) \approx -i$.
+\leanref{\lean{Circle.weld_to_exchange}, \lean{Circle.cexpR_quarter}, \lean{Circle.cexpR_neg_quarter}}{\noax}
+\end{proposition}
+
+% ===========================================================================
+\section{Unwinding paths}\label{sec:cover}
+% ===========================================================================
+
+For an angle $\varphi$, the \emph{half circle around} $e(\varphi)$ is the set of $w$ on the circle with $\operatorname{Re}(w\,e(-\varphi)) \ge 0$.
+
+\begin{theorem}[local triviality]\label{thm:local}
+On the half circle around $e(\varphi)$ there is a function $\lambda_\varphi$ with $e(\lambda_\varphi(w)) \approx w$. The angles of such a $w$ are exactly the $\lambda_\varphi(w) + K$, for integers $K$, and different integers give different angles. If $w, w'$ are in this half circle and $|w - w'| \le 1/2^{j+2}$, then
+$|\lambda_\varphi(w) - \lambda_\varphi(w')| \le \tfrac{9}{32}/2^j$.
+\leanref{\lean{Circle.la}, \lean{Circle.Near}, \lean{Circle.cexpR_la}, \lean{Circle.locally_trivial}}{\noax}
+\end{theorem}
+
+\paragraph{Discrete paths.} A \emph{discrete path} is a sequence $p_0, p_1, \ldots$ on the circle with $\operatorname{Re}(p_{k+1}\,\overline{p_k}) \ge 0$: each step is at most a quarter turn. Its \emph{winding} up to $N$ is the sum of the angles of the first $N$ steps $p_{k+1}\,\overline{p_k}$, measured by $\lambda_0$ (\lean{Circle.la_zero}).
+
+\begin{theorem}[discrete lifting]\label{thm:discrete}
+Let $e(\theta_0) \approx p_0$. Adding the step angles to $\theta_0$ one by one gives angles $\theta_k$ with $e(\theta_k) \approx p_k$; and any sequence of angles over the path that starts at $\theta_0$ and moves by at most $\tfrac14$ at each step is this one. If $p_N \approx p_0$, the winding up to $N$ is an integer. Going $n$ times around the
+regular $2^{m+2}$-gon, corner by corner, winds $n$ times.
+\leanref{\lean{Circle.DPath}, \lean{Circle.DPath.wind}, \lean{Circle.DPath.lift}, \lean{Circle.DPath.cexpR_lift}, \lean{Circle.DPath.lift_unique}, \lean{Circle.DPath.wind_int}, \lean{Circle.everyCorner_wind}}{\noax}
+\end{theorem}
+
+This sum of small angles is the index of~\cite{bjmr1975}, for curves on the circle and angles in turns.
+
+\paragraph{Continuous paths.} A \emph{path} is a function $\gamma$ from the reals to the circle together with a modulus of continuity on $[0, 1]$: a function $\omega$ on the naturals such that $|s - t| \le 1/2^{\omega(n)}$ implies $|\gamma(s) - \gamma(t)| \le 1/2^n$, for $s, t$ in $[0, 1]$. A \emph{lift} of
+$\gamma$ is a real function $\theta$ with $e(\theta(t)) \approx \gamma(t)$ on $[0, 1]$. Moduli for lifts are defined in the same way.
+
+\begin{theorem}[path lifting]\label{thm:lifting}
+Let $\gamma$ be a path with modulus $\omega$ and let $e(\theta_0) \approx \gamma(0)$. There is a lift $\theta$ of $\gamma$ with $\theta(0) \approx \theta_0$ and modulus $n \mapsto \omega(n + \omega(4) + 3)$. Any two lifts that have moduli and agree at $0$ agree on $[0, 1]$.
+\leanref{\lean{Circle.PathMod}, \lean{Circle.IsLift}, \lean{Circle.UnifCont}, \lean{Circle.lift_exists_from}, \lean{Circle.lift_unique}}{\noax}
+\end{theorem}
+
+For existence, take a time $t$ and cut $[0, t]$ into $2^{\omega(4)}$ equal pieces. On each, $\gamma$ moves by at most $1/16$. Measure the angle of each step with the local inverse, and add to $\theta_0$. The number of pieces does not depend on $t$, so nothing has to be decided about where $t$ lies. For uniqueness, the difference of two lifts is an integer at every time by Theorem~\ref{thm:kernel}, and continuity keeps it from changing along a fine grid.
+
+\begin{corollary}[winding numbers]\label{cor:winding}
+If $\gamma(1) \approx \gamma(0)$, then $\theta(1) - \theta(0)$ is an integer for every lift $\theta$, and it is the same for all lifts that have moduli. For every natural $n$ the path $t \mapsto e(nt)$ has winding number $n$.
+\leanref{\lean{Circle.wind_int}, \lean{Circle.wind_indep}, \lean{Circle.circleLoop_wind}}{\noax}
+\end{corollary}
+
+Beeson remarks that for metric spaces and uniformly continuous functions the standard treatment of homotopy is ``quite straightforwardly constructive''~\cite[pp.~26--27]{beeson1985}, as quoted by Palmgren~\cite{palmgren2009}. Our experience agrees, once angles are available; most of the work above is in Sections~\ref{sec:length}
+to~\ref{sec:wrap}.
+
+% ===========================================================================
+\section{Method and footprint}\label{sec:method}
+% ===========================================================================
+
+The audit of the companion papers covers all libraries. It builds the project, scans the comment-stripped sources for
+escape hatches (\lean{sorry}, \lean{Classical}, \lean{native_decide}, \lean{decide}, \lean{unsafe}, \lean{opaque},
+\lean{extern}, \lean{implemented_by}, imports outside the project), and computes with Lean's \lean{collectAxioms} the
+axioms of every declaration, failing unless each set is contained in $\{\lean{propext}, \lean{Quot.sound}\}$.
+
+\paragraph{Footprint.} The nine modules contain 529 named declarations: 446 theorems, 78 definitions and 5 inductive types; the counts include the structures' field projections, but not constructors and lemmas generated by Lean. All 529 depend on no axioms. (Four generated injectivity lemmas, not used, depend on \lean{propext}.)
+
+\paragraph{Algebra by computation.} Polynomial identities are proved by the verified normalizer of~\cite{paperIII}. Dividing by a real requires a proof that it is apart from zero, so the estimates of Section~\ref{sec:length} are arranged without division; the invariant $4^m q \le 4 - q$ is an example. Inverses are taken in two places, for
+Theorems~\ref{thm:kernel} and~\ref{thm:decrease}, where apartness is at hand.
+
+\paragraph{Commitments.} A meta-program tags every declaration with what it reaches beyond intuitionistic higher-order logic: \textbf{N}, a recursive data type such as $\Nat$; \textbf{L}, none. Points (G09) need only logic; everything that uses real numbers is N (Table~\ref{tab:commit}).
+
+\begin{table}[tb]
+\centering
+\small
+\input{commitments.tex}
+\caption{Commitment tags of the declarations of Appendix~\ref{app:inventory}, per module.}\label{tab:commit}
+\end{table}
+
+% ===========================================================================
+\section{Related work}\label{sec:related}
+% ===========================================================================
+
+\paragraph{Angles without series.} Grinberg and Hijab construct angle measure by bisection and chord sums, define $\pi$ by it, and obtain the continuous homomorphisms from the reals to the circle~\cite{grinberghijab2026}. Their paper, posted six weeks before this one, is the closest to ours in content. It argues classically, for instance through the intermediate value theorem; the cut of
+Definition~\ref{def:angle}, the four arcs and the moduli are what replaces such steps here. Babilio, Capone, Fiorenza and Galizia parametrize the half circle by arc length, defined as a supremum of polygonal lengths, and survey other definitions of sine and cosine~\cite{babilio2026}. Bourbaki derives the homomorphism $e$, with one turn as unit,
+from a characterization of the topological group of reals~\cite[Chapter~VIII, \S2]{bourbaki1989}. In Rocq, de Rauglaudre develops trigonometry without $\pi$, with the same half-angle formula and repeated halving; the library works over totally ordered fields with a decidable order~\cite{rauglaudre2025}; constructive reals are not of that kind. Also in Coq, Bertot and
+Allais prove that the half-perimeters of the inscribed and the circumscribed regular polygons with $3 \cdot 2^{n+1}$ sides converge to $\pi$, defined as twice a root of cosine~\cite{bertotallais2014}.
+
+\paragraph{The circle as a quotient.} Shulman proves constructively that the reals modulo the integers are the circle in the plane, by sine and cosine~\cite[Theorem~9.19]{shulman2018}. Turek-Grzybowski has a complete formal proof in Cubical Agda, also without postulates, over Cauchy reals and with trigonometric functions given by series; it includes one step of path lifting, for paths that stay near their
+start~\cite{turek2025}. Mathlib has the homeomorphism of the additive circle with the unit circle, with $\pi$ defined from a zero of cosine, and classical logic~\cite{mathlib2020}.
+
+\paragraph{Covers and winding.} In Mathlib the exponential is a covering map, paths lift, and winding numbers classify loops on the circle~\cite{mathlib2020}. Lifting and the fundamental group of the circle were formalized in Mizar in 2005~\cite{kornilowicz2005}, and covering spaces exist in HOL Light and Isabelle. Brunel formalized winding numbers and a continuous lifting theorem in Coq, over its classical axiomatic reals~\cite{brunel2013}. Licata and Shulman compute the fundamental group of the circle in homotopy type
+theory~\cite{licatashulman2013}; their circle is given by a point and a loop, not by coordinates. All but the last are classical. In constructive mathematics on paper, the index of~\cite{bjmr1975} is defined for every uniformly continuous closed curve in the plane and point off it. Bishop and Bridges define the winding number by an integral, for piecewise differentiable
+closed paths, and show that it is an integer~\cite{bishopbridges1985}, as reported in~\cite{bridges2025}; Bridges proves that the two agree for piecewise smooth Jordan curves~\cite{bridges2025}. We have not found path lifting for the circle written out constructively with moduli, but in view of Beeson's remark it will surprise nobody.
+
+% ===========================================================================
+\section{Limits}\label{sec:limits}
+% ===========================================================================
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Interpretation.} Reading the theorems as claims about self-relation or about orders is an interpretation, confined to Remark~\ref{rem:measures}, names, and Appendix~\ref{app:claims}.
+\item \textbf{The circle only.} Paths are on the unit circle. Winding around a point of the plane, homotopy invariance, and the fundamental group are not treated.
+\item \textbf{Existence.} The integer of a winding number and the lift of Theorem~\ref{thm:lifting} are stated as existence. The computed angle of a point is not shown to respect $\approx$ on the whole circle, and no inverse of $e$ in that sense is constructed. (Classically no continuous one exists; that is not proved here.)
+\item \textbf{Uniqueness of $e$.} We do not prove that $e$ is the only continuous homomorphism with its period and orientation.
+\item \textbf{Numerics.} Only rough bounds on $2\pi$ are stated. The relation of our $2\pi$ to series or integrals is not proved.
+\item \textbf{Setoids.} The circle is a set of pairs with an equivalence relation, and ``the reals modulo the integers'' is a statement about fibres.
+\end{enumerate}
+
+% ===========================================================================
+\section{Conclusion}\label{sec:conclusion}
+% ===========================================================================
+
+Halving is enough. It gives the points of the circle, their angles, the length of a turn and the unwinding of paths, with square roots and limits as the only operations beyond arithmetic, and approximate splitting as the only case distinction on reals. A step repeated makes a line; the same step, forgotten, makes the circle; and a path on the circle remembers, once it is lifted, how often
+the step was taken.
+
+\paragraph{Future work.} The next papers take the plane and space as affine spaces turned by the points constructed here, and use the covers $z \mapsto z^n$ of the circle, whose fibres are regular polygons, to ask when half of a turn can itself be undone by halving. A comparison with the exponential series, and the index of a plane curve built on these angles, would connect this
+development with~\cite{bjmr1975,bishopbridges1985}.
+
+\section*{Code availability}
+
+The complete Lean development is available at \url{https://github.com/jean-moorman/ARD}. This paper covers the modules G09 and G47--G54 of the library \texttt{Geometry}. It needs only Lean v4.37.1, pinned in \texttt{lean-toolchain}, and has no other dependencies. \texttt{lake build} checks every proof, and
+\texttt{./scripts/audit.sh} builds the project, scans the sources for escape hatches and checks the axiom footprint of every declaration. The file \texttt{CLAIMS.md} maps each claim to its Lean statements, and
+\texttt{scripts/InventoryGeometry.lean} regenerates Appendix~\ref{app:inventory}.
+
+\section*{Acknowledgements}
+
+The Lean development and the manuscript were prepared with the assistance of Anthropic's Claude, a large language model,
+used through Claude Code to draft and revise Lean proofs and prose, to search the literature, and to run independent
+statement audits. Every formal statement was checked by the Lean kernel, and its axiom footprint by the automated audit
+described in Section~\ref{sec:method}. The author reviewed all of the content and takes full responsibility for it.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+
+% ===========================================================================
+\section{Claims and statements}\label{app:claims}
+% ===========================================================================
+
+\begin{longtable}{@{}p{0.47\textwidth}p{0.47\textwidth}@{}}
+\caption{Each claim of the framework and the theorem that formalizes it. The repository file \texttt{CLAIMS.md} gives the full
+table with notes.}\label{tab:claims}\\
+\toprule Claim & Formal statement \\ \midrule\endfirsthead
+\toprule Claim & Formal statement \\ \midrule\endhead
+\bottomrule\endlastfoot
+G09: the ambient is locally and globally extended to points. & Theorem~\ref{thm:points} \\
+G51: gluing the carries of self-relation is a line. & Theorem~\ref{thm:line} \\
+G47: halving the turn is the tower of rotations. & Theorems~\ref{thm:halving} and~\ref{thm:dyadic} \\
+G48: the isometric presentation of the turn is its arc length. & Theorems~\ref{thm:perimeter}, \ref{thm:lipschitz} and~\ref{thm:arc} \\
+G49: the limits of the turn are the phase circle. & Theorems~\ref{thm:hom} and~\ref{thm:onto} \\
+G50: the whole turns are the only returns. & Theorem~\ref{thm:kernel} \\
+G52: the half turn passes once from unity to the exchange. & Theorem~\ref{thm:decrease}, Proposition~\ref{prop:half} \\
+G53: a self-relating line is the phase circle; the phase circle is a line with its carries identified. & Theorems~\ref{thm:hom}, \ref{thm:kernel}, \ref{thm:onto} and~\ref{thm:wrap} \\
+G53: the phase circle carries the weld to the exchange. & Proposition~\ref{prop:half} \\
+G54: the mediator enforces coherence as a cover on the phase circle. & Theorems~\ref{thm:local}, \ref{thm:discrete} and~\ref{thm:lifting}, Corollary~\ref{cor:winding} \\
+\end{longtable}
+
+% ===========================================================================
+\clearpage
+\section{Declaration inventory}\label{app:inventory}
+% ===========================================================================
+
+\small
+\input{inventory}
+
+\end{document}
