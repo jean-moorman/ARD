@@ -1927,6 +1927,72 @@ Geometry.«70_ACoverLiftsAnExchangeToItsMediators»	Geometry.Cover.sq_def	theore
 Geometry.«70_ACoverLiftsAnExchangeToItsMediators»	Geometry.Cover.sq_eqv_iff	theorem	N	N:Geometry.Cover.sq_eqv_iff
 Geometry.«70_ACoverLiftsAnExchangeToItsMediators»	Geometry.Cover.sq_eqv_pow	theorem	N	N:Geometry.Cover.sq_eqv_pow
 Geometry.«70_ACoverLiftsAnExchangeToItsMediators»	Geometry.Cover.two_mediators	theorem	N	N:Geometry.Cover.two_mediators
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.Deck	def	L	
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.Exchange	def	L	
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.GrpHom	inductive	L	
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.GrpHom.add	theorem	L	
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.GrpHom.congr	theorem	L	
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.GrpHom.f	def	L	
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.Rot	inductive	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.Rot.f	def	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.Rot.fg	theorem	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.Rot.g	def	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.Rot.gf	theorem	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.Rot.hf	theorem	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.Rot.hg	theorem	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.Splits	def	L	
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.add_left_cancel	theorem	L	
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.circleGrp	def	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.circle_exchange_iff	theorem	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.comp_isRotation	theorem	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.conj_conj	theorem	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.covers_iff	theorem	L	
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.covers_mediate	theorem	N	N:Geometry.Lift.covers_mediate
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.deck_def	theorem	L	
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.doubleCover	def	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.double_lift	theorem	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.exchange_def	theorem	L	
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.f_zero	theorem	L	
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.fibre_iff	theorem	L	
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.id_isRotation	theorem	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.lift_mediates	theorem	L	
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.lift_of_not_splits	theorem	L	
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.lineCover	def	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.lineGrp	def	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.line_lift	theorem	N	N:Geometry.Lift.line_lift
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.neg_one_ne_one	theorem	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.powCover	def	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.rotGrp	def	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.spinCover	def	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.spin_exchange_iff	theorem	N	N:Geometry.Lift.spin_exchange_iff
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.spin_lift	theorem	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.splits_def	theorem	L	
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.sq_one	theorem	N	N:Geometry.Lift.sq_one
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.triple_splits	theorem	N	N:Geometry.Lift.triple_splits
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.unitGrp	def	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.weld_lifts	theorem	N	N:Geometry.Lift.weld_lifts
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.across	def	N	N:Nat
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.eqv_of_axes	theorem	N	N:Nat
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.halve	def	N	N:Nat
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.halve_add	theorem	N	N:Geometry.Axis.halve_add
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.hopf_b	theorem	N	N:Geometry.Axis.hopf_b
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.hopf_is_axis	theorem	N	N:Nat
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.hopf_one	theorem	N	N:Nat
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.keeps_axis_iff	theorem	N	N:Nat
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.normOne_ofCpx	theorem	N	N:Geometry.Axis.normOne_ofCpx
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.normOne_one	theorem	N	N:Geometry.Axis.normOne_one
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.reverses_axis_iff	theorem	N	N:Geometry.Axis.reverses_axis_iff
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.reverses_axis_mediator	theorem	N	N:Geometry.Axis.reverses_axis_mediator
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.rot_circle	theorem	N	N:Geometry.Axis.rot_circle
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.rotation_about_axis	theorem	N	N:Geometry.Axis.rotation_about_axis
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.rotation_is_spin	theorem	N	N:Nat
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.space_exchange_iff	theorem	N	N:Geometry.Axis.space_exchange_iff
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.spin_onto	theorem	N	N:Nat
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.sqN	def	N	N:Nat
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.sq_iter	theorem	N	N:Geometry.Axis.sq_iter
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.stage_compat	theorem	N	N:Geometry.Axis.stage_compat
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.tower_fibre	theorem	N	N:Geometry.Axis.tower_fibre
+Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.tower_mediates	theorem	N	N:Geometry.Axis.tower_mediates
 NumberTheory.Isos	Potentiality.Iso.ofEmpty	def	L	
 NumberTheory.Isos	Potentiality.Iso.prodComm	def	L	
 NumberTheory.Isos	Potentiality.Iso.prodCongr	def	L	
@@ -3917,6 +3983,8 @@ Geometry.«67_DoublingGivesNegationItsMiddle»	L 38, N 25
 Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	L 1, N 60
 Geometry.«69_TheJitterbugsMomentsAreReal»	L 18, N 61
 Geometry.«70_ACoverLiftsAnExchangeToItsMediators»	N 32
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	L 16, N 28
+Geometry.«72_TurningSpaceDoublesTheTurn»	N 22
 NumberTheory.Isos	L 13
 NumberTheory.RationalTools	N 54
 NumberTheory.RealOrder	N 36

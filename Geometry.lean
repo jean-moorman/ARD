@@ -27,3 +27,5 @@ import Geometry.«67_DoublingGivesNegationItsMiddle»
 import Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»
 import Geometry.«69_TheJitterbugsMomentsAreReal»
 import Geometry.«70_ACoverLiftsAnExchangeToItsMediators»
+import Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»
+import Geometry.«72_TurningSpaceDoublesTheTurn»

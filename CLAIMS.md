@@ -1193,7 +1193,7 @@ path lifting; the winding number as the change of a lift. No axioms.
 | **The plane**: `ℝ²` (the complex register) as a real vector space and an affine space, directions `1`, `i` | `Plane.addGrp`, `Plane.smul`, `Plane.rvec`, `Plane.plane`, `Plane.coords`, `Plane.indep` | Exact | N | Up to relations. |
 | **Space**: `ℝ³` as a real vector space and an affine space, the three axes as directions | `Vec3`, `Vec3.Eqv`, `Vec3.eqv_def`, `Vec3.zero`, `Vec3.add`, `Vec3.neg`, `Vec3.smul`, `Vec3.e1`, `Vec3.e2`, `Vec3.e3`, `Vec3.dot`, `Vec3.dot_def`, `Vec3.cross`, `Vec3.addGrp`, `Vec3.rvec`, `Vec3.space`, `Vec3.coords`, `Vec3.indep`, `Vec3.dot_axes` | Exact | N | The axes span, are independent, and are orthonormal. |
 | **Space is the imaginary quaternions; the axes are `i, j, k`** | `Vec3.toQuat`, `Vec3.toQuat_e1`, `Vec3.toQuat_e2`, `Vec3.toQuat_e3`, `Vec3.toQuat_eqv_iff`, `Vec3.toQuat_add`, `Vec3.toQuat_mul`, `Vec3.cross_e1_e2`, `Vec3.mul_self_iff`, `Vec3.toQuat_onto`, `Quat.mul_self_eqv_neg_one_iff` | Exact | N | The quaternion product of two vectors is `−(v · w) + v × w` (`ij = k` is `e₁ × e₂ = e₃`); every quaternion with real part `0` is a vector of space, and the unit vectors are exactly the mediators (45). |
-| **Rotations of space by unit quaternions** | `Vec3.conjAct`, `Vec3.rot`, `Vec3.rotE`, `Vec3.rotE_real`, `Vec3.rot_real`, `Vec3.nsq_conj`, `Vec3.nsq_toQuat`, `Vec3.nsq_split`, `Vec3.dot_rot`, `Vec3.rot_add`, `Vec3.rot_e1`, `Vec3.dot_rot_e1`, `Vec3.toQuat_rot`, `Vec3.conj_mul_self`, `Vec3.cancel_mid`, `Vec3.conj_mul_conj`, `Vec3.conjAct_mul`, `Vec3.conj_real_add`, `Vec3.rot_products`, `Vec3.rot_cross`, `Vec3.rot_dot`, `Vec3.rot_smul`, `Vec3.rot_congr`, `Vec3.conj_mul`, `Vec3.rot_mul`, `Vec3.rot_one`, `Vec3.rot_conj_rot` | Exact | N | `v ↦ q v q̄` keeps space, preserves sums, real multiples, the dot product and the cross product (so orientation); a product of quaternions is the composite, and `q̄` undoes `q`; that every rotation arises so is not proved; the axis `e₁ = i` is moved by the Hopf map (45) to a unit vector. |
+| **Rotations of space by unit quaternions** | `Vec3.conjAct`, `Vec3.rot`, `Vec3.rotE`, `Vec3.rotE_real`, `Vec3.rot_real`, `Vec3.nsq_conj`, `Vec3.nsq_toQuat`, `Vec3.nsq_split`, `Vec3.dot_rot`, `Vec3.rot_add`, `Vec3.rot_e1`, `Vec3.dot_rot_e1`, `Vec3.toQuat_rot`, `Vec3.conj_mul_self`, `Vec3.cancel_mid`, `Vec3.conj_mul_conj`, `Vec3.conjAct_mul`, `Vec3.conj_real_add`, `Vec3.rot_products`, `Vec3.rot_cross`, `Vec3.rot_dot`, `Vec3.rot_smul`, `Vec3.rot_congr`, `Vec3.conj_mul`, `Vec3.rot_mul`, `Vec3.rot_one`, `Vec3.rot_conj_rot` | Exact | N | `v ↦ q v q̄` keeps space, preserves sums, real multiples, the dot product and the cross product (so orientation); a product of quaternions is the composite, and `q̄` undoes `q`; every rotation of space arises so (`Axis.rotation_is_spin`, 72); the axis `e₁ = i` is moved by the Hopf map (45) to a unit vector. |
 
 ## 56 — The ambient is in equilibrium between its duals (title approved by the author 2026-12-22)
 
@@ -1429,7 +1429,7 @@ Added 2026-12-23 at the author's request; closes the Partial rows of 60 and of t
 
 | Claim | Lean | Fit | Tag | Notes |
 |---|---|---|---|---|
-| A rotation of space: respects equality, sums and real multiples, keeps the dot product and the cross product | `Vec3.IsRotation`, `Vec3.rot_isRotation` | Exact (definition) | N | Every unit quaternion gives one. That every rotation of space comes from a unit quaternion is not proved in general; for those of the tetrahedron it is the next claim but one. |
+| A rotation of space: respects equality, sums and real multiples, keeps the dot product and the cross product | `Vec3.IsRotation`, `Vec3.rot_isRotation` | Exact (definition) | N | Every unit quaternion gives one. That every rotation of space comes from a unit quaternion is `Axis.rotation_is_spin` (72). |
 | Two rotations agreeing at two vertices of the tetrahedron agree everywhere | `Vec3.span`, `Vec3.eqv_of_agree` | Exact | N | The two vertices and their cross product span space. |
 | **The rotations of the tetrahedron are exactly the Hurwitz units** | `Hurwitz.IsVertex`, `Hurwitz.isVertex_def`, `Hurwitz.tet_rotation_iff` | Exact | N | A rotation carries vertices of T to vertices of T iff it is v ↦ q v q̄ for one of module 60's 24 units, over the reals. |
 | **Two units for each rotation**, q and −q | `Hurwitz.units_two_to_one`, `Hurwitz.units_neg`, `Vec3.rot_eq_iff`, `Vec3.rot_trivial_iff` | Exact | N | For all unit quaternions: the same rotation iff equal or opposite; only ±1 turn nothing. |
@@ -1460,7 +1460,35 @@ set of that turn's mediators, and the turn upstairs that covers it is a mediator
 | **Every turn has exactly two mediators on the circle, exchanged by the half turn** | `Cover.two_mediators`, `Cover.sq_eqv_iff` | Exact | N | w and −w, which differ. |
 | **The cover lifts the turn to its mediators** | `Cover.LiesOver`, `Cover.liesOver_def`, `Cover.lift_iff` | Exact | N | Turning by m upstairs covers turning by b downstairs iff m mediates b. |
 | For the half turn: the quarter turn covers it, and it covers the turn that does nothing | `Cover.halfTurn_lift` | Exact | N | The half turn upstairs is the exchange of the two points of each fibre. |
-| The unit quaternions over a rotation of space are q and −q; i done twice turns nothing, though i² = −1 | `Cover.rot_fibre`, `Cover.spin_half` | Exact | N | From module 68. That the double cover of rotations lifts turns to mediators, as on the circle, is not stated. |
+| The unit quaternions over a rotation of space are q and −q; i done twice turns nothing, though i² = −1 | `Cover.rot_fibre`, `Cover.spin_half` | Exact | N | From module 68. The lifts of the exchanges of space are module 71's. |
 | Supporting facts: n x, fractions k/n, division with remainder in the integers, cancelling on the circle | `Cover.cancel_left`, `Cover.frac`, `Cover.int_div`, `Cover.mulN`, `Cover.mulN_add`, `Cover.mulN_congr`, `Cover.mulN_frac`, `Cover.mulN_inj`, `Cover.mulN_intR`, `Cover.mulN_ofRat`, `Cover.mul_conj_one`, `Cover.pow_cexpR`, `Cover.root_onCircle`, `Cover.split_by` | Exact (lemmas) | N | — |
 
-**Not done in 70** (Missing): the Hopf map and the halving tower as covers in this reading; one statement for all covers.
+## 71 — The lifts of an exchange go halfway around (title approved by the author 2026-12-23)
+
+Added 2026-12-23, continuing "covers as mediators". No axioms.
+
+| Claim | Lean | Fit | Tag | Notes |
+|---|---|---|---|---|
+| A cover as a map of groups; an exchange; the deck motions | `Lift.GrpHom`, `Lift.Exchange`, `Lift.exchange_def`, `Lift.Deck`, `Lift.deck_def`, `Lift.Splits`, `Lift.splits_def` | Exact (definition) | L | Groups up to a relation (09), not assumed commutative. An exchange: done twice nothing, and not nothing. Deck motions lie over nothing. Being onto is a separate fact for each cover (53, 70, 72). |
+| **One statement for all covers: the lifts of an exchange are mediators of deck motions** | `Lift.lift_mediates`, `Lift.covers_iff`, `Lift.fibre_iff`, `Lift.lift_of_not_splits` | Exact | L | If m lies over the exchange b, then m twice is a deck motion, m is an act mediator of it (30), and m is no deck motion. The motions over b are one of them composed with the deck motions. |
+| The line over the circle, the circle over itself, the unit quaternions over the rotations | `Lift.lineGrp`, `Lift.circleGrp`, `Lift.unitGrp`, `Lift.Rot`, `Lift.rotGrp`, `Lift.lineCover`, `Lift.powCover`, `Lift.doubleCover`, `Lift.spinCover` | Exact (definition) | N | — |
+| **Over the half turn lie the angles ½ + K, and twice each is an odd whole turn; ½, the weld, mediates the turn by 1** | `Lift.line_lift`, `Lift.weld_lifts`, `Lift.circle_exchange_iff` | Exact | N | The half turn is the circle's only exchange. |
+| **Over the half turn, for the doubling, lie ±i, squaring to −1** | `Lift.double_lift` | Exact | N | — |
+| **The rotation by q is an exchange iff q is a unit imaginary quaternion, a mediator (q² = −1)** | `Lift.spin_exchange_iff`, `Lift.spin_lift`, `Lift.sq_one` | Exact | N | — |
+| **In all three covers no exchange has a lift that is an exchange** | `Lift.covers_mediate` | Exact | N | Not a law of all covers: for the tripling the half turn lies over itself (next row). |
+| The tripling of the circle is different | `Lift.triple_splits` | Exact | N | — |
+| Supporting facts | `Lift.GrpHom.add`, `Lift.GrpHom.congr`, `Lift.GrpHom.f`, `Lift.Rot.f`, `Lift.Rot.fg`, `Lift.Rot.g`, `Lift.Rot.gf`, `Lift.Rot.hf`, `Lift.Rot.hg`, `Lift.add_left_cancel`, `Lift.comp_isRotation`, `Lift.conj_conj`, `Lift.f_zero`, `Lift.id_isRotation`, `Lift.neg_one_ne_one` | Exact (lemmas) | N | — |
+
+## 72 — Turning space doubles the turn (working title)
+
+Added 2026-12-23. No axioms.
+
+| Claim | Lean | Fit | Tag | Notes |
+|---|---|---|---|---|
+| **Turning space about the axis i by z turns the plane across it by z²** | `Axis.across`, `Axis.rot_circle` | Exact | N | So the doubling of the circle is the cover of the rotations restricted to one axis. |
+| The Hopf map sends q to where its rotation takes the axis i; the unit quaternions keeping the axis are the circle | `Axis.hopf_is_axis`, `Axis.hopf_one`, `Axis.keeps_axis_iff` | Exact | N | With 45's circle fibres. |
+| **What turns the axis around is a mediator** | `Axis.hopf_b`, `Axis.reverses_axis_iff`, `Axis.reverses_axis_mediator` | Exact | N | q i q̄ = −i iff q = c j + d k; then q² = −1 and its rotation is an exchange of space. |
+| **Every rotation of space comes from a unit quaternion** | `Axis.eqv_of_axes`, `Axis.rotation_about_axis`, `Axis.rotation_is_spin`, `Axis.spin_onto` | Exact | N | With 68: the unit quaternions cover the rotations, two over each. An existence; no inverse map is constructed. |
+| **The exchanges of space are exactly the turns about the mediators** | `Axis.space_exchange_iff` | Exact | N | — |
+| **The halving tower is a tower of doublings** | `Axis.tower_mediates`, `Axis.halve`, `Axis.halve_add`, `Axis.stage_compat`, `Axis.sqN`, `Axis.sq_iter`, `Axis.tower_fibre` | Exact | N | Each stage mediates the one before; the line maps to every stage compatibly; the n-fold doubling has fibres of 2ⁿ points. That the line is the limit of the stages is not claimed (the limit is larger). |
+| Supporting facts | `Axis.normOne_ofCpx`, `Axis.normOne_one` | Exact (lemmas) | N | — |
