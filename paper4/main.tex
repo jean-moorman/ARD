@@ -8,6 +8,7 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{longtable}
+\setlength{\LTcapwidth}{\textwidth}
 \usepackage{enumitem}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{microtype}
@@ -19,7 +20,16 @@
 % ---------------------------------------------------------------------------
 % Notation (shared with the companion papers where possible)
 % ---------------------------------------------------------------------------
-\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+% Lean names in typewriter, with straight primes (a prime would otherwise print as a curly quote).
+\ExplSyntaxOn
+\tl_new:N \l__ard_lean_tl
+\NewDocumentCommand{\lean}{m}
+  {
+    \tl_set:Nx \l__ard_lean_tl { \detokenize{#1} }
+    \tl_replace_all:Nnn \l__ard_lean_tl { ' } { \textquotesingle }
+    \texttt { \l__ard_lean_tl }
+  }
+\ExplSyntaxOff
 \newcommand{\Prop}{\mathsf{Prop}}
 \newcommand{\Type}{\mathsf{Type}}
 \newcommand{\Empty}{\mathsf{Empty}}
@@ -55,7 +65,7 @@
 \newtheorem{remark}[theorem]{Remark}
 
 % Each formal statement is followed by the Lean name(s) and axiom footprint.
-\newcommand{\leanref}[2]{\par\smallskip{\small\raggedright\noindent Lean: #1\quad[#2]\par}}
+\newcommand{\leanref}[2]{\par\nopagebreak\smallskip{\normalfont\small\raggedright\noindent Lean: #1\nobreak\quad\mbox{[#2]}\par}}
 
 % Title chosen by the author 2026-12-21.
 \title{Arithmetic and Geometric Means:\\
@@ -197,7 +207,7 @@ to respect it.
 Table~\ref{tab:path} recalls the path; the rows marked I--III are the companion papers' results,
 used and not re-proved.
 
-\begin{table}[ht]
+\begin{table}[!b]
 \centering
 \small
 \begin{tabular}{@{}p{0.04\textwidth}>{\raggedright\arraybackslash}p{0.50\textwidth}>{\raggedright\arraybackslash}p{0.40\textwidth}@{}}
@@ -470,7 +480,7 @@ From an arbitrary cut, whose locatedness is only a proposition, no real is const
 Producing the terms of a sequence from it would require choosing, at each step, one side of a
 disjunction known only to hold; in constructive settings without countable choice, Dedekind and
 Cauchy reals need not coincide: there are sheaf models in which they
-differ~\cite{fourmanhyland1979}\cite[ch.~15, \S\S1--2]{troelstra1988b}; see
+differ~\cite{fourmanhyland1979}, \cite[ch.~15, \S\S1--2]{troelstra1988b}; see
 also~\cite[\S11.4]{hottbook}. We do not formalize that independence. The theorem above locates the difference exactly where the third paper located the
 difference between potential and number~\cite{paperIII}: a property presentation becomes a
 computed one when its decisions are given.
@@ -952,7 +962,7 @@ naturals from an ambient universe of types. That the results hold in
 every topos with a natural numbers object rests on the tags and the standard semantics of
 constructive type theory, not on a formalized semantics.
 
-\begin{table}[ht]
+\begin{table}[tb]
 \centering
 \small
 \input{commitments.tex}
@@ -971,7 +981,7 @@ their rationals, mediators, golden binary and normalizer.
 inverses for reals apart from $0$ and completeness are Bishop's~\cite[ch.~2]{bishop1985}; our
 equality agrees with his (Theorem~\ref{thm:eqv}) and our tower is his modulus written dyadically.
 Apartness, cotransitivity and approximate splitting are standard in constructive
-analysis~\cite[ch.~2]{bridgesvita2006}\cite[\S8.1]{troelstra1988b}. Richman develops reals and completions in a way
+analysis~\cite[ch.~2]{bridgesvita2006}, \cite[\S8.1]{troelstra1988b}. Richman develops reals and completions in a way
 that avoids countable choice~\cite{richman2008}. The comparison of Cauchy and Dedekind reals, and
 their agreement under countable choice, is treated in~\cite[ch.~5]{troelstra1988} and, in
 univalent foundations, in~\cite[\S11.4]{hottbook} and~\cite{booij2020}. Constructing a real from a
@@ -1061,7 +1071,7 @@ octonions beyond them.
 \section*{Code availability}
 
 The complete Lean development is available at \url{https://github.com/jean-moorman/ARD}
-(\texttt{git clone https://github.com/jean-moorman/ARD.git}). This paper covers the
+(\mbox{\texttt{git clone}} \texttt{https://github.com/jean-moorman/ARD.git}). This paper covers the
 \texttt{NumberTheory} modules N32--N42 and the infrastructure modules \texttt{RationalTools} and
 \texttt{RealOrder}, which build on the libraries of the companion papers. It needs only Lean v4.37.1, pinned in
 \texttt{lean-toolchain}, and has no other dependencies. \texttt{lake build} checks every proof,

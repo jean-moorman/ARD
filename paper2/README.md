@@ -109,4 +109,11 @@ paper labels its modules D05–D08 (`Distinction`) and N15–N23 (`NumberTheory`
       algebras; (F6) `reached_two_ends` added for "exactly two"; (F7) Dedekind-finite, "no carry of
       a number", "canonical ones", "cannot in general", Posits item, related work; (F8) tag
       description completed (schematic parameters, Acc, equality of types only when stated).
-
+- [x] **Visual check of the PDF (2026-12-22)**, all pages rendered with PyMuPDF and read. Fixed in all
+      four papers: `\leanref` now upright everywhere, footprint unbreakable (`\mbox{[…]}`, no more
+      "[no / axioms]") and kept with its statement (`\nopagebreak`); `\lean` prints straight primes
+      (`\textquotesingle`, via expl3); longtable captions full width; inventory module headings no
+      longer stranded (`\\*`); `git clone` kept on one line; commitments rows in the inventory's
+      module order. Paper II: the Frege entry no longer prints the verification note; `\clearpage` before the appendix;
+      formula `s : B ⊕ Unit → B` kept on one line. Left as is: stretched cells in the kernel and claims
+      tables, two loose lines (Limits item 3, Code availability).

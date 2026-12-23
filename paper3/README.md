@@ -75,3 +75,10 @@ keyword names remain unresolved: `Classical`, `ac_rfl`, `collectAxioms`, `extern
       topos reading (A results need a universe), "Nat (equivalently, unique choice)" → unique
       choice suffices, the tag description (schematic parameters, plumbing, Acc), and "holds in
       every topos" marked as a standard fact, not formalized.
+- [x] **Visual check of the PDF (2026-12-22)**, all pages rendered with PyMuPDF and read. Fixed in all
+      four papers: `\leanref` now upright everywhere, footprint unbreakable (`\mbox{[…]}`, no more
+      "[no / axioms]") and kept with its statement (`\nopagebreak`); `\lean` prints straight primes
+      (`\textquotesingle`, via expl3); longtable captions full width; inventory module headings no
+      longer stranded (`\\*`); `git clone` kept on one line; commitments rows in the inventory's
+      module order. Paper III: Tables 2 and 3 no longer float past the bibliography (`[tbp]`); `\clearpage` before the
+      appendix. Left as is: two theorem headings at a page foot (5.2, 7.3), stretched table cells.

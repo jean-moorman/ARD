@@ -7,6 +7,7 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{longtable}
+\setlength{\LTcapwidth}{\textwidth}
 \usepackage{enumitem}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{microtype}
@@ -18,7 +19,16 @@
 % ---------------------------------------------------------------------------
 % Notation
 % ---------------------------------------------------------------------------
-\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+% Lean names in typewriter, with straight primes (a prime would otherwise print as a curly quote).
+\ExplSyntaxOn
+\tl_new:N \l__ard_lean_tl
+\NewDocumentCommand{\lean}{m}
+  {
+    \tl_set:Nx \l__ard_lean_tl { \detokenize{#1} }
+    \tl_replace_all:Nnn \l__ard_lean_tl { ' } { \textquotesingle }
+    \texttt { \l__ard_lean_tl }
+  }
+\ExplSyntaxOff
 \newcommand{\Prop}{\mathsf{Prop}}
 \newcommand{\Sort}{\mathsf{Sort}}
 \newcommand{\Type}{\mathsf{Type}}
@@ -52,7 +62,7 @@
 \newtheorem{remark}[theorem]{Remark}
 
 % Each formal statement is followed by the Lean name(s) and axiom footprint.
-\newcommand{\leanref}[2]{\par\smallskip{\small\raggedright\noindent Lean: #1\quad[#2]\par}}
+\newcommand{\leanref}[2]{\par\nopagebreak\smallskip{\normalfont\small\raggedright\noindent Lean: #1\nobreak\quad\mbox{[#2]}\par}}
 
 \title{Determination as Negation from a Proof Assistant's Kernel:\\
 An Axiom-Free, Constructive Lean Formalization and a\\
@@ -925,7 +935,7 @@ from incompatibility sees exactly the double-negation shadow of refinement.
 \section*{Code availability}
 
 The complete Lean development is available at \url{https://github.com/jean-moorman/ARD}
-(\texttt{git clone https://github.com/jean-moorman/ARD.git}). This paper covers the modules
+(\mbox{\texttt{git clone}} \texttt{https://github.com/jean-moorman/ARD.git}). This paper covers the modules
 \texttt{00}--\texttt{06}, \texttt{Extensional}, \texttt{HeytingValued} and
 \texttt{SubsingletonPropositions} of the library \texttt{Potentiality}. The repository also
 contains the developments of the sequels. It needs only Lean v4.37.1, pinned in \texttt{lean-toolchain}, and

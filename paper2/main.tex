@@ -7,6 +7,7 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{longtable}
+\setlength{\LTcapwidth}{\textwidth}
 \usepackage{enumitem}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{microtype}
@@ -18,7 +19,16 @@
 % ---------------------------------------------------------------------------
 % Notation (shared with the companion paper where possible)
 % ---------------------------------------------------------------------------
-\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+% Lean names in typewriter, with straight primes (a prime would otherwise print as a curly quote).
+\ExplSyntaxOn
+\tl_new:N \l__ard_lean_tl
+\NewDocumentCommand{\lean}{m}
+  {
+    \tl_set:Nx \l__ard_lean_tl { \detokenize{#1} }
+    \tl_replace_all:Nnn \l__ard_lean_tl { ' } { \textquotesingle }
+    \texttt { \l__ard_lean_tl }
+  }
+\ExplSyntaxOff
 \newcommand{\Prop}{\mathsf{Prop}}
 \newcommand{\Sort}{\mathsf{Sort}}
 \newcommand{\Type}{\mathsf{Type}}
@@ -66,7 +76,7 @@
 \newtheorem{remark}[theorem]{Remark}
 
 % Each formal statement is followed by the Lean name(s) and axiom footprint.
-\newcommand{\leanref}[2]{\par\smallskip{\small\raggedright\noindent Lean: #1\quad[#2]\par}}
+\newcommand{\leanref}[2]{\par\nopagebreak\smallskip{\normalfont\small\raggedright\noindent Lean: #1\nobreak\quad\mbox{[#2]}\par}}
 
 \title{The Structure of Distinction\\ from a Proof Assistant's Encoding of Properties:\\
 From a Minimal Binary and the Fixed Point of Its Exchange\\
@@ -666,7 +676,7 @@ types, respecting isomorphism or not.
 \end{theorem}
 
 Defining a function on the numbers by recursion needs more. For a type $B$ with
-$s : B \oplus \Unit \to B$, the fold of $s$ exists as a relation: the least relation that relates
+\mbox{$s : B \oplus \Unit \to B$}, the fold of $s$ exists as a relation: the least relation that relates
 $\Empty$ to $s$ of the adjoined point and passes from $(Y, c)$ to $(\carry\,Y, s\,c)$. Turning
 it into a function is \emph{unique choice}: from a proof that exactly one element satisfies a
 predicate, that element. A proof of an existential cannot in general be turned into data in
@@ -1320,7 +1330,7 @@ mediation, and factorials as counts of self-isomorphisms. We leave these to a se
 \section*{Code availability}
 
 The complete Lean development is available at \url{https://github.com/jean-moorman/ARD}
-(\texttt{git clone https://github.com/jean-moorman/ARD.git}). This paper covers the libraries
+(\mbox{\texttt{git clone}} \texttt{https://github.com/jean-moorman/ARD.git}). This paper covers the libraries
 \texttt{Distinction} (modules D05--D08, with \texttt{Extensional}) and
 \texttt{NumberTheory} (\texttt{Isos} and modules N14--N23), which build on the companion
 paper's library \texttt{Potentiality}; the repository also contains the developments of the
@@ -1343,6 +1353,7 @@ full responsibility for it.
 \bibliographystyle{plainnat}
 \bibliography{refs}
 
+\clearpage
 \appendix
 
 % ===========================================================================

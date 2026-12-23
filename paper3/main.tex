@@ -8,6 +8,7 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{longtable}
+\setlength{\LTcapwidth}{\textwidth}
 \usepackage{enumitem}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{microtype}
@@ -19,7 +20,16 @@
 % ---------------------------------------------------------------------------
 % Notation (shared with the companion papers where possible)
 % ---------------------------------------------------------------------------
-\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+% Lean names in typewriter, with straight primes (a prime would otherwise print as a curly quote).
+\ExplSyntaxOn
+\tl_new:N \l__ard_lean_tl
+\NewDocumentCommand{\lean}{m}
+  {
+    \tl_set:Nx \l__ard_lean_tl { \detokenize{#1} }
+    \tl_replace_all:Nnn \l__ard_lean_tl { ' } { \textquotesingle }
+    \texttt { \l__ard_lean_tl }
+  }
+\ExplSyntaxOff
 \newcommand{\Prop}{\mathsf{Prop}}
 \newcommand{\Type}{\mathsf{Type}}
 \newcommand{\Empty}{\mathsf{Empty}}
@@ -57,7 +67,7 @@
 \newtheorem{remark}[theorem]{Remark}
 
 % Each formal statement is followed by the Lean name(s) and axiom footprint.
-\newcommand{\leanref}[2]{\par\smallskip{\small\raggedright\noindent Lean: #1\quad[#2]\par}}
+\newcommand{\leanref}[2]{\par\nopagebreak\smallskip{\normalfont\small\raggedright\noindent Lean: #1\nobreak\quad\mbox{[#2]}\par}}
 
 \title{Number from Distinction:\\
 Elementary Arithmetic Without Axioms\\ in Constructive Type Theory}
@@ -242,7 +252,7 @@ segment $\Seg\,k = \sub{i : \Nat}{i < k}$.
 Table~\ref{tab:path} lists the path. The first rows are the companion papers' results, recalled
 with their Lean names; we use them and do not re-prove them.
 
-\begin{table}[ht]
+\begin{table}[tbp]
 \centering
 \small
 \begin{tabular}{@{}p{0.04\textwidth}>{\raggedright\arraybackslash}p{0.50\textwidth}>{\raggedright\arraybackslash}p{0.40\textwidth}@{}}
@@ -759,7 +769,7 @@ naturals from that universe. That the L and N results hold in every topos with a
 numbers object, and the A results in every such topos with a universe, rests on the tags and the
 standard semantics of constructive type theory, not on a formalized semantics.
 
-\begin{table}[ht]
+\begin{table}[tbp]
 \centering
 \small
 \input{commitments.tex}
@@ -864,7 +874,7 @@ Gaussian register. The normalizer makes these computations affordable.
 \section*{Code availability}
 
 The complete Lean development is available at \url{https://github.com/jean-moorman/ARD}
-(\texttt{git clone https://github.com/jean-moorman/ARD.git}). This paper covers the
+(\mbox{\texttt{git clone}} \texttt{https://github.com/jean-moorman/ARD.git}). This paper covers the
 \texttt{NumberTheory} modules N24--N31 and the infrastructure modules \texttt{Ring} and
 \texttt{RingInstances}, which build on the libraries of the companion papers
 (\texttt{Potentiality}, \texttt{Distinction}, and \texttt{NumberTheory} up to N23); the
@@ -887,6 +897,7 @@ full responsibility for it.
 \bibliographystyle{plainnat}
 \bibliography{refs}
 
+\clearpage
 \appendix
 
 % ===========================================================================

@@ -52,7 +52,7 @@ def main(src, dst):
         if num != current:
             if current is not None:
                 out.append("\\midrule")
-            out.append(f"\\multicolumn{{3}}{{@{{}}l}}{{\\textbf{{{num}: {title}}}}}\\\\")
+            out.append(f"\\multicolumn{{3}}{{@{{}}l}}{{\\textbf{{{num}: {title}}}}}\\\\*")
             current = num
         ax = "---" if axioms == "none" else "\\texttt{" + axioms.replace("_", "\\_") + "}"
         out.append(f"\\lean{{{name}}} & {kind} & {ax}\\\\")

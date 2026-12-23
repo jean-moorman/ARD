@@ -72,7 +72,13 @@ def main(tsv, paper):
            "\\begin{tabular}{@{}l" + "r" * (len(cols) + 1) + "@{}}",
            "\\toprule Module & " + " & ".join(cols) + " & Total\\\\ \\midrule"]
     total = {t: 0 for t in cols}
-    for key, (num, title) in modules.items():
+    # same module order as the paper's inventory appendix
+    import re
+    inv = open(os.path.join(paper, "inventory.tex"), encoding="utf-8").read()
+    seen = re.findall(r"\\textbf\{(?:Module )?([^:{}]+):", inv)
+    rank = {num: i for i, num in enumerate(seen)}
+    items = sorted(modules.items(), key=lambda kv: rank.get(kv[1][0], len(rank)))
+    for key, (num, title) in items:
         if key not in counts:
             continue
         c = counts[key]

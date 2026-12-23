@@ -91,4 +91,11 @@ L 171, A 29, K 5, X 10, K+X 9, A+K+X 2.
       **Still to commit** the untracked files the paper cites (`HeytingValued.lean`,
       `SubsingletonPropositions.lean`, `scripts/Commitments.lean`, `scripts/commitments.tsv`,
       `scripts/gen_commitments.py`, `commitments.tex`) when the author asks.
-
+- [x] **Visual check of the PDF (2026-12-22)**, all pages rendered with PyMuPDF and read. Fixed in all
+      four papers: `\leanref` now upright everywhere, footprint unbreakable (`\mbox{[…]}`, no more
+      "[no / axioms]") and kept with its statement (`\nopagebreak`); `\lean` prints straight primes
+      (`\textquotesingle`, via expl3); longtable captions full width; inventory module headings no
+      longer stranded (`\\*`); `git clone` kept on one line; commitments rows in the inventory's
+      module order. Paper I: inventory now in module order 00–06, Ext, HV, SP. Left as is (cosmetic, pre-existing):
+      squeezed spacing in Theorem 7.1(ii) and Theorem 10.1(vi), loose bibliography lines, the title-page
+      date (December 18, 2026; the author may want to update it).

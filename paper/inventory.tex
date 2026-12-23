@@ -4,7 +4,154 @@
 \toprule Declaration & Kind & Axioms\\ \midrule\endfirsthead
 \toprule Declaration & Kind & Axioms\\ \midrule\endhead
 \bottomrule\endlastfoot
-\multicolumn{3}{@{}l}{\textbf{Module Ext: Equality forms (propext, funext)}}\\
+\multicolumn{3}{@{}l}{\textbf{Module 00: Properties are reductions}}\\*
+\lean{Incompat} & def & ---\\
+\lean{Incompat.mono} & theorem & ---\\
+\lean{Iso} & structure & ---\\
+\lean{Iso.invFun} & def & ---\\
+\lean{Iso.left_inv} & theorem & ---\\
+\lean{Iso.right_inv} & theorem & ---\\
+\lean{Iso.toFun} & def & ---\\
+\lean{Potential} & def & ---\\
+\lean{Refines} & def & ---\\
+\lean{exists_not_of_not_surjective_imp_wem} & theorem & ---\\
+\lean{forall_of_val_surjective} & theorem & ---\\
+\lean{incompat_def} & theorem & ---\\
+\lean{not_incompat_empty_iff} & theorem & ---\\
+\lean{potential_def} & theorem & ---\\
+\lean{potential_true_iso} & def & ---\\
+\lean{potential_val_injective} & theorem & ---\\
+\lean{potential_val_not_surjective_of_not} & theorem & ---\\
+\lean{refines_and_left} & theorem & ---\\
+\lean{refines_def} & theorem & ---\\
+\lean{refines_iff_exists_map} & theorem & ---\\
+\lean{sigma_unit_bool_fst_not_injective} & theorem & ---\\
+\lean{sigma_unit_unit_fst_injective} & theorem & ---\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Module 01: No properties is maximal}}\\*
+\lean{AnyThing} & def & ---\\
+\lean{AnyThing.extend} & def & ---\\
+\lean{AnyThing.extend_of} & theorem & ---\\
+\lean{AnyThing.of} & def & ---\\
+\lean{AnyThing.of_injective} & theorem & ---\\
+\lean{anyThing_def} & theorem & ---\\
+\lean{anyThing_extend_def} & theorem & ---\\
+\lean{anyThing_of_def} & theorem & ---\\
+\lean{exists_map_potential_true} & theorem & ---\\
+\lean{forall_imp_false_imp_not_iff_not_not} & theorem & ---\\
+\lean{forall_of_forall_refines} & theorem & ---\\
+\lean{potential_true_val_surjective} & theorem & ---\\
+\lean{refines_true} & theorem & ---\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Module 02: Subsingletons}}\\*
+\lean{forall_apply_eq_self_iff_subsingleton} & theorem & ---\\
+\lean{forall_pred_imp_iff_subsingleton} & theorem & ---\\
+\lean{nonempty_of_quot_total} & theorem & ---\\
+\lean{quot_total_imp_false_iff} & theorem & ---\\
+\lean{quot_total_lift_eq} & theorem & ---\\
+\lean{quot_total_of_nonempty_prop} & theorem & ---\\
+\lean{subsingleton_iff_forall_eq} & theorem & ---\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Module 03: Empty, Unit, and the spectrum}}\\*
+\lean{empty_forall_pred} & theorem & ---\\
+\lean{empty_pred_iff} & theorem & ---\\
+\lean{false_imp_and_imp_true} & theorem & ---\\
+\lean{false_iso_empty} & def & ---\\
+\lean{iff_false_or_iff_true_iff_em} & theorem & ---\\
+\lean{nonempty_iff_false_of_empty} & theorem & ---\\
+\lean{nonempty_iff_true_of_point} & theorem & ---\\
+\lean{not_neither_iff_false_nor_iff_true} & theorem & ---\\
+\lean{not_not_iff_false_or_iff_true} & theorem & ---\\
+\lean{stable_iff_false_or_true_imp_wem} & theorem & ---\\
+\lean{true_iso_unit} & def & ---\\
+\lean{unit_potential_iso_plift} & def & ---\\
+\lean{unit_pred_eq_const} & theorem & ---\\
+\lean{unit_pred_iso_prop} & def & ---\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Module 04: Prior and posterior exchanged}}\\*
+\lean{IsInitial} & def & ---\\
+\lean{IsTerminal} & def & ---\\
+\lean{Outward} & def & ---\\
+\lean{bool_outward_equiv_not_refines} & theorem & ---\\
+\lean{comp_eq_empty_elim} & theorem & ---\\
+\lean{empty_fun_empty_ext_unique} & theorem & ---\\
+\lean{empty_to_unit_eq_elim} & theorem & ---\\
+\lean{exists_unique_map_from_empty_ext} & theorem & ---\\
+\lean{exists_unique_map_to_unit} & theorem & ---\\
+\lean{false_potential_iso_empty} & def & ---\\
+\lean{forall_outward_iff} & theorem & ---\\
+\lean{iff_swapped_iff} & theorem & ---\\
+\lean{iff_swapped_with_arrow_iff} & theorem & ---\\
+\lean{isInitial_def} & theorem & ---\\
+\lean{isInitial_empty} & theorem & ---\\
+\lean{isInitial_iff} & theorem & ---\\
+\lean{isInitial_of_iso_empty} & theorem & ---\\
+\lean{isInitial_prop_iff} & theorem & ---\\
+\lean{isTerminal_def} & theorem & ---\\
+\lean{isTerminal_iff} & theorem & ---\\
+\lean{isTerminal_of_iso_unit} & theorem & ---\\
+\lean{isTerminal_prop_iff} & theorem & ---\\
+\lean{isTerminal_unit} & theorem & ---\\
+\lean{isoEmptyOfIsInitial} & def & ---\\
+\lean{isoUnitOfIsTerminal} & def & ---\\
+\lean{isoUnitOfIsTerminalProp} & def & ---\\
+\lean{mt_false_true_iff} & theorem & ---\\
+\lean{nonempty_fun_empty_iff} & theorem & ---\\
+\lean{nonempty_iso_unit_of_isTerminal} & theorem & ---\\
+\lean{not_forall_outward_imp_refines} & theorem & ---\\
+\lean{not_not_iff_self_iff_em} & theorem & ---\\
+\lean{outward_def} & theorem & ---\\
+\lean{outward_empty} & theorem & ---\\
+\lean{outward_false} & theorem & ---\\
+\lean{outward_iff} & theorem & ---\\
+\lean{outward_imp_refines_iff_subsingleton} & theorem & ---\\
+\lean{outward_not_of_imp} & theorem & ---\\
+\lean{outward_of_refines} & theorem & ---\\
+\lean{outward_potential_false} & theorem & ---\\
+\lean{outward_potential_iff} & theorem & ---\\
+\lean{outward_potential_true} & theorem & ---\\
+\lean{outward_prop_iff} & theorem & ---\\
+\lean{outward_true} & theorem & ---\\
+\lean{outward_unit} & theorem & ---\\
+\lean{outward_unit_iff} & theorem & ---\\
+\lean{precomp_elim_eq_elim_ext} & theorem & ---\\
+\lean{refines_precomp} & def & ---\\
+\lean{swapped_iff} & theorem & ---\\
+\lean{true_false_iff_swapped_no_arrow} & theorem & ---\\
+\lean{type_swapped_with_arrow_iso_empty} & theorem & ---\\
+\lean{type_swapped_with_arrow_unit_ext} & theorem & ---\\
+\lean{unit_fun_empty_iso_empty} & def & ---\\
+\lean{unit_fun_iso} & def & ---\\
+\lean{unit_to_empty_imp_false} & theorem & ---\\
+\lean{val_comp_iso_eq_empty_elim} & theorem & ---\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Module 05: Incompatibility entailment}}\\*
+\lean{IncompatEntails} & def & ---\\
+\lean{incompatEntails_def} & theorem & ---\\
+\lean{incompatEntails_eq_refines_iff_dne} & theorem & ---\\
+\lean{incompatEntails_eq_refines_iff_dne_of_point} & theorem & ---\\
+\lean{incompatEntails_iff} & theorem & ---\\
+\lean{incompatEntails_imp_refines_iff_stable} & theorem & ---\\
+\lean{incompatEntails_not_not_left} & theorem & ---\\
+\lean{incompatEntails_not_not_right} & theorem & ---\\
+\lean{incompatEntails_of_refines} & theorem & ---\\
+\lean{incompatEntails_refl} & theorem & ---\\
+\lean{incompatEntails_trans} & theorem & ---\\
+\lean{incompat_pair_comm} & theorem & ---\\
+\lean{incompat_pair_iff} & theorem & ---\\
+\lean{incompat_pair_iff_refines_not} & theorem & ---\\
+\lean{refines_of_incompatEntails} & theorem & ---\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Module 06: Every type between Empty and Unit}}\\*
+\lean{factorization} & theorem & ---\\
+\lean{nonempty_iso_empty_iff} & theorem & ---\\
+\lean{nonempty_iso_unit_iff} & theorem & ---\\
+\lean{not_neither_plift} & theorem & ---\\
+\lean{plift_iso_empty_iff} & theorem & ---\\
+\lean{plift_iso_unit_iff} & theorem & ---\\
+\lean{prop_iso_empty_or_unit_iff_em} & theorem & ---\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Module Ext: Equality forms (propext, funext)}}\\*
 \lean{empty_fun_empty_iso_unit} & def & \texttt{Quot.sound}\\
 \lean{empty_pred_eq} & theorem & \texttt{Quot.sound}\\
 \lean{eq_false_or_eq_true_iff_em} & theorem & \texttt{propext}\\
@@ -27,7 +174,7 @@
 \lean{true_false_swapped_no_arrow} & theorem & \texttt{propext}\\
 \lean{type_swapped_with_arrow_iso_unit} & theorem & \texttt{Quot.sound}\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{Module HV: Truth values in any Heyting algebra}}\\
+\multicolumn{3}{@{}l}{\textbf{Module HV: Truth values in any Heyting algebra}}\\*
 \lean{HeytingAlg} & structure & ---\\
 \lean{HeytingAlg.Eqv} & def & ---\\
 \lean{HeytingAlg.IncompatEntails} & def & ---\\
@@ -86,7 +233,7 @@
 \lean{HeytingAlg.top_le_bot_of_eqv_neg} & theorem & ---\\
 \lean{HeytingAlg.top_le_neg_of_le_bot} & theorem & ---\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{Module SP: Proof irrelevance, isolated}}\\
+\multicolumn{3}{@{}l}{\textbf{Module SP: Proof irrelevance, isolated}}\\*
 \lean{IsSubsingleton} & def & ---\\
 \lean{isSubsingleton_def} & theorem & ---\\
 \lean{isTerminal_iff_nonempty_of_subsingleton} & theorem & ---\\
@@ -102,151 +249,4 @@
 \lean{psigma_unit_bool_fst_not_injective} & theorem & ---\\
 \lean{subsingleton_iso_empty_or_unit_iff_em} & theorem & ---\\
 \lean{true_iso_unit'} & def & ---\\
-\midrule
-\multicolumn{3}{@{}l}{\textbf{Module 00: Properties are reductions}}\\
-\lean{Incompat} & def & ---\\
-\lean{Incompat.mono} & theorem & ---\\
-\lean{Iso} & structure & ---\\
-\lean{Iso.invFun} & def & ---\\
-\lean{Iso.left_inv} & theorem & ---\\
-\lean{Iso.right_inv} & theorem & ---\\
-\lean{Iso.toFun} & def & ---\\
-\lean{Potential} & def & ---\\
-\lean{Refines} & def & ---\\
-\lean{exists_not_of_not_surjective_imp_wem} & theorem & ---\\
-\lean{forall_of_val_surjective} & theorem & ---\\
-\lean{incompat_def} & theorem & ---\\
-\lean{not_incompat_empty_iff} & theorem & ---\\
-\lean{potential_def} & theorem & ---\\
-\lean{potential_true_iso} & def & ---\\
-\lean{potential_val_injective} & theorem & ---\\
-\lean{potential_val_not_surjective_of_not} & theorem & ---\\
-\lean{refines_and_left} & theorem & ---\\
-\lean{refines_def} & theorem & ---\\
-\lean{refines_iff_exists_map} & theorem & ---\\
-\lean{sigma_unit_bool_fst_not_injective} & theorem & ---\\
-\lean{sigma_unit_unit_fst_injective} & theorem & ---\\
-\midrule
-\multicolumn{3}{@{}l}{\textbf{Module 01: No properties is maximal}}\\
-\lean{AnyThing} & def & ---\\
-\lean{AnyThing.extend} & def & ---\\
-\lean{AnyThing.extend_of} & theorem & ---\\
-\lean{AnyThing.of} & def & ---\\
-\lean{AnyThing.of_injective} & theorem & ---\\
-\lean{anyThing_def} & theorem & ---\\
-\lean{anyThing_extend_def} & theorem & ---\\
-\lean{anyThing_of_def} & theorem & ---\\
-\lean{exists_map_potential_true} & theorem & ---\\
-\lean{forall_imp_false_imp_not_iff_not_not} & theorem & ---\\
-\lean{forall_of_forall_refines} & theorem & ---\\
-\lean{potential_true_val_surjective} & theorem & ---\\
-\lean{refines_true} & theorem & ---\\
-\midrule
-\multicolumn{3}{@{}l}{\textbf{Module 02: Subsingletons}}\\
-\lean{forall_apply_eq_self_iff_subsingleton} & theorem & ---\\
-\lean{forall_pred_imp_iff_subsingleton} & theorem & ---\\
-\lean{nonempty_of_quot_total} & theorem & ---\\
-\lean{quot_total_imp_false_iff} & theorem & ---\\
-\lean{quot_total_lift_eq} & theorem & ---\\
-\lean{quot_total_of_nonempty_prop} & theorem & ---\\
-\lean{subsingleton_iff_forall_eq} & theorem & ---\\
-\midrule
-\multicolumn{3}{@{}l}{\textbf{Module 03: Empty, Unit, and the spectrum}}\\
-\lean{empty_forall_pred} & theorem & ---\\
-\lean{empty_pred_iff} & theorem & ---\\
-\lean{false_imp_and_imp_true} & theorem & ---\\
-\lean{false_iso_empty} & def & ---\\
-\lean{iff_false_or_iff_true_iff_em} & theorem & ---\\
-\lean{nonempty_iff_false_of_empty} & theorem & ---\\
-\lean{nonempty_iff_true_of_point} & theorem & ---\\
-\lean{not_neither_iff_false_nor_iff_true} & theorem & ---\\
-\lean{not_not_iff_false_or_iff_true} & theorem & ---\\
-\lean{stable_iff_false_or_true_imp_wem} & theorem & ---\\
-\lean{true_iso_unit} & def & ---\\
-\lean{unit_potential_iso_plift} & def & ---\\
-\lean{unit_pred_eq_const} & theorem & ---\\
-\lean{unit_pred_iso_prop} & def & ---\\
-\midrule
-\multicolumn{3}{@{}l}{\textbf{Module 04: Prior and posterior exchanged}}\\
-\lean{IsInitial} & def & ---\\
-\lean{IsTerminal} & def & ---\\
-\lean{Outward} & def & ---\\
-\lean{bool_outward_equiv_not_refines} & theorem & ---\\
-\lean{comp_eq_empty_elim} & theorem & ---\\
-\lean{empty_fun_empty_ext_unique} & theorem & ---\\
-\lean{empty_to_unit_eq_elim} & theorem & ---\\
-\lean{exists_unique_map_from_empty_ext} & theorem & ---\\
-\lean{exists_unique_map_to_unit} & theorem & ---\\
-\lean{false_potential_iso_empty} & def & ---\\
-\lean{forall_outward_iff} & theorem & ---\\
-\lean{iff_swapped_iff} & theorem & ---\\
-\lean{iff_swapped_with_arrow_iff} & theorem & ---\\
-\lean{isInitial_def} & theorem & ---\\
-\lean{isInitial_empty} & theorem & ---\\
-\lean{isInitial_iff} & theorem & ---\\
-\lean{isInitial_of_iso_empty} & theorem & ---\\
-\lean{isInitial_prop_iff} & theorem & ---\\
-\lean{isTerminal_def} & theorem & ---\\
-\lean{isTerminal_iff} & theorem & ---\\
-\lean{isTerminal_of_iso_unit} & theorem & ---\\
-\lean{isTerminal_prop_iff} & theorem & ---\\
-\lean{isTerminal_unit} & theorem & ---\\
-\lean{isoEmptyOfIsInitial} & def & ---\\
-\lean{isoUnitOfIsTerminal} & def & ---\\
-\lean{isoUnitOfIsTerminalProp} & def & ---\\
-\lean{mt_false_true_iff} & theorem & ---\\
-\lean{nonempty_fun_empty_iff} & theorem & ---\\
-\lean{nonempty_iso_unit_of_isTerminal} & theorem & ---\\
-\lean{not_forall_outward_imp_refines} & theorem & ---\\
-\lean{not_not_iff_self_iff_em} & theorem & ---\\
-\lean{outward_def} & theorem & ---\\
-\lean{outward_empty} & theorem & ---\\
-\lean{outward_false} & theorem & ---\\
-\lean{outward_iff} & theorem & ---\\
-\lean{outward_imp_refines_iff_subsingleton} & theorem & ---\\
-\lean{outward_not_of_imp} & theorem & ---\\
-\lean{outward_of_refines} & theorem & ---\\
-\lean{outward_potential_false} & theorem & ---\\
-\lean{outward_potential_iff} & theorem & ---\\
-\lean{outward_potential_true} & theorem & ---\\
-\lean{outward_prop_iff} & theorem & ---\\
-\lean{outward_true} & theorem & ---\\
-\lean{outward_unit} & theorem & ---\\
-\lean{outward_unit_iff} & theorem & ---\\
-\lean{precomp_elim_eq_elim_ext} & theorem & ---\\
-\lean{refines_precomp} & def & ---\\
-\lean{swapped_iff} & theorem & ---\\
-\lean{true_false_iff_swapped_no_arrow} & theorem & ---\\
-\lean{type_swapped_with_arrow_iso_empty} & theorem & ---\\
-\lean{type_swapped_with_arrow_unit_ext} & theorem & ---\\
-\lean{unit_fun_empty_iso_empty} & def & ---\\
-\lean{unit_fun_iso} & def & ---\\
-\lean{unit_to_empty_imp_false} & theorem & ---\\
-\lean{val_comp_iso_eq_empty_elim} & theorem & ---\\
-\midrule
-\multicolumn{3}{@{}l}{\textbf{Module 05: Incompatibility entailment}}\\
-\lean{IncompatEntails} & def & ---\\
-\lean{incompatEntails_def} & theorem & ---\\
-\lean{incompatEntails_eq_refines_iff_dne} & theorem & ---\\
-\lean{incompatEntails_eq_refines_iff_dne_of_point} & theorem & ---\\
-\lean{incompatEntails_iff} & theorem & ---\\
-\lean{incompatEntails_imp_refines_iff_stable} & theorem & ---\\
-\lean{incompatEntails_not_not_left} & theorem & ---\\
-\lean{incompatEntails_not_not_right} & theorem & ---\\
-\lean{incompatEntails_of_refines} & theorem & ---\\
-\lean{incompatEntails_refl} & theorem & ---\\
-\lean{incompatEntails_trans} & theorem & ---\\
-\lean{incompat_pair_comm} & theorem & ---\\
-\lean{incompat_pair_iff} & theorem & ---\\
-\lean{incompat_pair_iff_refines_not} & theorem & ---\\
-\lean{refines_of_incompatEntails} & theorem & ---\\
-\midrule
-\multicolumn{3}{@{}l}{\textbf{Module 06: Every type between Empty and Unit}}\\
-\lean{factorization} & theorem & ---\\
-\lean{nonempty_iso_empty_iff} & theorem & ---\\
-\lean{nonempty_iso_unit_iff} & theorem & ---\\
-\lean{not_neither_plift} & theorem & ---\\
-\lean{plift_iso_empty_iff} & theorem & ---\\
-\lean{plift_iso_unit_iff} & theorem & ---\\
-\lean{prop_iso_empty_or_unit_iff_em} & theorem & ---\\
 \end{longtable}

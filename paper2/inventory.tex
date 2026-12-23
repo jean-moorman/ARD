@@ -4,7 +4,7 @@
 \toprule Declaration & Kind & Axioms\\ \midrule\endfirsthead
 \toprule Declaration & Kind & Axioms\\ \midrule\endhead
 \bottomrule\endlastfoot
-\multicolumn{3}{@{}l}{\textbf{D05: The first reduction}}\\
+\multicolumn{3}{@{}l}{\textbf{D05: The first reduction}}\\*
 \lean{Distinction.Code} & inductive & ---\\
 \lean{Distinction.Code.Sub} & inductive & ---\\
 \lean{Distinction.Code.arrow_empty_empty_first_reducible} & theorem & ---\\
@@ -35,7 +35,7 @@
 \lean{Distinction.reducible_def} & theorem & ---\\
 \lean{Distinction.reducible_iff_nonempty} & theorem & ---\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{D06: The minimal binary}}\\
+\multicolumn{3}{@{}l}{\textbf{D06: The minimal binary}}\\*
 \lean{Distinction.AboveEndo} & def & ---\\
 \lean{Distinction.Code.ExtEq} & def & ---\\
 \lean{Distinction.Code.decideEval} & def & ---\\
@@ -90,7 +90,7 @@
 \lean{Distinction.reached_two_ends} & theorem & ---\\
 \lean{Distinction.subsingleton_fun_apply_eq} & theorem & ---\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{D07: Reversal-crossings}}\\
+\multicolumn{3}{@{}l}{\textbf{D07: Reversal-crossings}}\\*
 \lean{Distinction.ReversalCrossing} & def & ---\\
 \lean{Distinction.comp_monotone} & theorem & ---\\
 \lean{Distinction.imp_comm_iff} & theorem & ---\\
@@ -105,7 +105,7 @@
 \lean{Distinction.reversalCrossing_imp} & theorem & ---\\
 \lean{Distinction.reversalCrossing_not} & theorem & ---\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{D08: Couplings and the return flow}}\\
+\multicolumn{3}{@{}l}{\textbf{D08: Couplings and the return flow}}\\*
 \lean{Distinction.Forced} & def & ---\\
 \lean{Distinction.forced_def} & theorem & ---\\
 \lean{Distinction.forced_empty} & theorem & ---\\
@@ -129,7 +129,7 @@
 \lean{Distinction.value_couplings} & theorem & ---\\
 \lean{Distinction.value_unit_to_empty} & theorem & ---\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{Ext: What funext adds}}\\
+\multicolumn{3}{@{}l}{\textbf{Ext: What funext adds}}\\*
 \lean{Distinction.Code.eq_of_extEq} & theorem & \texttt{Quot.sound}\\
 \lean{Distinction.Code.eval_subsingleton} & theorem & \texttt{Quot.sound}\\
 \lean{Distinction.Code.isTerminal_eval_iff} & theorem & \texttt{Quot.sound}\\
@@ -139,7 +139,7 @@
 \lean{Distinction.unit_endo_iso_empty_endo} & def & \texttt{Quot.sound}\\
 \lean{Distinction.unit_endo_potential_iso_plift} & def & \texttt{Quot.sound}\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{Isos: Isomorphism combinators}}\\
+\multicolumn{3}{@{}l}{\textbf{Isos: Isomorphism combinators}}\\*
 \lean{Potentiality.Iso.ofEmpty} & def & ---\\
 \lean{Potentiality.Iso.prodComm} & def & ---\\
 \lean{Potentiality.Iso.prodCongr} & def & ---\\
@@ -154,7 +154,7 @@
 \lean{Potentiality.Iso.toFun_injective} & theorem & ---\\
 \lean{Potentiality.Iso.trans} & def & ---\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{N14: The numbers from the carry}}\\
+\multicolumn{3}{@{}l}{\textbf{N14: The numbers from the carry}}\\*
 \lean{NumberTheory.Canon} & def & ---\\
 \lean{NumberTheory.Canon.alg} & def & ---\\
 \lean{NumberTheory.Canon.eq_iff_eqv} & theorem & ---\\
@@ -260,7 +260,7 @@
 \lean{NumberTheory.pickLeft_ne_inr} & theorem & ---\\
 \lean{NumberTheory.uniqueChoice_def} & theorem & ---\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{N15: Carrying is counting}}\\
+\multicolumn{3}{@{}l}{\textbf{N15: Carrying is counting}}\\*
 \lean{Distinction.Embeds} & def & ---\\
 \lean{Distinction.Seg} & def & ---\\
 \lean{Distinction.embeds_def} & theorem & ---\\
@@ -308,17 +308,17 @@
 \lean{NumberTheory.segSuccIso} & def & ---\\
 \lean{NumberTheory.seg_zero_imp_false} & theorem & ---\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{N16: Composing is addition}}\\
+\multicolumn{3}{@{}l}{\textbf{N16: Composing is addition}}\\*
 \lean{NumberTheory.add_comm_of_iso} & theorem & ---\\
 \lean{NumberTheory.nonempty_iso_sum_seg_iff} & theorem & ---\\
 \lean{NumberTheory.segAddIso} & def & ---\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{N17: Reading is multiplication}}\\
+\multicolumn{3}{@{}l}{\textbf{N17: Reading is multiplication}}\\*
 \lean{NumberTheory.mul_comm_of_iso} & theorem & ---\\
 \lean{NumberTheory.nonempty_iso_prod_seg_iff} & theorem & ---\\
 \lean{NumberTheory.segMulIso} & def & ---\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{N18: The covers are the naturals}}\\
+\multicolumn{3}{@{}l}{\textbf{N18: The covers are the naturals}}\\*
 \lean{Distinction.Code.eq_arrow_empty_empty_of_size_le_three} & theorem & ---\\
 \lean{Distinction.Code.eq_empty_of_size_le_one} & theorem & ---\\
 \lean{Distinction.Code.eq_empty_of_size_lt_three} & theorem & ---\\
@@ -334,7 +334,7 @@
 \lean{NumberTheory.isCover_seg} & theorem & ---\\
 \lean{NumberTheory.mem_cover} & theorem & ---\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{N19: The fixed point of the exchange}}\\
+\multicolumn{3}{@{}l}{\textbf{N19: The fixed point of the exchange}}\\*
 \lean{Distinction.Isometric} & def & ---\\
 \lean{Distinction.Radial} & def & ---\\
 \lean{Distinction.Weight} & def & ---\\
@@ -407,7 +407,7 @@
 \lean{NumberTheory.radial_iff_iso_cross} & theorem & ---\\
 \lean{NumberTheory.radial_iff_iso_cross_count} & theorem & ---\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{N20: The integers}}\\
+\multicolumn{3}{@{}l}{\textbf{N20: The integers}}\\*
 \lean{NumberTheory.add_mul'} & theorem & ---\\
 \lean{NumberTheory.eq_zero_of_mul_eq_zero_left} & theorem & ---\\
 \lean{NumberTheory.eq_zero_of_mul_eq_zero_right} & theorem & ---\\
@@ -460,7 +460,7 @@
 \lean{NumberTheory.zofNat_iso_iff} & theorem & ---\\
 \lean{NumberTheory.zofNat_mul} & theorem & ---\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{N21: The fractionals}}\\
+\multicolumn{3}{@{}l}{\textbf{N21: The fractionals}}\\*
 \lean{NumberTheory.Frac} & inductive & ---\\
 \lean{NumberTheory.Frac.Eqv} & def & ---\\
 \lean{NumberTheory.Frac.add} & def & ---\\
@@ -571,7 +571,7 @@
 \lean{NumberTheory.zle_scale} & theorem & ---\\
 \lean{NumberTheory.zmul_zneg_zneg} & theorem & ---\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{N22: Division with remainder}}\\
+\multicolumn{3}{@{}l}{\textbf{N22: Division with remainder}}\\*
 \lean{NumberTheory.Divides} & def & ---\\
 \lean{NumberTheory.cover_division} & theorem & ---\\
 \lean{NumberTheory.cover_division_unique} & theorem & ---\\
@@ -590,7 +590,7 @@
 \lean{NumberTheory.lt_mul_succ} & theorem & ---\\
 \lean{NumberTheory.segDivIso} & def & ---\\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{N23: The primes}}\\
+\multicolumn{3}{@{}l}{\textbf{N23: The primes}}\\*
 \lean{NumberTheory.AllPrime} & def & ---\\
 \lean{NumberTheory.Decomposable} & def & ---\\
 \lean{NumberTheory.IndecomposableCover} & def & ---\\
