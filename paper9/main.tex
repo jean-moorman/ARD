@@ -1,0 +1,525 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\setlength{\LTcapwidth}{\textwidth}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\emergencystretch=3em
+
+% ---------------------------------------------------------------------------
+% Notation (shared with the companion papers where possible)
+% ---------------------------------------------------------------------------
+% Lean names in typewriter, with straight primes (a prime would otherwise print as a curly quote).
+\ExplSyntaxOn
+\tl_new:N \l__ard_lean_tl
+\NewDocumentCommand{\lean}{m}
+  {
+    \tl_set:Nx \l__ard_lean_tl { \detokenize{#1} }
+    \tl_replace_all:Nnn \l__ard_lean_tl { ' } { \textquotesingle }
+    \texttt { \l__ard_lean_tl }
+  }
+\ExplSyntaxOff
+\newcommand{\Prop}{\mathsf{Prop}}
+\newcommand{\Type}{\mathsf{Type}}
+\newcommand{\Empty}{\mathsf{Empty}}
+\newcommand{\Unit}{\mathsf{Unit}}
+\newcommand{\Bool}{\mathsf{Bool}}
+\newcommand{\Nat}{\mathsf{Nat}}
+\newcommand{\TT}{\mathsf{True}}
+\newcommand{\FF}{\mathsf{False}}
+\newcommand{\Seg}{\mathsf{Seg}}
+\newcommand{\Mid}{\mathsf{Mid}}
+\newcommand{\Real}{\mathsf{Real}}
+\newcommand{\Cpx}{\mathsf{Cpx}}
+\newcommand{\Quat}{\mathsf{Quat}}
+\newcommand{\Cut}{\mathsf{Cut}}
+\newcommand{\DCut}{\mathsf{DecidedCut}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Hq}{\mathbb{H}}
+\newcommand{\Oc}{\mathbb{O}}
+\newcommand{\Sed}{\mathbb{S}}
+\newcommand{\cj}[1]{{#1}^{*}}
+\newcommand{\Dbl}{\mathsf{D}}
+\newcommand{\apart}{\mathrel{\#}}
+\newcommand{\sub}[2]{\{#1 \mid #2\}}
+\newcommand{\ax}[1]{\textup{\textsc{#1}}}
+\newcommand{\noax}{\ax{no axioms}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{fact}[theorem]{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Each formal statement is followed by the Lean name(s) and axiom footprint.
+\newcommand{\leanref}[2]{\par\nopagebreak\smallskip{\normalfont\small\raggedright\noindent Lean: #1\nobreak\quad\mbox{[#2]}\par}}
+
+% Working title; awaits the author.
+\title{Half of a Negation:\\ Mediators, Covers and the Twist, Formalized Without Axioms in Lean~4}
+
+\author{Jean Moorman\\ {\small Unaffiliated} \\ {\small \texttt{jeanmmoorman@gmail.com}}}
+
+\date{December 23, 2026}
+
+\begin{document}
+
+\maketitle
+
+% Draft abstract; awaits the author.
+\begin{abstract}
+What is half of a negation? An act that, done twice, negates. We study such acts, called \emph{mediators}, in Lean~4, over
+constructive real numbers and without any axiom. First, an obstruction: a map that reverses an order has no mediator that keeps or
+reverses that order, whether it is negation of propositions or of real numbers; but pairs always have one, and for $-1$ on the reals it is
+multiplication by $i$. Second, covers. When a map of groups covers an exchange (a motion that undoes itself), every motion above
+it goes halfway around a \emph{deck} motion, one that moves points only within their fibre. We prove when such a motion can itself
+be chosen to be an exchange: if deck motions commute with every motion, exactly when the deck motion is twice a deck motion. It
+follows that $z \mapsto z^n$ on the circle lifts the half turn to an exchange exactly when $n$ is odd, and that the line over the circle,
+the circle doubled over itself, the unit quaternions over the rotations of space, and the plane over the nonzero complex numbers never do. For
+the last two we prove that the covers are onto, so every rotation of space comes from a unit quaternion, at twice its angle.
+Third, the twist. On the real line the half turn exchanges two orders carried by every real number, refinement of the rationals below it and
+the reversed order; no order-respecting map of the line goes halfway; the quarter turns do, and among multiplications by complex
+numbers only they. The mathematics is elementary and mostly classical. The contribution is one constructive, machine-checked
+account of it. All 271 declarations covered depend on no axioms.
+\end{abstract}
+
+% ===========================================================================
+\section{Introduction}\label{sec:intro}
+% ===========================================================================
+
+Turning around twice does nothing. Turning halfway around, twice, turns you around. So a half turn, which is a kind of negation, has a
+half of its own: the quarter turn. It has this half only because there is a plane to turn in. On a line, a point can
+be sent to its opposite, but no order-respecting way of moving the line does half of that.
+
+This paper makes that observation precise in three settings and connects them. An \emph{act mediator} of a map $e$ is a map
+$m$ with $m(m(x)) \approx e(x)$ for all $x$. The word is from the companion papers~\cite{paperI,paperII,paperIII,paperIV,paperV}, whose framework reads negation as
+an exchange of two orders and asks what stands between them. That reading guides the choice of theorems and is kept out of
+them: every formal statement is about ordinary structures.
+
+\paragraph{Contributions.}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Obstruction and doubling} (Section~\ref{sec:middle}). An order-reversing map that keeps two comparable points apart has no
+  mediator that keeps or reverses the order. Pairs always host one. The class of maps matters, and we name it each time.
+\item \textbf{Fibres are mediators} (Section~\ref{sec:fibres}). The turns that mediate a given turn of the circle are the points over it under $z \mapsto z^2$;
+  each fibre of $z \mapsto z^n$ has exactly $n$ points.
+\item \textbf{When an exchange lifts} (Section~\ref{sec:lifts}). A criterion for maps of groups whose deck motions commute with every motion,
+  and its consequences for powers of the circle.
+\item \textbf{The plane over the nonzero complex numbers} (Section~\ref{sec:plane}), $(x, y) \mapsto b^x e(y)$, in which $\tfrac12$ lies over $-1$ and $\tfrac14$ over $i$.
+\item \textbf{Space} (Section~\ref{sec:space}). A unit quaternion rotates space by twice its angle about any axis, and every rotation of space
+  arises so.
+\item \textbf{The twist} (Section~\ref{sec:twist}). Which turns keep the order of the real line, which reverse it, and which go halfway.
+\end{enumerate}
+
+\paragraph{What we do not claim.} Little here is new mathematics. That Boolean negation has no square root, and that $x \mapsto 1 - x$ has no
+continuous one on $[0,1]$, is known from the literature on quantum computational logic~\cite{dallachiara2003,kreinovich2011} and on
+functional equations~\cite{bhatgopalakrishna2023}. That lifts of involutions to a double cover have order two or four is a familiar fact about spin groups, and the covers treated
+here are textbook examples~\cite{hatcher2002}. The criterion of Theorem~\ref{thm:criterion} is an elementary fact about group extensions;
+we have not found it stated in this form, but do not claim that it is new. Mathlib already contains the exponential and the powers as covering maps in the
+topological sense~\cite{mathlib2020}, which we do not prove. Section~\ref{sec:related} compares. What we add is the common formulation, over reals whose equality is not
+decidable, with every declaration checked to use no axiom.
+
+\paragraph{Artifact.} The paper covers five modules of the library \texttt{Geometry}: G67 and G70--G73. They are checked with Lean
+v4.37.1~\cite{demoura2021lean4} and depend only on Lean's core and the companion libraries. Appendix~\ref{app:claims} maps the framework's claims
+to theorems; Appendix~\ref{app:inventory} lists every declaration with its axioms. The source is available at
+\url{https://github.com/jean-moorman/ARD}.
+
+% ===========================================================================
+\section{Setting}\label{sec:setting}
+% ===========================================================================
+
+\paragraph{Equality up to a relation.} Every structure carries its own equivalence relation $\approx$, which its operations
+respect; no quotients are formed. Real numbers are regular sequences of rationals, and complex numbers and quaternions are pairs and quadruples of
+them~\cite{paperIV}. Whether two reals are equal cannot be decided. ``Apart from zero'' means, for a real, positive or
+negative with a positive rational to spare, and for a complex number, that $|z|^2 > 0$. We say \emph{nonzero} for this below.
+
+\paragraph{Groups.} A \emph{group} here is \lean{AddGrp}: a type with $\approx$, a composition, a neutral element and inverses, not assumed commutative.
+We write it additively, and call its elements \emph{motions}. A \emph{map of groups} (\lean{Lift.GrpHom}) respects $\approx$ and composition.
+
+\paragraph{The circle.} The library constructs a map $e : \R \to \C$, the point of the unit circle at an angle measured in turns. We use the
+following facts from modules G49, G50 and G53, which no companion paper covers yet.
+
+\begin{fact}[the phase circle]\label{fact:circle}
+Each $e(\theta)$ lies on the unit circle and every point of the circle is some $e(\theta)$; $e(\theta + \varphi) \approx
+e(\theta)\,e(\varphi)$; and $e(\theta) \approx e(\varphi)$ if and only if $\theta - \varphi \approx K$ for an integer $K$. Moreover
+$e(\tfrac12) \approx -1$ and $e(\tfrac14) \approx i$.
+\leanref{\lean{Circle.phase_circle}, \lean{Circle.cexpR_halfR}, \lean{Circle.cexpR_quarter}}{\noax}
+\end{fact}
+
+\paragraph{Exchanges.} In a group, an \emph{exchange} is a motion $b$ with $b + b \approx 0$ and $b \not\approx 0$ (\lean{Lift.Exchange}): an
+element of order two. For maps we speak more loosely of an exchange $e$ and state the hypotheses used.
+
+% ===========================================================================
+\section{The act and the point}\label{sec:middle}
+% ===========================================================================
+
+\begin{definition}[two middles]\label{def:middles}
+Let $\approx$ be a relation on $X$ and $e : X \to X$.
+\begin{enumerate}[label=(\roman*)]
+\item $m : X \to X$ is an \emph{act mediator} of $e$ if $m$ respects $\approx$ and $m(m(x)) \approx e(x)$ for all $x$.
+\item $x$ is a \emph{point mediator} of $e$ if $e(x) \approx x$.
+\end{enumerate}
+Given a relation $\le$, a map is an \emph{order map} if it preserves $\le$ or reverses it.
+\leanref{\lean{OpMediator}, \lean{Middle.PointMediator}, \lean{Middle.ActIn}, \lean{Middle.OrderMap}}{\noax}
+\end{definition}
+
+\begin{theorem}[obstruction]\label{thm:obstruction}
+Let $\le$ respect $\approx$. If $x \le y$ but not $e(x) \le e(y)$, then no order map is an act mediator of $e$. In particular this holds if
+$\le$ is antisymmetric up to $\approx$, $e$ reverses $\le$, and $x \le y$ with $e(x) \not\approx e(y)$.
+\leanref{\lean{Middle.orderMap_twice}, \lean{Middle.no_order_act}, \lean{Middle.no_order_act_of_reverses}}{\noax}
+\end{theorem}
+
+The proof is one line: an order map done twice preserves the order.
+
+\begin{corollary}\label{cor:instances}
+None of the following has an act mediator among order maps: negation of propositions, ordered by implication; $x \mapsto -x$ on the
+integers and on the reals; $\theta \mapsto 1 - \theta$ on the reals; conjugation $(x, y) \mapsto (x, -y)$ on pairs of reals with the product order. For
+propositions no map respecting $\leftrightarrow$ at all is one, and negation has no point mediator either. The map $\theta \mapsto 1 -
+\theta$ has exactly one point mediator, $\tfrac12$.
+\leanref{\lean{Middle.no_order_act_not}, \lean{Middle.no_order_act_int}, \lean{Middle.no_order_act_real},
+\lean{Middle.oneSub_middle}, \lean{Middle.no_order_act_conj}, \lean{Middle.not_has_no_middle}}{\noax}
+\end{corollary}
+
+\begin{theorem}[the class of maps matters]\label{thm:bare}
+Negation of the integers has an act mediator: $1 \mapsto 2 \mapsto -1 \mapsto -2 \mapsto 1$, and likewise for each pair of magnitudes $2k + 1, 2k + 2$, with $0 \mapsto 0$.
+By Theorem~\ref{thm:obstruction} it is not an order map.
+\leanref{\lean{Middle.bareRoot}, \lean{Middle.bareRoot_mediates}, \lean{Middle.bareRoot_not_order}}{\noax}
+\end{theorem}
+
+The same four-cycles give the discontinuous square roots of negation on finite and fuzzy truth values in~\cite{kreinovich2011}. So ``negation has no half'' is
+false without a class of maps.
+
+On pairs, compared coordinate by coordinate, write $e \times e$ for $e$ on both coordinates.
+
+\begin{theorem}[doubling]\label{thm:doubling}
+Let $e$ respect $\approx$. The \emph{quarter turn} $(x, y) \mapsto (e(y), x)$ is an act mediator of $e \times e$. If $e$ does not preserve
+$\le$, in the sense of Theorem~\ref{thm:obstruction}, no order map for the product order is one. For $e = -1$ on the reals the quarter turn is multiplication by $i$, and
+in the Cayley--Dickson double of any ring with conjugation~\cite{paperV} it is multiplication on the right by the adjoined unit.
+\leanref{\lean{Middle.quarter_mediates}, \lean{Middle.no_order_act_double}, \lean{Middle.quarter_neg_eqv_mul_i},
+\lean{Middle.quarter_neg_eqv_mul_ell}}{\noax}
+\end{theorem}
+
+Doubling also provides points, but for a different exchange.
+
+\begin{theorem}[the point after doubling]\label{thm:crossed}
+The \emph{crossed} map $(x, y) \mapsto (e(y), e(x))$ has $(x, e(x))$ as a point mediator if and only if $e(e(x)) \approx x$. For negation of
+propositions, $(p, \neg p)$ is one if and only if $\neg\neg p \leftrightarrow p$. Negation on both coordinates has no point mediator, and on pairs of Booleans the crossed map of
+negation has no act mediator among all maps.
+\leanref{\lean{Middle.crossed_fixed_pair_iff}, \lean{Middle.crossed_not_iff}, \lean{Middle.both_not_no_point},
+\lean{Middle.crossed_no_act}}{\noax}
+\end{theorem}
+
+So for negation the act and the point come apart after doubling. For $-1$ on the reals one exchange of the plane has both: the half turn fixes
+the origin and has the quarter turn as an act (\lean{Middle.halfTurn_both_middles}). The generic statements are collected in
+\lean{Middle.one_negation}.
+
+% ===========================================================================
+\section{Fibres are mediators}\label{sec:fibres}
+% ===========================================================================
+
+\begin{theorem}[fibres of the $n$-th power]\label{thm:fibre}
+Let $n > 0$ and let $b$ lie on the unit circle. There is a $w$ on the circle with $w^n \approx b$; the points $v$ of the circle with $v^n \approx b$ are
+exactly those with $v \approx w\,e(k/n)$ for some $k < n$; and different $k < n$ give different points.
+\leanref{\lean{Cover.fibre}, \lean{Cover.root_iff}, \lean{Cover.root_unique}}{\noax}
+\end{theorem}
+
+\begin{theorem}[the mediators of a turn]\label{thm:mediators}
+For complex $m$ and $b$, multiplication by $m$ is an act mediator of multiplication by $b$ if and only if $m^2 \approx b$. For $b$ on the circle
+there is a $w$ on the circle such that the points $m$ of the circle with this property are exactly $w$ and $e(\tfrac12) w \approx -w$, and these differ. In particular
+the multiplications mediating $-1$ are those by $i$ and by $-i$.
+\leanref{\lean{Cover.mediators_are_fibre}, \lean{Cover.two_mediators}, \lean{Lift.double_iff}}{\noax}
+\end{theorem}
+
+Again the class matters: conjugation mediates multiplication by $1$ and is no multiplication on the circle (\lean{Cover.conj_mediates_one}). The theorem says that the two
+presentations of the covering $z \mapsto z^2$, as a map with fibres and as a choice of half of each turn, are one. The turn by $m$ above covers the turn by $b$ below
+exactly when $m$ mediates $b$ (\lean{Cover.lift_iff}).
+
+% ===========================================================================
+\section{When an exchange lifts}\label{sec:lifts}
+% ===========================================================================
+
+Let $p : E \to B$ be a map of groups. A motion $m$ of $E$ \emph{lies over} $b$ if $p(m) \approx b$. A \emph{deck motion} is one that lies over $0$.
+The word \emph{cover} is used here for such a map; topology is not involved, and surjectivity is a separate fact for each example.
+
+\begin{theorem}[lifts go halfway around]\label{thm:half}
+Let $m$ lie over an exchange $b$. Then $m + m$ is a deck motion and $m$ is not. The motions over $b$ are exactly the $m + d$ with $d$ a deck motion, and also
+exactly the $d + m$.
+\leanref{\lean{Lift.lift_mediates}, \lean{Lift.fibre_iff}, \lean{Lift.fibre_iff_left}}{\noax}
+\end{theorem}
+
+The deck motion $m + m$ may be $0$; then $m$ is itself an exchange. We say that $p$ \emph{splits} at $b$ if some $m$ over $b$ has $m + m \approx 0$. When $b$ is an exchange, such an $m$ is one too
+(\lean{Lift.splits_exchange}).
+
+\begin{theorem}[criterion]\label{thm:criterion}
+Suppose that every deck motion commutes with every motion of $E$, and let $m$ lie over $b$. Then $p$ splits at $b$ if and only if $m + m \approx d + d$ for some deck motion $d$.
+\leanref{\lean{Lift.splits_iff}}{\noax}
+\end{theorem}
+
+\begin{proof}
+If $n$ lies over $b$ with $n + n \approx 0$, then $m \approx n + d$ for a deck motion $d$, and $m + m \approx (n + n) + (d + d) \approx d + d$ because $d$ commutes
+with $n$. Conversely, $m - d$ lies over $b$, and twice it is $(m + m) - (d + d) \approx 0$.
+\end{proof}
+
+One lift $m$ decides, whichever it is. In the terms of group extensions, the class of $m + m$ modulo doubles of deck motions is the obstruction. The hypothesis cannot be dropped: let $E$ be the group of the eight quaternions
+$\pm1, \pm i, \pm j, \pm k$, mapped onto two elements so that the powers of $i$ are the deck motions. Then $j$ lies over the exchange and $j^2 = -1 = i^2$, yet no motion over the exchange squares to $1$. (This
+example was checked during the audit of Section~\ref{sec:method} and is not part of the library.)
+
+\begin{theorem}[powers of the circle]\label{thm:odd}
+The cover $z \mapsto z^n$ of the circle by itself splits at its exchange, the half turn, if and only if $n$ is odd.
+\leanref{\lean{Lift.pow_splits_iff}, \lean{Lift.circle_exchange_iff}}{\noax}
+\end{theorem}
+
+If $n$ is odd, the half turn lies over itself. If $n$ is even, $m^2 \approx 1$ gives $m^n \approx 1$. For $n = 0$ nothing lies over the half turn.
+
+\begin{theorem}[three covers that do not split]\label{thm:three}
+None of the following splits at any exchange of its base:
+\begin{enumerate}[label=(\roman*)]
+\item the line over the circle, $\theta \mapsto e(\theta)$: over the half turn lie exactly the angles $\tfrac12 + K$, and twice such an angle is the odd whole turn $2K + 1$;
+\item the circle over itself, $z \mapsto z^2$: over the half turn lie exactly $\pm i$, with square $-1$;
+\item the unit quaternions over the rotations of space, $q \mapsto (v \mapsto q v \bar q)$: the rotation by $q$ is an exchange if and only if $q^2 \approx -1$, that is, if and only if $q$ is a
+  unit imaginary quaternion.
+\end{enumerate}
+\leanref{\lean{Lift.covers_mediate}, \lean{Lift.line_lift}, \lean{Lift.line_iff}, \lean{Lift.double_iff}, \lean{Lift.double_lift},
+\lean{Lift.spin_exchange_iff}, \lean{Lift.spin_lift}}{\noax}
+\end{theorem}
+
+In (i) the smallest lifts are $\pm\tfrac12$, and translating by $\tfrac12$ twice is translating by the deck motion $1$ (\lean{Lift.weld_lifts}). The motions in (iii) do not
+commute, but the deck motions, $\pm 1$, commute with everything, so Theorem~\ref{thm:criterion} applies there as well (\lean{Lift.spin_central},
+\lean{Lift.spin_splits_iff}).
+
+% ===========================================================================
+\section{The plane over the nonzero complex numbers}\label{sec:plane}
+% ===========================================================================
+
+Fix a real base $b > 1$. The companion paper~\cite{paperIV} constructs $x \mapsto b^x$, an isomorphism from the reals under addition to the positive reals under multiplication.
+
+\begin{theorem}[the plane as a cover]\label{thm:plane}
+The map $(x, y) \mapsto b^x e(y)$ from pairs of reals to complex numbers turns sums into products, and its values are exactly the nonzero complex numbers. Its deck motions are exactly the $(0, K)$ with $K$ an
+integer.
+\leanref{\lean{Exp.E}, \lean{Exp.E_add}, \lean{Exp.E_pos}, \lean{Exp.E_onto}, \lean{Exp.E_kernel}, \lean{Exp.planeCover}}{\noax}
+\end{theorem}
+
+Surjectivity is an existence statement. No inverse is constructed.
+
+\begin{theorem}[one half and $i$ in one cover]\label{thm:halfi}
+The nonzero complex numbers have exactly one exchange, $-1$. Over it lie exactly the $(0, \tfrac12 + K)$ and over $i$ exactly the $(0, \tfrac14 + K)$, with $K$ an integer. The cover does not split at $-1$.
+\leanref{\lean{Exp.exchange_iff}, \lean{Exp.E_half}, \lean{Exp.E_quarter}, \lean{Exp.not_splits}, \lean{Exp.half_and_i}}{\noax}
+\end{theorem}
+
+So $(0, \tfrac12)$ is halfway to the deck motion $(0, 1)$ and lies over $-1$, and $(0, \tfrac14)$, halfway to $(0, \tfrac12)$, lies over $i$, which is halfway to $-1$.
+
+% ===========================================================================
+\section{Space}\label{sec:space}
+% ===========================================================================
+
+Space is the triples of reals. A \emph{rotation} is a map of space that respects $\approx$, is linear, and preserves inner products and cross products (\lean{Vec3.IsRotation}). For a unit quaternion $q$ the map $v \mapsto q v \bar
+q$ is one, where $v$ is read as an imaginary quaternion.
+
+\begin{fact}[module G68]\label{fact:pm}
+Two unit quaternions $p, q$ give the same rotation if and only if $p \approx q$ or $p \approx -q$.
+\leanref{\lean{Vec3.rot_eq_iff}}{\noax}
+\end{fact}
+
+\begin{theorem}[twice the angle]\label{thm:axis}
+Let $u$ be a unit vector, and let $c + s\,i = e(\theta)$. The unit quaternion $c + s u$ fixes $u$ and sends each $v$ orthogonal to $u$ to $c' v + s'\, (u \times v)$, where $c' + s' i = e(2\theta)$.
+Every unit quaternion whose imaginary part has positive length is of this form.
+\leanref{\lean{Axis.rot_axis}, \lean{Axis.axisQ_normOne}, \lean{Axis.exists_axis}}{\noax}
+\end{theorem}
+
+About a fixed axis, then, the cover of space is the doubling of the circle: for $z$ and $w$ on the circle through $1$ and $i$, the rotations by $z$ and $w$ agree if and only if $z^2 \approx w^2$ (\lean{Axis.axis_square}).
+
+\begin{theorem}[every rotation is a quaternion's]\label{thm:onto}
+Every rotation of space is $v \mapsto q v \bar q$ for some unit quaternion $q$. The exchanges among the rotations of space are exactly those with $q$ a unit imaginary quaternion.
+\leanref{\lean{Axis.rotation_is_spin}, \lean{Axis.spin_onto}, \lean{Axis.space_exchange_iff}}{\noax}
+\end{theorem}
+
+The proof uses both covers. The Hopf map $q \mapsto q i \bar q$ is onto the sphere~\cite{paperV}, so some $p$ takes the axis $i$ where the given rotation takes it. What remains is a turn about $i$; it multiplies the plane across $i$ by a point of the
+circle, and a square root of that point, from Theorem~\ref{thm:fibre}, supplies the second quaternion. With Fact~\ref{fact:pm}, exactly two unit quaternions, $q$ and $-q$, lie over each rotation.
+
+\begin{theorem}[the halving tower]\label{thm:tower}
+Let $t_n = e(1/2^n)$. Multiplication by $t_{n+1}$ is an act mediator of multiplication by $t_n$. The maps $x \mapsto e(x/2^n)$ from the line to the circle are compatible with doubling, $e(x/2^{n+1})^2 \approx e(x/2^n)$, and each
+fibre of the $n$-fold doubling has exactly $2^n$ points.
+\leanref{\lean{Axis.tower_mediates}, \lean{Axis.stage_compat}, \lean{Axis.sq_iter}, \lean{Axis.tower_fibre}}{\noax}
+\end{theorem}
+
+% ===========================================================================
+\section{The twist}\label{sec:twist}
+% ===========================================================================
+
+We return to the line, now as the real axis of the complex numbers. The companion papers attach two orders to propositions: \emph{refinement}, which is implication, and the
+\emph{outward} order, in which $p$ is above $q$ when every proposition that $q$ implies is implied by $p$. On propositions that is again $p \to q$, now read downward: each order is the other reversed~\cite{paperI}.
+
+A real $x$ is determined by the predicate $C_x(q) :\Leftrightarrow q < x$ on the rationals. So each real carries one proposition for each rational, and the two orders on propositions compare reals.
+
+\begin{definition}[keeping and crossing]\label{def:cross}
+A map $f : \R \to \R$ \emph{keeps} the orders if $C_x \subseteq C_y$ implies $C_{f(x)} \subseteq C_{f(y)}$. It \emph{crosses} them if $C_x \subseteq C_y$ implies that, at every rational $q$, $C_{f(y)}(q)$ is outward-above
+$C_{f(x)}(q)$.
+\leanref{\lean{Exp.Cut}, \lean{Exp.Keeps}, \lean{Exp.Crosses}}{\noax}
+\end{definition}
+
+\begin{proposition}\label{prop:cross}
+$C_x \subseteq C_y$ if and only if $x \le y$. A map keeps the orders if and only if it preserves $\le$, and crosses them if and only if it reverses $\le$.
+\leanref{\lean{Exp.refines_cut_iff}, \lean{Exp.keeps_iff}, \lean{Exp.crosses_iff}}{\noax}
+\end{proposition}
+
+A reader who does not care for the two orders may therefore read ``reverses $\le$'' for ``crosses'' in what follows. The definition records where the notion comes from: it is the analogue for reals of the crossings of~\cite{paperII}, of which
+negation of propositions is one.
+
+The \emph{twist} by $\theta$ is multiplication by $e(\theta)$ on the complex numbers. It \emph{turns the line into itself} as $f$ if $e(\theta)\,x \approx f(x)$ for every real $x$.
+
+\begin{theorem}[whole turns and half turns]\label{thm:twist}
+Suppose the twist by $\theta$ turns the line into itself as $f$. Then $f$ keeps the orders if and only if $\theta \approx K$ for an integer $K$, and crosses them if and only if $\theta \approx \tfrac12 + K$ for an integer $K$. The twists by $K$ and by
+$\tfrac12 + K$ do turn the line into itself, as $x \mapsto x$ and $x \mapsto -x$. For the latter the crossing is exact in both directions: $C_x \subseteq C_y$ if and only if $C_{-y}(q)$ is outward-above $C_{-x}(q)$ at every $q$, and
+$C_y(q)$ is outward-above $C_x(q)$ at every $q$ if and only if $C_{-x} \subseteq C_{-y}$.
+\leanref{\lean{Exp.twist_keeps_iff}, \lean{Exp.twist_crosses_iff}, \lean{Exp.whole_twists}, \lean{Exp.half_twists_all},
+\lean{Exp.half_exchanges}}{\noax}
+\end{theorem}
+
+\begin{theorem}[the quarter turns are halfway]\label{thm:quarter}
+\begin{enumerate}[label=(\roman*)]
+\item No map of the line that keeps or crosses the orders is an act mediator of $x \mapsto -x$.
+\item Multiplication by a complex number $m$ is an act mediator of the half turn of the plane if and only if $m \approx i$ or $m \approx -i$; the twist by $\theta$ is one if and only if $2\theta \approx \tfrac12 + K$ for an integer $K$.
+\item No such twist turns the line into itself.
+\end{enumerate}
+\leanref{\lean{Exp.twist_mediates_orders}, \lean{Exp.mul_mediates_iff}, \lean{Exp.twist_mediates_iff}, \lean{Exp.mediator_leaves_line}}{\noax}
+\end{theorem}
+
+The framework's reading is: \emph{the twist mediates the two registers; half a twist exchanges them, and the quarter twists $\pm i$ are their mediators.} Two qualifications belong to it. First, the class of maps is needed once more: the map $(x, y) \mapsto (x - 2y,
+x - y)$ is halfway to the half turn of the plane as well and is no multiplication (\lean{Exp.J_mediates}, \lean{Exp.J_not_twist}). Second, the outward order must be taken at each rational. The same order can be applied to the whole set of rationals below a real,
+where it asks only whether that set is inhabited. Then all reals are alike (\lean{Exp.outward_cuts}).
+
+The two ways of applying the orders give different information about the plane of Section~\ref{sec:plane}. For $r \ge 0$ let $S_r$ be the set of rationals $q$ with $0 \le q < r$.
+
+\begin{theorem}[what the orders see of a size]\label{thm:size}
+For $z = b^x e(y)$ and $z' = b^{x'} e(y')$, $S_{|z|} \subseteq S_{|z'|}$ if and only if $x \le x'$. The outward order on whole sets relates $S_{|z|}$ and $S_{|z'|}$ in both directions for all such $z, z'$, and for any complex $w$, $S_{1}$ is outward-above $S_{|w|}$ if and
+only if $w$ is nonzero, that is, a value of the map. A twist changes no size.
+\leanref{\lean{Exp.refines_iff}, \lean{Exp.outward_all}, \lean{Exp.outward_iff_value}, \lean{Exp.twist_keeps_size}}{\noax}
+\end{theorem}
+
+% ===========================================================================
+\section{Method and footprint}\label{sec:method}
+% ===========================================================================
+
+The audit of the companion papers covers all libraries. It builds the project, scans the comment-stripped sources for
+escape hatches (\lean{sorry}, \lean{Classical}, \lean{native_decide}, \lean{decide}, \lean{unsafe}, \lean{opaque},
+\lean{extern}, \lean{implemented_by}, imports outside the project), and computes with Lean's \lean{collectAxioms} the
+axioms of every declaration, failing unless each set is contained in $\{\lean{propext}, \lean{Quot.sound}\}$.
+
+\paragraph{Footprint.} The five modules contain 271 named declarations: 220 theorems, 49 definitions and 2 inductive types (the structures \lean{Lift.GrpHom} and \lean{Lift.Rot}); the counts include the
+structures' field projections. All 271 depend on no axioms. Injectivity lemmas that Lean generates automatically for structures depend on \lean{propext}; none of our declarations uses them.
+
+\paragraph{Statement audits.} A proof checker does not check that a theorem says what the prose says. Each module was therefore reviewed by a reader, in fact a language model without access to our discussion, asked to find claims stronger than
+their theorems and to support each finding with Lean code that compiles. No theorem was found false, but prose often had to be narrowed or a stronger lemma proved. One omission recurred: the class of maps in statements of
+the form ``nothing goes halfway''.
+
+\paragraph{Commitments.} A meta-program tags every declaration with what it reaches beyond intuitionistic higher-order logic: \textbf{N}, a recursive data type such as $\Nat$; \textbf{L}, none. The generic theory of
+Sections~\ref{sec:middle} and~\ref{sec:lifts} is L; what concerns numbers is N (Table~\ref{tab:commit}).
+
+\begin{table}[tb]
+\centering
+\small
+\input{commitments.tex}
+\caption{Commitment tags of the declarations of Appendix~\ref{app:inventory}, per module.}\label{tab:commit}
+\end{table}
+
+% ===========================================================================
+\section{Related work}\label{sec:related}
+% ===========================================================================
+
+\paragraph{Square roots of negation.} Dalla Chiara, Giuntini and Leporini show that no Boolean function $f$ satisfies $f(f(x)) = 1 - x$ and that no continuous function on $[0, 1]$ does, in contrast to the quantum gate
+$\sqrt{\mathrm{NOT}}$~\cite{dallachiara2003}. Kreinovich, Kohout and Kim discuss the contrast at length and describe discontinuous solutions built from four-cycles, as in Theorem~\ref{thm:bare}~\cite{kreinovich2011}. They also
+compare the quantum root with a rotation by half the angle, which is the theme of Section~\ref{sec:twist}. Bhat and Gopalakrishna study iterative square roots of functions in general, with criteria for bijections and for continuous
+decreasing maps~\cite{bhatgopalakrishna2023}. Our obstruction replaces continuity by order. Classically it covers the continuous case on an interval, since a square root of an injective map is injective and a continuous injection there is
+monotone; that step is not formalized. It also applies where there is no topology, as for propositions.
+
+\paragraph{Covers.} Covering spaces, their deck transformations and the examples used here are standard~\cite{hatcher2002}. We treat only the group-theoretic side. Mathlib proves that $\exp$ is a covering map from the complex numbers onto the nonzero ones, and that $z \mapsto
+z^n$ is one of the nonzero complex numbers for $n \ne 0$, in the topological sense~\cite{mathlib2020}. Those results contain more topology than ours; they rest on classical logic. We found no statement there about lifts of elements of order two, but have not searched
+exhaustively.
+
+\paragraph{Quaternions.} Quaternions and rotations have been formalized in several systems. De Lima, Galdino, de Oliveira Ribeiro and Ayala-Rinc\'on develop general quaternion algebras in PVS and prove that Hamilton's quaternions suffice to rotate three-dimensional vectors
+into one another; they survey earlier formalizations in HOL Light, Coq and Isabelle/HOL~\cite{delima2024}. Theorem~\ref{thm:onto} concerns whole rotations, as maps of space, over constructive reals.
+
+% ===========================================================================
+\section{Limits}\label{sec:limits}
+% ===========================================================================
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Interpretation.} Reading act mediators as mediation, or the two orders as registers, is an interpretation, kept in prose and names.
+\item \textbf{No topology.} Covers are maps of groups. Continuity and local triviality are not stated here, and no general theory of covering spaces is developed.
+\item \textbf{Classes of maps.} Every statement that nothing goes halfway holds for the class named in it. We do not decide whether $x \mapsto -x$ on the constructive reals has a mediator among all maps respecting equality.
+\item \textbf{The criterion} assumes that deck motions commute with every motion. Without this we have an example where it fails, but no criterion.
+\item \textbf{Existence.} Lifts, square roots and axes are given by existence statements, and no choice of them is constructed.
+\item \textbf{Facts used.} Facts~\ref{fact:circle} and~\ref{fact:pm} belong to modules that no paper covers yet. They are proved in the library under the same audit.
+\end{enumerate}
+
+% ===========================================================================
+\section{Conclusion}\label{sec:conclusion}
+% ===========================================================================
+
+Negation of an ordered line has no half that respects the order, and it acquires one when the line lies in a plane. The same pattern appears in covers: what is an exchange below becomes, above, half of a motion that is invisible from below. The
+criterion says when that is unavoidable, namely when the invisible motion is not itself twice an invisible one. For the turns of the circle this separates even from odd; for the rotations of space it is the reason a full turn is not
+yet the identity among the quaternions.
+
+\paragraph{Future work.} Three questions are left: a criterion without the hypothesis on deck motions; a description of the fibres as affine spaces over the deck motions; and a formulation in which the covers are continuous.
+
+\section*{Code availability}
+
+The complete Lean development is available at \url{https://github.com/jean-moorman/ARD}. This paper covers the modules G67 and G70--G73 of the library \texttt{Geometry}. It needs only Lean v4.37.1, pinned in \texttt{lean-toolchain}, and has no other dependencies. \texttt{lake build} checks every proof, and
+\texttt{./scripts/audit.sh} rebuilds the project, scans the sources for escape hatches and checks the axiom footprint of every declaration. The file \texttt{CLAIMS.md} maps each claim to its Lean statements, and
+\texttt{scripts/InventoryGeometry.lean} regenerates Appendix~\ref{app:inventory}.
+
+\section*{Acknowledgements}
+
+The Lean development and the manuscript were prepared with the assistance of Anthropic's Claude, a large language model,
+used through Claude Code to draft and revise Lean proofs and prose, to search the literature, and to run independent
+statement audits. Every formal statement was checked by the Lean kernel, and its axiom footprint by the automated audit
+described in Section~\ref{sec:method}. The author reviewed all of the content and takes full responsibility for it.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+
+% ===========================================================================
+\section{Claims and statements}\label{app:claims}
+% ===========================================================================
+
+\begin{longtable}{@{}p{0.47\textwidth}p{0.47\textwidth}@{}}
+\caption{Each claim of the framework and the theorem that formalizes it. The repository file \texttt{CLAIMS.md} gives the full
+table with notes.}\label{tab:claims}\\
+\toprule Claim & Formal statement \\ \midrule\endfirsthead
+\toprule Claim & Formal statement \\ \midrule\endhead
+\bottomrule\endlastfoot
+G67: doubling gives negation its middle. & Theorems~\ref{thm:obstruction}, \ref{thm:doubling} and~\ref{thm:crossed} \\
+G70: a cover lifts an exchange to its mediators. & Theorems~\ref{thm:fibre} and~\ref{thm:mediators} \\
+G71: the lifts of an exchange go halfway around. & Theorems~\ref{thm:half} and~\ref{thm:three} \\
+G72: a quaternion rotates space by twice its angle. & Theorems~\ref{thm:axis}, \ref{thm:onto} and~\ref{thm:tower} \\
+G73: an exchange lifts to an exchange exactly when its deck motion is twice a deck motion. (Deck motions commuting with every motion.) & Theorems~\ref{thm:criterion}
+and~\ref{thm:odd} \\
+G73: the twist mediates the two registers: half a twist exchanges them, and the quarter twists $\pm i$ are their mediators. (The orders taken at each rational; among multiplications.) & Theorems~\ref{thm:twist} and~\ref{thm:quarter} \\
+\end{longtable}
+
+% ===========================================================================
+\clearpage
+\section{Declaration inventory}\label{app:inventory}
+% ===========================================================================
+
+\small
+\input{inventory}
+
+\end{document}
