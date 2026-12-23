@@ -1,7 +1,7 @@
 # Paper V preprint (draft)
 
 `main.tex`: *Self-Doubling, from the Reals to the Octonions: An Axiom-Free Formalization in Lean 4* (title approved by the
-author 2026-12-23). Covers the `Geometry` modules G43-G46. `refs.bib` is Paper IV's bibliography plus the entries under "NEW in
+author 2026-12-23). Covers the `Geometry` modules G43-G46 and G74. `refs.bib` is Paper IV's bibliography plus the entries under "NEW in
 Paper V". `inventory.tex` and `commitments.tex` are generated.
 
 ## Build
@@ -22,7 +22,7 @@ lake env lean scripts/Commitments.lean > scripts/commitments.tsv
 python3 -I scripts/gen_commitments.py scripts/commitments.tsv paper5
 ```
 
-Counts: 335 declarations (245 theorems, 86 definitions, 4 inductive types), all with no axioms. If they change, update the abstract, the
+Counts: 451 declarations (334 theorems, 111 definitions, 6 inductive types), all with no axioms. If they change, update the abstract, the
 introduction and Section 10.
 
 ## References
@@ -35,7 +35,7 @@ the source. Not opened: Schafer, Hopf, Ebbinghaus et al. The Lean and Rocq proje
 ## Before submission
 
 - [x] Title approved (2026-12-23).
-- [ ] Abstract: draft, awaits the author.
+- [ ] Abstract: approved in outline (2026-12-23); the sentences on the unending tower were added afterwards and await the author.
 - [x] Independent statement audit of the paper (2026-12-23; all findings fixed).
 - [x] Reference and prior-work check (2026-12-23).
 - [ ] Push the `Geometry` library: the public main branch does not have it.

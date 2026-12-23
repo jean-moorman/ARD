@@ -803,6 +803,13 @@ theorem twoPi_le_eight : Real.Le twoPi eightR :=
 /-- **`4 ≤ 2π`.** -/
 theorem four_le_twoPi : Real.Le fourR twoPi := Real.le_trans' four_le_per_zero (per_le_twoPi 0)
 
+/-- `4√2 ≤ 2π`: the perimeter of the inscribed square. -/
+theorem four_sqrt_two_le_twoPi : Real.Le (Real.mul fourR (Real.sqrt (Real.add Real.one Real.one))) twoPi :=
+  have e : Real.Eqv (qC Cpx.i) (Real.add Real.one Real.one) :=
+    Ring.eqv_of_check Real.cring (Ring.env Real.cring []) ((0 + -1) * (0 + -1) + (1 + -0) * (1 + -0)) (1 + 1) rfl
+  have t : Real.Eqv (twoPowR 2) fourR := Real.eqv_refl _
+  Real.le_congr' (Real.mul_congr t (Real.sqrt_congr e)) (Real.eqv_refl _) (per_le_twoPi 0)
+
 theorem nonNeg_twoPi : Real.NonNeg twoPi :=
   Real.nonNeg_of_le nonNeg_fourR four_le_twoPi
 

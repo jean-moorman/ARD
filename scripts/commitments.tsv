@@ -189,6 +189,7 @@ Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.Ops.one	def	L
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.Ops.zero	def	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.Real.cd	def	A+N	A:Geometry.CD N:Nat
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.Real.cd_ell_mul_ell	theorem	A+N	A:Geometry.CD N:Geometry.Real.cd_ell_mul_ell
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.Real.cd_lattice	theorem	A+N	A:Geometry.CD N:Nat
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.Real.cd_not_assoc	theorem	A+N	A:Geometry.CD N:Geometry.Real.cd_not_assoc
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.Real.cd_not_comm	theorem	A+N	A:Geometry.CD N:Geometry.Real.cd_not_comm
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.Real.cd_not_conjTriv	theorem	A+N	A:Geometry.CD N:Geometry.Real.cd_not_conjTriv
@@ -208,7 +209,17 @@ Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing	inducti
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.Assoc	def	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.Comm	def	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.ConjTriv	def	L	
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.Copy	def	A+N	A:Geometry.CD N:Nat
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.IsInl	def	L	
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.IsSub	inductive	L	
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.IsSub.add	theorem	L	
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.IsSub.congr	theorem	L	
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.IsSub.conj	theorem	L	
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.IsSub.mul	theorem	L	
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.IsSub.neg	theorem	L	
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.IsSub.one	theorem	L	
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.IsSub.zero	theorem	L	
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.Part	def	A+N	A:Geometry.CD N:Nat
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.add_add_add_comm	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.add_assoc	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.add_comm	theorem	L	
@@ -219,6 +230,12 @@ Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.add_neg
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.add_neg_zero	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.add_zero	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.assoc_def	theorem	L	
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.chosen	def	N	N:Nat
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.code	def	N	N:Nat
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.code_congr	theorem	N	N:Nat
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.code_inj	theorem	N	N:Nat
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.code_lt	theorem	N	N:Geometry.StarRing.code_lt
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.code_onto	theorem	N	N:Geometry.StarRing.code_onto
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.comm_def	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.conjTriv_def	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.conj_add	theorem	L	
@@ -246,6 +263,8 @@ Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.ell_mul
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.eqv	def	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.eqv_of_inl_eqv	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.eqv_zero_of_eqv_add_self	theorem	L	
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.gen	def	A+N	A:Geometry.CD N:Nat
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.gen_mem_iff	theorem	A+N	A:Geometry.CD N:Nat
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.inl	def	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.inl_add	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.inl_congr	theorem	L	
@@ -263,12 +282,14 @@ Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.isInl_i
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.isInl_mul	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.isInl_neg	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.iter	def	A+N	A:Geometry.CD N:Nat
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.iter_one_ne	theorem	A+N	A:Geometry.CD N:Nat
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.iter_succ	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.iter_succ
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.iter_zero	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.iter_zero
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.mul_add	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.mul_congr	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.mul_one	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.mul_zero	theorem	L	
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.nat_add_right_cancel	theorem	N	N:Geometry.StarRing.nat_add_right_cancel
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.neg_add	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.neg_congr	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.neg_mul_left	theorem	L	
@@ -279,11 +300,26 @@ Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.neg_uni
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.neg_zero	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.not_isInl_ell	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.one_mul	theorem	L	
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.part_all	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.part_and_iff	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.part_compl	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.part_copy	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.part_count	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.part_count
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.part_isSub	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.part_le_iff	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.part_le_iff
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.part_le_or	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.part_mono	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.part_none	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.part_none
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.part_or_least	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.part_stable	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.part_stable
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.part_succ	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.part_succ
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.part_up	theorem	A+N	A:Geometry.CD N:Nat
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.refl	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.symm	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.toCRing	def	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.toOps	def	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.trans	theorem	L	
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.up	def	A+N	A:Geometry.CD N:Nat
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.zero_add	theorem	L	
 Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	Geometry.StarRing.zero_mul	theorem	L	
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	Geometry.OpsHom	inductive	L	
@@ -463,24 +499,32 @@ Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Rea
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.cd_eqv_zero_of_add_self	theorem	A+N	A:Geometry.CD N:Nat
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.cd_neg_eqv_self_iff	theorem	A+N	A:Geometry.CD N:Nat
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.cd_split	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.choiceIJ	def	N	N:Nat
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.choiceIL	def	N	N:Nat
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.choiceJL	def	N	N:Nat
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.embIJ	def	A+N	A:Geometry.CD N:Geometry.Real.embIJ
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.embIJE	def	A+N	A:Geometry.CD N:Geometry.Real.embIJE
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.embIJ_embedding	theorem	A+N	A:Geometry.CD N:Geometry.Real.embIJ_embedding
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.embIJ_mul	theorem	A+N	A:Geometry.CD N:Geometry.Real.embIJ_mul
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.embIJ_part	theorem	A+N	A:Geometry.CD N:Geometry.Real.embIJ_part
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.embIL	def	A+N	A:Geometry.CD N:Geometry.Real.embIL
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.embILE	def	A+N	A:Geometry.CD N:Geometry.Real.embILE
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.embIL_embedding	theorem	A+N	A:Geometry.CD N:Geometry.Real.embIL_embedding
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.embIL_mul	theorem	A+N	A:Geometry.CD N:Geometry.Real.embIL_mul
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.embIL_part	theorem	A+N	A:Geometry.CD N:Geometry.Real.embIL_part
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.embJL	def	A+N	A:Geometry.CD N:Geometry.Real.embJL
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.embJLE	def	A+N	A:Geometry.CD N:Geometry.Real.embJLE
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.embJL_embedding	theorem	A+N	A:Geometry.CD N:Geometry.Real.embJL_embedding
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.embJL_mul	theorem	A+N	A:Geometry.CD N:Geometry.Real.embJL_mul
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.embJL_part	theorem	A+N	A:Geometry.CD N:Geometry.Real.embJL_part
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.emb_conj	theorem	A+N	A:Geometry.CD N:Geometry.Real.emb_conj
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.emb_units	theorem	A+N	A:Geometry.CD N:Geometry.Real.emb_units
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.evalCD_embIJE	theorem	A+N	A:Geometry.CD N:Geometry.Real.evalCD_embIJE
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.evalCD_embILE	theorem	A+N	A:Geometry.CD N:Geometry.Real.evalCD_embILE
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.evalCD_embJLE	theorem	A+N	A:Geometry.CD N:Geometry.Real.evalCD_embJLE
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.exactly_three	theorem	A+N	A:Geometry.CD N:Geometry.Real.exactly_three
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.four_axes	theorem	A+N	A:Geometry.CD N:Geometry.Real.four_axes
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.gen_units	theorem	A+N	A:Geometry.CD N:Geometry.Real.gen_units
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.il	def	A+N	A:Geometry.CD N:Geometry.Real.il
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.im	def	A+N	A:Geometry.CD N:Nat
 Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	Geometry.Real.no_zero_div	theorem	A+N	A:Geometry.CD N:Geometry.Real.no_zero_div
@@ -602,6 +646,7 @@ Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»	Geometry.Circle.
 Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»	Geometry.Circle.four_eight_aux	theorem	N	N:Geometry.Circle.four_eight_aux
 Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»	Geometry.Circle.four_le_per_zero	theorem	N	N:Geometry.Circle.four_le_per_zero
 Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»	Geometry.Circle.four_le_twoPi	theorem	N	N:Geometry.Circle.four_le_twoPi
+Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»	Geometry.Circle.four_sqrt_two_le_twoPi	theorem	N	N:Geometry.Circle.four_sqrt_two_le_twoPi
 Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»	Geometry.Circle.im_le_absC	theorem	N	N:Nat
 Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»	Geometry.Circle.le_add_of_nonNeg	theorem	N	N:Geometry.Circle.le_add_of_nonNeg
 Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»	Geometry.Circle.le_of_forall_le_add	theorem	N	N:Geometry.Circle.le_of_forall_le_add
@@ -801,12 +846,14 @@ Geometry.«52_TheHalfTurnPassesOnceFromUnityToTheExchange»	Geometry.Circle.sub_
 Geometry.«52_TheHalfTurnPassesOnceFromUnityToTheExchange»	Geometry.Circle.tj	def	N	N:Geometry.Circle.tj
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.angle	def	N	N:Nat
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.angleDCut	def	N	N:Nat
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.angleData	def	N	N:Geometry.Circle.angleData
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.angleLocate	def	N	N:Nat
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.angleLower	def	N	N:Nat
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.angleLower_congr	theorem	N	N:Nat
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.angleLower_def	theorem	N	N:Nat
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.angleLower_of_lt	theorem	N	N:Nat
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.angleLower_up	theorem	N	N:Geometry.Circle.angleLower_up
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.angleOfRot	def	N	N:Nat
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.angleUpper	def	N	N:Nat
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.angleUpper_congr	theorem	N	N:Nat
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.angleUpper_def	theorem	N	N:Nat
@@ -838,11 +885,14 @@ Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.halfR_eqv_dyad
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.halfTurn_eqv_neg	theorem	N	N:Nat
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.halfTurn_halfTurn	theorem	N	N:Geometry.Circle.halfTurn_halfTurn
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.halfTurn_no_fixed	theorem	N	N:Geometry.Circle.halfTurn_no_fixed
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.half_facts_le	theorem	N	N:Geometry.Circle.half_facts_le
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.im_rot_aux	theorem	N	N:Geometry.Circle.im_rot_aux
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.lt_angle_iff	theorem	N	N:Nat
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.mid_facts	theorem	N	N:Geometry.Circle.mid_facts
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.mid_lt	theorem	N	N:Nat
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.mul_self_eqv_cexpR_halfR_iff	theorem	N	N:Geometry.Circle.mul_self_eqv_cexpR_halfR_iff
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.natR_add_nat	theorem	N	N:Nat
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.natR_two_pow	theorem	N	N:Geometry.Circle.natR_two_pow
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.neg_one_le_re	theorem	N	N:Geometry.Circle.neg_one_le_re
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.neg_one_mul	theorem	N	N:Geometry.Circle.neg_one_mul
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.oneSub	def	N	N:Nat
@@ -854,10 +904,20 @@ Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.oneSub_oneSub	
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.oneSub_zero	theorem	N	N:Geometry.Circle.oneSub_zero
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.onto_of_rot	theorem	N	N:Geometry.Circle.onto_of_rot
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.phase_circle	theorem	N	N:Nat
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.polyLen_le_fin	theorem	N	N:Geometry.Circle.polyLen_le_fin
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.polyLen_per	theorem	N	N:Geometry.Circle.polyLen_per
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.polyLen_regular	theorem	N	N:Nat
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.pos_combine	theorem	N	N:Geometry.Circle.pos_combine
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.re_cexpR_angle	theorem	N	N:Geometry.Circle.re_cexpR_angle
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.re_le_one	theorem	N	N:Nat
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.re_le_re_real	theorem	N	N:Geometry.Circle.re_le_re_real
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.re_lip	theorem	N	N:Geometry.Circle.re_lip
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.re_lt_re_real	theorem	N	N:Nat
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.regular	def	N	N:Geometry.Circle.regular
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.regular_e	theorem	N	N:Geometry.Circle.regular_e
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.regular_ends	theorem	N	N:Geometry.Circle.regular_ends
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.regular_mono	theorem	N	N:Geometry.Circle.regular_mono
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.regular_one	theorem	N	N:Geometry.Circle.regular_one
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.rot3_re_im	theorem	N	N:Geometry.Circle.rot3_re_im
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.rotation_sqrt_halfTurn_iff	theorem	N	N:Geometry.Circle.rotation_sqrt_halfTurn_iff
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.sq_eq_of_circle	theorem	N	N:Geometry.Circle.sq_eq_of_circle
@@ -866,7 +926,14 @@ Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.sub_le_of_le_l
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.sub_le_of_sub_le'	theorem	N	N:Geometry.Circle.sub_le_of_sub_le'
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.sub_le_trans	theorem	N	N:Nat
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.sum_nonneg_of	theorem	N	N:Geometry.Circle.sum_nonneg_of
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.twoPi_sup	theorem	N	N:Geometry.Circle.twoPi_sup
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Circle.weld_to_exchange	theorem	N	N:Geometry.Circle.weld_to_exchange
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.RVec.SameUpToCarries	def	N	N:Nat
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.RVec.Step	def	N	N:Nat
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.RVec.circle_from_line	theorem	N	N:Nat
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.RVec.pointAt	def	N	N:Nat
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.RVec.wrap_iff	theorem	N	N:Geometry.RVec.wrap_iff
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	Geometry.Real.step_zero_one	theorem	N	N:Geometry.Real.step_zero_one
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.DPath	inductive	N	N:Nat
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.DPath.cexpR_lift	theorem	N	N:Geometry.Circle.DPath.cexpR_lift
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.DPath.cexpR_stepA	theorem	N	N:Nat
@@ -908,6 +975,7 @@ Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Ci
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.d4_sq_le_two	theorem	N	N:Geometry.Circle.d4_sq_le_two
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.dyad_one	theorem	N	N:Geometry.Circle.dyad_one
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.eqv_of_cexpR_eqv_near	theorem	N	N:Geometry.Circle.eqv_of_cexpR_eqv_near
+Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.everyCorner_wind	theorem	N	N:Geometry.Circle.everyCorner_wind
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.exists_dyad_unit	theorem	N	N:Geometry.Circle.exists_dyad_unit
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.grid_close	theorem	N	N:Geometry.Circle.grid_close
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.grid_mem	theorem	N	N:Geometry.Circle.grid_mem
@@ -915,6 +983,7 @@ Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Ci
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.isLift_def	theorem	N	N:Nat
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.la	def	N	N:Nat
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.la_def	theorem	N	N:Nat
+Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.la_zero	theorem	N	N:Nat
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.liftC	def	N	N:Geometry.Circle.liftC
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.liftC_def	theorem	N	N:Geometry.Circle.liftC_def
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.liftC_isLift	theorem	N	N:Geometry.Circle.liftC_isLift
@@ -2173,6 +2242,78 @@ Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Lift.spin_deck_iff	theo
 Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Lift.spin_splits_iff	theorem	N	N:Nat
 Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Lift.splits_exchange	theorem	L	
 Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Lift.splits_iff	theorem	L	
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.Real.tower_facts	theorem	A+N	A:Geometry.CD N:Geometry.Real.tower_facts
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.IsCopy	inductive	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.IsCopy.add	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.IsCopy.conj	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.IsCopy.eqv_iff	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.IsCopy.image	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.IsCopy.mul	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.IsCopy.neg	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.IsCopy.one	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.IsCopy.zero	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.IsHom	def	L	
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.TEqv	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.TPart	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.Tower	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.bound_exists	theorem	N	N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.chosen_at	theorem	N	N:Geometry.StarRing.chosen_at
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.chosen_mono	theorem	N	N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.chosen_succ_le	theorem	N	N:Geometry.StarRing.chosen_succ_le
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.endless_chosen	theorem	N	N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.incl	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.incl_hom	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.incl_hom
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.incl_zero	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.isSub_incl	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.isSub_incl
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.le_l	theorem	N	N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.le_r	theorem	N	N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.level_part	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.level_part
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.part_misses	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.part_see	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.part_see
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.part_total_iff	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.part_total_iff
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see.eq_def	theorem	A+N	A:Geometry.StarRing.see.eq_def N:Geometry.StarRing.see.eq_def
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see_add	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_add
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see_conj	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_conj
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see_eqv_iff	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_eqv_iff
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see_mul	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_mul
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see_neg	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_neg
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see_one	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_one
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see_see	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_see
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see_self	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_self
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see_succ	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_succ
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see_zero	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_zero
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.seen	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.seen_add	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.seen_conj	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.seen_mul	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.seen_neg	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tEqv_at	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tEqv_def	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tPart_finite	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.tPart_finite
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tPart_finite.up_incl	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tPart_isSub	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tadd	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tconj	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thin	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thinMap	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thinMap_at	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thinMap_base	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.thinMap_base
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thinMap_props	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.thinMap_props
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thinMap_unit	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.thinMap_unit
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thinStep	def	A+N	A:Geometry.CD N:Geometry.StarRing.thinStep
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thin_ell	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.thin_ell
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thin_isCopy	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thin_seen	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.thin_seen
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thin_succ	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.thin_succ
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tmul	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tneg	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tower	def	A+N	A:Geometry.CD N:Geometry.StarRing.tower
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tower_finite	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.tower_finite
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tower_in_itself	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.tower_in_itself
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tower_lattice	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.tower_lattice
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tower_universal	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.tower_universal
+Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tunit	def	A+N	A:Geometry.CD N:Geometry.StarRing.tunit
 NumberTheory.Isos	Potentiality.Iso.ofEmpty	def	L	
 NumberTheory.Isos	Potentiality.Iso.prodComm	def	L	
 NumberTheory.Isos	Potentiality.Iso.prodCongr	def	L	
@@ -4135,18 +4276,18 @@ Distinction.«06_TheEndsOfPotentialityAreTheMinimalBinary»	«A+N» 13, L 11, A 
 Distinction.«07_TheExchangeOfPotentialityIsMediation»	L 13
 Distinction.«08_SelfRelationHasSixForwardCouplingsAndAReturnFlow»	L 20, N 2
 Geometry.«09_TheAmbientIsLocallyAndGloballyExtendedToPoints»	L 52
-Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	«A+N» 18, L 88, N 5
+Geometry.«43_SelfDoublingIsTheBinaryAppliedToItself»	«A+N» 39, L 96, N 12
 Geometry.«44_SelfDoublingIsCappedAtTheOctonions»	«A+N» 60, L 11, N 3
 Geometry.«45_TheMediatorIsAHopfFibration»	N 87
-Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	«A+N» 62, N 1
+Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»	«A+N» 67, N 4
 Geometry.«47_HalvingTheTurnIsTheTowerOfRotations»	N 45
-Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»	N 96
+Geometry.«48_TheIsometricPresentationOfTheTurnIsItsArcLength»	N 97
 Geometry.«49_TheLimitsOfTheTurnAreThePhaseCircle»	N 45
 Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	N 43
 Geometry.«51_GluingTheCarriesOfSelfRelationIsALine»	L 3, N 32
 Geometry.«52_TheHalfTurnPassesOnceFromUnityToTheExchange»	N 25
-Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	N 68
-Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	N 95
+Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	N 90
+Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	N 97
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	N 65
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	L 11, N 68
 Geometry.«57_TheIntegralMediatorsAreTheVerticesOfTheOctahedron»	N 52
@@ -4166,6 +4307,7 @@ Geometry.«70_ACoverLiftsAnExchangeToItsMediators»	N 33
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	L 17, N 29
 Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	N 38
 Geometry.«73_TheTwistMediatesTheTwoRegisters»	L 2, N 89
+Geometry.«74_TheUnendingTowerRecursInItself»	«A+N» 64, L 1, N 7
 NumberTheory.Isos	L 13
 NumberTheory.RationalTools	N 54
 NumberTheory.RealOrder	N 36

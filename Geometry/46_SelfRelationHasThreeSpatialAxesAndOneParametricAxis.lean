@@ -505,6 +505,45 @@ theorem sed_root_not_mediator : ∃ m y : CD Real 4, (cd 4).eqv ((cd 4).mul m m)
     have q := eqv_trans t e
     exact one_not_eqv_neg_one (eqv_trans (eqv_trans (eqv_symm (Ring.CRing.neg_neg Real.cring one)) (eqv_trans (neg_congr (eqv_symm q)) (Ring.CRing.neg_zero Real.cring))) q)
 
+/-! ### The three pairs are parts of the lattice of doublings (43) -/
+
+/-- choices of two doublings among the first three -/
+def choiceIJ : Nat → Bool | 0 => true | 1 => true | _ + 2 => false
+def choiceIL : Nat → Bool | 0 => true | 1 => false | 2 => true | _ + 3 => false
+def choiceJL : Nat → Bool | 0 => false | 1 => true | 2 => true | _ + 3 => false
+
+/-- **The three explicit maps reach exactly the three parts that make two of the three doublings.** -/
+theorem embIJ_part (y : CD Real 3) : star.Part choiceIJ 3 y ↔ ∃ q, (cd 3).eqv (embIJ q) y :=
+  ⟨fun p => ⟨⟨y.1.1.1, y.1.1.2, y.1.2.1, y.1.2.2⟩, (cd 2).refl _, (cd 2).symm (p.2.2 rfl)⟩,
+   fun ⟨_, e⟩ => (star.part_isSub choiceIJ 3).congr e
+    ⟨⟨⟨trivial, trivial, fun h => Bool.noConfusion h⟩, ⟨trivial, trivial, fun h => Bool.noConfusion h⟩, fun h => Bool.noConfusion h⟩,
+     (star.part_isSub choiceIJ 2).zero, fun _ => (cd 2).refl _⟩⟩
+
+theorem embIL_part (y : CD Real 3) : star.Part choiceIL 3 y ↔ ∃ q, (cd 3).eqv (embIL q) y :=
+  ⟨fun p => ⟨⟨y.1.1.1, y.1.1.2, y.2.1.1, y.2.1.2⟩, ⟨(cd 1).refl _, (cd 1).symm (p.1.2.2 rfl)⟩, ⟨(cd 1).refl _, (cd 1).symm (p.2.1.2.2 rfl)⟩⟩,
+   fun ⟨_, e⟩ => (star.part_isSub choiceIL 3).congr e
+    ⟨⟨⟨trivial, trivial, fun h => Bool.noConfusion h⟩, (star.part_isSub choiceIL 1).zero, fun _ => (cd 1).refl _⟩,
+     ⟨⟨trivial, trivial, fun h => Bool.noConfusion h⟩, (star.part_isSub choiceIL 1).zero, fun _ => (cd 1).refl _⟩, fun h => Bool.noConfusion h⟩⟩
+
+theorem embJL_part (y : CD Real 3) : star.Part choiceJL 3 y ↔ ∃ q, (cd 3).eqv (embJL q) y :=
+  ⟨fun p => ⟨⟨y.1.1.1, y.1.2.1, y.2.1.1, y.2.2.1⟩,
+      ⟨⟨eqv_refl _, eqv_symm (p.1.1.2.2 rfl)⟩, ⟨eqv_refl _, eqv_symm (p.1.2.1.2.2 rfl)⟩⟩,
+      ⟨⟨eqv_refl _, eqv_symm (p.2.1.1.2.2 rfl)⟩, ⟨eqv_refl _, eqv_symm (p.2.1.2.1.2.2 rfl)⟩⟩⟩,
+   fun ⟨_, e⟩ => (star.part_isSub choiceJL 3).congr e
+    ⟨⟨⟨trivial, trivial, fun _ => eqv_refl _⟩, ⟨trivial, trivial, fun _ => eqv_refl _⟩, fun h => Bool.noConfusion h⟩,
+     ⟨⟨trivial, trivial, fun _ => eqv_refl _⟩, ⟨trivial, trivial, fun _ => eqv_refl _⟩, fun h => Bool.noConfusion h⟩, fun h => Bool.noConfusion h⟩⟩
+
+/-- The units of the first three doublings are `i = e₁`, `j = e₂`, `ℓ = e₄`. -/
+theorem gen_units : (cd 3).eqv (star.gen 0 3) (unit 3 1) ∧ (cd 3).eqv (star.gen 1 3) (unit 3 2) ∧ (cd 3).eqv (star.gen 2 3) (unit 3 4) :=
+  ⟨(cd 3).refl _, (cd 3).refl _, (cd 3).refl _⟩
+
+/-- The explicit maps also preserve conjugation -/
+theorem emb_conj (q : Quat) : (cd 3).eqv (embIJ (Geometry.Quat.conj q)) ((cd 3).conj (embIJ q)) ∧
+    (cd 3).eqv (embIL (Geometry.Quat.conj q)) ((cd 3).conj (embIL q)) ∧ (cd 3).eqv (embJL (Geometry.Quat.conj q)) ((cd 3).conj (embJL q)) :=
+  have z : Eqv zero (neg zero) := eqv_symm (star.neg_zero)
+  have r := fun x : Real => eqv_refl x
+  ⟨⟨⟨⟨r _, r _⟩, r _, r _⟩, ⟨z, z⟩, z, z⟩, ⟨⟨⟨r _, r _⟩, z, z⟩, ⟨r _, r _⟩, z, z⟩, ⟨⟨⟨r _, z⟩, r _, z⟩, ⟨r _, z⟩, r _, z⟩⟩
+
 end Real
 
 end Geometry

@@ -22,6 +22,10 @@ or commutativity assumed, and what each doubling of the reals loses. No axioms.
   the double is commutative iff `A` is commutative with trivial conjugation
   (`double_comm_iff`); the double is associative iff `A` is associative and commutative
   (`double_assoc_iff`).
+* **The lattice of doublings** (`StarRing.Part`): a choice of which doublings to make picks out a part of each level, a copy of the
+  level that counts its choices (`part_copy`). Parts are ordered as choices (`part_le_iff`), meet in the shared choices
+  (`part_and_iff`) and generate the joined ones (`part_le_or`, `part_or_least`). When `1 ≠ 0` there are exactly `2ⁿ` parts at level `n`
+  (`part_count`), with complements (`part_compl`). Skipping later doublings changes nothing (`part_up`).
 * **The doubling tower of the reals** (`CD`, `Real.cd n`, the reals with trivial conjugation
   doubled `n` times): level 0 has no square root of `−1` (`Real.no_sqrt_neg_one`, module 38) and
   every level above it has one (`Real.cd_ell_mul_ell`); level 1 is commutative and associative
@@ -479,6 +483,347 @@ def iter : (n : Nat) → StarRing (CD R n)
 theorem iter_zero : K.iter 0 = K := rfl
 theorem iter_succ (n : Nat) : K.iter (n + 1) = (K.iter n).double := rfl
 
+/-! ### The lattice of doublings
+
+Each doubling can be made or skipped. A choice `S : Nat → Bool` of doublings picks out a part of every level. These parts are
+copies of levels, ordered as the choices are (when `1 ≠ 0`); what two parts share is the part of the shared choices, and what they generate is
+the part of the joined choices. -/
+
+/-- `P` is a part of `L` closed under all the operations. -/
+structure IsSub {R : Type u} (L : StarRing R) (P : R → Prop) : Prop where
+  congr : ∀ {x y}, L.eqv x y → P x → P y
+  zero : P L.zero
+  one : P L.one
+  add : ∀ {x y}, P x → P y → P (L.add x y)
+  mul : ∀ {x y}, P x → P y → P (L.mul x y)
+  neg : ∀ {x}, P x → P (L.neg x)
+  conj : ∀ {x}, P x → P (L.conj x)
+
+/-- **The part of level `n` made by the doublings chosen in `S`**: where `S k` is false, the second coordinate of the `k`-th
+doubling is `0`. -/
+def Part (S : Nat → Bool) : (n : Nat) → CD R n → Prop
+  | 0, _ => True
+  | n + 1, x => Part S n x.1 ∧ Part S n x.2 ∧ (S n = false → (K.iter n).eqv x.2 (K.iter n).zero)
+
+theorem part_succ (S : Nat → Bool) (n : Nat) (x : CD R (n + 1)) :
+    K.Part S (n + 1) x = (K.Part S n x.1 ∧ K.Part S n x.2 ∧ (S n = false → (K.iter n).eqv x.2 (K.iter n).zero)) := rfl
+
+/-- Each part is closed under all the operations. -/
+theorem part_isSub (S : Nat → Bool) : (n : Nat) → (K.iter n).IsSub (K.Part S n)
+  | 0 => ⟨fun _ _ => trivial, trivial, trivial, fun _ _ => trivial, fun _ _ => trivial, fun _ => trivial, fun _ => trivial⟩
+  | n + 1 =>
+    let L := K.iter n
+    have h := part_isSub S n
+    { congr := fun e p => ⟨h.congr e.1 p.1, h.congr e.2 p.2.1, fun s => L.trans (L.symm e.2) (p.2.2 s)⟩
+      zero := ⟨h.zero, h.zero, fun _ => L.refl _⟩
+      one := ⟨h.one, h.zero, fun _ => L.refl _⟩
+      add := fun p q => ⟨h.add p.1 q.1, h.add p.2.1 q.2.1, fun s => L.isInl_add (p.2.2 s) (q.2.2 s)⟩
+      mul := fun p q => ⟨h.add (h.mul p.1 q.1) (h.neg (h.mul (h.conj q.2.1) p.2.1)),
+        h.add (h.mul q.2.1 p.1) (h.mul p.2.1 (h.conj q.1)), fun s => L.isInl_mul (p.2.2 s) (q.2.2 s)⟩
+      neg := fun p => ⟨h.neg p.1, h.neg p.2.1, fun s => L.isInl_neg (p.2.2 s)⟩
+      conj := fun p => ⟨h.conj p.1, h.neg p.2.1, fun s => L.isInl_conj (x := _) (p.2.2 s)⟩ }
+
+/-- The unit adjoined by doubling `k`, seen at level `n` (meant for `k < n`). -/
+def gen (k : Nat) : (n : Nat) → CD R n
+  | 0 => K.one
+  | n + 1 => if k = n then (K.iter n).ell else (K.iter n).inl (gen k n)
+
+/-- **The unit of doubling `k` lies in the part of `S` exactly when `S` chooses `k`.** -/
+theorem gen_mem_iff (h1 : ∀ n, ¬ (K.iter n).eqv (K.iter n).one (K.iter n).zero) (S : Nat → Bool) (k : Nat) :
+    (n : Nat) → k < n → (K.Part S n (K.gen k n) ↔ S k = true)
+  | n + 1, hk => by
+    have hz := (K.part_isSub S n).zero
+    cases Nat.decEq k n with
+    | isTrue e =>
+      subst e
+      have g : K.gen k (k + 1) = (K.iter k).ell := ite_eq_left rfl
+      rw [g]
+      constructor
+      · intro h
+        cases hs : S k with
+        | true => rfl
+        | false => exact absurd (h.2.2 hs) (h1 k)
+      · intro h
+        exact ⟨hz, (K.part_isSub S k).one, fun s => Bool.noConfusion (h.symm.trans s)⟩
+    | isFalse e =>
+      have g : K.gen k (n + 1) = (K.iter n).inl (K.gen k n) := ite_eq_right e
+      rw [g]
+      have hk' : k < n := Nat.lt_of_le_of_ne (Nat.le_of_lt_succ hk) e
+      exact ⟨fun h => (gen_mem_iff h1 S k n hk').1 h.1, fun h => ⟨(gen_mem_iff h1 S k n hk').2 h, hz, fun _ => (K.iter n).refl _⟩⟩
+
+/-- **Order**: one part lies in another exactly when its choices are among the other's. -/
+theorem part_le_iff (h1 : ∀ n, ¬ (K.iter n).eqv (K.iter n).one (K.iter n).zero) (S T : Nat → Bool) (n : Nat) :
+    (∀ x, K.Part S n x → K.Part T n x) ↔ ∀ k, k < n → S k = true → T k = true := by
+  constructor
+  · intro h k hk s
+    exact (K.gen_mem_iff h1 T k n hk).1 (h _ ((K.gen_mem_iff h1 S k n hk).2 s))
+  · intro h
+    induction n with
+    | zero => exact fun _ _ => trivial
+    | succ n ih =>
+      have ih := ih fun k hk => h k (Nat.lt_succ_of_lt hk)
+      intro x p
+      refine ⟨ih _ p.1, ih _ p.2.1, fun t => p.2.2 ?_⟩
+      cases s : S n with
+      | false => rfl
+      | true => exact Bool.noConfusion ((h n (Nat.lt_succ_self n) s).symm.trans t)
+
+/-- **Meet**: what two parts share is the part of the choices they share. -/
+theorem part_and_iff (S T : Nat → Bool) : (n : Nat) → (x : CD R n) →
+    (K.Part (fun k => S k && T k) n x ↔ K.Part S n x ∧ K.Part T n x)
+  | 0, _ => ⟨fun _ => ⟨trivial, trivial⟩, fun _ => trivial⟩
+  | n + 1, x => by
+    have a := part_and_iff S T n x.1
+    have b := part_and_iff S T n x.2
+    constructor
+    · intro p
+      exact ⟨⟨(a.1 p.1).1, (b.1 p.2.1).1, fun s => p.2.2 (by show (S n && T n) = false; rw [s]; rfl)⟩,
+        ⟨(a.1 p.1).2, (b.1 p.2.1).2, fun s => p.2.2 (by show (S n && T n) = false; rw [s]; cases S n <;> rfl)⟩⟩
+    · intro ⟨p, q⟩
+      refine ⟨a.2 ⟨p.1, q.1⟩, b.2 ⟨p.2.1, q.2.1⟩, fun s => ?_⟩
+      have s : (S n && T n) = false := s
+      cases hs : S n with
+      | false => exact p.2.2 hs
+      | true => exact q.2.2 (by rw [hs] at s; exact s)
+
+
+/-- **Join**: whatever is closed under the operations and contains two parts contains the part of their joined choices. -/
+theorem part_or_least (S T : Nat → Bool) : (n : Nat) → {P : CD R n → Prop} → (K.iter n).IsSub P →
+    (∀ x, K.Part S n x → P x) → (∀ x, K.Part T n x → P x) → ∀ x, K.Part (fun k => S k || T k) n x → P x
+  | 0, _, _, hS, _, x, _ => hS x trivial
+  | n + 1, P, hP, hS, hT, x, p => by
+    let L := K.iter n
+    have hz : ∀ U : Nat → Bool, K.Part U n L.zero := fun U => (K.part_isSub U n).zero
+    -- pull `P` back along the copy of level `n`
+    have hQ : L.IsSub (fun a => P (L.inl a)) :=
+      { congr := fun e q => hP.congr (L.inl_congr e) q
+        zero := hP.zero, one := hP.one
+        add := fun a b => hP.congr (L.inl_add _ _) (hP.add a b)
+        mul := fun a b => hP.congr (L.inl_mul _ _) (hP.mul a b)
+        neg := fun a => hP.congr (L.inl_neg _) (hP.neg a)
+        conj := fun a => hP.congr (L.inl_conj _) (hP.conj a) }
+    have ih := part_or_least S T n hQ (fun a q => hS _ ⟨q, hz S, fun _ => L.refl _⟩) (fun a q => hT _ ⟨q, hz T, fun _ => L.refl _⟩)
+    have ha := ih x.1 p.1
+    have hb := ih x.2 p.2.1
+    have one : ∀ U : Nat → Bool, U n = true → K.Part U (n + 1) L.ell := fun U s =>
+      ⟨hz U, (K.part_isSub U n).one, fun f => Bool.noConfusion (s.symm.trans f)⟩
+    have fin : P L.ell → P x := fun hl => hP.congr (L.double.symm (L.double_split x.1 x.2)) (hP.add ha (hP.mul hb hl))
+    cases s : S n with
+    | true => exact fin (hS _ (one S s))
+    | false =>
+      cases t : T n with
+      | true => exact fin (hT _ (one T t))
+      | false => exact hP.congr (L.double.symm (⟨L.refl _, p.2.2 (by show (S n || T n) = false; rw [s, t]; rfl)⟩ : L.double.eqv x (L.inl x.1))) ha
+
+/-- How many of the first `n` doublings `S` chooses. -/
+def chosen (S : Nat → Bool) : Nat → Nat
+  | 0 => 0
+  | n + 1 => cond (S n) (chosen S n + 1) (chosen S n)
+
+/-- Level `m` sits in level `n` as the part `P`: by a map that respects and reflects equality, preserves all the operations and
+reaches exactly `P`. -/
+def Copy (m n : Nat) (P : CD R n → Prop) : Prop := ∃ f : CD R m → CD R n,
+  (∀ x y, (K.iter m).eqv x y ↔ (K.iter n).eqv (f x) (f y)) ∧
+  (K.iter n).eqv (f (K.iter m).one) (K.iter n).one ∧
+  (∀ x y, (K.iter n).eqv (f ((K.iter m).add x y)) ((K.iter n).add (f x) (f y))) ∧
+  (∀ x y, (K.iter n).eqv (f ((K.iter m).mul x y)) ((K.iter n).mul (f x) (f y))) ∧
+  (∀ x, (K.iter n).eqv (f ((K.iter m).neg x)) ((K.iter n).neg (f x))) ∧
+  (∀ x, (K.iter n).eqv (f ((K.iter m).conj x)) ((K.iter n).conj (f x))) ∧
+  ∀ y, P y ↔ ∃ x, (K.iter n).eqv (f x) y
+
+/-- **Each part is a copy of the level that counts its choices.** -/
+theorem part_copy (S : Nat → Bool) : (n : Nat) → K.Copy (chosen S n) n (K.Part S n)
+  | 0 => ⟨fun x => x, fun _ _ => Iff.rfl, K.refl _, fun _ _ => K.refl _, fun _ _ => K.refl _, fun _ => K.refl _, fun _ => K.refl _,
+      fun y => ⟨fun _ => ⟨y, K.refl _⟩, fun _ => trivial⟩⟩
+  | n + 1 => by
+    obtain ⟨f, fe, f1, fa, fm, fn, fc, fP⟩ := part_copy S n
+    let L := K.iter n
+    let M := K.iter (chosen S n)
+    have f0 : L.eqv (f M.zero) L.zero :=
+      L.eqv_zero_of_eqv_add_self (L.trans ((fe _ _).1 (M.symm (M.add_zero M.zero))) (fa _ _))
+    cases s : S n with
+    | true =>
+      have e : chosen S (n + 1) = chosen S n + 1 := by show cond (S n) _ _ = _; rw [s]; rfl
+      rw [e]
+      refine ⟨fun x => (f x.1, f x.2), fun x y => ⟨fun h => ⟨(fe _ _).1 h.1, (fe _ _).1 h.2⟩, fun h => ⟨(fe _ _).2 h.1, (fe _ _).2 h.2⟩⟩,
+        ⟨f1, f0⟩, fun x y => ⟨fa _ _, fa _ _⟩, fun x y => ⟨?_, ?_⟩, fun x => ⟨fn _, fn _⟩, fun x => ⟨fc _, fn _⟩, fun y => ⟨?_, ?_⟩⟩
+      · exact L.trans (fa _ _) (L.add_congr (fm _ _) (L.trans (fn _) (L.neg_congr (L.trans (fm _ _) (L.mul_congr (fc _) (L.refl _))))))
+      · exact L.trans (fa _ _) (L.add_congr (fm _ _) (L.trans (fm _ _) (L.mul_congr (L.refl _) (fc _))))
+      · intro p
+        obtain ⟨a, ha⟩ := (fP y.1).1 p.1
+        obtain ⟨b, hb⟩ := (fP y.2).1 p.2.1
+        exact ⟨(a, b), ha, hb⟩
+      · intro ⟨x, hx⟩
+        exact ⟨(fP _).2 ⟨x.1, hx.1⟩, (fP _).2 ⟨x.2, hx.2⟩, fun h => Bool.noConfusion (s.symm.trans h)⟩
+    | false =>
+      have e : chosen S (n + 1) = chosen S n := by show cond (S n) _ _ = _; rw [s]; rfl
+      rw [e]
+      refine ⟨fun x => L.inl (f x), fun x y => ⟨fun h => L.inl_congr ((fe _ _).1 h), fun h => (fe _ _).2 h.1⟩,
+        ⟨f1, L.refl _⟩, fun x y => L.double.trans (L.inl_congr (fa _ _)) (L.double.symm (L.inl_add _ _)),
+        fun x y => L.double.trans (L.inl_congr (fm _ _)) (L.double.symm (L.inl_mul _ _)),
+        fun x => L.double.trans (L.inl_congr (fn _)) (L.double.symm (L.inl_neg _)),
+        fun x => L.double.trans (L.inl_congr (fc _)) (L.double.symm (L.inl_conj _)), fun y => ⟨?_, ?_⟩⟩
+      · intro p
+        obtain ⟨a, ha⟩ := (fP y.1).1 p.1
+        exact ⟨a, ha, L.symm (p.2.2 s)⟩
+      · intro ⟨x, hx⟩
+        exact ⟨(fP _).2 ⟨x, hx.1⟩, (K.part_isSub S n).congr hx.2 (K.part_isSub S n).zero, fun _ => L.symm hx.2⟩
+
+/-- A choice that skips doubling `n` gives at level `n + 1` the copy of what it gives at level `n` (`part_up`: any number of steps). -/
+theorem part_stable (S : Nat → Bool) (n : Nat) (h : S n = false) (x : CD R (n + 1)) :
+    K.Part S (n + 1) x ↔ ∃ a, K.Part S n a ∧ (K.iter (n + 1)).eqv ((K.iter n).inl a) x :=
+  ⟨fun p => ⟨x.1, p.1, (K.iter n).refl _, (K.iter n).symm (p.2.2 h)⟩,
+   fun ⟨_, pa, e⟩ => (K.part_isSub S (n + 1)).congr e ⟨pa, (K.part_isSub S n).zero, fun _ => (K.iter n).refl _⟩⟩
+
+theorem nat_add_right_cancel {a b c : Nat} (h : a + c = b + c) : a = b := by
+  induction c with
+  | zero => exact h
+  | succ c ih => exact ih (Nat.succ.inj h)
+
+/-- `1 ≠ 0` at the bottom gives it at every level. -/
+theorem iter_one_ne (h : ¬ K.eqv K.one K.zero) : (n : Nat) → ¬ (K.iter n).eqv (K.iter n).one (K.iter n).zero
+  | 0 => h
+  | n + 1 => fun e => iter_one_ne h n e.1
+
+/-- More choices give a larger part. -/
+theorem part_mono {S T : Nat → Bool} : (n : Nat) → (∀ k, k < n → S k = true → T k = true) → ∀ x, K.Part S n x → K.Part T n x
+  | 0, _, _, _ => trivial
+  | n + 1, h, x, p => by
+    have ih := part_mono (S := S) (T := T) n fun k hk => h k (Nat.lt_succ_of_lt hk)
+    refine ⟨ih _ p.1, ih _ p.2.1, fun t => p.2.2 ?_⟩
+    cases s : S n with
+    | false => rfl
+    | true => exact Bool.noConfusion ((h n (Nat.lt_succ_self n) s).symm.trans t)
+
+/-- The part of the joined choices contains both parts. -/
+theorem part_le_or (S T : Nat → Bool) (n : Nat) (x : CD R n) :
+    (K.Part S n x → K.Part (fun k => S k || T k) n x) ∧ (K.Part T n x → K.Part (fun k => S k || T k) n x) :=
+  ⟨K.part_mono n (fun k _ s => by show (S k || T k) = true; rw [s]; rfl) x,
+   K.part_mono n (fun k _ s => by show (S k || T k) = true; rw [s]; cases S k <;> rfl) x⟩
+
+/-- Top: all doublings made is the whole level. -/
+theorem part_all : (n : Nat) → (x : CD R n) → K.Part (fun _ => true) n x
+  | 0, _ => trivial
+  | n + 1, x => ⟨part_all n x.1, part_all n x.2, fun h => Bool.noConfusion h⟩
+
+/-- `a` of level `n` carried up `m` levels. -/
+def up {n : Nat} (a : CD R n) : (m : Nat) → CD R (n + m)
+  | 0 => a
+  | m + 1 => (K.iter (n + m)).inl (up a m)
+
+/-- A choice that skips doublings n .. n+m-1 gives at level n+m exactly the carried copy of its part of level n. -/
+theorem part_up (S : Nat → Bool) (n : Nat) : (m : Nat) → (∀ k, k < m → S (n + k) = false) → (x : CD R (n + m)) →
+    (K.Part S (n + m) x ↔ ∃ a, K.Part S n a ∧ (K.iter (n + m)).eqv (K.up a m) x)
+  | 0, _, x => ⟨fun p => ⟨x, p, (K.iter n).refl _⟩, fun ⟨_, p, e⟩ => (K.part_isSub S n).congr e p⟩
+  | m + 1, h, x => by
+    have ih := part_up S n m fun k hk => h k (Nat.lt_succ_of_lt hk)
+    refine (K.part_stable S (n + m) (h m (Nat.lt_succ_self m)) x).trans ⟨fun ⟨b, pb, e⟩ => ?_, fun ⟨a, pa, e⟩ => ?_⟩
+    · obtain ⟨a, pa, e'⟩ := (ih b).1 pb
+      exact ⟨a, pa, (K.iter (n + m + 1)).trans ((K.iter (n + m)).inl_congr e') e⟩
+    · exact ⟨K.up a m, (ih _).2 ⟨a, pa, (K.iter (n + m)).refl _⟩, e⟩
+
+/-- Bottom: no doubling made is exactly the carried starting ring. -/
+theorem part_none (m : Nat) (x : CD R (0 + m)) :
+    K.Part (fun _ => false) (0 + m) x ↔ ∃ a : CD R 0, (K.iter (0 + m)).eqv (K.up a m) x :=
+  (K.part_up _ 0 m (fun _ _ => rfl) x).trans ⟨fun ⟨a, _, e⟩ => ⟨a, e⟩, fun ⟨a, e⟩ => ⟨a, trivial, e⟩⟩
+
+/-- The binary number of the first `n` answers. -/
+def code (S : Nat → Bool) : Nat → Nat
+  | 0 => 0
+  | n + 1 => cond (S n) (code S n + 2 ^ n) (code S n)
+
+
+theorem code_lt (S : Nat → Bool) : (n : Nat) → code S n < 2 ^ n
+  | 0 => Nat.zero_lt_one
+  | n + 1 => by
+    have ih := code_lt S n
+    have e : 2 ^ (n + 1) = 2 ^ n + 2 ^ n := (Nat.pow_succ 2 n).trans (Nat.mul_two _)
+    rw [e]
+    show cond (S n) _ _ < _
+    cases S n with
+    | true => exact Nat.add_lt_add_right ih _
+    | false => exact Nat.lt_of_lt_of_le ih (Nat.le_add_right _ _)
+
+theorem code_onto : (n m : Nat) → m < 2 ^ n → ∃ S : Nat → Bool, code S n = m
+  | 0, m, h => ⟨fun _ => false, (Nat.le_antisymm (Nat.le_of_lt_succ h) (Nat.zero_le _)).symm⟩
+  | n + 1, m, h => by
+    have e : 2 ^ (n + 1) = 2 ^ n + 2 ^ n := (Nat.pow_succ 2 n).trans (Nat.mul_two _)
+    rw [e] at h
+    have c : ∀ (S : Nat → Bool) (b : Bool) (j : Nat), j ≤ n → code (fun k => @ite _ (k = n) (Nat.decEq k n) b (S k)) j = code S j := by
+      intro S b j
+      induction j with
+      | zero => exact fun _ => rfl
+      | succ j ih =>
+        intro hj
+        have g : (@ite _ (j = n) (Nat.decEq j n) b (S j)) = S j := ite_eq_right (Nat.ne_of_lt hj)
+        show cond (@ite _ (j = n) (Nat.decEq j n) b (S j)) _ _ = cond (S j) _ _
+        rw [g, ih (Nat.le_of_lt hj)]
+    have g : ∀ (S : Nat → Bool) (b : Bool), (@ite _ (n = n) (Nat.decEq n n) b (S n)) = b := fun S b => ite_eq_left rfl
+    cases Nat.lt_or_ge m (2 ^ n) with
+    | inl l =>
+      obtain ⟨S, hS⟩ := code_onto n m l
+      refine ⟨fun k => @ite _ (k = n) (Nat.decEq k n) false (S k), ?_⟩
+      show cond (@ite _ (n = n) (Nat.decEq n n) false (S n)) _ _ = _
+      rw [g, c S false n (Nat.le_refl _)]; exact hS
+    | inr l =>
+      obtain ⟨q, hq⟩ := Nat.le.dest l
+      have hq' : q < 2 ^ n := Nat.lt_of_add_lt_add_left (n := 2 ^ n) (by rw [hq]; exact h)
+      obtain ⟨S, hS⟩ := code_onto n q hq'
+      refine ⟨fun k => @ite _ (k = n) (Nat.decEq k n) true (S k), ?_⟩
+      show cond (@ite _ (n = n) (Nat.decEq n n) true (S n)) _ _ = _
+      rw [g, c S true n (Nat.le_refl _)]
+      show code S n + 2 ^ n = m
+      rw [hS, Nat.add_comm]; exact hq
+
+theorem code_congr {S T : Nat → Bool} : (n : Nat) → (∀ k, k < n → S k = T k) → code S n = code T n
+  | 0, _ => rfl
+  | n + 1, h => by
+    show cond (S n) _ _ = cond (T n) _ _
+    rw [h n (Nat.lt_succ_self n), code_congr n fun k hk => h k (Nat.lt_succ_of_lt hk)]
+
+theorem code_inj {S T : Nat → Bool} : (n : Nat) → code S n = code T n → ∀ k, k < n → S k = T k
+  | 0, _, _, hk => absurd hk (Nat.not_lt_zero _)
+  | n + 1, h, k, hk => by
+    have a := code_lt S n
+    have b := code_lt T n
+    have h : cond (S n) (code S n + 2 ^ n) (code S n) = cond (T n) (code T n + 2 ^ n) (code T n) := h
+    have key : S n = T n ∧ code S n = code T n := by
+      cases s : S n <;> cases t : T n <;> rw [s, t] at h
+      · exact ⟨rfl, h⟩
+      · have h : code S n = code T n + 2 ^ n := h
+        exact absurd (h ▸ a) (Nat.not_lt_of_ge (Nat.le_add_left _ _))
+      · have h : code S n + 2 ^ n = code T n := h
+        exact absurd (h.symm ▸ b) (Nat.not_lt_of_ge (Nat.le_add_left _ _))
+      · exact ⟨rfl, nat_add_right_cancel h⟩
+    cases Nat.lt_or_ge k n with
+    | inl l => exact code_inj n key.2 k l
+    | inr g => rw [Nat.le_antisymm (Nat.le_of_lt_succ hk) g]; exact key.1
+
+/-- **Exactly `2^n` parts**: numbered by `code · n`, onto the numbers below `2^n`, equal numbers iff equal parts. -/
+theorem part_count (h1 : ¬ K.eqv K.one K.zero) (n : Nat) :
+    (∀ S, code S n < 2 ^ n) ∧ (∀ m, m < 2 ^ n → ∃ S, code S n = m) ∧
+    ∀ S T, code S n = code T n ↔ ∀ x, K.Part S n x ↔ K.Part T n x := by
+  refine ⟨fun S => code_lt S n, code_onto n, fun S T => ⟨fun h x => ?_, fun h => ?_⟩⟩
+  · have a := code_inj n h
+    exact ⟨K.part_mono n (fun k hk s => (a k hk).symm.trans s) x, K.part_mono n (fun k hk s => (a k hk).trans s) x⟩
+  · have a := (K.part_le_iff (K.iter_one_ne h1) S T n).1 fun x => (h x).1
+    have b := (K.part_le_iff (K.iter_one_ne h1) T S n).1 fun x => (h x).2
+    refine code_congr n fun k hk => ?_
+    cases s : S k with
+    | true => exact (a k hk s).symm
+    | false => cases t : T k with
+      | false => rfl
+      | true => exact s.symm.trans (b k hk t)
+
+/-- **Complements**: the parts of a choice and of the opposite one share only the copy of the starting ring and generate everything. -/
+theorem part_compl (S : Nat → Bool) (n : Nat) :
+    (∀ x, K.Part S n x ∧ K.Part (fun k => !S k) n x ↔ K.Part (fun _ => false) n x) ∧
+    ∀ {P : CD R n → Prop}, (K.iter n).IsSub P → (∀ x, K.Part S n x → P x) → (∀ x, K.Part (fun k => !S k) n x → P x) → ∀ x, P x :=
+  ⟨fun x => ⟨fun p => K.part_mono n (fun k _ s => by revert s; show (S k && !S k) = true → _; cases S k <;> exact fun e => Bool.noConfusion e) x
+      ((K.part_and_iff S (fun k => !S k) n x).2 p),
+     fun p => ⟨K.part_mono n (fun _ _ s => Bool.noConfusion s) x p, K.part_mono n (fun _ _ s => Bool.noConfusion s) x p⟩⟩,
+   fun hP a b x => K.part_or_least S _ n hP a b x (K.part_mono n (fun k _ _ => by show (S k || !S k) = true; cases S k <;> rfl) x (K.part_all n x))⟩
+
 end StarRing
 
 /-! ## The doubling tower of the reals -/
@@ -563,6 +908,18 @@ theorem cd_two_assoc : (cd 2).Assoc := ((cd 1).double_assoc_iff).2 ⟨cd_one_ass
 /-- No level above 1 is commutative. -/
 theorem cd_not_comm (n : Nat) : ¬ (cd (n + 2)).Comm := fun h =>
   cd_not_conjTriv n (((cd (n + 1)).double_comm_iff).1 h).2
+
+/-- **The tower of the reals is a lattice of doublings**: at every level the parts are ordered as the choices, meet in the part of the
+shared choices, generate the part of the joined ones, and are copies of the levels that count their choices. -/
+theorem cd_lattice (n : Nat) (S T : Nat → Bool) :
+    ((∀ x, star.Part S n x → star.Part T n x) ↔ ∀ k, k < n → S k = true → T k = true) ∧
+    (∀ x, star.Part (fun k => S k && T k) n x ↔ star.Part S n x ∧ star.Part T n x) ∧
+    ((cd n).IsSub (star.Part (fun k => S k || T k) n) ∧
+      (∀ x, star.Part S n x ∨ star.Part T n x → star.Part (fun k => S k || T k) n x) ∧ ∀ P, (cd n).IsSub P → (∀ x, star.Part S n x → P x) →
+      (∀ x, star.Part T n x → P x) → ∀ x, star.Part (fun k => S k || T k) n x → P x) ∧
+    star.Copy (StarRing.chosen S n) n (star.Part S n) :=
+  ⟨star.part_le_iff cd_one_not_eqv_zero S T n, star.part_and_iff S T n,
+   ⟨star.part_isSub _ n, fun x h => h.elim (star.part_le_or S T n x).1 (star.part_le_or S T n x).2, fun _ hP hS hT => star.part_or_least S T n hP hS hT⟩, star.part_copy S n⟩
 
 /-- No level above 2 is associative. -/
 theorem cd_not_assoc (n : Nat) : ¬ (cd (n + 3)).Assoc := fun h =>

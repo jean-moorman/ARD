@@ -24,6 +24,9 @@ circle.) No axioms.
   (`Circle.halfTurn_halfTurn`) with no fixed point on the circle (`Circle.halfTurn_no_fixed`), whose
   only square roots are the quarter turns `e(±¼) = ±i` (`Circle.mul_self_eqv_cexpR_halfR_iff`,
   `Circle.rotation_sqrt_halfTurn_iff`); together `Circle.weld_to_exchange`.
+* **The phase circle is a line with its carries identified** (`RVec.circle_from_line`, `RVec.wrap_iff`): for a line of any real
+  affine space whose step is not degenerate (`RVec.Step`), two of its points go to the same point of the circle exactly when whole
+  carries of module 51 lead from one to the other.
 -/
 
 namespace Geometry
@@ -666,6 +669,254 @@ theorem weld_to_exchange :
   ⟨oneSub_fixed_iff, cexpR_halfR, halfTurn_halfTurn, fun _ hz => halfTurn_no_fixed hz,
    mul_self_eqv_cexpR_halfR_iff⟩
 
+/-! ## The shadow decreases at all real angles (52 has it at rational ones) -/
+
+/-- With `F + F = 1` and `0 ≤ Q ≤ R ≤ F`, half the sum and half the difference lie in `[0, F]`. -/
+theorem half_facts_le {Q R F : Real} (hF : Real.Eqv (Real.add F F) Real.one) (hF0 : Real.NonNeg F)
+    (hQ : Real.NonNeg Q) (hR : Real.NonNeg (Real.add R (Real.neg Q))) (hr : Real.NonNeg (Real.add F (Real.neg R))) :
+    Real.NonNeg (Real.mul (Real.add Q R) F) ∧ Real.NonNeg (Real.add F (Real.neg (Real.mul (Real.add Q R) F))) ∧
+    Real.NonNeg (Real.mul (Real.add R (Real.neg Q)) F) ∧
+    Real.NonNeg (Real.add F (Real.neg (Real.mul (Real.add R (Real.neg Q)) F))) := by
+  have hF1 : Real.Eqv (Real.mul F (Real.add F F)) F := Real.eqv_trans (Real.mul_congr (Real.eqv_refl F) hF) (Real.mul_one F)
+  have e1 : Real.Eqv (Real.add (Real.add R (Real.neg Q)) (Real.add Q Q)) (Real.add Q R) :=
+    Ring.eqv_of_check Real.cring (Ring.env Real.cring [Q, R]) (Ring.v 1 + -Ring.v 0 + (Ring.v 0 + Ring.v 0)) (Ring.v 0 + Ring.v 1) rfl
+  have e2 : Real.Eqv (Real.mul F (Real.add (Real.add R (Real.neg Q)) (Real.add (Real.add F (Real.neg R)) (Real.add F (Real.neg R)))))
+      (Real.add (Real.mul F (Real.add F F)) (Real.neg (Real.mul (Real.add Q R) F))) :=
+    Ring.eqv_of_check Real.cring (Ring.env Real.cring [Q, R, F])
+      (Ring.v 2 * (Ring.v 1 + -Ring.v 0 + (Ring.v 2 + -Ring.v 1 + (Ring.v 2 + -Ring.v 1))))
+      (Ring.v 2 * (Ring.v 2 + Ring.v 2) + -((Ring.v 0 + Ring.v 1) * Ring.v 2)) rfl
+  have e3 : Real.Eqv (Real.mul F (Real.add F (Real.add (Real.add F (Real.neg R)) Q)))
+      (Real.add (Real.mul F (Real.add F F)) (Real.neg (Real.mul (Real.add R (Real.neg Q)) F))) :=
+    Ring.eqv_of_check Real.cring (Ring.env Real.cring [Q, R, F])
+      (Ring.v 2 * (Ring.v 2 + (Ring.v 2 + -Ring.v 1 + Ring.v 0)))
+      (Ring.v 2 * (Ring.v 2 + Ring.v 2) + -((Ring.v 1 + -Ring.v 0) * Ring.v 2)) rfl
+  exact ⟨Real.nonNeg_mul (Real.nonNeg_congr e1 (Real.nonNeg_add hR (Real.nonNeg_add hQ hQ))) hF0,
+    Real.nonNeg_congr (Real.eqv_trans e2 (Real.add_congr hF1 (Real.eqv_refl _))) (Real.nonNeg_mul hF0 (Real.nonNeg_add hR (Real.nonNeg_add hr hr))),
+    Real.nonNeg_mul hR hF0,
+    Real.nonNeg_congr (Real.eqv_trans e3 (Real.add_congr hF1 (Real.eqv_refl _))) (Real.nonNeg_mul hF0 (Real.nonNeg_add hF0 (Real.nonNeg_add hr hQ)))⟩
+
+/-- The shadow does not increase on the half turn, at all real angles. -/
+theorem re_le_re_real {x y : Real} (h0 : Real.Le Real.zero x) (hxy : Real.Le x y) (h1 : Real.Le y (Real.ofRat halfQ)) :
+    Real.Le (cexpR y).re (cexpR x).re := by
+  let F := Real.ofRat halfQ
+  let m := Real.mul (Real.add x y) F
+  let h := Real.mul (Real.add y (Real.neg x)) F
+  have hF : Real.Eqv (Real.add F F) Real.one := halfQ_add
+  have hf := half_facts_le (Q := x) (R := y) (F := F) hF (Real.nonNeg_of_pos halfQ_pos) ((Real.le_zero_iff_nonNeg _).1 h0) hxy h1
+  have ex : Real.Eqv x (Real.add m (Real.neg h)) :=
+    Real.eqv_symm (Real.eqv_trans (Ring.eqv_of_check Real.cring (Ring.env Real.cring [x, y, F])
+      ((Ring.v 0 + Ring.v 1) * Ring.v 2 + -((Ring.v 1 + -Ring.v 0) * Ring.v 2)) (Ring.v 0 * (Ring.v 2 + Ring.v 2)) rfl)
+      (Real.eqv_trans (Real.mul_congr (Real.eqv_refl x) hF) (Real.mul_one x)))
+  have ey : Real.Eqv y (Real.add m h) :=
+    Real.eqv_symm (Real.eqv_trans (Ring.eqv_of_check Real.cring (Ring.env Real.cring [x, y, F])
+      ((Ring.v 0 + Ring.v 1) * Ring.v 2 + (Ring.v 1 + -Ring.v 0) * Ring.v 2) (Ring.v 1 * (Ring.v 2 + Ring.v 2)) rfl)
+      (Real.eqv_trans (Real.mul_congr (Real.eqv_refl y) hF) (Real.mul_one y)))
+  have hx' : Cpx.Eqv (cexpR x) (Cpx.mul (cexpR m) (conj (cexpR h))) :=
+    Cpx.eqv_trans (cexpR_congr ex) (Cpx.eqv_trans (cexpR_add _ _) (Cpx.mul_congr (Cpx.eqv_refl _) (cexpR_neg_conj _)))
+  have hy' : Cpx.Eqv (cexpR y) (Cpx.mul (cexpR m) (cexpR h)) := Cpx.eqv_trans (cexpR_congr ey) (cexpR_add _ _)
+  have im : ∀ {t : Real}, Real.NonNeg t → Real.NonNeg (Real.add F (Real.neg t)) → Real.NonNeg (cexpR t).im :=
+    fun a b => im_nonneg ((Real.le_zero_iff_nonNeg _).2 a) b
+  have p := Real.nonNeg_mul (im hf.1 hf.2.1) (im hf.2.2.1 hf.2.2.2)
+  exact Real.nonNeg_congr (Real.eqv_symm (Real.eqv_trans (Real.add_congr hx'.1 (Real.neg_congr hy'.1))
+    (re_diff_aux (cexpR m) (cexpR h)))) (Real.nonNeg_add p p)
+
+/-- **The shadow strictly decreases on the half turn, at all real angles.** -/
+theorem re_lt_re_real {x y : Real} (h0 : Real.Le Real.zero x) (hxy : Real.Lt x y) (h1 : Real.Le y (Real.ofRat halfQ)) :
+    Real.Lt (cexpR y).re (cexpR x).re :=
+  let ⟨q, a, b⟩ := Real.exists_ofRat_between hxy
+  let ⟨r, c, d⟩ := Real.exists_ofRat_between b
+  have hq : Real.Le Real.zero (Real.ofRat q) := Real.le_trans' h0 (Real.le_of_lt' a)
+  have hr : Real.Le (Real.ofRat r) (Real.ofRat halfQ) := Real.le_trans' (Real.le_of_lt' d) h1
+  have s := re_lt_re ((Real.le_ofRat_iff _ _).1 hq) ((Real.lt_ofRat_iff _ _).1 c) ((Real.le_ofRat_iff _ _).1 hr)
+  Real.lt_of_le_of_lt' (re_le_re_real (Real.le_trans' hq (Real.le_of_lt' c)) (Real.le_of_lt' d) h1)
+    (Real.lt_of_lt_of_le' s (re_le_re_real h0 (Real.le_of_lt' a) (Real.le_trans' (Real.le_of_lt' c) hr)))
+
+/-! ## An angle as data -/
+
+/-- An angle of `z`, from an angle in the upper half after a turn by `R`. -/
+def angleOfRot {z R : Cpx} {β : Real} (hz : Quat.OnCircle z) (hR : Cpx.Eqv (cexpR β) R)
+    (him : Real.NonNeg (Cpx.mul z R).im) : { θ : Real // Cpx.Eqv (cexpR θ) z } :=
+  have hRc : Quat.OnCircle R := Real.eqv_trans (Real.eqv_symm (nsqC_congr hR)) (cexpR_onCircle β)
+  have hwc : Quat.OnCircle (Cpx.mul z R) := onCircle_mul hz hRc
+  -- `R e(−β) = e(β) e(−β) = 1`
+  have hinv : Cpx.Eqv (Cpx.mul R (cexpR (Real.neg β))) Cpx.one :=
+    Cpx.eqv_trans (Cpx.mul_congr (Cpx.eqv_symm hR) (Cpx.eqv_refl _)) (Cpx.eqv_trans (Cpx.eqv_symm (cexpR_add _ _))
+      (Cpx.eqv_trans (cexpR_congr (Ring.eqv_of_check Real.cring (Ring.env Real.cring [β])
+        (Ring.v 0 + -Ring.v 0) 0 rfl)) cexpR_zero))
+  ⟨Real.add (angle _ hwc) (Real.neg β),
+   Cpx.eqv_trans (cexpR_add _ _) (Cpx.eqv_trans (Cpx.mul_congr (cexpR_angle _ hwc him) (Cpx.eqv_refl _))
+     (Cpx.eqv_trans (Cpx.mul_assoc _ _ _) (Cpx.eqv_trans (Cpx.mul_congr (Cpx.eqv_refl z) hinv) (Cpx.mul_one z))))⟩
+
+/-- **An angle of every point of the circle, computed.** The choice among the four arcs is made by approximate splitting and may depend on the
+sequences that represent the point, so equal points need not get equal angles. -/
+def angleData {z : Cpx} (hz : Quat.OnCircle z) : { θ : Real // Cpx.Eqv (cexpR θ) z } := by
+  let F := Real.ofRat halfQ
+  let x := z.re
+  let y := z.im
+  let a := (rot 3).re
+  let b := (rot 3).im
+  have hb : Real.NonNeg b := Real.sqrt_nonneg _
+  have hab : Real.Eqv a b := rot3_re_im
+  have hFF : Real.Lt (Real.neg F) F := Real.pos_congr (Ring.eqv_of_check Real.cring (Ring.env Real.cring [F])
+    (Ring.v 0 + Ring.v 0) (Ring.v 0 + -(-Ring.v 0)) rfl) (Real.pos_add halfQ_pos halfQ_pos)
+  have flip : ∀ {u : Real}, Real.Lt u F → Real.Lt (Real.neg F) (Real.neg u) := fun h =>
+    Real.pos_congr (Ring.eqv_of_check Real.cring (Ring.env Real.cring [_, F]) (Ring.v 1 + -Ring.v 0)
+      (-Ring.v 0 + -(-Ring.v 1)) rfl) h
+  have hcirc : ∀ {u v : Real}, Real.Eqv (Real.add (Real.mul u u) (Real.mul v v)) Real.one →
+      Real.Eqv (Real.add (Real.mul (Real.neg u) (Real.neg u)) (Real.mul v v)) Real.one ∧
+      Real.Eqv (Real.add (Real.mul u u) (Real.mul (Real.neg v) (Real.neg v))) Real.one :=
+    fun h => ⟨Real.eqv_trans (Real.add_congr (Ring.CRing.neg_mul_neg Real.cring _ _) (Real.eqv_refl _)) h,
+      Real.eqv_trans (Real.add_congr (Real.eqv_refl _) (Ring.CRing.neg_mul_neg Real.cring _ _)) h⟩
+  let b1 := Real.ofRat (SFrac.dyad (zofNat 1) (1 + 2))
+  let b2 := Real.ofRat (SFrac.dyad (zofNat 2) (1 + 2))
+  have hR3 : Cpx.Eqv (cexpR (Real.add b1 b2)) (Cpx.mul (rot 3) Cpx.i) :=
+    Cpx.eqv_trans (cexpR_add _ _) (Cpx.mul_congr cexpR_eighth cexpR_quarter)
+  cases Real.split hFF x with
+  | inl hx =>
+    cases Real.split hFF y with
+    | inl hy =>
+      -- rotate by `+1/8`
+      exact angleOfRot hz cexpR_eighth (Real.nonNeg_congr (Real.eqv_symm (im_rot_aux hab
+        (Real.eqv_refl _))) (Real.nonNeg_mul hb (sum_nonneg_of hz hx hy)))
+    | inr hy =>
+      -- rotate by `+3/8`: `Im = x a − y b = b (x − y)`
+      have e : Real.Eqv (Cpx.mul z (Cpx.mul (rot 3) Cpx.i)).im (Real.add (Real.mul x a) (Real.mul (Real.neg y) b)) :=
+        Ring.eqv_of_check Real.cring (Ring.env Real.cring [x, y, a, b])
+          (Ring.v 0 * (Ring.v 2 * 1 + Ring.v 3 * 0) + Ring.v 1 * (Ring.v 2 * 0 + -(Ring.v 3 * 1)))
+          (Ring.v 0 * Ring.v 2 + -Ring.v 1 * Ring.v 3) rfl
+      exact angleOfRot hz hR3 (Real.nonNeg_congr (Real.eqv_symm (im_rot_aux (P := (Cpx.mul z (Cpx.mul (rot 3) Cpx.i)).im)
+        (Real.eqv_symm hab) (Real.eqv_trans e (Real.add_congr (Real.mul_congr (Real.eqv_refl _) hab)
+          (Real.mul_congr (Real.eqv_refl _) (Real.eqv_symm hab)))) |> fun h => Real.eqv_trans h
+            (Real.mul_congr hab (Real.eqv_refl _))))
+        (Real.nonNeg_mul hb (sum_nonneg_of (hcirc hz).2 hx (flip hy))))
+  | inr hx =>
+    cases Real.split hFF y with
+    | inl hy =>
+      -- rotate by `−1/8`: `Im = −x b + y a = b(−x + y)`
+      have e : Real.Eqv (Cpx.mul z (conj (rot 3))).im (Real.add (Real.mul (Real.neg x) b) (Real.mul y a)) :=
+        Ring.eqv_of_check Real.cring (Ring.env Real.cring [x, y, a, b])
+          (Ring.v 0 * -Ring.v 3 + Ring.v 1 * Ring.v 2) (-Ring.v 0 * Ring.v 3 + Ring.v 1 * Ring.v 2) rfl
+      exact angleOfRot hz (Cpx.eqv_trans (cexpR_neg_conj _) (conj_congr cexpR_eighth))
+        (Real.nonNeg_congr (Real.eqv_symm (im_rot_aux hab e)) (Real.nonNeg_mul hb (sum_nonneg_of (hcirc hz).1 (flip hx) hy)))
+    | inr hy =>
+      -- rotate by `−3/8`: `Im = −x a − y b = b(−x − y)`
+      have e : Real.Eqv (Cpx.mul z (conj (Cpx.mul (rot 3) Cpx.i))).im
+          (Real.add (Real.mul (Real.neg x) a) (Real.mul (Real.neg y) b)) :=
+        Ring.eqv_of_check Real.cring (Ring.env Real.cring [x, y, a, b])
+          (Ring.v 0 * -(Ring.v 2 * 1 + Ring.v 3 * 0) + Ring.v 1 * (Ring.v 2 * 0 + -(Ring.v 3 * 1)))
+          (-Ring.v 0 * Ring.v 2 + -Ring.v 1 * Ring.v 3) rfl
+      have e' : Real.Eqv (Cpx.mul z (conj (Cpx.mul (rot 3) Cpx.i))).im
+          (Real.mul b (Real.add (Real.neg x) (Real.neg y))) :=
+        Real.eqv_trans e (Real.eqv_trans (Real.add_congr (Real.mul_congr (Real.eqv_refl _) hab) (Real.eqv_refl _))
+          (Ring.eqv_of_check Real.cring (Ring.env Real.cring [x, y, b])
+            (-Ring.v 0 * Ring.v 2 + -Ring.v 1 * Ring.v 2) (Ring.v 2 * (-Ring.v 0 + -Ring.v 1)) rfl))
+      exact angleOfRot hz (Cpx.eqv_trans (cexpR_neg_conj _) (conj_congr hR3))
+        (Real.nonNeg_congr (Real.eqv_symm e')
+          (Real.nonNeg_mul hb (sum_nonneg_of ((hcirc (hcirc hz).1).2) (flip hx) (flip hy))))
+
+/-! ## `2π` is the least upper bound of the inscribed lengths -/
+
+theorem regular_one (n : Nat) : SFrac.Eqv (SFrac.dyad (zofNat (2 ^ n)) n) SFrac.one := by
+  show 2 ^ n * 1 + 0 * 2 ^ n = 0 * 1 + 1 * 2 ^ n
+  rw [Nat.mul_one, Nat.zero_mul, Nat.zero_mul, Nat.add_zero, Nat.zero_add, Nat.one_mul]
+
+/-- `polyLen_le` for finitely many corners. -/
+theorem polyLen_le_fin (p : Nat → Real) : (n : Nat) → (∀ k, k < n → Real.Le (p k) (p (k + 1))) →
+    Real.Le (polyLen p n) (Real.mul twoPi (Real.add (p n) (Real.neg (p 0))))
+  | 0, _ => Real.le_of_eqv (algB twoPi (p 0))
+  | n + 1, h => Real.le_congr' (Real.eqv_refl _) (algC twoPi (p 0) (p n) (p (n + 1)))
+      (Real.add_le_add' (polyLen_le_fin p n fun k hk => h k (Nat.lt_succ_of_lt hk)) (lip_real (h n (Nat.lt_succ_self n))))
+/-- The corners of the regular `2^{m+2}`-gon, as angles. -/
+def regular (m k : Nat) : Real := Real.ofRat (SFrac.dyad (zofNat k) (m + 2))
+theorem regular_e (m k : Nat) : Cpx.Eqv (cexpR (regular m k)) (cexpD k (m+2)) :=
+  Cpx.eqv_trans (cexpR_dyad (zofNat k) m) (cexpW_ofNat k (m+2))
+theorem polyLen_regular (m : Nat) : (n : Nat) → Real.Eqv (polyLen (regular m) n) (Real.mul (Real.natR n) (chord m))
+  | 0 => Real.eqv_symm (Real.eqv_trans (Real.mul_congr Real.natR_zero (Real.eqv_refl _)) (Ring.CRing.zero_mul Real.cring _))
+  | n + 1 =>
+    have h1 : Real.Eqv (absC (Cpx.add (cexpR (regular m n)) (Cpx.neg (cexpR (regular m (n+1)))))) (chord m) :=
+      Real.eqv_trans (absC_congr (Cpx.add_congr (regular_e m n) (Cpx.neg_congr (regular_e m (n+1)))))
+        (Real.eqv_trans (absC_sub_comm _ _) (side_eq m n))
+    Real.eqv_trans (Real.add_congr (polyLen_regular m n) h1)
+      (Real.eqv_trans (Ring.eqv_of_check Real.cring (Ring.env Real.cring [Real.natR n, chord m])
+        (Ring.v 0 * Ring.v 1 + Ring.v 1) ((Ring.v 0 + 1) * Ring.v 1) rfl)
+        (Real.mul_congr (Real.eqv_symm (Real.natR_succ n)) (Real.eqv_refl _)))
+theorem natR_add_nat (a : Nat) : (b : Nat) → Real.Eqv (Real.natR (a + b)) (Real.add (Real.natR a) (Real.natR b))
+  | 0 => Real.eqv_symm (Real.eqv_trans (Real.add_congr (Real.eqv_refl _) Real.natR_zero) (Real.add_zero _))
+  | b+1 => Real.eqv_trans (Real.natR_succ (a+b)) (Real.eqv_trans (Real.add_congr (natR_add_nat a b) (Real.eqv_refl _))
+      (Real.eqv_trans (Real.add_assoc _ _ _) (Real.add_congr (Real.eqv_refl _) (Real.eqv_symm (Real.natR_succ b)))))
+theorem natR_two_pow : (n : Nat) → Real.Eqv (Real.natR (2 ^ n)) (twoPowR n)
+  | 0 => Real.eqv_trans (Real.natR_succ 0) (Real.eqv_trans (Real.add_congr Real.natR_zero (Real.eqv_refl _))
+      (Ring.eqv_of_check Real.cring (Ring.env Real.cring []) (0+1) 1 rfl))
+  | n+1 => by rw [two_pow_succ]; exact Real.eqv_trans (natR_add_nat _ _) (Real.add_congr (natR_two_pow n) (natR_two_pow n))
+/-- the regular polygon's length is `per m` -/
+theorem polyLen_per (m : Nat) : Real.Eqv (polyLen (regular m) (2 ^ (m+2))) (per m) :=
+  Real.eqv_trans (polyLen_regular m _) (Real.mul_congr (natR_two_pow _) (Real.eqv_refl _))
+theorem regular_mono (m k : Nat) : Real.Le (regular m k) (regular m (k+1)) :=
+  (Real.le_ofRat_iff _ _).2 (dyad_le_of_zle (show k + 0 ≤ k + 1 + 0 from Nat.le_succ k))
+theorem regular_ends (m : Nat) : Real.Eqv (regular m 0) Real.zero ∧ Real.Eqv (regular m (2^(m+2))) Real.one :=
+  ⟨(Real.ofRat_eqv_iff _ _).2 (dyad_zero _), (Real.ofRat_eqv_iff _ _).2 (regular_one _)⟩
+/-- `2π` is the LEAST upper bound of the inscribed lengths over one turn. -/
+theorem twoPi_sup {L : Real} (h : ∀ (p : Nat → Real) n, (∀ k, k < n → Real.Le (p k) (p (k+1))) →
+      Real.Eqv (p 0) Real.zero → Real.Eqv (p n) Real.one → Real.Le (polyLen p n) L) : Real.Le twoPi L :=
+  have hper : ∀ m, Real.Le (per m) L := fun m => Real.le_congr' (polyLen_per m) (Real.eqv_refl _)
+    (h (regular m) _ (fun k _ => regular_mono m k) (regular_ends m).1 (regular_ends m).2)
+  le_of_forall_le_add fun n =>
+    Real.le_trans' (Real.nonNeg_congr (Ring.eqv_of_check Real.cring
+        (Ring.env Real.cring [arcSeq n, twoPi, Real.ofRat (SFrac.dyadic n)])
+        (Ring.v 2 + -(Ring.v 1 + -Ring.v 0)) (Ring.v 0 + Ring.v 2 + -Ring.v 1) rfl)
+        (close_arcSeq_twoPi n).2)
+      (Real.add_le_add' (hper (n + 3)) (Real.le_refl' _))
+
 end Circle
+
+/-! ## The phase circle is a line with its carries identified
+
+(Wording approved by the author 2026-12-23.) Module 51 glues the carries of a step into a line; identifying the same carries gives the
+circle. -/
+
+universe u v
+
+namespace RVec
+open Circle
+
+variable {V : Type u} {G : AddGrp V} (M : RVec G) {P : Type v} (T : Torsor G P)
+
+/-- The point of the line through `p`, `q` at `t`. -/
+def pointAt (p q : P) (t : Real) : P := T.vadd (M.smul t (T.vsub q p)) p
+
+/-- `x` is reached from `y` by whole carries of the step `q − p`, forward or back. -/
+def SameUpToCarries (p q x y : P) : Prop := ∃ K : Weight, T.peqv x (T.vadd (M.smul (intR K) (T.vsub q p)) y)
+
+/-- The step is not degenerate: different multiples of it are different. -/
+def Step (p q : P) : Prop := ∀ a b : Real, G.eqv (M.smul a (T.vsub q p)) (M.smul b (T.vsub q p)) → Real.Eqv a b
+
+/-- **The circle is the line with its carries identified.** -/
+theorem wrap_iff {p q : P} (h : M.Step T p q) (t s : Real) :
+    Cpx.Eqv (cexpR t) (cexpR s) ↔ M.SameUpToCarries T p q (M.pointAt T p q t) (M.pointAt T p q s) := by
+  refine (cexpR_eqv_iff t s).trans ⟨fun ⟨K, hK⟩ => ⟨K, ?_⟩, fun ⟨K, hK⟩ => ⟨K, ?_⟩⟩
+  · have e : Real.Eqv t (Real.add (intR K) s) :=
+      Real.eqv_trans (Ring.eqv_of_check Real.cring (Ring.env Real.cring [t, s]) (Ring.v 0) ((Ring.v 0 + -Ring.v 1) + Ring.v 1) rfl)
+        (Real.add_congr hK (Real.eqv_refl s))
+    exact T.ptrans (T.vadd_congr (G.trans (M.smul_congr e (G.refl _)) (M.add_smul _ _ _)) (T.prefl p)) (T.add_vadd _ _ p)
+  · have h1 : T.peqv (T.vadd (M.smul t (T.vsub q p)) p) (T.vadd (M.smul (Real.add (intR K) s) (T.vsub q p)) p) :=
+      T.ptrans hK (T.ptrans (T.psymm (T.add_vadd _ _ p)) (T.vadd_congr (G.symm (M.add_smul _ _ _)) (T.prefl p)))
+    have e := h _ _ (G.trans ((T.vadd_eqv_iff _ _ p).1 h1) (T.vadd_vsub _ p))
+    exact Real.eqv_trans (Real.add_congr e (Real.eqv_refl _))
+      (Ring.eqv_of_check Real.cring (Ring.env Real.cring [intR K, s]) ((Ring.v 0 + Ring.v 1) + -Ring.v 1) (Ring.v 0) rfl)
+
+/-- **The phase circle is a line with its carries identified**: along any line whose step is not degenerate, wrapping reaches
+every point of the circle, and two points of the line go to the same point exactly when whole carries lead from one to the other. -/
+theorem circle_from_line {p q : P} (h : M.Step T p q) :
+    (∀ x, M.line T p q x → ∃ t, T.peqv x (M.pointAt T p q t)) ∧ (∀ z, Quat.OnCircle z → ∃ t, Cpx.Eqv (cexpR t) z) ∧
+    ∀ t s, Cpx.Eqv (cexpR t) (cexpR s) ↔ M.SameUpToCarries T p q (M.pointAt T p q t) (M.pointAt T p q s) :=
+  ⟨fun _ hx => hx, fun _ hz => cexpR_onto hz, M.wrap_iff T h⟩
+
+end RVec
+
+/-- On the real line the step from `0` to `1` is not degenerate. -/
+theorem Real.step_zero_one : Geometry.Real.rvec.Step Geometry.Real.addGrp.selfTorsor Real.zero Real.one := fun a b h =>
+  have e : ∀ x : Real, Real.Eqv (Real.mul x (Real.add Real.one (Real.neg Real.zero))) x := fun x =>
+    Ring.eqv_of_check Real.cring (Ring.env Real.cring [x]) (Ring.v 0 * (1 + -0)) (Ring.v 0) rfl
+  Real.eqv_trans (Real.eqv_symm (e a)) (Real.eqv_trans h (e b))
 
 end Geometry

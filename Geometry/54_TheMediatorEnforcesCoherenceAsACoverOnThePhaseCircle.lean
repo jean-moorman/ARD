@@ -890,6 +890,45 @@ theorem lift_exists_from {γ : Real → Cpx} (hγ : ∀ t, Quat.OnCircle (γ t))
        (SFrac.le_congr (SFrac.eqv_symm (SFrac.add_zero _)) (SFrac.eqv_refl _) (SFrac.le_refl _)),
    sub_swap _ _ _ hK⟩
 
+/-- The local inverse around `1` is the small angle. -/
+theorem la_zero {w : Cpx} (hw : Quat.OnCircle w) : Real.Eqv (la Real.zero w hw) (sa w hw) :=
+  Real.eqv_trans (Ring.CRing.zero_add Real.cring _) (sa_congr _ hw (Cpx.eqv_trans (Cpx.mul_congr (Cpx.eqv_refl w)
+    (Cpx.eqv_trans (cexpR_congr (Ring.CRing.neg_zero Real.cring)) cexpR_zero)) (Cpx.mul_one w)))
+
+/-- The loop visiting every corner in turn: any number `n` of rounds winds `n` times, no bound on `n` -/
+theorem everyCorner_wind (n m : Nat) :
+    Real.Eqv ((nLoop 1 m (Nat.two_pow_pos m)).wind (2 ^ (m + 2) * n)) (intR (zofNat n)) := by
+  let P := nLoop 1 m (Nat.two_pow_pos m)
+  let θ : Nat → Real := fun k => Real.ofRat (SFrac.dyad (zofNat k) (m + 2))
+  let s := Real.ofRat (SFrac.dyad (zofNat 1) (m + 2))
+  have hover : ∀ k, Cpx.Eqv (cexpR (θ k)) (P.pt k) := fun k => by
+    show Cpx.Eqv _ (pow (rot (m+2)) (1 * k)); rw [Nat.one_mul]
+    exact Cpx.eqv_trans (cexpR_dyad (zofNat k) m) (cexpW_ofNat k (m+2))
+  have h0 : Real.Eqv (θ 0) Real.zero := (Real.ofRat_eqv_iff _ _).2 (dyad_zero _)
+  have sy : ∀ k, Isometric (zofNat (k+1)) (zadd (zofNat k) (zofNat 1)) := fun k => by
+    show k + 1 + (0+0) = 0 + (k+1)
+    exact (Nat.zero_add (k+1)).symm
+  have hd : ∀ k, Real.Eqv (Real.add (θ (k+1)) (Real.neg (θ k))) s := fun k =>
+    Real.eqv_trans (Real.add_congr (Real.eqv_trans ((Real.ofRat_eqv_iff _ _).2 (SFrac.eqv_trans
+      (SFrac.dyad_congr (sy k) _) (Real.dyad_zadd _ _ _))) (Real.ofRat_add _ _)) (Real.eqv_refl _))
+      (Ring.eqv_of_check Real.cring (Ring.env Real.cring [θ k, s]) (Ring.v 0 + Ring.v 1 + -Ring.v 0) (Ring.v 1) rfl)
+  have hs1 : Real.Le s quarterR := by
+    have hb := grid_close 0 (m+2)
+    exact Real.le_trans' (Real.le_of_eqv ((Real.ofRat_eqv_iff _ _).2 (dy1 (m+2)))) ((Real.le_ofRat_iff _ _).2
+      (SFrac.le_trans (SFrac.dyadic_anti (Nat.le_add_left 2 m)) (Nat.le_of_ble_eq_true rfl)))
+  have hs0 : Real.NonNeg s := Real.nonNeg_ofRat (SFrac.le_congr (SFrac.eqv_refl _) (SFrac.eqv_symm (dy1 _)) (SFrac.dyadic_nonneg _))
+  have hs2 : Real.Le (Real.neg s) quarterR := Real.le_trans' (Real.nonNeg_congr (Ring.eqv_of_check Real.cring
+    (Ring.env Real.cring [s]) (Ring.v 0 + Ring.v 0) (Ring.v 0 + -(-Ring.v 0)) rfl) (Real.nonNeg_add hs0 hs0)) hs1
+  have hu := DPath.lift_unique P (θ 0) θ hover (Real.eqv_refl _)
+    (fun k => Real.le_congr' (Real.eqv_symm (hd k)) (Real.eqv_refl _) hs1)
+    (fun k => Real.le_congr' (Real.neg_congr (Real.eqv_symm (hd k))) (Real.eqv_refl _) hs2) (hover 0) (2^(m+2)*n)
+  have hw : Real.Eqv (P.wind (2^(m+2)*n)) (θ (2^(m+2)*n)) :=
+    Real.eqv_symm (Real.eqv_trans hu (Real.eqv_trans (P.lift_eqv _ _) (Real.eqv_trans (Real.add_congr h0 (Real.eqv_refl _))
+      (Ring.CRing.zero_add Real.cring _))))
+  refine Real.eqv_trans hw ((Real.ofRat_eqv_iff _ _).2 ?_)
+  show 2 ^ (m + 2) * n * 2 ^ 0 + 0 * 2 ^ (m + 2) = 0 * 2 ^ 0 + n * 2 ^ (m + 2)
+  rw [Nat.zero_mul, Nat.zero_mul, Nat.add_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one, Nat.mul_comm]
+
 end Circle
 
 end Geometry

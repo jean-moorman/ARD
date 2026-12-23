@@ -82,26 +82,20 @@
 
 \maketitle
 
-% Draft abstract; awaits the author.
+% Reworked 2026-12-23 at the author's request; awaits the author.
 \begin{abstract}
-The Cayley--Dickson construction doubles a ring with conjugation: pairs of elements form a new one.
-Started at the real numbers it gives the complex numbers, the quaternions, the octonions, and an
-endless tower beyond them. We formalize it in Lean~4 on top of the constructive reals of four
-companion papers, using no axiom at all, not even function extensionality or quotients. The laws
-are proved once, for every ring with conjugation, associative or not, and what a doubling loses is
-settled by two equivalences: the double is commutative exactly when the ring is commutative with
-trivial conjugation, and associative exactly when the ring is associative and commutative. Since no
-double of the reals has trivial conjugation, commutativity is lost for good at the second doubling
-and associativity at the third. The octonions keep the product rule for sums of squares, division
-with unique quotients on both sides, and alternativity; the next level loses all three. The product
-rule holds at level $n$ exactly when $n \le 3$, and every level from the fourth on has zero
-divisors. In the quaternions we identify the square roots of $-1$ with the unit sphere of
-imaginary elements and prove that the Hopf map sends the 3-sphere onto it with circles as fibres.
-In the octonions, any two of the three adjoined units lie in a copy of the quaternions, and the
-third is independent of the first two exactly at the price of associativity: $(ij)m = i(jm)$ only for
-$m$ in the old quaternions. The mathematics is classical; the contribution is a constructive,
-machine-checked account in which case distinctions are proved, not assumed. All 335 declarations covered
-depend on no axioms.
+Take a ring, not necessarily associative, in which every element has a reversal (its conjugate), and pair it with itself. The pairs form a structure of the same kind, so the step
+can be repeated without end. We take this step, self-doubling, as a first principle and ask what follows from it. Each doubling
+adjoins one unit $\ell$ with $\ell^2 = -1$, and moving an old element past $\ell$ reverses it. The second relation is behind what a doubling
+loses: a double is commutative exactly when the old ring is commutative with trivial reversal, and associative exactly when
+the old ring is associative and commutative. Each doubling is also a choice that can be made or skipped. We put all levels together into one structure, the unending tower, and prove that the choices organize it into a lattice.
+What two parts share is the part of their shared choices, and what they generate is the part of their joined choices. A choice of $n$ doublings gives a copy of level $n$; a choice
+that never stops gives a copy of the whole tower, which thus recurs in itself. Started from the real numbers, the tower has the complex numbers,
+the quaternions and the octonions as its first levels. Order goes first, since $-1$ becomes a square, then commutativity, then associativity; and
+the product rule for sums of squares holds at level $n$ exactly when $n \le 3$; from level $4$ on there are zero divisors. In
+the quaternions the square roots of $-1$ form a sphere, onto which the Hopf map sends the 3-sphere, with circles as fibres. The algebra is classical, and
+much of it has been formalized before. Our account is constructive, over reals whose equality is not decidable, and
+all 451 of its declarations are checked in Lean~4 to use no axioms.
 \end{abstract}
 
 % ===========================================================================
@@ -125,7 +119,7 @@ negation in the terms of~\cite{paperIII}, is adjoined. That reading guides the s
 section titles. The theorems themselves are statements of ordinary algebra and do not depend on it.
 
 Lean's core library declares three axioms of mathematical content: propositional extensionality,
-quotient soundness (which yields function extensionality) and choice. None of the 335 declarations
+quotient soundness (which yields function extensionality) and choice. None of the 451 declarations
 covered here depends on any of them, including through the results they use from the companion
 papers. This has a cost in method. Real numbers are sequences with an explicit equality relation, whether
 two reals are equal cannot be decided, and so statements such as ``nonzero'' have to be chosen with
@@ -139,6 +133,8 @@ care (Section~\ref{sec:setting}).
 \item \textbf{What a doubling loses} (Section~\ref{sec:loses}). Two equivalences, valid for every
   ring with conjugation, decide when a double is commutative and when it is associative. Over the
   reals they show that each loss is permanent.
+\item \textbf{The lattice of doublings} (Section~\ref{sec:lattice}). Which doublings are made is a choice, and the choices give parts of every level that meet and join as the choices do, and when $1 \not\approx 0$ are ordered as the choices are.
+\item \textbf{The unending tower} (Section~\ref{sec:unending}). All levels as one ring with conjugation and one lattice, in which every choice that never stops making doublings gives back a copy of the whole.
 \item \textbf{Calculating at every level} (Section~\ref{sec:tower}). A verified checker proves
   polynomial identities at any level of the tower by one computation in the kernel. The first two levels are identified with
   the complex numbers and quaternions of~\cite{paperIV}.
@@ -164,7 +160,7 @@ dimensions $1, 2, 4, 8$~\cite{hurwitz1898} (we treat only the tower's own produc
 anything about continuity. What we add is a constructive development, over reals whose equality is
 undecided, whose every declaration is checked to use no axiom. We have found no other.
 
-\paragraph{Artifact.} The library \texttt{Geometry} contains the four modules covered here, G43--G46
+\paragraph{Artifact.} The library \texttt{Geometry} contains the five modules covered here, G43--G46 and G74
 (numbered after the modules of the companion papers), and further modules not covered. Everything is
 checked with Lean v4.37.1 and depends only on Lean's core and the companion libraries.
 Appendix~\ref{app:claims} maps the framework's claims to theorems; Appendix~\ref{app:inventory} lists every
@@ -292,6 +288,86 @@ commutative, and by (ii) of that theorem no level from $3$ on is associative; on
 laws of the reals. The order is lost
 first, in the sense that $-1$ becomes a square, which no compatible order with nonnegative squares allows; we do not
 define ordered rings.
+
+% ===========================================================================
+\section{The lattice of doublings}\label{sec:lattice}
+% ===========================================================================
+
+Level $n$ is reached by $n$ doublings. Each could have been skipped. A \emph{choice} $S$ answers yes or no for every $k = 0, 1, 2, \ldots$: whether the
+doubling from level $k$ to level $k + 1$, the \emph{doubling $k$}, is made. Only the answers for $k < n$ matter at level $n$.
+
+\begin{definition}[parts]\label{def:part}
+Let $R$ be a ring with conjugation and let level $n$ be its $n$-fold double. The \emph{part} $S_n$ of level $n$ is everything for $n = 0$. An element
+$(a, b)$ of level $n + 1$ is in $S_{n+1}$ if $a$ and $b$ are in $S_n$ and, when $S$ skips the doubling $n$, also $b \approx 0$.
+\leanref{\lean{StarRing.iter}, \lean{StarRing.Part}, \lean{StarRing.part_succ}}{\noax}
+\end{definition}
+
+\begin{theorem}[each part is a copy of a level]\label{thm:copy}
+The part $S_n$ is closed under all the operations. If $S$ makes $m$ of the first $n$ doublings, there is a map from level $m$ to level $n$ that respects and reflects $\approx$, preserves
+$1$, sums, products, negatives and conjugates, and whose values are, up to $\approx$, exactly $S_n$. If $S$ skips the doublings $n, \ldots, n + m - 1$, then $S_{n+m}$ is exactly the copy of $S_n$ in level $n + m$.
+\leanref{\lean{StarRing.IsSub}, \lean{StarRing.part_isSub}, \lean{StarRing.chosen}, \lean{StarRing.Copy}, \lean{StarRing.part_copy}, \lean{StarRing.up}, \lean{StarRing.part_up}}{\noax}
+\end{theorem}
+
+\begin{theorem}[the lattice]\label{thm:lattice}
+For choices $S$ and $T$ and every level $n$:
+\begin{enumerate}[label=(\roman*)]
+\item an element is in both $S_n$ and $T_n$ if and only if it is in the part of the doublings that both make;
+\item the part of the doublings that $S$ or $T$ makes contains $S_n$ and $T_n$, and lies in every subset of level $n$ that contains both, respects $\approx$ and is closed under the operations;
+\item the part of all doublings is the whole level, and the part of none is the copy of $R$; the part of $S$ and the part of the opposite choice share only the copy of $R$, and every subset as in (ii) that contains both is the whole level;
+\item if $1 \not\approx 0$ in $R$, then $S_n \subseteq T_n$ if and only if $T$ makes every doubling below $n$ that $S$ makes, and there are exactly $2^n$ different parts of level $n$.
+\end{enumerate}
+\leanref{\lean{StarRing.part_and_iff}, \lean{StarRing.part_le_or}, \lean{StarRing.part_or_least}, \lean{StarRing.part_all}, \lean{StarRing.part_none}, \lean{StarRing.part_compl}, \lean{StarRing.part_le_iff},
+\lean{StarRing.iter_one_ne}, \lean{StarRing.gen_mem_iff}, \lean{StarRing.code}, \lean{StarRing.part_count}, \lean{Real.cd_lattice}}{\noax}
+\end{theorem}
+
+For (iv), the unit adjoined by a doubling $k < n$, carried up to level $n$, lies in $S_n$ exactly when $S$ makes that doubling. In the ring with one element $1 \approx 0$ and all parts coincide. Over the reals the hypothesis holds.
+
+So when $1 \not\approx 0$ the parts of level $n$ form a Boolean lattice, that of the sets of doublings below $n$, with the starting ring at the bottom and the whole level at the top. By
+the last clause of Theorem~\ref{thm:copy} the lattice of level $n$ sits, with its order, meets and joins, inside that of every later level, as the parts below the copy of level $n$. There the copies of the levels $0, 1, 2, \ldots$ form one chain. The next section takes all levels at once.
+
+% ===========================================================================
+\section{The unending tower}\label{sec:unending}
+% ===========================================================================
+
+\begin{definition}[the unending tower]\label{def:tower}
+An element of the \emph{unending tower} $R_\infty$ is an element of some level. Two are equal, $\approx$, if they are $\approx$ after being carried up to some common level. Sums and products are formed at a common level, negatives and conjugates
+where the element lies.
+\leanref{\lean{StarRing.Tower}, \lean{StarRing.see}, \lean{StarRing.TEqv}, \lean{StarRing.tower}}{\noax}
+\end{definition}
+
+\begin{theorem}[one ring]\label{thm:tower}
+$R_\infty$ is a ring with conjugation. Elements equal in it are $\approx$ at every common level. Each level embeds in it by a map that respects and reflects $\approx$ and preserves $0$, $1$ and all the operations, and these maps agree along the copies of each level in the next. Whenever homomorphisms from the levels to a
+ring with conjugation agree along the copies, they come from a homomorphism out of $R_\infty$, and no other map up to $\approx$ restricts to them. If they reflect $\approx$, so does it.
+\leanref{\lean{StarRing.tower}, \lean{StarRing.tEqv_at}, \lean{StarRing.incl}, \lean{StarRing.incl_hom}, \lean{StarRing.incl_zero}, \lean{StarRing.IsHom}, \lean{StarRing.tower_universal}}{\noax}
+\end{theorem}
+
+A choice $S$ now speaks about all doublings, and may make endlessly many. Its part $S_\infty$ consists of the elements that lie in the part $S_n$ of their level $n$.
+
+\begin{theorem}[one lattice]\label{thm:towerlattice}
+For choices $S$ and $T$:
+\begin{enumerate}[label=(\roman*)]
+\item $S_\infty$ respects $\approx$ and is closed under all the operations;
+\item the elements in both $S_\infty$ and $T_\infty$ are those of the part of the shared doublings; the part of the joined doublings is the least subset closed as in (i) that contains both;
+\item the choice of all doublings gives $R_\infty$, the choice of none gives the copy of $R$, and opposite choices share only that copy and generate everything;
+\item if $1 \not\approx 0$ in $R$, then $S_\infty \subseteq T_\infty$ if and only if $T$ makes every doubling that $S$ makes;
+\item the choice of the first $n$ doublings gives the copy of level $n$; and if $S$ makes exactly $m$ doublings, none from some level on, then $S_\infty$ is a copy of level $m$, in the sense of Theorem~\ref{thm:copy}.
+\end{enumerate}
+\leanref{\lean{StarRing.TPart}, \lean{StarRing.tPart_isSub}, \lean{StarRing.tower_lattice}, \lean{StarRing.level_part}, \lean{StarRing.tower_finite}}{\noax}
+\end{theorem}
+
+\begin{theorem}[the tower recurs in itself]\label{thm:recurs}
+Suppose $S$ never stops making doublings: for every $n$ it makes some doubling $k \ge n$. Then there is a homomorphism from $R_\infty$ to itself that reflects $\approx$ and whose
+values are, up to $\approx$, exactly $S_\infty$. It keeps every element of $R$, and sends the unit of the $m$-th doubling to the unit of the $m$-th doubling that $S$ makes.
+\leanref{\lean{StarRing.tower_in_itself}, \lean{StarRing.thinMap}, \lean{StarRing.thinMap_props}, \lean{StarRing.thinMap_unit}, \lean{StarRing.thinMap_base}, \lean{StarRing.tunit}, \lean{StarRing.bound_exists}}{\noax}
+\end{theorem}
+
+At each level where $S$ has made enough doublings the map is the copy of Theorem~\ref{thm:copy}, and the copies of successive levels fit together (\lean{StarRing.thinMap_at}, \lean{StarRing.thin_succ}). Such a level is found by search. So skipping every second doubling, or the first thousand, leaves a copy of the whole tower. When $1 \not\approx 0$ the
+part is nevertheless a proper one unless $S$ makes every doubling: it misses the unit of each doubling skipped (\lean{StarRing.part_total_iff}, \lean{StarRing.part_misses}).
+
+\begin{proposition}[over the reals]\label{prop:towerreal}
+Started from the reals, $R_\infty$ is neither commutative nor associative, $1 \not\approx 0$, and there are $a, b \not\approx 0$ with $ab \approx 0$.
+\leanref{\lean{Real.tower_facts}}{\noax}
+\end{proposition}
 
 % ===========================================================================
 \section{Calculating in the tower}\label{sec:tower}
@@ -482,6 +558,9 @@ In the octonions:
 \lean{Real.three_axes_reconciled}}{\noax}
 \end{theorem}
 
+The three explicit maps behind (ii) reach exactly the three parts of level $3$, in the sense of Section~\ref{sec:lattice}, that make two of the three doublings, and $i, j, \ell$ are the units of the three doublings
+(\lean{Real.embIJ_part}, \lean{Real.embIL_part}, \lean{Real.embJL_part}, \lean{Real.gen_units}).
+
 Property (i) does not single out these three: $k = e_3$ has it together with them (\lean{Real.four_axes}), and the
 octonions have seven imaginary basis units $e_1, \ldots, e_7$. What distinguishes $i, j, \ell$ is that each was adjoined by a doubling.
 
@@ -510,9 +589,9 @@ escape hatches (\lean{sorry}, \lean{Classical}, \lean{native_decide}, \lean{deci
 \lean{extern}, \lean{implemented_by}, imports outside the project), and computes with Lean's \lean{collectAxioms} the
 axioms of every declaration, failing unless each set is contained in $\{\lean{propext}, \lean{Quot.sound}\}$.
 
-\paragraph{Footprint.} The four modules contain 335 named declarations: 245 theorems, 86 definitions and 4 inductive
-types (the structures \lean{Ops}, \lean{StarRing}, \lean{OpsHom} and \lean{Real.QuatEmbedding}); the counts include the structures' field
-projections. All 335 depend on no axioms. The equational injectivity lemmas (\lean{injEq}) that Lean generates automatically for structures depend on
+\paragraph{Footprint.} The five modules contain 451 named declarations: 334 theorems, 111 definitions and 6 inductive
+types (the structures \lean{Ops}, \lean{StarRing}, \lean{StarRing.IsSub}, \lean{StarRing.IsCopy}, \lean{OpsHom} and \lean{Real.QuatEmbedding}); the counts include the structures' field
+projections. All 451 depend on no axioms. The equational injectivity lemmas (\lean{injEq}) that Lean generates automatically for structures depend on
 \lean{propext}; none of our declarations uses them.
 
 \paragraph{Performance.} The largest check is the eight-square identity; it, the alternative laws and the division identities concern polynomials in
@@ -523,7 +602,7 @@ output into the named function first, with lemmas proved by \lean{rfl}, removes 
 
 \paragraph{Commitments.} As in the companion papers, a meta-program tags every declaration with what it reaches
 beyond intuitionistic higher-order logic: \textbf{A}, a universe used as a term; \textbf{N}, a recursive data type such
-as $\Nat$; \textbf{L}, neither. Table~\ref{tab:commit} gives the counts. The generic theory of doubling is almost entirely
+as $\Nat$; \textbf{L}, neither. Table~\ref{tab:commit} gives the counts. The generic theory of a single doubling is almost entirely
 L: it needs nothing but logic. (Theorem~\ref{thm:iff}(ii) is N only because its proof calls the normalizer.) The tag A appears here only because the type of level $n$ of the tower is computed
 by recursion on $n$; the reals themselves are N.
 
@@ -601,15 +680,17 @@ One construction, repeated, leads from the real numbers through the complex numb
 and two relations explain what is lost on the way. The order goes because $\ell^2 = -1$; the rest because $\ell a = \cj a \ell$. The new unit conjugates what it passes; so a
 nontrivial conjugation costs commutativity at the next step, and the loss of commutativity costs associativity at the
 step after. What survives to the third doubling, the product rule for sums of squares, division and alternativity, fails at the fourth.
-All of it is proved here from constructive reals without a single axiom.
+Taken all together, the levels are one structure ordered by which doublings are made, and as long as doublings are made without end, others may be left out, even endlessly many: what remains
+is a copy of the whole tower. All of it is proved here from constructive reals without a single axiom.
 
-\paragraph{Future work.} The library already contains the next steps: the circle as the line modulo its whole turns, the
+\paragraph{Future work.} The lattice of Section~\ref{sec:lattice} is meant to be built on: its eight choices at level $3$ can be read as the vertices of a cube, and later work can ask what else is carried from one
+part to another. The library already contains other next steps: the circle as the line modulo its whole turns, the
 rotations of space as the doubled turns of unit quaternions, and the covers that relate them. They are the subject of the papers to follow.
 
 \section*{Code availability}
 
 The complete Lean development is available at \url{https://github.com/jean-moorman/ARD}. This paper covers the modules
-G43--G46 of the library \texttt{Geometry}, which build on the libraries of the companion papers. It needs only Lean v4.37.1,
+G43--G46 and G74 of the library \texttt{Geometry}, which build on the libraries of the companion papers. It needs only Lean v4.37.1,
 pinned in \texttt{lean-toolchain}, and has no other dependencies. \texttt{lake build} checks every proof, and
 \texttt{./scripts/audit.sh} builds the project, scans the sources for escape hatches and checks the axiom footprint of every
 declaration. The file \texttt{CLAIMS.md} maps each claim to its Lean statements, and
@@ -641,6 +722,8 @@ G43: self-doubling is the binary applied to itself. (A reading: formally, pairs 
 Theorems~\ref{thm:double} and~\ref{thm:ell} \\
 G43: each doubling loses something for good: the order, commutativity, associativity. (The first three doublings.) & Theorems~\ref{thm:iff}
 and~\ref{thm:cascade} \\
+G43, G74: the unending tower is a lattice of doublings. & Theorems~\ref{thm:copy}, \ref{thm:lattice} and~\ref{thm:towerlattice} \\
+G74: the unending tower recurs in itself. & Theorem~\ref{thm:recurs} \\
 G44: self-doubling is capped at the octonions. & Theorems~\ref{thm:eight}--\ref{thm:nozero} \\
 G45: the mediator is a Hopf fibration. (Algebraic form; no topology.) & Theorems~\ref{thm:sphere},
 \ref{thm:hopf} and~\ref{thm:charts} \\
