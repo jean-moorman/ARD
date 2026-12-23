@@ -12,11 +12,11 @@ The map `z ↦ zⁿ` wraps the phase circle `n` times around itself.
   `wⁿ = b`, and the points with `n`-th power `b` are exactly `w e(k/n)` for `k < n`, all different: the
   naturals below `n` of module 18. The case `b = 1` is `Cover.root_iff`, `Cover.root_unique`.
 * **The fibres of the doubling are the mediators** (`Cover.mediators_are_fibre`): turning by `m` is an act mediator
-  of turning by `b` (module 30) iff `m` lies over `b` under `z ↦ z²`. So every turn has exactly two mediators on the
-  circle, and the half turn exchanges them (`Cover.two_mediators`).
+  of turning by `b` (module 30) iff `m` lies over `b` under `z ↦ z²`. So each turn is mediated by exactly two turns of the
+  circle (other maps, such as conjugation for the turn by `1`, can mediate too: `Cover.conj_mediates_one`), and the half turn exchanges them (`Cover.two_mediators`).
 * **The cover lifts the turn to its mediator** (`Cover.lift_iff`): turning by `m` upstairs covers turning by `b`
   downstairs iff `m` mediates `b`. For the half turn: the quarter turn upstairs covers the half turn downstairs, and
-  the half turn upstairs covers no turn at all (`Cover.halfTurn_lift`).
+  the half turn upstairs covers the turn that does nothing (`Cover.halfTurn_lift`).
 * **The same for space** (`Cover.rot_fibre`): the unit quaternions over the rotation by `q` are exactly `q` and `−q`
   (module 68), exchanged by `−1`; and the half turn of space about the axis `i` has the mediator `i` upstairs squaring to
   that exchange (`Cover.spin_half`).
@@ -260,7 +260,7 @@ theorem sq_eqv_iff {m w : Cpx} (hw : Quat.OnCircle w) :
     exact h.elim (fun e => Cpx.mul_congr e e) (fun e => Cpx.eqv_trans (Cpx.mul_congr e e)
       (Ring.eqv_of_check Cpx.cring (Ring.env Cpx.cring [w]) (-Ring.v 0 * -Ring.v 0) (Ring.v 0 * Ring.v 0) rfl))
 
-/-- **Every turn has exactly two mediators on the circle, exchanged by the half turn**: `w` and `−w = e(½) w`,
+/-- **Each turn is mediated by exactly two turns of the circle, exchanged by the half turn**: `w` and `−w = e(½) w`,
 which differ. -/
 theorem two_mediators {b : Cpx} (hb : Quat.OnCircle b) :
     ∃ w, Quat.OnCircle w ∧
@@ -273,6 +273,19 @@ theorem two_mediators {b : Cpx} (hb : Quat.OnCircle b) :
     Cpx.Eqv (sq m) b ↔ Cpx.Eqv (sq m) (sq w)).trans ((sq_eqv_iff hw).trans ?_)
   exact ⟨fun e => e.imp id (fun e => Cpx.eqv_trans e (Cpx.eqv_symm (halfTurn_eqv_neg w))),
     fun e => e.imp id (fun e => Cpx.eqv_trans e (halfTurn_eqv_neg w))⟩
+
+/-- Among all maps there are others: conjugation mediates the turn by `1` and is no turn. -/
+theorem conj_mediates_one : OpMediator Cpx.Eqv (Cpx.mul Cpx.one) conj ∧
+    (∀ z, Quat.OnCircle z → Quat.OnCircle (conj z)) ∧
+    ¬ ∃ m, ∀ z, Quat.OnCircle z → Cpx.Eqv (conj z) (Cpx.mul m z) := by
+  refine ⟨⟨fun h => conj_congr h, fun x => Cpx.eqv_trans ⟨Real.eqv_refl _, Ring.CRing.neg_neg Real.cring _⟩
+    (Cpx.eqv_symm (Ring.CRing.one_mul Cpx.cring x))⟩, fun z h => conj_onCircle h, fun ⟨m, h⟩ => ?_⟩
+  have h1 : Cpx.Eqv Cpx.one m := Cpx.eqv_trans
+    (⟨Real.eqv_refl _, Real.eqv_symm (Ring.CRing.neg_zero Real.cring)⟩ : Cpx.Eqv Cpx.one (conj Cpx.one))
+    (Cpx.eqv_trans (h _ onCircle_one) (Cpx.mul_one m))
+  have h2 : Cpx.Eqv (conj Cpx.i) Cpx.i := Cpx.eqv_trans (h _ i_onCircle)
+    (Cpx.eqv_trans (Cpx.mul_congr (Cpx.eqv_symm h1) (Cpx.eqv_refl _)) (Ring.CRing.one_mul Cpx.cring _))
+  exact (fun h => Real.zero_ne_one (Real.eqv_symm (eqv_zero_of_neg_eqv h))) h2.2
 
 /-! ## The cover lifts an exchange to its mediators -/
 

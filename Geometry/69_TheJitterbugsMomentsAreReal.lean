@@ -14,11 +14,13 @@ integers and over `ℚ(√5)`. Here the counts are carried to the real flex.
   (`Jitter.goldEmb`, faithful because `5` is no rational square).
 * **Counting** (`Jitter.Count`): exactly `n` labels have a property when a list of `n` distinct labels holds
   exactly those having it.
-* **The weld `(1, 1)` is the cuboctahedron** (`Jitter.real_cubo`): on the reals, twelve distinct points at
+* **The weld `(1, 1)` is the cuboctahedron** (`Jitter.real_cubo`): the real points are module 56's
+  (`Jitter.weld_points`); twelve distinct points at
   length² `2`, each with exactly four others at distance² `2`; 48 ordered pairs, 24 edges.
-* **The end `(1, 0)` is the octahedron** (`Jitter.real_octa`): the labels merge in pairs, at length² `1`.
-* **The golden moment is the icosahedron** (`Jitter.real_icosa`): the point `(1, φ)/√2` of the real flex has twelve
-  distinct points, each with exactly five others at distance² `2`; 60 ordered pairs, 30 edges; 120 ordered
+* **The end `(1, 0)` is the octahedron** (`Jitter.real_octa`): the real points are module 56's
+  (`Jitter.end_points`); the labels merge in pairs, at length² `1`.
+* **The golden moment is the icosahedron** (`Jitter.real_icosa`): at `(1, φ)/√2` of the real flex, the twelve points
+  `(0, ±1, ±φ)/√2` and cyclic permutations are distinct, on one sphere, each with exactly five others at distance² `2`; 60 ordered pairs, 30 edges; 120 ordered
   triples of mutual neighbours, 20 triangles.
 -/
 
@@ -37,6 +39,7 @@ structure Emb {R S : Type} (K : Ring.CRing R) (L : Ring.CRing S) where
   f : R → S
   iff : ∀ a b, L.eqv (f a) (f b) ↔ K.eqv a b
   zero : L.eqv (f K.zero) L.zero
+  one : L.eqv (f K.one) L.one
   add : ∀ a b, L.eqv (f (K.add a b)) (L.add (f a) (f b))
   mul : ∀ a b, L.eqv (f (K.mul a b)) (L.mul (f a) (f b))
   neg : ∀ a, L.eqv (f (K.neg a)) (L.neg (f a))
@@ -106,21 +109,26 @@ theorem count_def {α : Type} (P : α → Prop) (n : Nat) :
 theorem count_congr {α : Type} {P Q : α → Prop} {n : Nat} (h : ∀ a, P a ↔ Q a) : Count P n → Count Q n :=
   fun ⟨l, h1, h2, h3⟩ => ⟨l, h1, fun a => (h2 a).trans (h a), h3⟩
 
-/-- A count is unique. -/
-theorem count_unique {P : Lbl → Prop} {n m : Nat} (beq : Lbl → Lbl → Bool) (hb : ∀ a b, beq a b = true ↔ a = b) :
-    Count P n → Count P m → n = m := by
-  have sub : ∀ (M L : List Lbl), Nodup M → (∀ a, a ∈ M → a ∈ L) → M.length ≤ L.length := by
-    intro M
-    induction M with
-    | nil => intro _ _ _; exact Nat.zero_le _
-    | cons a M ih =>
-      intro L hM hs
-      have ha := hs a (List.Mem.head _)
-      have := ih (Squares.rem beq a L) hM.2 (fun c hc =>
-        Squares.mem_rem_of beq hb (hs c (List.Mem.tail _ hc)) (fun e => hM.1 (e ▸ hc)))
-      rw [← Squares.length_rem beq hb ha]; exact Nat.succ_le_succ this
-  exact fun ⟨l, h1, h2, h3⟩ ⟨l', h1', h2', h3'⟩ => h3 ▸ h3' ▸ Nat.le_antisymm
-    (sub l l' h1 (fun a h => (h2' a).2 ((h2 a).1 h))) (sub l' l h1' (fun a h => (h2 a).2 ((h2' a).1 h)))
+/-- Taking one entry out of a list. -/
+theorem take_out {α : Type} {a : α} : ∀ {L : List α}, a ∈ L →
+    ∃ L' : List α, L.length = L'.length + 1 ∧ ∀ c, c ∈ L → c = a ∨ c ∈ L'
+  | b :: L, h => (Squares.mem_cons_iff.1 h).elim
+      (fun e => ⟨L, rfl, fun _ hc => (Squares.mem_cons_iff.1 hc).imp (fun h => h.trans e.symm) id⟩)
+      (fun h => let ⟨L', h1, h2⟩ := take_out h
+        ⟨b :: L', congrArg (· + 1) h1, fun c hc => (Squares.mem_cons_iff.1 hc).elim
+          (fun e => Or.inr (e ▸ List.Mem.head _)) (fun hc => (h2 c hc).imp id (List.Mem.tail _))⟩)
+
+theorem length_le_of_mem {α : Type} : ∀ (M L : List α), Nodup M → (∀ a, a ∈ M → a ∈ L) → M.length ≤ L.length
+  | [], _, _, _ => Nat.zero_le _
+  | a :: M, L, hM, hs =>
+    let ⟨L', h1, h2⟩ := take_out (hs a (List.Mem.head _))
+    h1 ▸ Nat.succ_le_succ (length_le_of_mem M L' hM.2 fun c hc =>
+      (h2 c (hs c (List.Mem.tail _ hc))).elim (fun e => absurd (e ▸ hc) hM.1) id)
+
+/-- **A count is unique.** -/
+theorem count_unique {α : Type} {P : α → Prop} {n m : Nat} : Count P n → Count P m → n = m :=
+  fun ⟨l, h1, h2, h3⟩ ⟨l', h1', h2', h3'⟩ => h3 ▸ h3' ▸ Nat.le_antisymm
+    (length_le_of_mem l l' h1 (fun a h => (h2' a).2 ((h2 a).1 h))) (length_le_of_mem l' l h1' (fun a h => (h2 a).2 ((h2' a).1 h)))
 
 theorem axB_iff : ∀ a b, axB a b = true ↔ a = b
   | .x, .x => ⟨fun _ => rfl, fun _ => rfl⟩
@@ -238,6 +246,7 @@ def intEmb : Emb zcring Real.cring where
   f := Circle.intR
   iff := intR_eqv_iff
   zero := intR_zero
+  one := intR_one
   add := intR_zadd
   mul := intR_zmul
   neg := intR_zneg
@@ -301,27 +310,58 @@ theorem count_each {P : Lbl → Lbl → Prop} {n : Nat} (r : Lbl → Lbl → Boo
 def sameZ (x y : Weight) (l m : Lbl) : Bool := pzB (pt zcring x y l) (pt zcring x y m)
 def nearZ (x y : Weight) (l m : Lbl) : Bool := zB (d2 zcring (pt zcring x y l) (pt zcring x y m)) (zofNat 2)
 
-/-- **The weld is the cuboctahedron, on the reals**: `(1, 1)` lies on the flex; its twelve points are distinct, at
+/-- The real points at the weld are the integer points there, which are module 56's cuboctahedron (`moments_poly`). -/
+theorem weld_points (l : Lbl) : PEqv Real.cring (pt Real.cring Real.one Real.one l)
+    (intEmb.p3 (pt zcring (zofNat 1) (zofNat 1) l)) :=
+  pEqv_trans (pt_congr (Real.eqv_symm intR_one) (Real.eqv_symm intR_one) l) (intEmb.pt _ _ l)
+
+/-- The real points at the end are the integer points there, module 56's octahedron (`moments_poly`). -/
+theorem end_points (l : Lbl) : PEqv Real.cring (pt Real.cring Real.one Real.zero l)
+    (intEmb.p3 (pt zcring (zofNat 1) (zofNat 0) l)) :=
+  pEqv_trans (pt_congr (Real.eqv_symm intR_one) (Real.eqv_symm intR_zero) l) (intEmb.pt _ _ l)
+
+/-- Squared distance is symmetric. -/
+theorem d2_symm (p q : Real × Real × Real) : Real.Eqv (d2 Real.cring p q) (d2 Real.cring q p) :=
+  Ring.eqv_of_check Real.cring (Ring.env Real.cring [p.1, p.2.1, p.2.2, q.1, q.2.1, q.2.2])
+    ((Ring.v 0 + -Ring.v 3) * (Ring.v 0 + -Ring.v 3) + (Ring.v 1 + -Ring.v 4) * (Ring.v 1 + -Ring.v 4) + (Ring.v 2 + -Ring.v 5) * (Ring.v 2 + -Ring.v 5))
+    ((Ring.v 3 + -Ring.v 0) * (Ring.v 3 + -Ring.v 0) + (Ring.v 4 + -Ring.v 1) * (Ring.v 4 + -Ring.v 1) + (Ring.v 5 + -Ring.v 2) * (Ring.v 5 + -Ring.v 2)) rfl
+
+/-- Being neighbours is symmetric, and no point is its own neighbour: so ordered pairs count each edge twice, and ordered
+triples each triangle six times. -/
+theorem near_symm {a b : Real} {l m : Lbl} (h : Near2 a b l m) : Near2 a b m l := Real.eqv_trans (d2_symm _ _) h
+
+theorem near_irrefl {a b : Real} {l : Lbl} (h : Near2 a b l l) : False := by
+  have z : Real.Eqv (d2 Real.cring (pt Real.cring a b l) (pt Real.cring a b l)) Real.zero :=
+    Ring.eqv_of_check Real.cring (Ring.env Real.cring [(pt Real.cring a b l).1, (pt Real.cring a b l).2.1, (pt Real.cring a b l).2.2])
+      ((Ring.v 0 + -Ring.v 0) * (Ring.v 0 + -Ring.v 0) + (Ring.v 1 + -Ring.v 1) * (Ring.v 1 + -Ring.v 1) + (Ring.v 2 + -Ring.v 2) * (Ring.v 2 + -Ring.v 2)) 0 rfl
+  have e : Real.Eqv (Real.add Real.one Real.one) Real.zero := Real.eqv_trans (Real.eqv_symm h) z
+  exact Real.zero_ne_one (Real.eqv_symm (Quat.eqv_zero_of_add_self e))
+
+/-- **The weld is the cuboctahedron, on the reals**: `(1, 1)` lies on the flex; its points are module 56's
+(`weld_points`; the counts alone would not single the cuboctahedron out); the twelve points are distinct, at
 length² `2`, each with exactly four others at distance² `2` (radius = edge); 48 ordered pairs, 24 edges. -/
 theorem real_cubo : Flex Real.one Real.one ∧
+    (∀ l, PEqv Real.cring (pt Real.cring Real.one Real.one l) (intEmb.p3 (pt zcring (zofNat 1) (zofNat 1) l))) ∧
     (∀ l, Count (Same Real.one Real.one l) 1) ∧
     (∀ l, Real.Eqv (d2 Real.cring (pt Real.cring Real.one Real.one l) (origin Real.cring)) (Real.add Real.one Real.one)) ∧
     (∀ l, Count (Near2 Real.one Real.one l) 4) ∧
     Count (fun p : Lbl × Lbl => Near2 Real.one Real.one p.1 p.2) 48 :=
-  ⟨moments_flex.1, count_each (sameZ (zofNat 1) (zofNat 1)) (same_int intR_one intR_one) rfl,
+  ⟨moments_flex.1, weld_points, count_each (sameZ (zofNat 1) (zofNat 1)) (same_int intR_one intR_one) rfl,
    fun l => Real.eqv_trans (radius Real.cring Real.one Real.one l)
      (Ring.eqv_of_check Real.cring (Ring.env Real.cring []) (1 * 1 + 1 * 1) (1 + 1) rfl),
    count_each (nearZ (zofNat 1) (zofNat 1)) (near_int intR_one intR_one) rfl,
    count_pairs (fun p => nearZ (zofNat 1) (zofNat 1) p.1 p.2) (fun p => near_int intR_one intR_one p.1 p.2)⟩
 
-/-- **The end is the octahedron, on the reals**: `(1, 0)` lies on the flex; each point has exactly two labels, so
+/-- **The end is the octahedron, on the reals**: `(1, 0)` lies on the flex; its points are module 56's
+(`end_points`); each point has exactly two labels, so
 there are six points, at length² `1`; each label has exactly eight labels at distance² `2`, that is, each point
 four neighbours. -/
 theorem real_octa : Flex Real.one Real.zero ∧
+    (∀ l, PEqv Real.cring (pt Real.cring Real.one Real.zero l) (intEmb.p3 (pt zcring (zofNat 1) (zofNat 0) l))) ∧
     (∀ l, Count (Same Real.one Real.zero l) 2) ∧
     (∀ l, Real.Eqv (d2 Real.cring (pt Real.cring Real.one Real.zero l) (origin Real.cring)) Real.one) ∧
     (∀ l, Count (Near2 Real.one Real.zero l) 8) :=
-  ⟨moments_flex.2, count_each (sameZ (zofNat 1) (zofNat 0)) (same_int intR_one intR_zero) rfl,
+  ⟨moments_flex.2, end_points, count_each (sameZ (zofNat 1) (zofNat 0)) (same_int intR_one intR_zero) rfl,
    fun l => Real.eqv_trans (radius Real.cring Real.one Real.zero l)
      (Ring.eqv_of_check Real.cring (Ring.env Real.cring []) (1 * 1 + 0 * 0) 1 rfl),
    count_each (nearZ (zofNat 1) (zofNat 0)) (near_int intR_one intR_zero) rfl⟩
@@ -382,6 +422,7 @@ def goldEmb : Emb Q5.cring Real.cring where
   f := goldR
   iff := goldR_iff
   zero := Real.eqv_trans (Real.add_congr (Real.eqv_refl _) (Ring.CRing.zero_mul Real.cring _)) (Real.add_zero _)
+  one := Real.eqv_trans (Real.add_congr (Real.eqv_refl _) (Ring.CRing.zero_mul Real.cring _)) (Real.add_zero _)
   add z w := Real.eqv_trans (Real.add_congr (Real.ofRat_add _ _) (Real.mul_congr (Real.ofRat_add _ _) (Real.eqv_refl _)))
     (Ring.eqv_of_check Real.cring (Ring.env Real.cring [Real.ofRat z.re, Real.ofRat w.re, Real.ofRat z.im, Real.ofRat w.im, Real.sqrt5])
       ((Ring.v 0 + Ring.v 1) + (Ring.v 2 + Ring.v 3) * Ring.v 4) ((Ring.v 0 + Ring.v 2 * Ring.v 4) + (Ring.v 1 + Ring.v 3 * Ring.v 4)) rfl)
@@ -526,15 +567,27 @@ theorem golden_counts :
     (filterL (fun p : Lbl × Lbl => adjQ Q5.one Q5.phi p.1 p.2) pairsL).length = 60 ∧
     (triplesL (adjQ Q5.one Q5.phi)).length = 120 := ⟨rfl, rfl, rfl, rfl⟩
 
-/-- **The golden moment is the icosahedron, on the reals**: `(1, φ)/√2` lies on the flex; its twelve points are
-distinct, each with exactly five others at distance² `2`; 60 ordered pairs, 30 edges; 120 ordered triples of
+/-- **The golden points lie on one sphere**: length² `(2 + φ)/2`. -/
+theorem golden_radius (l : Lbl) : Real.Eqv (d2 Real.cring (pt Real.cring gA gB l) (origin Real.cring))
+    (Real.mul Circle.halfR (Real.add (Real.add Real.one Real.one) Real.phi)) :=
+  Real.eqv_trans (radius Real.cring gA gB l)
+    (Real.eqv_trans (Ring.eqv_of_check Real.cring (Ring.env Real.cring [rhalf, Real.phi])
+        ((Ring.v 0 * 1) * (Ring.v 0 * 1) + (Ring.v 0 * Ring.v 1) * (Ring.v 0 * Ring.v 1))
+        (Ring.v 0 * Ring.v 0 * (1 + Ring.v 1 * Ring.v 1)) rfl)
+      (Real.mul_congr rhalf_sq (Real.eqv_trans (Real.add_congr (Real.eqv_refl _) Real.phi_mul_self)
+        (Ring.eqv_of_check Real.cring (Ring.env Real.cring [Real.phi]) (1 + (Ring.v 0 + 1)) ((1 + 1) + Ring.v 0) rfl))))
+
+/-- **The golden moment is the icosahedron, on the reals**: the points `(0, ±1, ±φ)/√2` and their cyclic
+permutations. `(1, φ)/√2` lies on the flex; the twelve points are distinct, all at length² `(2 + φ)/2`, each with exactly five others at distance² `2`; 60 ordered pairs, 30 edges; 120 ordered triples of
 mutual neighbours, 20 triangles. -/
 theorem real_icosa : Flex gA gB ∧
     (∀ l, Count (Same gA gB l) 1) ∧
+    (∀ l, Real.Eqv (d2 Real.cring (pt Real.cring gA gB l) (origin Real.cring))
+      (Real.mul Circle.halfR (Real.add (Real.add Real.one Real.one) Real.phi))) ∧
     (∀ l, Count (Near2 gA gB l) 5) ∧
     Count (fun p : Lbl × Lbl => Near2 gA gB p.1 p.2) 60 ∧
     Count (fun t : (Lbl × Lbl) × Lbl => Near2 gA gB t.1.1 t.1.2 ∧ Near2 gA gB t.1.2 t.2 ∧ Near2 gA gB t.1.1 t.2) 120 :=
-  ⟨golden_flex, count_each sameG golden_same golden_counts.1,
+  ⟨golden_flex, count_each sameG golden_same golden_counts.1, golden_radius,
    count_each (adjQ Q5.one Q5.phi) golden_near golden_counts.2.1,
    golden_counts.2.2.1 ▸ count_pairs _ (fun p => golden_near p.1 p.2),
    golden_counts.2.2.2 ▸ count_triples (adjQ Q5.one Q5.phi) golden_near⟩

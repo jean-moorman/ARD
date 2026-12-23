@@ -10,15 +10,18 @@ upstairs to the motions downstairs. Its **deck motions** are those over the moti
 point within its fibre.
 
 **One statement** (`Lift.lift_mediates`). Let `b` be an exchange downstairs: done twice it does nothing, and it is
-not nothing. Then every `m` over `b`, done twice, is a deck motion, and `m` is an act mediator of it (module 30);
-`m` itself is no deck motion. The motions over `b` are one of them composed with the deck motions
-(`Lift.fibre_iff`).
+not nothing. Then every `m` over `b`, done twice, is a deck motion, and `m` itself is not. (That `m` is an act mediator, module
+30, of `m` done twice holds for every motion of every group; what the cover adds is that this is a deck motion.) The
+deck motion can be nothing, as in the tripling below; when no lift of `b` is an exchange, it never is
+(`Lift.lift_of_not_splits`). The motions over `b` are one of them composed with the deck motions, on either
+side (`Lift.fibre_iff`, `Lift.fibre_iff_left`).
 
 **Whether the lift is itself an exchange** depends on the cover (`Lift.Splits`). It never is, for each of:
 
-* **the line over the circle** (`Lift.line_lift`): the angles over the half turn are the `½ + K`, and twice such an
+* **the line over the circle** (`Lift.line_lift`): the angles over the half turn are the `½ + K` (`Lift.line_iff`), and twice such an
   angle is the odd whole turn `2K + 1`. So `½`, the weld, is the mediator of the turn by `1`;
-* **the circle over itself by doubling** (`Lift.double_lift`): over the half turn lie `±i`, and twice each is `−1`;
+* **the circle over itself by doubling** (`Lift.double_lift`): over the half turn lie `±i` (`Lift.double_iff`), and twice each is
+  `−1`;
 * **the unit quaternions over the rotations of space** (`Lift.spin_lift`): a rotation `v ↦ q v q̄` is an exchange iff
   `q² = −1`, that is iff `q` is a unit imaginary quaternion, a mediator of module 45 (`Lift.spin_exchange_iff`).
 
@@ -80,7 +83,7 @@ theorem covers_iff (m : V) (b : W) :
       (B.trans (B.add_congr (B.refl b) (f_zero p)) (B.add_zero b))),
    fun h z => B.trans (p.add m z) (B.add_congr h (B.refl _))⟩
 
-/-- The motions over `b` are one of them composed with the deck motions. -/
+/-- The motions over `b` are one of them composed with the deck motions, the deck motion acting first. -/
 theorem fibre_iff {m : V} {b : W} (hm : B.eqv (p.f m) b) (m' : V) :
     B.eqv (p.f m') b ↔ ∃ d, Deck p d ∧ E.eqv m' (E.add m d) := by
   constructor
@@ -92,6 +95,19 @@ theorem fibre_iff {m : V} {b : W} (hm : B.eqv (p.f m) b) (m' : V) :
   · intro ⟨d, hd, e⟩
     exact B.trans (p.congr e) (B.trans (p.add _ _) (B.trans (B.add_congr hm hd) (B.add_zero b)))
 
+/-- The same with the deck motion acting last. -/
+theorem fibre_iff_left {m : V} {b : W} (hm : B.eqv (p.f m) b) (m' : V) :
+    B.eqv (p.f m') b ↔ ∃ d, Deck p d ∧ E.eqv m' (E.add d m) := by
+  constructor
+  · intro h
+    have e : E.eqv m' (E.add (E.add m' (E.neg m)) m) :=
+      E.trans (E.symm (E.add_zero m')) (E.trans (E.add_congr (E.refl _) (E.symm (E.neg_add m))) (E.symm (E.add_assoc _ _ _)))
+    refine ⟨E.add m' (E.neg m), ?_, e⟩
+    exact B.trans (p.add _ _) (B.trans (B.add_congr (B.trans h (B.symm hm)) (B.refl _))
+      (B.trans (B.symm (p.add _ _)) (B.trans (p.congr (E.add_neg m)) (f_zero p))))
+  · intro ⟨d, hd, e⟩
+    exact B.trans (p.congr e) (B.trans (p.add _ _) (B.trans (B.add_congr hd hm) (B.zero_add b)))
+
 /-- **The lifts of an exchange are mediators of deck motions**: if `m` lies over the exchange `b`, then `m` done twice
 is a deck motion, `m` is an act mediator of it, and `m` is not a deck motion. -/
 theorem lift_mediates {b : W} (hb : Exchange B b) {m : V} (hm : B.eqv (p.f m) b) :
@@ -100,9 +116,10 @@ theorem lift_mediates {b : W} (hb : Exchange B b) {m : V} (hm : B.eqv (p.f m) b)
    ⟨fun h => E.add_congr (E.refl m) h, fun z => E.symm (E.add_assoc m m z)⟩,
    fun h => hb.2 (B.trans (B.symm hm) h)⟩
 
-/-- When no lift is an exchange, each goes halfway around a deck motion that is not nothing. -/
-theorem lift_of_not_splits {b : W} (hs : ¬ Splits p b) {m : V} (hm : B.eqv (p.f m) b) :
-    ¬ E.eqv (E.add m m) E.zero := fun h => hs ⟨m, hm, h⟩
+/-- **When no lift of an exchange is an exchange, each goes halfway around a deck motion that is not nothing.** -/
+theorem lift_of_not_splits {b : W} (hb : Exchange B b) (hs : ¬ Splits p b) {m : V} (hm : B.eqv (p.f m) b) :
+    Deck p (E.add m m) ∧ ¬ E.eqv (E.add m m) E.zero :=
+  ⟨(lift_mediates p hb hm).1, fun h => hs ⟨m, hm, h⟩⟩
 
 end
 
@@ -154,26 +171,11 @@ structure Rot where
   gf : ∀ v, Vec3.Eqv (g (f v)) v
   fg : ∀ v, Vec3.Eqv (f (g v)) v
 
-theorem comp_isRotation {f g : Vec3 → Vec3} (hf : Vec3.IsRotation f) (hg : Vec3.IsRotation g) :
-    Vec3.IsRotation (fun v => f (g v)) where
-  congr h := hf.congr (hg.congr h)
-  add v w := Vec3.eqv_trans (hf.congr (hg.add v w)) (hf.add _ _)
-  smul a v := Vec3.eqv_trans (hf.congr (hg.smul a v)) (hf.smul a _)
-  dot v w := Real.eqv_trans (hf.dot (g v) (g w)) (hg.dot v w)
-  cross v w := Vec3.eqv_trans (hf.cross (g v) (g w)) (hf.congr (hg.cross v w))
-
-theorem id_isRotation : Vec3.IsRotation (fun v => v) where
-  congr h := h
-  add _ _ := Vec3.eqv_refl _
-  smul _ _ := Vec3.eqv_refl _
-  dot _ _ := Real.eqv_refl _
-  cross _ _ := Vec3.eqv_refl _
-
 /-- The rotations of space under composition, compared at every vector. -/
 def rotGrp : AddGrp Rot where
   eqv r s := ∀ v, Vec3.Eqv (r.f v) (s.f v)
-  zero := ⟨fun v => v, fun v => v, id_isRotation, id_isRotation, Vec3.eqv_refl, Vec3.eqv_refl⟩
-  add r s := ⟨fun v => r.f (s.f v), fun v => s.g (r.g v), comp_isRotation r.hf s.hf, comp_isRotation s.hg r.hg,
+  zero := ⟨fun v => v, fun v => v, Vec3.id_isRotation, Vec3.id_isRotation, Vec3.eqv_refl, Vec3.eqv_refl⟩
+  add r s := ⟨fun v => r.f (s.f v), fun v => s.g (r.g v), Vec3.comp_isRotation r.hf s.hf, Vec3.comp_isRotation s.hg r.hg,
     fun v => Vec3.eqv_trans (s.hg.congr (r.gf (s.f v))) (s.gf v),
     fun v => Vec3.eqv_trans (r.hf.congr (s.fg (r.g v))) (r.fg v)⟩
   neg r := ⟨r.g, r.f, r.hg, r.hf, r.fg, r.gf⟩
@@ -190,7 +192,9 @@ def rotGrp : AddGrp Rot where
   neg_add r v := r.gf v
   add_neg r v := r.fg v
 
-/-! ## The covers -/
+/-! ## The covers
+
+Only the maps of groups are stated here; that they are continuous and locally trivial is module 54's, for the line. -/
 
 /-- The line over the circle: `θ ↦ e(θ)`. -/
 def lineCover : GrpHom lineGrp circleGrp where
@@ -266,10 +270,25 @@ theorem line_lift {m : Real} (hm : Cpx.Eqv (cexpR m) (cexpR halfR)) :
     (isometric_trans (zadd_congr (isometric_refl _) (zneg_congr h0))
       (Ring.eqv_of_check zcring (Ring.env zcring []) (0 + 1 + -0) (0 + 1) rfl))
 
-/-- **`½` is the mediator of the turn by `1`**: it lies over the half turn, and twice it is one whole turn. -/
+/-- **The angles over the half turn are exactly the `½ + K`.** -/
+theorem line_iff (m : Real) : Cpx.Eqv (cexpR m) (cexpR halfR) ↔ ∃ K : Weight, Real.Eqv m (Real.add halfR (intR K)) :=
+  ⟨fun h => let ⟨K, h, _⟩ := line_lift h; ⟨K, h⟩,
+   fun ⟨K, h⟩ => Cpx.eqv_trans (cexpR_congr h) (Cpx.eqv_trans (cexpR_add _ _)
+     (Cpx.eqv_trans (Cpx.mul_congr (Cpx.eqv_refl _) (cexpR_intR K)) (Cpx.mul_one _)))⟩
+
+/-- **`½` is the mediator of the turn by `1`** among the translations of the line: it lies over the half turn, twice it is
+one whole turn, a deck motion, and translating by `½` twice is translating by `1`. -/
 theorem weld_lifts : Cpx.Eqv (lineCover.f halfR).1 (cexpR halfR) ∧ Real.Eqv (Real.add halfR halfR) Real.one ∧
-    Deck lineCover Real.one :=
-  ⟨Cpx.eqv_refl _, halfR_add_halfR, Cpx.eqv_trans (cexpR_congr (Real.eqv_symm intR_one)) (cexpR_intR _)⟩
+    Deck lineCover Real.one ∧ OpMediator Real.Eqv (Real.add Real.one) (Real.add halfR) :=
+  ⟨Cpx.eqv_refl _, halfR_add_halfR, Cpx.eqv_trans (cexpR_congr (Real.eqv_symm intR_one)) (cexpR_intR _),
+   ⟨fun h => Real.add_congr (Real.eqv_refl _) h, fun x => Real.eqv_trans
+     (Ring.eqv_of_check Real.cring (Ring.env Real.cring [halfR, x]) (Ring.v 0 + (Ring.v 0 + Ring.v 1)) ((Ring.v 0 + Ring.v 0) + Ring.v 1) rfl)
+     (Real.add_congr halfR_add_halfR (Real.eqv_refl x))⟩⟩
+
+/-- **Over the half turn, for the doubling, lie exactly `±i`.** -/
+theorem double_iff (m : Cpx) : Cpx.Eqv (Cover.sq m) (cexpR halfR) ↔ Cpx.Eqv m Cpx.i ∨ Cpx.Eqv m (Cpx.neg Cpx.i) :=
+  Iff.trans ⟨fun h => Cpx.eqv_trans h cexpR_halfR, fun h => Cpx.eqv_trans h (Cpx.eqv_symm cexpR_halfR)⟩
+    (Cpx.mul_self_eqv_neg_one_iff m)
 
 /-- **The doubling over the half turn**: what lies over it squares to `−1`, not `1`. -/
 theorem double_lift {m : {z : Cpx // Quat.OnCircle z}} (hm : Cpx.Eqv (Cover.sq m.1) (cexpR halfR)) :
@@ -333,7 +352,7 @@ theorem spin_lift {b : Rot} (hb : Exchange rotGrp b) {m : {q : Quat // Quat.Norm
   exact ⟨h, fun h' => neg_one_ne_one (Real.eqv_trans (Real.eqv_symm h.1) h'.1)⟩
 
 /-- **One statement for the three covers**: over the line, the doubled circle and the unit quaternions, no exchange
-downstairs has a lift that is an exchange. So (`lift_mediates`) each of its lifts goes halfway around a deck motion that
+downstairs has a lift that is an exchange. So (`lift_of_not_splits`) each of its lifts goes halfway around a deck motion that
 is not nothing. -/
 theorem covers_mediate :
     (∀ b, Exchange circleGrp b → ¬ Splits lineCover b) ∧
@@ -352,6 +371,15 @@ theorem triple_splits : Splits (powCover 3) ⟨cexpR halfR, cexpR_onCircle halfR
   show Cpx.Eqv (Cpx.mul (Cpx.mul (Cpx.mul Cpx.one (cexpR halfR)) (cexpR halfR)) (cexpR halfR)) (cexpR halfR)
   exact Cpx.eqv_trans (Ring.eqv_of_check Cpx.cring (Ring.env Cpx.cring [cexpR halfR]) (1 * Ring.v 0 * Ring.v 0 * Ring.v 0)
     ((Ring.v 0 * Ring.v 0) * Ring.v 0) rfl) (Cpx.eqv_trans (Cpx.mul_congr h2 (Cpx.eqv_refl _)) (Ring.CRing.one_mul Cpx.cring _))
+
+/-- For the tripling the half turn is the only lift of the half turn that is, done twice, nothing. -/
+theorem triple_only {m : {z : Cpx // Quat.OnCircle z}} (hm : Cpx.Eqv (pow m.1 3) (cexpR halfR))
+    (h : Cpx.Eqv (Cpx.mul m.1 m.1) Cpx.one) : Cpx.Eqv m.1 (cexpR halfR) :=
+  (circle_exchange_iff m).1 ⟨h, (lift_mediates (powCover 3) (b := ⟨cexpR halfR, cexpR_onCircle _⟩)
+    ((circle_exchange_iff _).2 (Cpx.eqv_refl _)) (m := m) hm).2.2 ∘ fun h1 =>
+      Cpx.eqv_trans (pow_congr h1 3) (by
+        show Cpx.Eqv (Cpx.mul (Cpx.mul (Cpx.mul Cpx.one Cpx.one) Cpx.one) Cpx.one) Cpx.one
+        exact Ring.eqv_of_check Cpx.cring (Ring.env Cpx.cring []) (1*1*1*1) 1 rfl)⟩
 
 end Lift
 

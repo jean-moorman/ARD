@@ -1758,6 +1758,7 @@ Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.zneg_zneg_eqv	the
 Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Hurwitz.IsVertex	def	N	N:Nat
 Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Hurwitz.T0_eqv	theorem	N	N:Nat
 Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Hurwitz.T1_eqv	theorem	N	N:Nat
+Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Hurwitz.agree_any	theorem	N	N:Nat
 Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Hurwitz.all_of_mem	theorem	N	N:List
 Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Hurwitz.dot_T	theorem	N	N:Geometry.Hurwitz.dot_T
 Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Hurwitz.exists_unit	theorem	N	N:Nat
@@ -1795,6 +1796,7 @@ Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Vec3.add
 Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Vec3.cA	def	N	N:Nat
 Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Vec3.cB	def	N	N:Nat
 Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Vec3.cC	def	N	N:Nat
+Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Vec3.comp_isRotation	theorem	N	N:Nat
 Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Vec3.cross_congr	theorem	N	N:Nat
 Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Vec3.dot_congr	theorem	N	N:Nat
 Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Vec3.eqv_of_agree	theorem	N	N:Nat
@@ -1802,6 +1804,7 @@ Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Vec3.eqv
 Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Vec3.eqv_symm	theorem	N	N:Nat
 Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Vec3.eqv_trans	theorem	N	N:Nat
 Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Vec3.four_Qr	theorem	N	N:Nat
+Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Vec3.id_isRotation	theorem	N	N:Nat
 Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Vec3.mul_conj_self	theorem	N	N:Nat
 Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Vec3.mul_neg_oneQ	theorem	N	N:Geometry.Vec3.mul_neg_oneQ
 Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	Geometry.Vec3.normOne_conj	theorem	N	N:Nat
@@ -1825,6 +1828,7 @@ Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.Emb.f	def	L
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.Emb.iff	theorem	L	
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.Emb.mul	theorem	L	
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.Emb.neg	theorem	L	
+Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.Emb.one	theorem	L	
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.Emb.p3	def	L	
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.Emb.pt	theorem	L	
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.Emb.pt_iff	theorem	L	
@@ -1841,9 +1845,11 @@ Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.count_each	theorem	N
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.count_labels	theorem	N	N:Nat
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.count_pairs	theorem	N	N:Nat
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.count_triples	theorem	N	N:Nat
-Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.count_unique	theorem	N	N:Geometry.Jitter.count_unique
+Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.count_unique	theorem	N	N:Nat
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.d2_congr	theorem	L	
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.d2_scale	theorem	N	N:Geometry.Jitter.d2_scale
+Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.d2_symm	theorem	N	N:Geometry.Jitter.d2_symm
+Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.end_points	theorem	N	N:Geometry.Jitter.end_points
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.gA	def	N	N:Nat
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.gB	def	N	N:Nat
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.goldEmb	def	N	N:Nat
@@ -1857,16 +1863,20 @@ Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.golden_counts	theore
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.golden_flex	theorem	N	N:Geometry.Jitter.golden_flex
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.golden_near	theorem	N	N:Geometry.Jitter.golden_near
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.golden_pt	theorem	N	N:Nat
+Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.golden_radius	theorem	N	N:Geometry.Jitter.golden_radius
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.golden_same	theorem	N	N:Nat
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.intEmb	def	N	N:Nat
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.intR_two	theorem	N	N:Geometry.Jitter.intR_two
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.lblB_iff	theorem	N	N:Nat
+Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.length_le_of_mem	theorem	N	N:List
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.mem_labels	theorem	N	N:List
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.mem_of_any	theorem	N	N:List
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.mem_pairsL	theorem	N	N:List
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.near2_def	theorem	N	N:Nat
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.nearZ	def	N	N:Geometry.Jitter.nearZ
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.near_int	theorem	N	N:Geometry.Jitter.near_int
+Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.near_irrefl	theorem	N	N:Geometry.Jitter.near_irrefl
+Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.near_symm	theorem	N	N:Nat
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.nodupB	def	N	N:List
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.nodup_labels	theorem	N	N:List
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.nodup_of_B	theorem	N	N:List
@@ -1893,10 +1903,13 @@ Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.same_int	theorem	N	N
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.same_scaled	theorem	N	N:Nat
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.scale3	def	N	N:Nat
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.scale_iff	theorem	N	N:Nat
+Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.take_out	theorem	N	N:Geometry.Jitter.take_out
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.triplesL	def	N	N:List
+Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.weld_points	theorem	N	N:Geometry.Jitter.weld_points
 Geometry.«69_TheJitterbugsMomentsAreReal»	Geometry.Jitter.zB_iff	theorem	N	N:Nat
 Geometry.«70_ACoverLiftsAnExchangeToItsMediators»	Geometry.Cover.LiesOver	def	N	N:Nat
 Geometry.«70_ACoverLiftsAnExchangeToItsMediators»	Geometry.Cover.cancel_left	theorem	N	N:Nat
+Geometry.«70_ACoverLiftsAnExchangeToItsMediators»	Geometry.Cover.conj_mediates_one	theorem	N	N:Nat
 Geometry.«70_ACoverLiftsAnExchangeToItsMediators»	Geometry.Cover.exists_over	theorem	N	N:Geometry.Cover.exists_over
 Geometry.«70_ACoverLiftsAnExchangeToItsMediators»	Geometry.Cover.fibre	theorem	N	N:Geometry.Cover.fibre
 Geometry.«70_ACoverLiftsAnExchangeToItsMediators»	Geometry.Cover.frac	def	N	N:Geometry.Cover.frac
@@ -1944,21 +1957,22 @@ Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.Splits	def	L
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.add_left_cancel	theorem	L	
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.circleGrp	def	N	N:Nat
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.circle_exchange_iff	theorem	N	N:Nat
-Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.comp_isRotation	theorem	N	N:Nat
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.conj_conj	theorem	N	N:Nat
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.covers_iff	theorem	L	
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.covers_mediate	theorem	N	N:Geometry.Lift.covers_mediate
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.deck_def	theorem	L	
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.doubleCover	def	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.double_iff	theorem	N	N:Nat
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.double_lift	theorem	N	N:Nat
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.exchange_def	theorem	L	
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.f_zero	theorem	L	
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.fibre_iff	theorem	L	
-Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.id_isRotation	theorem	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.fibre_iff_left	theorem	L	
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.lift_mediates	theorem	L	
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.lift_of_not_splits	theorem	L	
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.lineCover	def	N	N:Nat
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.lineGrp	def	N	N:Nat
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.line_iff	theorem	N	N:Geometry.Lift.line_iff
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.line_lift	theorem	N	N:Geometry.Lift.line_lift
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.neg_one_ne_one	theorem	N	N:Nat
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.powCover	def	N	N:Nat
@@ -1968,31 +1982,48 @@ Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.spin_exchange_
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.spin_lift	theorem	N	N:Nat
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.splits_def	theorem	L	
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.sq_one	theorem	N	N:Geometry.Lift.sq_one
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.triple_only	theorem	N	N:Geometry.Lift.triple_only
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.triple_splits	theorem	N	N:Geometry.Lift.triple_splits
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.unitGrp	def	N	N:Nat
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	Geometry.Lift.weld_lifts	theorem	N	N:Geometry.Lift.weld_lifts
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.across	def	N	N:Nat
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.eqv_of_axes	theorem	N	N:Nat
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.halve	def	N	N:Nat
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.halve_add	theorem	N	N:Geometry.Axis.halve_add
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.hopf_b	theorem	N	N:Geometry.Axis.hopf_b
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.hopf_is_axis	theorem	N	N:Nat
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.hopf_one	theorem	N	N:Nat
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.keeps_axis_iff	theorem	N	N:Nat
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.normOne_ofCpx	theorem	N	N:Geometry.Axis.normOne_ofCpx
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.normOne_one	theorem	N	N:Geometry.Axis.normOne_one
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.reverses_axis_iff	theorem	N	N:Geometry.Axis.reverses_axis_iff
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.reverses_axis_mediator	theorem	N	N:Geometry.Axis.reverses_axis_mediator
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.rot_circle	theorem	N	N:Geometry.Axis.rot_circle
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.rotation_about_axis	theorem	N	N:Geometry.Axis.rotation_about_axis
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.rotation_is_spin	theorem	N	N:Nat
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.space_exchange_iff	theorem	N	N:Geometry.Axis.space_exchange_iff
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.spin_onto	theorem	N	N:Nat
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.sqN	def	N	N:Nat
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.sq_iter	theorem	N	N:Geometry.Axis.sq_iter
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.stage_compat	theorem	N	N:Geometry.Axis.stage_compat
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.tower_fibre	theorem	N	N:Geometry.Axis.tower_fibre
-Geometry.«72_TurningSpaceDoublesTheTurn»	Geometry.Axis.tower_mediates	theorem	N	N:Geometry.Axis.tower_mediates
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.across	def	N	N:Nat
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.actE	def	N	N:Geometry.Axis.actE
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.actE_a	theorem	N	N:NumberTheory.Ring.Expr
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.actE_b	theorem	N	N:NumberTheory.Ring.Expr
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.actE_c	theorem	N	N:NumberTheory.Ring.Expr
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.actE_d	theorem	N	N:NumberTheory.Ring.Expr
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.axisQ	def	N	N:Nat
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.axisQ_def	theorem	N	N:Nat
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.axisQ_normOne	theorem	N	N:Geometry.Axis.axisQ_normOne
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.axis_coord	theorem	N	N:Geometry.Axis.axis_coord
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.axis_self	theorem	N	N:Geometry.Axis.axis_self
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.axis_square	theorem	N	N:Nat
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.eqv_of_axes	theorem	N	N:Nat
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.exists_axis	theorem	N	N:Geometry.Axis.exists_axis
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.formulaE	def	N	N:Geometry.Axis.formulaE
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.halve	def	N	N:Nat
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.halve_add	theorem	N	N:Geometry.Axis.halve_add
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.hopf_b	theorem	N	N:Geometry.Axis.hopf_b
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.hopf_is_axis	theorem	N	N:Nat
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.hopf_one	theorem	N	N:Nat
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.keeps_axis_iff	theorem	N	N:Nat
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.normOne_ofCpx	theorem	N	N:Geometry.Axis.normOne_ofCpx
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.normOne_one	theorem	N	N:Geometry.Axis.normOne_one
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.reverses_axis_iff	theorem	N	N:Geometry.Axis.reverses_axis_iff
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.reverses_axis_mediator	theorem	N	N:Geometry.Axis.reverses_axis_mediator
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.rot_axis	theorem	N	N:Nat
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.rot_circle	theorem	N	N:Geometry.Axis.rot_circle
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.rot_formula	theorem	N	N:Geometry.Axis.rot_formula
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.rot_scaled	theorem	N	N:Geometry.Axis.rot_scaled
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.rotation_about_axis	theorem	N	N:Geometry.Axis.rotation_about_axis
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.rotation_is_spin	theorem	N	N:Nat
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.space_exchange_iff	theorem	N	N:Geometry.Axis.space_exchange_iff
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.spin_onto	theorem	N	N:Nat
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.sqN	def	N	N:Nat
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.sq_iter	theorem	N	N:Geometry.Axis.sq_iter
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.stage_compat	theorem	N	N:Geometry.Axis.stage_compat
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.tower_fibre	theorem	N	N:Geometry.Axis.tower_fibre
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.tower_mediates	theorem	N	N:Geometry.Axis.tower_mediates
 NumberTheory.Isos	Potentiality.Iso.ofEmpty	def	L	
 NumberTheory.Isos	Potentiality.Iso.prodComm	def	L	
 NumberTheory.Isos	Potentiality.Iso.prodCongr	def	L	
@@ -3980,11 +4011,11 @@ Geometry.«64_FourSquaresReachEveryNumber»	N 35
 Geometry.«65_DivisionNeedsTheHalfwayPoints»	N 146
 Geometry.«66_PrimesThatWillNotSplitMustComeInPairs»	N 31
 Geometry.«67_DoublingGivesNegationItsMiddle»	L 38, N 25
-Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	L 1, N 60
-Geometry.«69_TheJitterbugsMomentsAreReal»	L 18, N 61
-Geometry.«70_ACoverLiftsAnExchangeToItsMediators»	N 32
-Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	L 16, N 28
-Geometry.«72_TurningSpaceDoublesTheTurn»	N 22
+Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»	L 1, N 63
+Geometry.«69_TheJitterbugsMomentsAreReal»	L 19, N 69
+Geometry.«70_ACoverLiftsAnExchangeToItsMediators»	N 33
+Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	L 17, N 29
+Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	N 38
 NumberTheory.Isos	L 13
 NumberTheory.RationalTools	N 54
 NumberTheory.RealOrder	N 36

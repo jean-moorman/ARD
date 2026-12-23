@@ -8,8 +8,9 @@ import Geometry.«67_DoublingGivesNegationItsMiddle»
 * **A rotation of space** (`Vec3.IsRotation`) is a map that respects equality, sums and real multiples and keeps
   the dot product (lengths and angles) and the cross product (orientation). Every unit quaternion gives one
   (`Vec3.rot_isRotation`, module 55).
-* **Two rotations that agree at two vertices of the tetrahedron agree everywhere** (`Vec3.eqv_of_agree`): the two
-  vertices and their cross product span space.
+* **Two rotations that agree at two different vertices of the tetrahedron agree everywhere**
+  (`Hurwitz.agree_any`): for `(1, 1, 1)` and `(1, −1, −1)` because these and their cross product span space
+  (`Vec3.eqv_of_agree`), and some unit carries these two to any other two.
 * **The rotations of the tetrahedron are exactly the Hurwitz units** (`Hurwitz.tet_rotation_iff`): a rotation of
   space carries the vertices of `T` to vertices of `T` iff it is `v ↦ q v q̄` for one of the 24 units of module
   60, now over the reals.
@@ -56,6 +57,22 @@ theorem rot_isRotation {q : Quat} (hq : Quat.NormOne q) : IsRotation (rot q) whe
   smul := rot_smul q
   dot := rot_dot hq
   cross := rot_cross hq
+
+/-- Rotations compose. -/
+theorem comp_isRotation {f g : Vec3 → Vec3} (hf : IsRotation f) (hg : IsRotation g) :
+    IsRotation (fun v => f (g v)) where
+  congr h := hf.congr (hg.congr h)
+  add v w := eqv_trans (hf.congr (hg.add v w)) (hf.add _ _)
+  smul a v := eqv_trans (hf.congr (hg.smul a v)) (hf.smul a _)
+  dot v w := Real.eqv_trans (hf.dot (g v) (g w)) (hg.dot v w)
+  cross v w := eqv_trans (hf.cross (g v) (g w)) (hf.congr (hg.cross v w))
+
+theorem id_isRotation : IsRotation (fun v => v) where
+  congr h := h
+  add _ _ := eqv_refl _
+  smul _ _ := eqv_refl _
+  dot _ _ := Real.eqv_refl _
+  cross _ _ := eqv_refl _
 
 /-! ## Two vertices and their cross product span space -/
 
@@ -366,6 +383,29 @@ theorem rot_vertex (q : QQ) {T : Vec3} {t a : QQ} (h0 : Real.Eqv (Real.ofRat t.a
     (h : qeq (rot q t) a = true) : Vec3.Eqv (Vec3.rot (toQ q) T) (toV a) :=
   Vec3.eqv_trans (Vec3.rot_congr (NumberTheory.Quat.eqv_refl (toQ q)) hT)
     (Vec3.eqv_trans (rot_toV q h0) ((qeq_iff (rot q t) a).1 h).2)
+
+/-- **Two rotations that agree at two different vertices agree everywhere.** -/
+theorem agree_any {f g : Vec3 → Vec3} (hf : Vec3.IsRotation f) (hg : Vec3.IsRotation g) {v w : Vec3}
+    (hv : IsVertex v) (hw : IsVertex w) (hne : ¬ Vec3.Eqv v w)
+    (e1 : Vec3.Eqv (f v) (g v)) (e2 : Vec3.Eqv (f w) (g w)) (x : Vec3) : Vec3.Eqv (f x) (g x) := by
+  obtain ⟨a, ha, ea⟩ := hv
+  obtain ⟨b, hb, eb⟩ := hw
+  cases hq : qeq a b with
+  | true => exact absurd (Vec3.eqv_trans ea (Vec3.eqv_trans (toV_of_qeq hq) (Vec3.eqv_symm eb))) hne
+  | false =>
+    obtain ⟨q, hqm, q0, q1⟩ := exists_unit ha hb hq
+    have hn := normOne_toQ hqm
+    have r := Vec3.rot_isRotation hn
+    have r0 := Vec3.eqv_trans (rot_vertex q (Real.eqv_refl _ : Real.Eqv (Real.ofRat t0.a) Real.zero) T0_eqv q0) (Vec3.eqv_symm ea)
+    have r1 := Vec3.eqv_trans (rot_vertex q (Real.eqv_refl _ : Real.Eqv (Real.ofRat t1.a) Real.zero) T1_eqv q1) (Vec3.eqv_symm eb)
+    have h := Vec3.eqv_of_agree (Vec3.comp_isRotation hf r) (Vec3.comp_isRotation hg r)
+      (Vec3.eqv_trans (hf.congr r0) (Vec3.eqv_trans e1 (Vec3.eqv_symm (hg.congr r0))))
+      (Vec3.eqv_trans (hf.congr r1) (Vec3.eqv_trans e2 (Vec3.eqv_symm (hg.congr r1))))
+      (Vec3.rot (Quat.conj (toQ q)) x)
+    have back : Vec3.Eqv (Vec3.rot (toQ q) (Vec3.rot (Quat.conj (toQ q)) x)) x :=
+      Vec3.eqv_trans (Vec3.eqv_symm (Vec3.rot_mul (toQ q) (Quat.conj (toQ q)) x))
+        (Vec3.eqv_trans (Vec3.rot_congr (Vec3.mul_conj_self hn) (Vec3.eqv_refl x)) (Vec3.rot_one x))
+    exact Vec3.eqv_trans (hf.congr (Vec3.eqv_symm back)) (Vec3.eqv_trans h (hg.congr back))
 
 /-- **The rotations of the tetrahedron are exactly the Hurwitz units**: a rotation of space carries vertices
 to vertices iff it is `v ↦ q v q̄` for one of the 24 units. -/
