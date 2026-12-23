@@ -76,7 +76,7 @@ theorem opMediator_def {X : Sort u} (eqv : X → X → Prop) (e m : X → X) :
     OpMediator eqv e m = ((∀ {x y}, eqv x y → eqv (m x) (m y)) ∧ ∀ x, eqv (m (m x)) (e x)) :=
   rfl
 
-/-- A map sending `opX` to `opY` carries point mediators to point mediators. -/
+/-- A map sending `opX` to `opY` and respecting the relation carries point mediators to point mediators. -/
 theorem mid_map {X : Sort u} {Y : Sort v} {eX : X → X → Prop} {eY : Y → Y → Prop}
     {opX : X → X → X} {opY : Y → Y → Y}
     (sY : ∀ {x y}, eY x y → eY y x) (tY : ∀ {x y z}, eY x y → eY y z → eY x z)

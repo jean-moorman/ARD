@@ -6,7 +6,7 @@ import Geometry.«63_TheDoubledRegistersIntegersSplitAPrimeIntoTwoSquares»
 (Title approved by the author 2026-12-23. Lagrange's four-square theorem by the four-square
 identity and descent, the first of the two routes chosen by the author 2026-12-22.) No axioms.
 
-* **Euler's four-square identity** (`Four.rep4_mul`, the multiplicativity of the quaternion norm,
+* **Euler's four-square identity** (`Four.euler_identity`, the multiplicativity of the quaternion norm written out,
   over module 20's integers): products of sums of four squares are sums of four squares; so, by
   the factorization into primes of module 23, it suffices to treat the primes (`Four.rep4_of_primes`).
 * **`x² + y² + 1` is a multiple `m p` with `1 ≤ m < p`** for an odd prime `p = 2h + 1`
@@ -46,13 +46,22 @@ theorem rep4_one : Rep4 1 := ⟨zofNat 1, zofNat 0, zofNat 0, zofNat 0, Ring.eqv
 theorem rep4_two : Rep4 2 := ⟨zofNat 1, zofNat 1, zofNat 0, zofNat 0,
   isometric_trans (Ring.eqv_of_check zcring (Ring.env zcring []) (1 * 1 + 1 * 1 + 0 * 0 + 0 * 0) (1 + 1) rfl) (zofNat_add 1 1)⟩
 
-/-- **Euler's four-square identity**: a product of sums of four squares is a sum of four squares. -/
+/-- **Euler's four-square identity**, over the integers:
+`(ae + bf + cg + dh)² + (af − be + ch − dg)² + (ag − bh − ce + df)² + (ah + bg − cf − de)²` is the product of
+the two sums of squares (the norms of two quaternions, `x̄ y` having the four components). -/
+theorem euler_identity (a b c d e f g h : Weight) :
+    Isometric (sq4 (Ring.eval zcring (Ring.env zcring [a, b, c, d, e, f, g, h]) (Ring.v 0 * Ring.v 4 + Ring.v 1 * Ring.v 5 + Ring.v 2 * Ring.v 6 + Ring.v 3 * Ring.v 7))
+      (Ring.eval zcring (Ring.env zcring [a, b, c, d, e, f, g, h]) (Ring.v 0 * Ring.v 5 + -(Ring.v 1 * Ring.v 4) + Ring.v 2 * Ring.v 7 + -(Ring.v 3 * Ring.v 6)))
+      (Ring.eval zcring (Ring.env zcring [a, b, c, d, e, f, g, h]) (Ring.v 0 * Ring.v 6 + -(Ring.v 1 * Ring.v 7) + -(Ring.v 2 * Ring.v 4) + Ring.v 3 * Ring.v 5))
+      (Ring.eval zcring (Ring.env zcring [a, b, c, d, e, f, g, h]) (Ring.v 0 * Ring.v 7 + Ring.v 1 * Ring.v 6 + -(Ring.v 2 * Ring.v 5) + -(Ring.v 3 * Ring.v 4))))
+      (zmul (sq4 a b c d) (sq4 e f g h)) :=
+  Ring.eqv_of_check zcring (Ring.env zcring [a, b, c, d, e, f, g, h]) (((Ring.v 0 * Ring.v 4 + Ring.v 1 * Ring.v 5 + Ring.v 2 * Ring.v 6 + Ring.v 3 * Ring.v 7) * (Ring.v 0 * Ring.v 4 + Ring.v 1 * Ring.v 5 + Ring.v 2 * Ring.v 6 + Ring.v 3 * Ring.v 7) + (Ring.v 0 * Ring.v 5 + -(Ring.v 1 * Ring.v 4) + Ring.v 2 * Ring.v 7 + -(Ring.v 3 * Ring.v 6)) * (Ring.v 0 * Ring.v 5 + -(Ring.v 1 * Ring.v 4) + Ring.v 2 * Ring.v 7 + -(Ring.v 3 * Ring.v 6)) + (Ring.v 0 * Ring.v 6 + -(Ring.v 1 * Ring.v 7) + -(Ring.v 2 * Ring.v 4) + Ring.v 3 * Ring.v 5) * (Ring.v 0 * Ring.v 6 + -(Ring.v 1 * Ring.v 7) + -(Ring.v 2 * Ring.v 4) + Ring.v 3 * Ring.v 5) + (Ring.v 0 * Ring.v 7 + Ring.v 1 * Ring.v 6 + -(Ring.v 2 * Ring.v 5) + -(Ring.v 3 * Ring.v 4)) * (Ring.v 0 * Ring.v 7 + Ring.v 1 * Ring.v 6 + -(Ring.v 2 * Ring.v 5) + -(Ring.v 3 * Ring.v 4)))) (((Ring.v 0) * (Ring.v 0) + (Ring.v 1) * (Ring.v 1) + (Ring.v 2) * (Ring.v 2) + (Ring.v 3) * (Ring.v 3)) * ((Ring.v 4) * (Ring.v 4) + (Ring.v 5) * (Ring.v 5) + (Ring.v 6) * (Ring.v 6) + (Ring.v 7) * (Ring.v 7))) rfl
+
+/-- Hence a product of sums of four squares is a sum of four squares. -/
 theorem rep4_mul {m n : Nat} (hm : Rep4 m) (hn : Rep4 n) : Rep4 (m * n) :=
   let ⟨a, b, c, d, h1⟩ := hm
   let ⟨e, f, g, h, h2⟩ := hn
-  ⟨Ring.eval zcring (Ring.env zcring [a, b, c, d, e, f, g, h]) (Ring.v 0 * Ring.v 4 + Ring.v 1 * Ring.v 5 + Ring.v 2 * Ring.v 6 + Ring.v 3 * Ring.v 7), Ring.eval zcring (Ring.env zcring [a, b, c, d, e, f, g, h]) (Ring.v 0 * Ring.v 5 + -(Ring.v 1 * Ring.v 4) + Ring.v 2 * Ring.v 7 + -(Ring.v 3 * Ring.v 6)), Ring.eval zcring (Ring.env zcring [a, b, c, d, e, f, g, h]) (Ring.v 0 * Ring.v 6 + -(Ring.v 1 * Ring.v 7) + -(Ring.v 2 * Ring.v 4) + Ring.v 3 * Ring.v 5), Ring.eval zcring (Ring.env zcring [a, b, c, d, e, f, g, h]) (Ring.v 0 * Ring.v 7 + Ring.v 1 * Ring.v 6 + -(Ring.v 2 * Ring.v 5) + -(Ring.v 3 * Ring.v 4)),
-   isometric_trans (Ring.eqv_of_check zcring (Ring.env zcring [a, b, c, d, e, f, g, h]) (((Ring.v 0 * Ring.v 4 + Ring.v 1 * Ring.v 5 + Ring.v 2 * Ring.v 6 + Ring.v 3 * Ring.v 7) * (Ring.v 0 * Ring.v 4 + Ring.v 1 * Ring.v 5 + Ring.v 2 * Ring.v 6 + Ring.v 3 * Ring.v 7) + (Ring.v 0 * Ring.v 5 + -(Ring.v 1 * Ring.v 4) + Ring.v 2 * Ring.v 7 + -(Ring.v 3 * Ring.v 6)) * (Ring.v 0 * Ring.v 5 + -(Ring.v 1 * Ring.v 4) + Ring.v 2 * Ring.v 7 + -(Ring.v 3 * Ring.v 6)) + (Ring.v 0 * Ring.v 6 + -(Ring.v 1 * Ring.v 7) + -(Ring.v 2 * Ring.v 4) + Ring.v 3 * Ring.v 5) * (Ring.v 0 * Ring.v 6 + -(Ring.v 1 * Ring.v 7) + -(Ring.v 2 * Ring.v 4) + Ring.v 3 * Ring.v 5) + (Ring.v 0 * Ring.v 7 + Ring.v 1 * Ring.v 6 + -(Ring.v 2 * Ring.v 5) + -(Ring.v 3 * Ring.v 4)) * (Ring.v 0 * Ring.v 7 + Ring.v 1 * Ring.v 6 + -(Ring.v 2 * Ring.v 5) + -(Ring.v 3 * Ring.v 4)))) (((Ring.v 0) * (Ring.v 0) + (Ring.v 1) * (Ring.v 1) + (Ring.v 2) * (Ring.v 2) + (Ring.v 3) * (Ring.v 3)) * ((Ring.v 4) * (Ring.v 4) + (Ring.v 5) * (Ring.v 5) + (Ring.v 6) * (Ring.v 6) + (Ring.v 7) * (Ring.v 7))) rfl)
-     (isometric_trans (zmul_congr h1 h2) (zofNat_mul m n))⟩
+  ⟨_, _, _, _, isometric_trans (euler_identity a b c d e f g h) (isometric_trans (zmul_congr h1 h2) (zofNat_mul m n))⟩
 
 theorem rep4_prodL (hpr : ∀ p, IsPrime p → Rep4 p) : ∀ l : List Nat, AllPrime l → Rep4 (prodL l)
   | [], _ => rep4_one

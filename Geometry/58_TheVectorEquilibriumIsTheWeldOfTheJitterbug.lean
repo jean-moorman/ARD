@@ -12,8 +12,9 @@ over any commutative ring up to a relation:
 
 * **Eight rigid triangles** (`Jitter.tri`, indexed by `Bool³`, the eight classes of the outward
   order on three covers of module 56): each has all three sides of length² `2(a² − ab + b²)`
-  (`Jitter.tri_rigid`), so `2` all along the flex (`Jitter.flex_rigid`); each point lies in exactly
-  two of them (`Jitter.two_triangles`).
+  (`Jitter.tri_rigid`), so `2` all along the flex (`Jitter.flex_rigid`); each of the twelve
+  labelled points lies in exactly two of them (`Jitter.two_triangles`; at the ends, where the labels merge in
+  pairs, each point lies in four, `Jitter.four_at_end`).
 * **The exchange of the weights is a mirror**: swapping `a` and `b` reflects the configuration in
   a plane (`Jitter.mirror_pt`, an isometry, `Jitter.d2_mirror`) and keeps the flex
   (`Jitter.nf_comm`, `Jitter.flex_swap`). Its fixed points are `a = b` (`Jitter.swap_fixed_iff`).
@@ -257,7 +258,7 @@ theorem labels_length : labels.length = 12 := rfl
 def inTri (l : Lbl) (e : Bool × Bool × Bool) : Bool :=
   lblB l (tri e).1 || lblB l (tri e).2.1 || lblB l (tri e).2.2
 
-/-- **Each of the twelve points lies in exactly two of the eight triangles.** -/
+/-- **Each of the twelve labelled points lies in exactly two of the eight triangles.** -/
 theorem two_triangles : labels.all (fun l => Nat.beq (Poly.classes.filter (inTri l)).length 2) = true := rfl
 
 /-! ## The real flex -/
@@ -362,8 +363,37 @@ theorem icosa_moment :
     Nat.beq (triQ Q5.one Q5.phi) 120 = true :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
-/-- The golden pair `(φ, 1)` is again the icosahedron (its mirror image). -/
-theorem icosa_moment_swap : labels.all (fun l => Nat.beq (degQ Q5.phi Q5.one l) 5) = true := rfl
+set_option maxRecDepth 100000 in
+/-- The golden pair `(φ, 1)` is again the icosahedron (its mirror image): twelve distinct points, five
+neighbours each, twenty triangles. -/
+theorem icosa_moment_swap : labels.all (fun l => Nat.beq (degQ Q5.phi Q5.one l) 5) = true ∧
+    labels.all (fun l => Nat.beq (multQ Q5.phi Q5.one l) 1) = true ∧ Nat.beq (triQ Q5.phi Q5.one) 120 = true :=
+  ⟨rfl, rfl, rfl⟩
+
+/-- An integer of module 20 as a core `Int`. -/
+def toI (w : Weight) : Int := Int.ofNat (w false) - Int.ofNat (w true)
+def toP (p : Weight × Weight × Weight) : Poly.P3 := (toI p.1, toI p.2.1, toI p.2.2)
+
+/-- **The same figures as module 56's**: the points at `(1, 1)` are exactly the cuboctahedron's vertices, and
+at `(1, 0)` exactly the octahedron's. -/
+theorem moments_poly :
+    labels.all (fun l => Poly.mem3 (toP (pt zcring (zofNat 1) (zofNat 1) l)) Poly.cubo) = true ∧
+    Poly.cubo.all (fun v => labels.any fun l => Poly.peq (toP (pt zcring (zofNat 1) (zofNat 1) l)) v) = true ∧
+    labels.all (fun l => Poly.mem3 (toP (pt zcring (zofNat 1) (zofNat 0) l)) Poly.oct) = true ∧
+    Poly.oct.all (fun v => labels.any fun l => Poly.peq (toP (pt zcring (zofNat 1) (zofNat 0) l)) v) = true :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
+/-- Both moments lie on the real flex. -/
+theorem moments_flex : Flex Real.one Real.one ∧ Flex Real.one Real.zero :=
+  ⟨⟨Real.nonNeg_one, Real.nonNeg_one,
+    Ring.eqv_of_check Real.cring (Ring.env Real.cring []) (1 * 1 + -(1 * 1) + 1 * 1) 1 rfl⟩,
+   ⟨Real.nonNeg_one, Real.nonNeg_zero,
+    Ring.eqv_of_check Real.cring (Ring.env Real.cring []) (1 * 1 + -(1 * 0) + 0 * 0) 1 rfl⟩⟩
+
+/-- At the end `(1, 0)` each point, as opposed to each label, lies in four of the eight triangles. -/
+theorem four_at_end : labels.all (fun l => Nat.beq (Poly.classes.filter fun e =>
+    let s := fun m => pzB (pt zcring (zofNat 1) (zofNat 0) l) (pt zcring (zofNat 1) (zofNat 0) m)
+    s (tri e).1 || s (tri e).2.1 || s (tri e).2.2).length 4) = true := rfl
 
 /-! ## Only the ends collapse
 

@@ -17,7 +17,7 @@ author's scope of 2026-12-22.) No axioms.
   any factorization of `n` into primes (`TwoSq.exactPow_count`).
 * **The characterization** (`TwoSq.two_squares_iff`): `n > 0` is a sum of two squares iff every prime
   `4k + 3` has an even exact power in `n`; in terms of a factorization into primes,
-  `TwoSq.two_squares_iff_count`. (`0 = 0² + 0²`, where no exact power exists.)
+  `TwoSq.two_squares_iff_count`. (`0 = 0² + 0²`, where no exact power exists, `TwoSq.no_exactPow_zero`.)
 -/
 
 namespace Geometry
@@ -144,6 +144,11 @@ theorem exactPow_unique {q : Nat} (hq : IsPrime q) : ∀ {m m' n : Nat}, ExactPo
     have ⟨n', hn'⟩ : Divides q n := e ▸ dvd_pow_succ q m c
     subst hn'
     exact congrArg (· + 1) (exactPow_unique hq (exactPow_pred hq h) (exactPow_pred hq h'))
+
+/-- `0` has no exact power of a prime. -/
+theorem no_exactPow_zero {q m : Nat} (hq : IsPrime q) : ¬ ExactPow q m 0 := fun ⟨_, e, hc⟩ =>
+  (Nat.mul_eq_zero.1 e.symm).elim
+    (fun h => Nat.lt_irrefl 0 (Nat.lt_of_lt_of_eq (Nat.pow_pos (prime_pos hq)) h)) (fun h => hc (h ▸ ⟨0, rfl⟩))
 
 /-- Multiplying by another prime keeps the exact power. -/
 theorem exactPow_mul {p q m n : Nat} (hp : IsPrime p) (hq : IsPrime q) (hne : p ≠ q) (h : ExactPow q m n) :

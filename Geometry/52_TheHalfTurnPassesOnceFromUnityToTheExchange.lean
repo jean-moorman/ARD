@@ -7,8 +7,8 @@ import Geometry.«51_GluingTheCarriesOfSelfRelationIsALine»
 the half turn". Stage 2 of "A self-relating line is the phase
 circle", part 4: the order on the half turn, needed for onto.)
 
-The real part of `e` (its shadow on the axis of `1`) strictly decreases on the first half turn,
-with a computable gap. No axioms.
+The real part of `e` (its shadow on the axis of `1`) strictly decreases on the first half turn
+(stated at rational angles). No axioms.
 
 * **Far from `1`** on `(9/32, 5/8]` (`Circle.half_le_absC_far`): `|e(y) − 1| ≥ 1/2`.
 * **Doubling** (`Circle.absC_sub1_add_self`): `|e(2x) − 1| ≤ 2|e(x) − 1|`; hence the **chord lower

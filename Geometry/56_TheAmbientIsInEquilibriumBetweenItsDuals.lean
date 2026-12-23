@@ -13,7 +13,7 @@ quaternions is proved over the reals.
 
 * **The octahedron is the mediator** (`Poly.oct`, `Poly.oct_eq`): the integer points of the unit
   box of norm `1` are the six `±e₁, ±e₂, ±e₃`; in the quaternions they are `±i, ±j, ±k`, and each
-  squares to `−1` (`Poly.oct_mediators`, module 55).
+  squares to `−1` (`Vec3.oct_mediators`).
 * **The cuboctahedron is the ambient** (`Poly.cubo`): its twelve vertices are exactly the sums of
   two orthogonal mediators (`Poly.cubo_sums`, `Poly.sums_cubo`); every vertex has length² `2` and
   its nearest neighbours lie at distance² `2`: **radius = edge**, the vector equilibrium
@@ -413,6 +413,38 @@ theorem tetra_across_means :
     (pairs cube).all (fun p => !intEq (d2 p.1 p.2) 4 || mem3 (add3 p.1 p.2) (cubo.map (smul3 2))) = true ∧
     (cubo.map (smul3 2)).all (fun w => (pairs cube).any fun p => intEq (d2 p.1 p.2) 4 && peq (add3 p.1 p.2) w) = true :=
   ⟨rfl, rfl, rfl⟩
+
+/-! ## The shapes behind the counts -/
+
+/-- The vertices of the cuboctahedron on the plane `⟨r, w⟩ = 2`. -/
+def cuboFace (r : P3) : List P3 := cubo.filter fun w => intEq (dot3 r w) 2
+
+/-- **The faces are regular**: on the 8 planes of the cube's vertices, equilateral triangles; on the 6 of the
+doubled octahedron's, squares (from each vertex two at distance² `2` and one at `4`); and every edge lies
+on exactly two of the 14 planes, so no face is missing. -/
+theorem cubo_faces_regular :
+    cube.all (fun r => (pairs (cuboFace r)).all fun p => intEq (d2 p.1 p.2) 2) = true ∧
+    (oct.map (smul3 2)).all (fun r => (cuboFace r).all fun u =>
+      Nat.beq ((cuboFace r).filter fun v => intEq (d2 u v) 2).length 2 &&
+      Nat.beq ((cuboFace r).filter fun v => intEq (d2 u v) 4).length 1) = true ∧
+    (pairs cubo).all (fun p => !intEq (d2 p.1 p.2) 2 ||
+      Nat.beq (rhomb.filter fun r => intEq (dot3 r p.1) 2 && intEq (dot3 r p.2) 2).length 2) = true :=
+  ⟨rfl, rfl, rfl⟩
+
+/-- **The faces of the rhombic dodecahedron are rhombi**: on each, every vertex has exactly two neighbours at
+distance² `3` (four equal sides). -/
+theorem rhomb_faces_equal_sides :
+    cubo.all (fun w => (rhomb.filter fun r => intEq (dot3 r w) 2).all fun u =>
+      Nat.beq ((rhomb.filter fun r => intEq (dot3 r w) 2).filter fun v => intEq (d2 u v) 3).length 2) = true := rfl
+
+/-- `t` is strictly above `s`. -/
+def ble3s (s t : Bool × Bool × Bool) : Bool := ble3 s t && !(ble3 t s)
+
+/-- `t` is directly above `s`: strictly above, with nothing strictly between. -/
+def covers3 (s t : Bool × Bool × Bool) : Bool := ble3s s t && !(classes.any fun u => ble3s s u && ble3s u t)
+
+/-- The cube's edges are the covering pairs of the outward order. -/
+theorem adj_covers : classes.all (fun s => classes.all fun t => beq' (adj s t) (covers3 s t || covers3 t s)) = true := rfl
 
 end Poly
 

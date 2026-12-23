@@ -15,7 +15,7 @@ exchange, the framework-native proof of the two-squares theorem.) No axioms.
 * **Zagier's exchange** (`Squares.zag`) of the solutions in positive integers of `x² + 4yz = p`
   (`Squares.sols`, `Squares.mem_sols`): for `p` prime it maps solutions to solutions and is an
   involution (`Squares.zag_good`); for `p = 4k + 1` its only fixed point is `(1, 1, k)`
-  (`Squares.zag_fixed`, `Squares.zag_one`). So the number of solutions is odd, the exchange of `y` and
+  (`Squares.zag_fixed_iff`). So the number of solutions is odd, the exchange of `y` and
   `z` has a fixed point, and **`p` is a sum of two squares** (`Squares.two_squares_of_prime`).
 * **No number `4k + 3` is a sum of two squares** (`Squares.not_sum_two_sq`): a square is `4m` or
   `4m + 1` (`Squares.sq_mod_four`).
@@ -627,7 +627,7 @@ theorem zag_good {p : Nat} (hp : IsPrime p) : ∀ {x y z : Nat}, Good p (x, y, z
 theorem zag_one (k : Nat) : zag (1, 1, k) = (1, 1, k) :=
   zag3_b2 (x := 1) (y := 1) (z := k) (e := k) (f := 0) rfl rfl
 
-/-- **Zagier's exchange has exactly one fixed point**: for `p = 4k + 1` prime, `(1, 1, k)`. -/
+/-- For `p = 4k + 1` prime, a solution fixed by Zagier's exchange is `(1, 1, k)`. -/
 theorem zag_fixed {p k : Nat} (hp : IsPrime p) (hk : p = 4 * k + 1) : ∀ {x y z : Nat}, Good p (x, y, z) →
     zag (x, y, z) = (x, y, z) → (x, y, z) = (1, 1, k) := by
   intro x y z h hfix
@@ -683,6 +683,19 @@ theorem sw_good {p : Nat} {t : T} (h : Good p t) : Good p (sw t) :=
   ⟨h.1, h.2.2.1, h.2.1, by
     show t.1 * t.1 + 4 * t.2.2 * t.2.1 = p
     rw [← h.2.2.2]; exact nat_eq_of_check (nenv [t.1, t.2.1, t.2.2]) (Ring.v 0 * Ring.v 0 + 4 * Ring.v 2 * Ring.v 1) (Ring.v 0 * Ring.v 0 + 4 * Ring.v 1 * Ring.v 2) rfl rfl rfl⟩
+
+/-- `(1, 1, k)` is a solution, for a prime `p = 4k + 1`. -/
+theorem one_good {p k : Nat} (hp : IsPrime p) (hk : p = 4*k+1) : Good p (1,1,k) := by
+  subst hk
+  refine ⟨Nat.le_refl 1, Nat.le_refl 1, ?_, ?_⟩
+  · cases k with
+    | zero => exact absurd hp.1 (Nat.lt_irrefl 1)
+    | succ k => exact Nat.le_add_left 1 k
+  · exact Nat.add_comm 1 (4*k)
+/-- **Zagier's exchange has exactly one fixed point among the solutions**, `(1, 1, k)`. -/
+theorem zag_fixed_iff {p k : Nat} (hp : IsPrime p) (hk : p = 4*k+1) (t : T) :
+    (Good p t ∧ zag t = t) ↔ t = (1,1,k) :=
+  ⟨fun ⟨h,h'⟩ => zag_fixed hp hk (x := t.1) (y := t.2.1) (z := t.2.2) h h', fun e => e ▸ ⟨one_good hp hk, zag_one k⟩⟩
 
 /-- **Every prime `p ≡ 1 mod 4` is a sum of two squares**, by Zagier's exchange: the exchange of
 `x² + 4yz = p` with exactly one fixed point makes the number of solutions odd, so the swap of `y` and

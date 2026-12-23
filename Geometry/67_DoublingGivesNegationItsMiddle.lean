@@ -13,23 +13,28 @@ An exchange `e` can have a middle in two ways, treated here as equals:
 
 **1. Obstruction.** A map that preserves or reverses an order preserves it when applied twice. So a map that does not preserve
 the order has no order-respecting act mediator (`no_order_act`); in particular an order-reversing
-exchange that keeps two comparable points apart (`no_order_act_of_reverses`). Instances: `¬` on `Prop`, negation of
+exchange that keeps two comparable points apart (`no_order_act_of_reverses`; the order is antisymmetric up to
+the relation). Instances: `¬` on `Prop`, negation of
 codes, `−1` on the integers and the reals, `θ ↦ 1 − θ`, and the polar exchange of module 59. Some of
 these have point mediators (`½`, the tetrahedra) and some have none (`¬`).
 
 **The class of maps matters.** As a bare map, negation of the integers *has* a square root
-(`bareRoot_mediates`); it respects no order (`bareRoot_not_order`).
+(`bareRoot_mediates`); it neither preserves nor reverses the usual order (`bareRoot_not_order`).
 
 **2. Doubling.** On pairs, `quarter e (x, y) = (e y, x)` is an act mediator of `e` on both coordinates, for every
 `e` that respects the relation (`quarter_mediates`). For `−1` it is multiplication by `i`
-(`quarter_neg_eqv_mul_i`), and at every self-doubling (43) multiplication by the new unit `ℓ`
-(`quarter_neg_eqv_mul_ell`). The double's mediator leaves the order: the product order admits none
-(`no_order_act_double`).
+(`quarter_neg_eqv_mul_i`), and at every self-doubling (43) multiplication on the right by the new unit `ℓ`
+(`quarter_neg_eqv_mul_ell`). When `e` does not preserve the order, the double's mediator leaves it: the
+product order admits none (`no_order_act_double`).
 
 **3. The point after doubling.** The crossed exchange `(x, y) ↦ (e y, e x)` fixes `(x, y)` iff `e` exchanges `x`
 and `y` (`crossed_fixed_iff`); it fixes `(x, e x)` iff `e (e x) ≈ x` (`crossed_fixed_pair_iff`), so when `e` is an
-involution the double has both middles. For `¬` that is exactly the `¬¬`-stable propositions
-(`crossed_not_iff`).
+involution, for every `x`. For `¬` that is exactly the `¬¬`-stable propositions (`crossed_not_iff`).
+
+**The act and the point after doubling belong to two exchanges**: the act to `e` on both coordinates, the point
+to the crossed exchange. For negation neither has both: `both ¬` has no point (`both_not_no_point`), and on
+the two-valued binary the crossed exchange has no act by any map (`crossed_no_act`). For `−1` on the line one
+exchange has both: the half turn of the plane fixes `0` and has the quarter turn (`halfTurn_both_middles`).
 
 Together: `one_negation`.
 -/
@@ -237,7 +242,7 @@ theorem bareRoot_mediates : OpMediator Isometric zneg bareRoot :=
     (fun h => isometric_trans (bareRoot_congr (bareRoot_neg h)) (isometric_trans (bareRoot_zneg _)
       (isometric_trans (zneg_congr (bareRoot_up _)) (isometric_symm (zneg_congr h)))))⟩
 
-/-- It neither preserves nor reverses the order. -/
+/-- It neither preserves nor reverses the usual order. -/
 theorem bareRoot_not_order : ¬ OrderMap zle bareRoot := fun h => no_order_act_int bareRoot ⟨h, bareRoot_mediates⟩
 
 /-! ## 2. Doubling -/
@@ -292,7 +297,7 @@ theorem quarter_neg_eqv_mul_i (z : Cpx) :
   ⟨Ring.eqv_of_check Real.cring (Ring.env Real.cring [z.re, z.im]) (0 * Ring.v 0 + -(1 * Ring.v 1)) (-Ring.v 1) rfl,
    Ring.eqv_of_check Real.cring (Ring.env Real.cring [z.re, z.im]) (0 * Ring.v 1 + 1 * Ring.v 0) (Ring.v 0) rfl⟩
 
-/-- **At every self-doubling** (43) the quarter turn of `−1` is multiplication by the new unit `ℓ`. -/
+/-- **At every self-doubling** (43) the quarter turn of `−1` is multiplication on the right by the new unit `ℓ`. -/
 theorem quarter_neg_eqv_mul_ell {R : Type u} (K : StarRing R) (x : R × R) :
     K.double.eqv (K.double.mul x K.ell) (quarter K.neg x) :=
   ⟨K.trans (K.add_congr (K.mul_zero _) (K.neg_congr (K.trans (K.mul_congr K.conj_one (K.refl _)) (K.one_mul _))))
@@ -326,8 +331,8 @@ theorem crossed_not_iff (p : Prop) : PointMediator (Dbl Iff) (crossed Not) (p, �
 /-! ## One negation -/
 
 /-- **One negation.** Let `e` respect the relation and reverse the order, keeping two comparable points
-apart. Then no map preserving or reversing the order is an act mediator of `e`; the double hosts one, which
-leaves the order; and if `e` is an involution, every `(x, e x)` is a point mediator of the crossed exchange. -/
+apart. Then no map preserving or reversing the order is an act mediator of `e`; the double hosts one of `e` taken on
+both coordinates, which leaves the product order; and if `e` is an involution, every `(x, e x)` is a point mediator of the crossed exchange. -/
 theorem one_negation {X : Type u} {eqv le : X → X → Prop} (refl : ∀ x, eqv x x)
     (congr : ∀ {x x' y y'}, eqv x x' → eqv y y' → le x y → le x' y')
     (antisymm : ∀ {x y}, le x y → le y x → eqv x y) {e : X → X} (he : ∀ {x y}, eqv x y → eqv (e x) (e y))
@@ -366,6 +371,69 @@ theorem one_negation_real :
   have ⟨a, b, c⟩ := one_negation (eqv := Real.Eqv) (le := Real.Le) Real.eqv_refl Real.le_congr' Real.le_antisymm' (e := Real.neg) Real.neg_congr
     real_neg_reverses real_zero_le_one hn
   ⟨a, b, c fun z => Ring.eqv_of_check Real.cring (Ring.env Real.cring [z]) (-(-Ring.v 0)) (Ring.v 0) rfl⟩
+
+/-! ## The two middles of the double, compared -/
+
+/-- `¬` on both coordinates has no point. -/
+theorem both_not_no_point (p : Prop × Prop) : ¬ PointMediator (Dbl Iff) (both Not) p :=
+  fun h => not_iff_not_self p.1 h.1.symm
+
+theorem pair_eq : ∀ {p q : Bool × Bool}, Dbl (fun a b : Bool => a = b) p q → p = q
+  | (_, _), (_, _), ⟨h₁, h₂⟩ => by cases h₁; cases h₂; rfl
+
+/-- On pairs of Booleans the crossed exchange of `!` has points but no act, by any map at all: it swaps one
+pair, `(false, false)` and `(true, true)`, and fixes the other two. -/
+theorem crossed_no_act (m : Bool × Bool → Bool × Bool) :
+    ¬ OpMediator (Dbl (fun a b : Bool => a = b)) (crossed not) m := fun h =>
+  have k : ∀ p, m (m p) = crossed not p := fun p => pair_eq (h.2 p)
+  have a : m (m (false, false)) = (true, true) := k (false, false)
+  have b : m (m (true, true)) = (false, false) := k (true, true)
+  match hw : m (false, false) with
+  | (false, false) => by
+    rw [hw, hw] at a; exact Bool.noConfusion (congrArg Prod.fst a)
+  | (true, true) => by
+    rw [hw] at a; rw [a, a] at b; exact Bool.noConfusion (congrArg Prod.fst b)
+  | (false, true) => by
+    rw [hw] at a
+    have c : m (m (false, true)) = (false, true) := k (false, true)
+    rw [a] at c; rw [c, a] at b; exact Bool.noConfusion (congrArg Prod.fst b)
+  | (true, false) => by
+    rw [hw] at a
+    have c : m (m (true, false)) = (true, false) := k (true, false)
+    rw [a] at c; rw [c, a] at b; exact Bool.noConfusion (congrArg Prod.fst b)
+
+/-- **For `−1` on the line, one exchange of the double has both middles**: the half turn of the plane fixes
+`0` and has the quarter turn, multiplication by `i`, as an act. -/
+theorem halfTurn_both_middles :
+    PointMediator (Dbl Real.Eqv) (both Real.neg) (Real.zero, Real.zero) ∧
+    OpMediator (Dbl Real.Eqv) (both Real.neg) (quarter Real.neg) :=
+  ⟨⟨Ring.CRing.neg_zero Real.cring, Ring.CRing.neg_zero Real.cring⟩, quarter_mediates Real.eqv_refl Real.neg_congr⟩
+
+/-- **One negation, for the half turn of the plane**, which reverses the product order. -/
+theorem one_negation_halfTurn :
+    (∀ m, ¬ ActIn (OrderMap (Dbl Real.Le)) (Dbl Real.Eqv) (both Real.neg) m) ∧
+    ActIn (fun m => ¬ OrderMap (Dbl (Dbl Real.Le)) m) (Dbl (Dbl Real.Eqv)) (both (both Real.neg)) (quarter (both Real.neg)) ∧
+    ∀ z, PointMediator (Dbl (Dbl Real.Eqv)) (crossed (both Real.neg)) (z, both Real.neg z) :=
+  have hn : ¬ Real.Eqv (Real.neg Real.zero) (Real.neg Real.one) := fun h =>
+    real_not_one_le_zero (real_neg_reflects (Real.le_of_eqv h))
+  have ⟨a, b, c⟩ := one_negation (X := Real × Real) (eqv := Dbl Real.Eqv) (le := Dbl Real.Le) (e := both Real.neg)
+    (fun _ => ⟨Real.eqv_refl _, Real.eqv_refl _⟩)
+    (fun hx hy h => ⟨Real.le_congr' hx.1 hy.1 h.1, Real.le_congr' hx.2 hy.2 h.2⟩)
+    (fun h h' => ⟨Real.le_antisymm' h.1 h'.1, Real.le_antisymm' h.2 h'.2⟩)
+    (fun h => ⟨Real.neg_congr h.1, Real.neg_congr h.2⟩) (fun h => ⟨real_neg_reverses h.1, real_neg_reverses h.2⟩)
+    (x := (Real.zero, Real.zero)) (y := (Real.one, Real.one)) ⟨real_zero_le_one, real_zero_le_one⟩ (fun h => hn h.1)
+  have nn : ∀ x : Real, Real.Eqv (Real.neg (Real.neg x)) x := fun x =>
+    Ring.eqv_of_check Real.cring (Ring.env Real.cring [x]) (-(-Ring.v 0)) (Ring.v 0) rfl
+  ⟨a, b, c fun z => ⟨nn z.1, nn z.2⟩⟩
+
+/-- Conjugation of the plane, `(x, y) ↦ (x, −y)`, does not preserve the product order either, so it has no
+order-respecting act; it does not reverse that order, so `one_negation` does not apply. -/
+theorem no_order_act_conj (m : Real × Real → Real × Real) :
+    ¬ ActIn (OrderMap (Dbl Real.Le)) (Dbl Real.Eqv) (fun z => (z.1, Real.neg z.2)) m :=
+  no_order_act (eqv := Dbl Real.Eqv) (le := Dbl Real.Le) (e := fun z => (z.1, Real.neg z.2))
+    (fun hx hy h => ⟨Real.le_congr' hx.1 hy.1 h.1, Real.le_congr' hx.2 hy.2 h.2⟩)
+    (x := (Real.zero, Real.zero)) (y := (Real.zero, Real.one)) ⟨Real.le_refl' _, real_zero_le_one⟩
+    (fun h => real_not_one_le_zero (real_neg_reflects h.2)) m
 
 end Middle
 

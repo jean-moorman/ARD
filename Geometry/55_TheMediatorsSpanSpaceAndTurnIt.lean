@@ -15,9 +15,13 @@ the registers".) The plane and space as affine spaces (modules 09,
 * **Space is the imaginary quaternions** (`Vec3.toQuat`): the axes go to `i, j, k`
   (`Vec3.toQuat_e1`, …); the quaternion product of two vectors of space is
   `−(v · w) + v × w` (`Vec3.toQuat_mul`), so `e₁ e₂ = e₃` is `ij = k`; the unit vectors are
-  exactly the mediators (`Vec3.mul_self_iff`, module 45).
+  exactly the mediators (`Vec3.mul_self_iff`, module 45); every quaternion with real part `0` is a vector
+  of space (`Vec3.toQuat_onto`).
 * **Rotations of space** (`Vec3.rot`): `v ↦ q v q̄` for `|q|² = 1` keeps space (real part `0`,
-  `Vec3.rot_real`), preserves length (`Vec3.dot_rot`) and sums (`Vec3.rot_add`), and moves the
+  `Vec3.rot_real`), preserves sums, real multiples, the dot product and the cross product
+  (`Vec3.rot_add`, `Vec3.rot_smul`, `Vec3.rot_dot`, `Vec3.rot_cross`), so it is a linear isometry keeping
+  orientation; products of quaternions are composites of rotations (`Vec3.rot_mul`), and `q̄` undoes `q`
+  (`Vec3.rot_conj_rot`). It moves the
   axis `e₁ = i` by the Hopf map (`Vec3.rot_e1`).
 -/
 
@@ -286,6 +290,158 @@ theorem rot_e1 (q : Quat) : rot q e1 = ⟨(Quat.hopf q).b, (Quat.hopf q).c, (Qua
 
 theorem dot_rot_e1 {q : Quat} (hq : Quat.NormOne q) : Real.Eqv (dot (rot q e1) (rot q e1)) Real.one :=
   (Quat.hopf_unitImag hq).2
+
+/-! ### What makes `v ↦ q v q̄` a rotation -/
+
+/-- Every quaternion with real part `0` is a vector of space. -/
+theorem toQuat_onto (q : NumberTheory.Quat) (h : Real.Eqv q.a Real.zero) :
+    ∃ v, NumberTheory.Quat.Eqv (toQuat v) q :=
+  ⟨⟨q.b, q.c, q.d⟩, Real.eqv_symm h, Real.eqv_refl _, Real.eqv_refl _, Real.eqv_refl _⟩
+
+theorem toQuat_rot (q : Quat) (v : Vec3) : NumberTheory.Quat.Eqv (toQuat (rot q v)) (conjAct q v) :=
+  ⟨Real.eqv_symm (rot_real q v), Real.eqv_refl _, Real.eqv_refl _, Real.eqv_refl _⟩
+
+theorem conj_mul_self {q : Quat} (hq : Quat.NormOne q) :
+    NumberTheory.Quat.Eqv (NumberTheory.Quat.mul (Quat.conj q) q) NumberTheory.Quat.one :=
+  let ρ := Ring.env Real.cring [q.a, q.b, q.c, q.d]
+  ⟨Real.eqv_trans (Ring.eqv_of_check Real.cring ρ
+      (Ring.v 0 * Ring.v 0 + -(-Ring.v 1 * Ring.v 1) + -(-Ring.v 2 * Ring.v 2) + -(-Ring.v 3 * Ring.v 3))
+      (Ring.v 0 * Ring.v 0 + Ring.v 1 * Ring.v 1 + Ring.v 2 * Ring.v 2 + Ring.v 3 * Ring.v 3) rfl) hq,
+   Ring.eqv_of_check Real.cring ρ
+      (Ring.v 0 * Ring.v 1 + -Ring.v 1 * Ring.v 0 + -Ring.v 2 * Ring.v 3 + -(-Ring.v 3 * Ring.v 2)) 0 rfl,
+   Ring.eqv_of_check Real.cring ρ
+      (Ring.v 0 * Ring.v 2 + -(-Ring.v 1 * Ring.v 3) + -Ring.v 2 * Ring.v 0 + -Ring.v 3 * Ring.v 1) 0 rfl,
+   Ring.eqv_of_check Real.cring ρ
+      (Ring.v 0 * Ring.v 3 + -Ring.v 1 * Ring.v 2 + -(-Ring.v 2 * Ring.v 1) + -Ring.v 3 * Ring.v 0) 0 rfl⟩
+
+/-- For unit `q`, `(X q̄)(q Y) = X Y`. -/
+theorem cancel_mid {q : Quat} (hq : Quat.NormOne q) (X Y : Quat) :
+    NumberTheory.Quat.Eqv (NumberTheory.Quat.mul (NumberTheory.Quat.mul X (Quat.conj q)) (NumberTheory.Quat.mul q Y)) (NumberTheory.Quat.mul X Y) :=
+  NumberTheory.Quat.eqv_trans (NumberTheory.Quat.mul_assoc X (Quat.conj q) (NumberTheory.Quat.mul q Y)) (NumberTheory.Quat.mul_congr (NumberTheory.Quat.eqv_refl X)
+    (NumberTheory.Quat.eqv_trans (NumberTheory.Quat.eqv_symm (NumberTheory.Quat.mul_assoc (Quat.conj q) q Y))
+      (NumberTheory.Quat.eqv_trans (NumberTheory.Quat.mul_congr (conj_mul_self hq) (NumberTheory.Quat.eqv_refl Y)) (NumberTheory.Quat.one_mul Y))))
+
+/-- For unit `q`, `(q V q̄)(q W q̄) = q (V W) q̄`. -/
+theorem conj_mul_conj {q : Quat} (hq : Quat.NormOne q) (V W : Quat) :
+    NumberTheory.Quat.Eqv (NumberTheory.Quat.mul (NumberTheory.Quat.mul (NumberTheory.Quat.mul q V) (Quat.conj q)) (NumberTheory.Quat.mul (NumberTheory.Quat.mul q W) (Quat.conj q)))
+      (NumberTheory.Quat.mul (NumberTheory.Quat.mul q (NumberTheory.Quat.mul V W)) (Quat.conj q)) :=
+  NumberTheory.Quat.eqv_trans (NumberTheory.Quat.mul_congr (NumberTheory.Quat.eqv_refl _) (NumberTheory.Quat.mul_assoc q W (Quat.conj q)))
+    (NumberTheory.Quat.eqv_trans (cancel_mid hq (NumberTheory.Quat.mul q V) (NumberTheory.Quat.mul W (Quat.conj q)))
+      (NumberTheory.Quat.eqv_trans (NumberTheory.Quat.eqv_symm (NumberTheory.Quat.mul_assoc (NumberTheory.Quat.mul q V) W (Quat.conj q)))
+        (NumberTheory.Quat.mul_congr (NumberTheory.Quat.mul_assoc q V W) (NumberTheory.Quat.eqv_refl _))))
+
+theorem conjAct_mul {q : Quat} (hq : Quat.NormOne q) (v w : Vec3) :
+    NumberTheory.Quat.Eqv (NumberTheory.Quat.mul (conjAct q v) (conjAct q w))
+      (NumberTheory.Quat.mul (NumberTheory.Quat.mul q (NumberTheory.Quat.mul (toQuat v) (toQuat w))) (Quat.conj q)) :=
+  conj_mul_conj hq (toQuat v) (toQuat w)
+
+/-- `q (r + u) q̄ = r + q u q̄` for unit `q`, `r` real and `u` in space, component by component. -/
+theorem conj_real_add {q : Quat} (hq : Quat.NormOne q) (r : Real) (u : Vec3) :
+    NumberTheory.Quat.Eqv (NumberTheory.Quat.mul (NumberTheory.Quat.mul q ⟨r, u.x, u.y, u.z⟩) (Quat.conj q))
+      (NumberTheory.Quat.add (NumberTheory.Quat.ofReal r) (conjAct q u)) :=
+  have e : NumberTheory.Quat.Eqv ⟨r, u.x, u.y, u.z⟩ (NumberTheory.Quat.add (NumberTheory.Quat.ofReal r) (toQuat u)) :=
+    ⟨Real.eqv_symm (Real.add_zero _), Real.eqv_symm (Ring.CRing.zero_add Real.cring _),
+     Real.eqv_symm (Ring.CRing.zero_add Real.cring _), Real.eqv_symm (Ring.CRing.zero_add Real.cring _)⟩
+  have hqq : NumberTheory.Quat.Eqv (NumberTheory.Quat.mul q (Quat.conj q)) NumberTheory.Quat.one :=
+    NumberTheory.Quat.eqv_trans (NumberTheory.Quat.eqv_symm (NumberTheory.Quat.mul_one _))
+      (NumberTheory.Quat.eqv_trans (NumberTheory.Quat.mul_assoc _ _ _)
+        (NumberTheory.Quat.eqv_trans (Quat.mul_conj_mul q NumberTheory.Quat.one) (Quat.smul_eqv_of_eqv_one hq _)))
+  NumberTheory.Quat.eqv_trans (NumberTheory.Quat.mul_congr (NumberTheory.Quat.mul_congr (NumberTheory.Quat.eqv_refl q) e)
+      (NumberTheory.Quat.eqv_refl _))
+    (NumberTheory.Quat.eqv_trans (NumberTheory.Quat.mul_congr (NumberTheory.Quat.mul_add _ _ _) (NumberTheory.Quat.eqv_refl _))
+      (NumberTheory.Quat.eqv_trans (NumberTheory.Quat.add_mul _ _ _) (NumberTheory.Quat.add_congr
+        (NumberTheory.Quat.eqv_trans (NumberTheory.Quat.mul_congr (NumberTheory.Quat.eqv_symm (NumberTheory.Quat.ofReal_mul_comm r q))
+            (NumberTheory.Quat.eqv_refl _))
+          (NumberTheory.Quat.eqv_trans (NumberTheory.Quat.mul_assoc _ _ _)
+            (NumberTheory.Quat.eqv_trans (NumberTheory.Quat.mul_congr (NumberTheory.Quat.eqv_refl _) hqq) (NumberTheory.Quat.mul_one _))))
+        (NumberTheory.Quat.eqv_refl _))))
+
+theorem rot_products {q : Quat} (hq : Quat.NormOne q) (v w : Vec3) :
+    NumberTheory.Quat.Eqv ⟨Real.neg (dot (rot q v) (rot q w)), (cross (rot q v) (rot q w)).x,
+        (cross (rot q v) (rot q w)).y, (cross (rot q v) (rot q w)).z⟩
+      (NumberTheory.Quat.add (NumberTheory.Quat.ofReal (Real.neg (dot v w))) (conjAct q (cross v w))) :=
+  NumberTheory.Quat.eqv_trans (NumberTheory.Quat.eqv_symm (toQuat_mul (rot q v) (rot q w)))
+    (NumberTheory.Quat.eqv_trans (NumberTheory.Quat.mul_congr (toQuat_rot q v) (toQuat_rot q w))
+      (NumberTheory.Quat.eqv_trans (conjAct_mul hq v w)
+        (NumberTheory.Quat.eqv_trans (NumberTheory.Quat.mul_congr (NumberTheory.Quat.mul_congr (NumberTheory.Quat.eqv_refl q)
+            (toQuat_mul v w)) (NumberTheory.Quat.eqv_refl _))
+          (conj_real_add hq (Real.neg (dot v w)) (cross v w)))))
+
+/-- **Rotations keep the cross product**, so they keep orientation (`v ↦ −v` keeps lengths and sums but
+reverses it). -/
+theorem rot_cross {q : Quat} (hq : Quat.NormOne q) (v w : Vec3) :
+    Eqv (cross (rot q v) (rot q w)) (rot q (cross v w)) :=
+  have h := rot_products hq v w
+  ⟨Real.eqv_trans h.2.1 (Ring.CRing.zero_add Real.cring _), Real.eqv_trans h.2.2.1 (Ring.CRing.zero_add Real.cring _),
+   Real.eqv_trans h.2.2.2 (Ring.CRing.zero_add Real.cring _)⟩
+
+/-- **Rotations keep the inner product**, hence lengths and angles. -/
+theorem rot_dot {q : Quat} (hq : Quat.NormOne q) (v w : Vec3) :
+    Real.Eqv (dot (rot q v) (rot q w)) (dot v w) :=
+  have h := (rot_products hq v w).1
+  have h' : Real.Eqv (Real.neg (dot (rot q v) (rot q w))) (Real.neg (dot v w)) :=
+    Real.eqv_trans h (Real.eqv_trans (Real.add_congr (Real.eqv_refl _) (rot_real q (cross v w))) (Real.add_zero _))
+  Real.eqv_trans (Ring.eqv_of_check Real.cring (Ring.env Real.cring [dot (rot q v) (rot q w)]) (Ring.v 0) (-(-Ring.v 0)) rfl)
+    (Real.eqv_trans (Real.neg_congr h')
+      (Ring.eqv_of_check Real.cring (Ring.env Real.cring [dot v w]) (-(-Ring.v 0)) (Ring.v 0) rfl))
+
+/-- Rotations keep real multiples. -/
+theorem rot_smul (q : Quat) (a : Real) (v : Vec3) : Eqv (rot q (smul a v)) (smul a (rot q v)) :=
+  have e : NumberTheory.Quat.Eqv (toQuat (smul a v)) (NumberTheory.Quat.mul (NumberTheory.Quat.ofReal a) (toQuat v)) :=
+    let ρ := Ring.env Real.cring [a, v.x, v.y, v.z]
+    ⟨Ring.eqv_of_check Real.cring ρ 0 (Ring.v 0 * 0 + -(0 * Ring.v 1) + -(0 * Ring.v 2) + -(0 * Ring.v 3)) rfl,
+     Ring.eqv_of_check Real.cring ρ (Ring.v 0 * Ring.v 1) (Ring.v 0 * Ring.v 1 + 0 * 0 + 0 * Ring.v 3 + -(0 * Ring.v 2)) rfl,
+     Ring.eqv_of_check Real.cring ρ (Ring.v 0 * Ring.v 2) (Ring.v 0 * Ring.v 2 + -(0 * Ring.v 3) + 0 * 0 + 0 * Ring.v 1) rfl,
+     Ring.eqv_of_check Real.cring ρ (Ring.v 0 * Ring.v 3) (Ring.v 0 * Ring.v 3 + 0 * Ring.v 2 + -(0 * Ring.v 1) + 0 * 0) rfl⟩
+  have e' : ∀ X : NumberTheory.Quat, NumberTheory.Quat.Eqv (NumberTheory.Quat.mul (NumberTheory.Quat.ofReal a) X)
+      ⟨Real.mul a X.a, Real.mul a X.b, Real.mul a X.c, Real.mul a X.d⟩ := fun X =>
+    let ρ := Ring.env Real.cring [a, X.a, X.b, X.c, X.d]
+    ⟨Ring.eqv_of_check Real.cring ρ (Ring.v 0 * Ring.v 1 + -(0 * Ring.v 2) + -(0 * Ring.v 3) + -(0 * Ring.v 4)) (Ring.v 0 * Ring.v 1) rfl,
+     Ring.eqv_of_check Real.cring ρ (Ring.v 0 * Ring.v 2 + 0 * Ring.v 1 + 0 * Ring.v 4 + -(0 * Ring.v 3)) (Ring.v 0 * Ring.v 2) rfl,
+     Ring.eqv_of_check Real.cring ρ (Ring.v 0 * Ring.v 3 + -(0 * Ring.v 4) + 0 * Ring.v 1 + 0 * Ring.v 2) (Ring.v 0 * Ring.v 3) rfl,
+     Ring.eqv_of_check Real.cring ρ (Ring.v 0 * Ring.v 4 + 0 * Ring.v 3 + -(0 * Ring.v 2) + 0 * Ring.v 1) (Ring.v 0 * Ring.v 4) rfl⟩
+  have h : NumberTheory.Quat.Eqv (conjAct q (smul a v)) (NumberTheory.Quat.mul (NumberTheory.Quat.ofReal a) (conjAct q v)) :=
+    NumberTheory.Quat.eqv_trans (NumberTheory.Quat.mul_congr
+      (NumberTheory.Quat.eqv_trans (NumberTheory.Quat.mul_congr (NumberTheory.Quat.eqv_refl q) e)
+        (NumberTheory.Quat.eqv_trans (NumberTheory.Quat.eqv_symm (NumberTheory.Quat.mul_assoc _ _ _))
+          (NumberTheory.Quat.eqv_trans (NumberTheory.Quat.mul_congr (NumberTheory.Quat.eqv_symm (NumberTheory.Quat.ofReal_mul_comm a q))
+            (NumberTheory.Quat.eqv_refl _)) (NumberTheory.Quat.mul_assoc _ _ _)))) (NumberTheory.Quat.eqv_refl _))
+      (NumberTheory.Quat.mul_assoc _ _ _)
+  (NumberTheory.Quat.eqv_trans h (e' (conjAct q v))).2
+
+/-- Rotations respect equality of vectors and of quaternions. -/
+theorem rot_congr {q q' : Quat} {v v' : Vec3} (hq : NumberTheory.Quat.Eqv q q') (hv : Eqv v v') :
+    Eqv (rot q v) (rot q' v') :=
+  (NumberTheory.Quat.mul_congr (NumberTheory.Quat.mul_congr hq ((toQuat_eqv_iff v v').2 hv)) (Quat.conj_congr hq)).2
+
+theorem conj_mul (p q : Quat) : NumberTheory.Quat.Eqv (Quat.conj (NumberTheory.Quat.mul p q))
+    (NumberTheory.Quat.mul (Quat.conj q) (Quat.conj p)) :=
+  NumberTheory.Quat.eqv_of_check (Quat.env2 p q)
+    (Quat.conjE (NumberTheory.Quat.mulE (NumberTheory.Quat.vq 0) (NumberTheory.Quat.vq 4)))
+    (NumberTheory.Quat.mulE (Quat.conjE (NumberTheory.Quat.vq 4)) (Quat.conjE (NumberTheory.Quat.vq 0))) rfl rfl rfl rfl
+
+/-- **The rotation by a product is the composite of the rotations.** -/
+theorem rot_mul (p q : Quat) (v : Vec3) : Eqv (rot (NumberTheory.Quat.mul p q) v) (rot p (rot q v)) := by
+  open NumberTheory.Quat in
+  exact (eqv_trans (mul_congr (eqv_refl _) (conj_mul p q)) (eqv_trans (eqv_symm (mul_assoc _ _ _))
+    (mul_congr (eqv_trans (mul_congr (mul_assoc _ _ _) (eqv_refl _)) (eqv_trans (mul_assoc _ _ _)
+      (mul_congr (eqv_refl p) (eqv_symm (toQuat_rot q v))))) (eqv_refl _)))).2
+
+theorem rot_one (v : Vec3) : Eqv (rot NumberTheory.Quat.one v) v :=
+  (NumberTheory.Quat.eqv_trans (NumberTheory.Quat.mul_congr (NumberTheory.Quat.one_mul _)
+    (show NumberTheory.Quat.Eqv (Quat.conj NumberTheory.Quat.one) NumberTheory.Quat.one from
+      ⟨Real.eqv_refl _, Ring.CRing.neg_zero Real.cring, Ring.CRing.neg_zero Real.cring, Ring.CRing.neg_zero Real.cring⟩))
+    (NumberTheory.Quat.mul_one (toQuat v))).2
+
+/-- The rotation by the conjugate undoes the rotation. -/
+theorem rot_conj_rot {q : Quat} (hq : Quat.NormOne q) (v : Vec3) : Eqv (rot (Quat.conj q) (rot q v)) v :=
+  have h1 := rot_mul (Quat.conj q) q v
+  have h2 : Eqv (rot (NumberTheory.Quat.mul (Quat.conj q) q) v) (rot NumberTheory.Quat.one v) :=
+    rot_congr (conj_mul_self hq) ⟨Real.eqv_refl _, Real.eqv_refl _, Real.eqv_refl _⟩
+  have h3 := rot_one v
+  ⟨Real.eqv_trans (Real.eqv_symm h1.1) (Real.eqv_trans h2.1 h3.1),
+   Real.eqv_trans (Real.eqv_symm h1.2.1) (Real.eqv_trans h2.2.1 h3.2.1),
+   Real.eqv_trans (Real.eqv_symm h1.2.2) (Real.eqv_trans h2.2.2 h3.2.2)⟩
 
 end Vec3
 

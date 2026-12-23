@@ -11,7 +11,7 @@ squares, chosen by the author 2026-12-22.) No axioms.
 * **The norm** `N(a + bi) = a² + b²` (`Gauss.nrm`, a natural, through magnitudes `Gauss.mag`) is
   multiplicative (`Gauss.nrm_mul`), `z z̄ = N(z)` (`Gauss.mul_conj`), and only `0` has norm `0`
   (`Gauss.eqv_zero_of_nrm`).
-* **Euclidean division** (`Gauss.div_exists`): rounding each coordinate of `z w̄` to the nearest
+* **Euclidean division** (`Gauss.div_half`), for `w ≠ 0`: rounding each coordinate of `z w̄` to the nearest
   multiple of `N(w)` (`Gauss.round`) leaves a remainder of norm at most `N(w)/2`.
 * **A common divisor with Bézout's coefficients** (`Gauss.gcd_exists`), by the Euclidean algorithm.
 * **Every prime `p = 4k + 1` is a sum of two squares** (`Gauss.two_squares_gauss`): `p` divides
@@ -225,8 +225,8 @@ theorem le_of_mul_le_mul_right' {a b c : Nat} (h : a * c ≤ b * c) (hc : 0 < c)
   | Or.inl hlt => absurd h (Nat.not_le_of_gt (Nat.mul_lt_mul_of_lt_of_le hlt (Nat.le_refl c) hc))
   | Or.inr hge => hge
 
-/-- **Euclidean division**: dividing by `w ≠ 0` leaves a remainder of smaller norm. -/
-theorem div_exists (z w : G) (hw : 0 < nrm w) : ∃ q r : G, Eqv z (add (mul q w) r) ∧ nrm r < nrm w := by
+/-- **Euclidean division**, with the remainder of norm at most `N(w)/2`, for `w` not zero. -/
+theorem div_half (z w : G) (hw : 0 < nrm w) : ∃ q r : G, Eqv z (add (mul q w) r) ∧ 2 * nrm r ≤ nrm w := by
   obtain ⟨q1, s1, S1, h1, hp1, hs1⟩ := round (mul z (conj w)).1 hw
   obtain ⟨q2, s2, S2, h2, hp2, hs2⟩ := round (mul z (conj w)).2 hw
   refine ⟨(q1, q2), add z (neg (mul (q1, q2) w)), Ring.eqv_of_check gcring (Ring.env gcring [z, (q1, q2), w]) (Ring.v 0) (Ring.v 1 * Ring.v 2 + (Ring.v 0 + -(Ring.v 1 * Ring.v 2))) rfl, ?_⟩
@@ -254,13 +254,15 @@ theorem div_exists (z w : G) (hw : 0 < nrm w) : ∃ q r : G, Eqv z (add (mul q w
     rw [e1]
     exact Nat.le_trans hsq (Nat.le_of_eq (nat_eq_of_check (nenv [nrm w]) (Ring.v 0 * Ring.v 0 + Ring.v 0 * Ring.v 0) (Ring.v 0 * (2 * Ring.v 0)) rfl rfl rfl))
   have h2r := le_of_mul_le_mul_right' h4 (Nat.mul_pos (Nat.zero_lt_succ 1) hw)
-  revert h2r
-  cases nrm (add z (neg (mul (q1, q2) w))) with
-  | zero => intro _; exact hw
-  | succ r' =>
-    intro h2r
-    exact Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (Nat.le_trans (Nat.le_trans (Nat.succ_le_succ (Nat.le_add_left (r' + 1) r'))
-      (Nat.le_of_eq (nat_eq_of_check (nenv [r']) (Ring.v 0 + (Ring.v 0 + 1) + 1) (2 * (Ring.v 0 + 1)) rfl rfl rfl))) h2r)
+  exact h2r
+
+/-- In particular the remainder has smaller norm. -/
+theorem div_exists (z w : G) (hw : 0 < nrm w) : ∃ q r : G, Eqv z (add (mul q w) r) ∧ nrm r < nrm w :=
+  let ⟨q, r, h, hr⟩ := div_half z w hw
+  ⟨q, r, h, match Nat.lt_or_ge (nrm r) (nrm w) with
+    | Or.inl hlt => hlt
+    | Or.inr hge => absurd (Nat.le_trans (Nat.le_of_eq (Nat.two_mul (nrm w)).symm) (Nat.le_trans (Nat.mul_le_mul (Nat.le_refl 2) hge) hr))
+        (Nat.not_le_of_gt (Nat.lt_add_of_pos_right hw))⟩
 
 /-! ## A greatest common divisor, with Bézout's coefficients -/
 

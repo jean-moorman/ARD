@@ -8,13 +8,13 @@ squares, chosen by the author 2026-12-22.) No axioms.
 
 * **Congruences in the naturals** (`Squares.Cong`: `a + p m = b + p n`), with sums, products,
   cancellation, residues below `p` equal when congruent, and `a ≡ 0` exactly when `p` divides `a`;
-  every rearrangement by module 61's normalizer.
+  the longer rearrangements by module 61's normalizer.
 * **Inverses modulo a prime** (`Squares.invm`, found among `1, …, p − 1`): multiplying by a unit is
   injective (`Squares.mul_inj`, Euclid's lemma of module 23), so onto (`Squares.contains_of_length`, a
   list without duplicates inside another at least as long contains it); the inverse exists, is
   unique and is an involution (`Squares.invm_spec`, `Squares.invm_unique`, `Squares.invm_invm`); only
-  `1` and `p − 1` are their own inverses (`Squares.self_inverse`).
-* **Wilson's theorem** (`Squares.wilson`): `(p − 1)! ≡ p − 1`, by pairing each unit with its inverse
+  `1` and `p − 1` are their own inverses (`Squares.self_inverse_iff`).
+* **Wilson's theorem** (`Squares.wilson_all`; `Squares.wilson` for `p ≥ 3`): `(p − 1)! ≡ p − 1`, by pairing each unit with its inverse
   (`Squares.prod_pairs`).
 * **`−1` is a square modulo a prime `p = 4k + 1`** (`Squares.minus_one_square`): `p` divides
   `((2k)!)² + 1`, by pairing `a` with `p − a` (`Squares.fact_split`, `Squares.Hp_pairs`).
@@ -88,7 +88,7 @@ theorem eq_of_cong_lt {p a b : Nat} (ha : a < p) (hb : b < p) : Cong p a b → a
   (div_mod_unique (b := p) (q := m) (r := a) (q' := n) (r' := b)
     ((Nat.add_comm _ _).trans (h.trans (Nat.add_comm _ _))) ha hb).2
 
-/-- `a ≡ 0` iff `p` divides `a`. -/
+/-- If `a ≡ 0` then `p` divides `a` (`p > 0`); the converse is `cong_zero_of_dvd`. -/
 theorem dvd_of_cong_zero {p a : Nat} (hp0 : 0 < p) (h : Cong p a 0) : Divides p a :=
   let ⟨q, r, e, hr⟩ := div_mod_exists a hp0
   have hcr : Cong p a r := ⟨0, q, e.trans (Nat.add_comm _ _)⟩
@@ -220,6 +220,12 @@ theorem findN_spec (q : Nat → Bool) : ∀ {l : List Nat}, (∃ x, x ∈ l ∧ 
 section Inverse
 
 variable {p : Nat} (hp : IsPrime p)
+
+/-- **An injective map of a finite list without duplicates into itself is onto.** -/
+theorem inj_onto (f : Nat → Nat) {l : List Nat} (hl : Nodup l) (hm : ∀ a, a ∈ l → f a ∈ l)
+    (hi : ∀ a a', a ∈ l → a' ∈ l → f a = f a' → a = a') : ∀ y, y ∈ l → ∃ x, x ∈ l ∧ f x = y := fun y hy =>
+  mem_mapL f (contains_of_length (mapL f l) l (nodup_mapL f hl hi) hl
+    (fun m h => let ⟨j,hj,e⟩ := mem_mapL f h; e ▸ hm j hj) (Nat.le_of_eq (length_mapL f l).symm) y hy)
 
 /-- The inverse modulo `p`, found among `1, …, p − 1`. -/
 def invm (a : Nat) : Nat := findN (fun b => Nat.beq (res (prime_pos hp) (a * b)) 1) (rng (p - 1))
@@ -399,6 +405,24 @@ theorem wilson (h3 : 3 ≤ p) : Cong p (fact (p - 1)) (p - 1) := by
   exact cong_trans (cong_mul (cong_refl _ (n0 + 2)) hM) (cong_of_eq (Nat.mul_one _))
 
 end Wilson
+
+/-- **Wilson's theorem, for every prime**: `(p − 1)! ≡ p − 1 (mod p)`. -/
+theorem wilson_all {p : Nat} (hp : IsPrime p) : Cong p (fact (p-1)) (p-1) :=
+  match Nat.lt_or_ge 2 p with
+  | Or.inl h => wilson hp h
+  | Or.inr h => by rw [Nat.le_antisymm h hp.1]; exact cong_refl _ _
+
+theorem self_inverse_conv {p a : Nat} (h : a = 1 ∨ a + 1 = p) (ha : 1 ≤ a) : Cong p (a*a) 1 := by
+  cases h with
+  | inl h => subst h; exact cong_refl _ _
+  | inr h => subst h
+             obtain ⟨c, rfl⟩ := pos_of_le ha
+             exact ⟨0, c, nat_eq_of_check (nenv [c]) ((1+Ring.v 0)*(1+Ring.v 0) + (1+Ring.v 0+1)*0) (1 + (1+Ring.v 0+1)*Ring.v 0) rfl rfl rfl⟩
+
+/-- **Exactly `1` and `p − 1` are their own inverses.** -/
+theorem self_inverse_iff {p a : Nat} (hp : IsPrime p) (ha1 : 1 ≤ a) (ha : a < p) :
+    Cong p (a * a) 1 ↔ a = 1 ∨ a + 1 = p :=
+  ⟨self_inverse hp ha1 ha, fun h => self_inverse_conv h ha1⟩
 
 /-! ## −1 is a square modulo a prime `4k + 1` -/
 

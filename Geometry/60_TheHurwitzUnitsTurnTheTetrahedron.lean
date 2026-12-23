@@ -14,15 +14,17 @@ product), where equality is decided, so every statement below is a finite comput
 * **The Hurwitz units** (`Hurwitz.units`): the eight units with integral components `±1, ±i, ±j, ±k`
   (`Hurwitz.lip`: `±1` and the six integral mediators of module 57) and the sixteen
   `(±1 ± i ± j ± k)/2` (`Hurwitz.halves`). They are 24 distinct quaternions of norm `1`, closed under
-  multiplication (`Hurwitz.units_group`).
+  multiplication (`Hurwitz.units_group`), containing `1` and, with each, its inverse, the conjugate
+  (`Hurwitz.units_inverse`).
 * **They turn the tetrahedron**: `v ↦ q v q̄` maps the four vertices of `T` (module 56, as pure
-  quaternions) onto themselves for every unit `q` (`Hurwitz.rot_tet`), and `q`, `−q` act alike
+  quaternions, `Hurwitz.tet_tetra`) onto themselves for every unit `q` (`Hurwitz.rot_tet`, `Hurwitz.rot_tet_onto`), and `q`, `−q` act alike
   (`Hurwitz.rot_neg`).
 * **The double cover**: each induced permutation of the four vertices comes from exactly two units,
   `q` and `−q`; the induced permutations are exactly the twelve even permutations of four vertices
-  (`Hurwitz.double_cover`). The integral units give the identity and the three half turns, each
-  moving every vertex; the sixteen others give the eight rotations by a third of a turn, each fixing
-  one vertex (`Hurwitz.lip_halves`).
+  (`Hurwitz.double_cover`). `±1` give the identity; `±i, ±j, ±k` the three half turns, each
+  moving every vertex; the sixteen others the eight rotations by a third of a turn, each fixing
+  one vertex (`Hurwitz.lip_halves`, `Hurwitz.turn_orders`). That `q ↦` its permutation turns products into
+  composites is not stated here.
 
 The rotations of space by unit real quaternions are module 55's; restricting them to these rational
 units is not formalized.
@@ -85,7 +87,7 @@ def tet : List QQ :=
    ⟨SFrac.zero, SFrac.neg SFrac.one, SFrac.one, SFrac.neg SFrac.one⟩,
    ⟨SFrac.zero, SFrac.neg SFrac.one, SFrac.neg SFrac.one, SFrac.one⟩]
 
-/-- **The units are a group of 24**: distinct, of norm `1`, closed under multiplication. -/
+/-- **Twenty-four units**: distinct, of norm `1`, closed under multiplication. -/
 theorem units_group :
     units.length = 24 ∧
     units.all (fun p => Nat.beq (units.filter (qeq p)).length 1) = true ∧
@@ -93,7 +95,27 @@ theorem units_group :
     units.all (fun p => units.all fun q => memQ (mul p q) units) = true :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-- **Every unit turns the tetrahedron onto itself.** -/
+/-- The unit `1`. -/
+def oneQ : QQ := ⟨SFrac.one, SFrac.zero, SFrac.zero, SFrac.zero⟩
+
+/-- `1` is a unit, and the conjugate of a unit is a unit and its two-sided inverse. -/
+theorem units_inverse : memQ oneQ units = true ∧
+    units.all (fun p => memQ (conj p) units && qeq (mul p (conj p)) oneQ && qeq (mul (conj p) p) oneQ &&
+      qeq (mul oneQ p) p && qeq (mul p oneQ) p) = true := ⟨rfl, rfl⟩
+
+/-- `1` or `−1`, from the integers of module 56. -/
+def sgnQ (r : Int) : SFrac := match Int.decEq r 1 with
+  | isTrue _ => SFrac.one
+  | isFalse _ => SFrac.neg SFrac.one
+
+/-- `tet` is module 56's tetrahedron `T`. -/
+theorem tet_tetra : tet.length = Poly.tetra.length ∧
+    Poly.tetra.all (fun p => memQ ⟨SFrac.zero, sgnQ p.1, sgnQ p.2.1, sgnQ p.2.2⟩ tet) = true := ⟨rfl, rfl⟩
+
+/-- Every vertex is reached. -/
+theorem rot_tet_onto : units.all (fun q => tet.all fun w => tet.any fun v => qeq (rot q v) w) = true := rfl
+
+/-- **Every unit turns the tetrahedron into itself** (onto: `rot_tet_onto`). -/
 theorem rot_tet : units.all (fun q => tet.all fun v => memQ (rot q v) tet) = true := rfl
 
 /-- `q` and `−q` turn alike. -/
@@ -152,14 +174,38 @@ theorem double_cover :
     ((perms [0, 1, 2, 3]).filter evenP).all (fun p => units.any fun q => natListEq (perm q) p) = true :=
   ⟨rfl, rfl, rfl⟩
 
-/-- **The integral units are the half turns, the others the thirds of a turn**: `±1` fix every
-vertex, `±i, ±j, ±k` move every vertex (the three half turns), and each `(±1 ± i ± j ± k)/2` fixes
-exactly one vertex (a third of a turn about the axis through it). -/
+/-- **Fixed vertices**: each integral unit fixes every vertex or none, exactly six (`±i, ±j, ±k`, see
+`turn_orders`) fixing none; and each `(±1 ± i ± j ± k)/2` fixes
+exactly one vertex (a third of a turn about the axis through it, `turn_orders`). -/
 theorem lip_halves :
     lip.all (fun q => Nat.beq (fixCount 0 (perm q)) 4 || Nat.beq (fixCount 0 (perm q)) 0) = true ∧
     (lip.filter fun q => Nat.beq (fixCount 0 (perm q)) 0).length = 6 ∧
     halves.all (fun q => Nat.beq (fixCount 0 (perm q)) 1) = true :=
   ⟨rfl, rfl, rfl⟩
+
+/-- The permutation at a place of a list. -/
+def atP : List Nat → Nat → Nat
+  | [], _ => 0
+  | a :: _, 0 => a
+  | _ :: l, n + 1 => atP l n
+
+/-- Composition of permutations given as lists. -/
+def compP (p q : List Nat) : List Nat := q.map (atP p)
+
+/-- The six integral units other than `±1`. -/
+def imagU : List QQ := lip.filter fun q => !(qeq q oneQ || qeq q (neg oneQ))
+
+/-- **`±1` act as the identity, `±i, ±j, ±k` as half turns, the sixteen others as thirds of a turn**: the
+six square to `−1` and their permutations have order two; the sixteen cube to `±1` and their permutations
+cube to the identity. -/
+theorem turn_orders :
+    (natListEq (perm oneQ) [0, 1, 2, 3] && natListEq (perm (neg oneQ)) [0, 1, 2, 3]) = true ∧
+    imagU.length = 6 ∧
+    imagU.all (fun q => Nat.beq (fixCount 0 (perm q)) 0 && natListEq (compP (perm q) (perm q)) [0, 1, 2, 3] &&
+      qeq (mul q q) (neg oneQ)) = true ∧
+    halves.all (fun q => natListEq (compP (perm q) (compP (perm q) (perm q))) [0, 1, 2, 3] &&
+      (qeq (mul q (mul q q)) oneQ || qeq (mul q (mul q q)) (neg oneQ))) = true :=
+  ⟨rfl, rfl, rfl, rfl⟩
 
 end Hurwitz
 

@@ -662,7 +662,7 @@ theorem one_le_of_odd {q r : Weight} (h : Isometric (zofNat 1) (zadd (zmul (zofN
         (Ring.eqv_of_check zcring (Ring.env zcring [q]) (2 * Ring.v 0 + 0) (Ring.v 0 + Ring.v 0) rfl)))))).elim
   | succ k => exact Nat.mul_le_mul (Nat.le_add_left 1 k) (Nat.le_add_left 1 k)
 
-/-- **The integral quaternions fail exactly here**: `1 + i + j + k`, halfway between the multiples of `2` on
+/-- **The integral quaternions fail here**: `1 + i + j + k`, halfway between the multiples of `2` on
 every axis, has no quotient and remainder by `2` with integral components and a remainder of smaller
 norm. (In the Hurwitz order it is `2 ω`.) -/
 theorem no_integral_division (q0 q1 q2 q3 r0 r1 r2 r3 : Weight)
@@ -700,7 +700,7 @@ theorem lipschitz_not_euclidean : ¬ ∃ q0 q1 q2 q3 r0 r1 r2 r3 : Weight,
     have ⟨h0, h1, h2, h3⟩ := integral_components h
     no_integral_division q0 q1 q2 q3 r0 r1 r2 r3 h0 h1 h2 h3 hlt
 
-/-! ## A greatest common right divisor, with Bézout's coefficients -/
+/-! ## A common right divisor, with Bézout's coefficients -/
 
 /-- `g` divides `z` on the right. -/
 def RDvd (g z : H) : Prop := ∃ h, HEqv z (mul h g)
@@ -751,7 +751,7 @@ theorem no_two {p h : Nat} (hp : IsPrime p) (hodd : p = 2 * h + 1) (T : Weight)
     exact Nat.noConfusion ((Nat.add_comm _ _).symm.trans e)
 
 /-- **Every prime is a sum of four squares, through the Hurwitz integers**: with
-`x² + y² + 1 = m p` (module 64), a greatest common right divisor `g` of `p` and `1 + x i + y j` has
+`x² + y² + 1 = m p` (module 64), a common right divisor `g` of `p` and `1 + x i + y j` has
 norm `p`; its doubled coordinates make `4p` a sum of four squares, and halving twice gives `p`. -/
 theorem rep4_prime_hur {p : Nat} (hp : IsPrime p) : Four.Rep4 p := by
   obtain ⟨h, hh⟩ := even_or_odd p

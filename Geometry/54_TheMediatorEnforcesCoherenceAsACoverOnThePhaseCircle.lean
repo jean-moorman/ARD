@@ -7,21 +7,22 @@ import Geometry.«53_ASelfRelatingLineIsThePhaseCircle»
 an explicit modulus of continuity; path lifting; the winding number as the change of a lift.)
 Stage 3. No axioms.
 
-* **The cover is locally trivial.** Near any point the map `e : ℝ → S¹` has a local inverse: for
-  `Re w ≥ 0`, the small angle `sa w = angle(i w) − 1/4` has `e(sa w) = w` and `|sa w| ≤ 1/4`
-  (`Circle.cexpR_sa`, `Circle.sa_bounds`); and `e` is injective on every interval of length
-  `5/8` (`Circle.eqv_of_cexpR_eqv_near`).
-* **Discrete paths** (points of the circle with steps of less than a quarter turn, `Circle.DPath`):
-  the lift from any starting angle (`Circle.DPath.lift`) lies over the path
+* **The cover is locally trivial** (`Circle.locally_trivial`). For `Re w ≥ 0`, the small angle
+  `sa w = angle(i w) − 1/4` has `e(sa w) = w` and `|sa w| ≤ 1/4` (`Circle.cexpR_sa`,
+  `Circle.sa_bounds`); turned to any centre `e(φ)` it is a continuous local inverse `Circle.la φ` on the
+  half circle around `e(φ)`, and the angles of `w` there are exactly the `la φ w + K`, one for each
+  integer `K`. Also `e` is injective on every interval of length `5/8` (`Circle.eqv_of_cexpR_eqv_near`).
+* **Discrete paths** (points of the circle with steps of at most a quarter turn, `Circle.DPath`):
+  the lift from any angle over the starting point (`Circle.DPath.lift`) lies over the path
   (`Circle.DPath.cexpR_lift`), and every lift with steps of at most a quarter turn is it
   (`Circle.DPath.lift_unique`). The **winding number** of a loop (`Circle.DPath.wind`, the sum of
-  the steps) is an integer (`Circle.DPath.wind_int`) and is the change of every lift
-  (`Circle.DPath.lift_sub`); the `n`-fold loop winds `n` times (`Circle.nLoop_wind`).
+  the steps) is an integer (`Circle.DPath.wind_int`) and is the change of the lift from any start
+  (`Circle.DPath.lift_sub`), so of every lift with steps of at most a quarter turn; the `n`-fold loop winds `n` times (`Circle.nLoop_wind`).
 * **Continuous paths** on `[0, 1]` with a modulus of continuity: two continuous lifts that agree
   at `0` agree everywhere (`Circle.lift_unique`); so the winding number `θ(1) − θ(0)` of a loop is
   an integer and the same for every continuous lift (`Circle.wind_int`, `Circle.wind_indep`), and
   `t ↦ e(n t)` winds `n` times (`Circle.circleLoop_wind`).
-* **Existence of continuous lifts.** A path with a modulus of continuity (`Circle.PathMod`) and
+* **Existence of continuous lifts.** A map `γ : ℝ → S¹` with a modulus of continuity on `[0, 1]` (`Circle.PathMod`) and
   an angle `θ₀` over `γ(0)` has a lift with a modulus of continuity (`Circle.lift_exists`: the
   grid lift `Circle.liftC`, summing the local inverse over `2^{ω 4}` samples), starting exactly
   at `θ₀` (`Circle.lift_exists_from`). With `Circle.lift_unique`, the lifts of a path correspond
@@ -569,7 +570,87 @@ theorem sa_close {q q' : Cpx} (hq : Quat.OnCircle q) (hq' : Quat.OnCircle q') (h
     Real.Close (sa q hq) (sa q' hq') (tj j) :=
   ⟨sa_sub_le hq hq' hre hre' j h, sa_sub_le hq' hq hre' hre j (Real.le_congr' (absC_sub_comm _ _) (Real.eqv_refl _) h)⟩
 
-/-- A path on the circle with a modulus of continuity on `[0, 1]`. -/
+/-! ## Local triviality -/
+
+/-- The local inverse centred at `e(φ)`: `φ + sa(w e(−φ))`. -/
+def la (φ : Real) (w : Cpx) (hw : Quat.OnCircle w) : Real :=
+  Real.add φ (sa (Cpx.mul w (cexpR (Real.neg φ))) (onCircle_mul hw (cexpR_onCircle _)))
+
+theorem la_def (φ : Real) (w : Cpx) (hw : Quat.OnCircle w) : la φ w hw =
+    Real.add φ (sa (Cpx.mul w (cexpR (Real.neg φ))) (onCircle_mul hw (cexpR_onCircle _))) := rfl
+
+/-- `w` lies in the closed half circle centred at `e(φ)`. -/
+def Near (φ : Real) (w : Cpx) : Prop := Real.NonNeg (Cpx.mul w (cexpR (Real.neg φ))).re
+
+theorem near_def (φ : Real) (w : Cpx) : Near φ w = Real.NonNeg (Cpx.mul w (cexpR (Real.neg φ))).re := rfl
+
+theorem cexpR_mul_neg (φ : Real) : Cpx.Eqv (Cpx.mul (cexpR φ) (cexpR (Real.neg φ))) Cpx.one :=
+  Cpx.eqv_trans (Cpx.eqv_symm (cexpR_add _ _)) (Cpx.eqv_trans (cexpR_congr
+    (Ring.eqv_of_check Real.cring (Ring.env Real.cring [φ]) (Ring.v 0 + -Ring.v 0) 0 rfl)) cexpR_zero)
+
+/-- The centre is interior: there the real part is `1`. -/
+theorem near_center (φ : Real) : Real.Eqv (Cpx.mul (cexpR φ) (cexpR (Real.neg φ))).re Real.one :=
+  (cexpR_mul_neg φ).1
+
+/-- **The local inverse** at every point of the circle. -/
+theorem cexpR_la {φ : Real} {w : Cpx} (hw : Quat.OnCircle w) (h : Near φ w) : Cpx.Eqv (cexpR (la φ w hw)) w :=
+  Cpx.eqv_trans (cexpR_add φ _) (Cpx.eqv_trans (Cpx.mul_congr (Cpx.eqv_refl (cexpR φ)) (cexpR_sa _ h))
+    (Cpx.eqv_trans (Cpx.mul_congr (Cpx.eqv_refl (cexpR φ)) (Cpx.mul_comm w (cexpR (Real.neg φ))))
+      (Cpx.eqv_trans (Cpx.eqv_symm (Cpx.mul_assoc (cexpR φ) (cexpR (Real.neg φ)) w))
+        (Cpx.eqv_trans (Cpx.mul_congr (cexpR_mul_neg φ) (Cpx.eqv_refl w))
+          (Cpx.eqv_trans (Cpx.mul_comm _ _) (Cpx.mul_one w))))))
+
+theorem sub_mul_right (w w' r : Cpx) :
+    Cpx.Eqv (Cpx.add (Cpx.mul w r) (Cpx.neg (Cpx.mul w' r))) (Cpx.mul (Cpx.add w (Cpx.neg w')) r) :=
+  let ρ := Ring.env Real.cring [w.re, w.im, w'.re, w'.im, r.re, r.im]
+  ⟨Ring.eqv_of_check Real.cring ρ
+      (Ring.v 0 * Ring.v 4 + -(Ring.v 1 * Ring.v 5) + -(Ring.v 2 * Ring.v 4 + -(Ring.v 3 * Ring.v 5)))
+      ((Ring.v 0 + -Ring.v 2) * Ring.v 4 + -((Ring.v 1 + -Ring.v 3) * Ring.v 5)) rfl,
+   Ring.eqv_of_check Real.cring ρ
+      (Ring.v 0 * Ring.v 5 + Ring.v 1 * Ring.v 4 + -(Ring.v 2 * Ring.v 5 + Ring.v 3 * Ring.v 4))
+      ((Ring.v 0 + -Ring.v 2) * Ring.v 5 + (Ring.v 1 + -Ring.v 3) * Ring.v 4) rfl⟩
+
+theorem close_add_left (φ : Real) {x y : Real} {e : SFrac} (h : Real.Close x y e) :
+    Real.Close (Real.add φ x) (Real.add φ y) e :=
+  ⟨Real.le_congr' (Ring.eqv_of_check Real.cring (Ring.env Real.cring [φ, x, y]) (Ring.v 1 + -Ring.v 2)
+      (Ring.v 0 + Ring.v 1 + -(Ring.v 0 + Ring.v 2)) rfl) (Real.eqv_refl _) h.1,
+   Real.le_congr' (Ring.eqv_of_check Real.cring (Ring.env Real.cring [φ, x, y]) (Ring.v 2 + -Ring.v 1)
+      (Ring.v 0 + Ring.v 2 + -(Ring.v 0 + Ring.v 1)) rfl) (Real.eqv_refl _) h.2⟩
+
+/-- **The cover is locally trivial**: over the half circle centred at any `e(φ)`, the angles of `w` are
+exactly the `la φ w + K` for integers `K`, each for one `K`; and the local inverse is continuous. -/
+theorem locally_trivial (φ : Real) :
+    (∀ (w : Cpx) (hw : Quat.OnCircle w), Near φ w → ∀ θ, Cpx.Eqv (cexpR θ) w ↔
+      ∃ K : Weight, Real.Eqv θ (Real.add (la φ w hw) (intR K))) ∧
+    (∀ (w : Cpx) (hw : Quat.OnCircle w) (K L : Weight),
+      Real.Eqv (Real.add (la φ w hw) (intR K)) (Real.add (la φ w hw) (intR L)) → Isometric K L) ∧
+    ∀ (w w' : Cpx) (hw : Quat.OnCircle w) (hw' : Quat.OnCircle w'), Near φ w → Near φ w' → ∀ j,
+      Real.Le (absC (Cpx.add w (Cpx.neg w'))) (Real.ofRat (SFrac.dyadic (j + 2))) →
+      Real.Close (la φ w hw) (la φ w' hw') (tj j) :=
+  ⟨fun w hw h θ => by
+    have hl := cexpR_la hw h
+    refine ⟨fun e => ?_, fun ⟨K, hK⟩ => ?_⟩
+    · obtain ⟨K, hK⟩ := (cexpR_eqv_iff θ (la φ w hw)).1 (Cpx.eqv_trans e (Cpx.eqv_symm hl))
+      exact ⟨K, Real.eqv_trans (Ring.eqv_of_check Real.cring (Ring.env Real.cring [θ, la φ w hw]) (Ring.v 0)
+        (Ring.v 1 + (Ring.v 0 + -Ring.v 1)) rfl) (Real.add_congr (Real.eqv_refl _) hK)⟩
+    · exact Cpx.eqv_trans ((cexpR_eqv_iff θ (la φ w hw)).2 ⟨K, Real.eqv_trans (Real.add_congr hK (Real.eqv_refl _))
+        (Ring.eqv_of_check Real.cring (Ring.env Real.cring [la φ w hw, intR K]) (Ring.v 0 + Ring.v 1 + -Ring.v 0)
+          (Ring.v 1) rfl)⟩) hl,
+   fun w hw K L h => by
+    have h' : Real.Eqv (intR K) (intR L) := Real.eqv_trans
+      (Ring.eqv_of_check Real.cring (Ring.env Real.cring [la φ w hw, intR K]) (Ring.v 1) (-Ring.v 0 + (Ring.v 0 + Ring.v 1)) rfl)
+      (Real.eqv_trans (Real.add_congr (Real.eqv_refl _) h)
+        (Ring.eqv_of_check Real.cring (Ring.env Real.cring [la φ w hw, intR L]) (-Ring.v 0 + (Ring.v 0 + Ring.v 1)) (Ring.v 1) rfl))
+    exact (SFrac.ofInt_eqv_iff K L).1 ((Real.ofRat_eqv_iff _ _).1 h'),
+   fun w w' hw hw' h h' j hd => by
+    have hR := cexpR_onCircle (Real.neg φ)
+    have hd' : Real.Le (absC (Cpx.add (Cpx.mul w (cexpR (Real.neg φ))) (Cpx.neg (Cpx.mul w' (cexpR (Real.neg φ))))))
+        (Real.ofRat (SFrac.dyadic (j + 2))) :=
+      Real.le_congr' (Real.eqv_symm (Real.eqv_trans (absC_congr (sub_mul_right w w' (cexpR (Real.neg φ))))
+        (Real.eqv_trans (absC_mul _ _) (Real.eqv_trans (Real.mul_congr (Real.eqv_refl _) (absC_of_onCircle hR)) (Real.mul_one _)))))
+        (Real.eqv_refl _) hd
+    exact close_add_left φ (sa_close (onCircle_mul hw hR) (onCircle_mul hw' hR) h h' j hd')⟩
+/-- `ω` is a modulus of continuity of `γ` on `[0, 1]`. (That `γ` runs on the circle is a separate hypothesis.) -/
 def PathMod (γ : Real → Cpx) (ω : Nat → Nat) : Prop :=
   ∀ n s t, Real.Le Real.zero s → Real.Le s Real.one → Real.Le Real.zero t → Real.Le t Real.one →
     Real.Close s t (SFrac.dyadic (ω n)) → Real.Le (absC (Cpx.add (γ s) (Cpx.neg (γ t)))) (Real.ofRat (SFrac.dyadic n))

@@ -829,16 +829,20 @@ Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Ci
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.DPath.wind	def	N	N:Nat
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.DPath.wind_int	theorem	N	N:Geometry.Circle.DPath.wind_int
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.IsLift	def	N	N:Nat
+Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.Near	def	N	N:Nat
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.PathMod	def	N	N:Nat
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.UnifCont	def	N	N:Nat
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.absC_conj_sub	theorem	N	N:Geometry.Circle.absC_conj_sub
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.angle_congr	theorem	N	N:Nat
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.c7_36_le_one	theorem	N	N:Geometry.Circle.c7_36_le_one
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.c7_36_nonneg	theorem	N	N:Geometry.Circle.c7_36_nonneg
+Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.cexpR_la	theorem	N	N:Nat
+Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.cexpR_mul_neg	theorem	N	N:Geometry.Circle.cexpR_mul_neg
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.cexpR_sa	theorem	N	N:Geometry.Circle.cexpR_sa
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.cexpR_sub_eqv_one	theorem	N	N:Geometry.Circle.cexpR_sub_eqv_one
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.cexpR_windT	theorem	N	N:Geometry.Circle.cexpR_windT
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.circleLoop_wind	theorem	N	N:Geometry.Circle.circleLoop_wind
+Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.close_add_left	theorem	N	N:Geometry.Circle.close_add_left
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.close_mul_left	theorem	N	N:Geometry.Circle.close_mul_left
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.close_mul_right	theorem	N	N:Nat
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.close_sub	theorem	N	N:Geometry.Circle.close_sub
@@ -851,6 +855,8 @@ Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Ci
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.grid_mem	theorem	N	N:Geometry.Circle.grid_mem
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.i_onCircle	theorem	N	N:Geometry.Circle.i_onCircle
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.isLift_def	theorem	N	N:Nat
+Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.la	def	N	N:Nat
+Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.la_def	theorem	N	N:Nat
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.liftC	def	N	N:Geometry.Circle.liftC
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.liftC_def	theorem	N	N:Geometry.Circle.liftC_def
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.liftC_isLift	theorem	N	N:Geometry.Circle.liftC_isLift
@@ -858,9 +864,12 @@ Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Ci
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.lift_exists	theorem	N	N:Geometry.Circle.lift_exists
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.lift_exists_from	theorem	N	N:Geometry.Circle.lift_exists_from
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.lift_unique	theorem	N	N:Geometry.Circle.lift_unique
+Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.locally_trivial	theorem	N	N:Geometry.Circle.locally_trivial
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.lt_dyadic_succ	theorem	N	N:Geometry.Circle.lt_dyadic_succ
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.nLoop	def	N	N:Geometry.Circle.nLoop
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.nLoop_wind	theorem	N	N:Geometry.Circle.nLoop_wind
+Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.near_center	theorem	N	N:Nat
+Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.near_def	theorem	N	N:Nat
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.nonNeg_of_add_self	theorem	N	N:Geometry.Circle.nonNeg_of_add_self
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.nonNeg_of_sum_eqv	theorem	N	N:Geometry.Circle.nonNeg_of_sum_eqv
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.nsqC_sub_unit	theorem	N	N:Geometry.Circle.nsqC_sub_unit
@@ -885,6 +894,7 @@ Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Ci
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.stepT_close	theorem	N	N:Geometry.Circle.stepT_close
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.stepT_onCircle	theorem	N	N:Geometry.Circle.stepT_onCircle
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.stepT_re	theorem	N	N:Geometry.Circle.stepT_re
+Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.sub_mul_right	theorem	N	N:Geometry.Circle.sub_mul_right
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.sub_swap	theorem	N	N:Geometry.Circle.sub_swap
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.uc_congr	theorem	N	N:Nat
 Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	Geometry.Circle.unifCont_def	theorem	N	N:Nat
@@ -904,7 +914,13 @@ Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3	inductive	N	N:Nat
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.Eqv	def	N	N:Nat
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.add	def	N	N:Nat
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.addGrp	def	N	N:Nat
+Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.cancel_mid	theorem	N	N:Nat
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.conjAct	def	N	N:Nat
+Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.conjAct_mul	theorem	N	N:Nat
+Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.conj_mul	theorem	N	N:Geometry.Vec3.conj_mul
+Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.conj_mul_conj	theorem	N	N:Nat
+Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.conj_mul_self	theorem	N	N:Geometry.Vec3.conj_mul_self
+Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.conj_real_add	theorem	N	N:Nat
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.coords	theorem	N	N:Geometry.Vec3.coords
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.cross	def	N	N:Nat
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.cross_e1_e2	theorem	N	N:Geometry.Vec3.cross_e1_e2
@@ -927,8 +943,16 @@ Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.rot	def	N	N:Nat
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.rotE	def	N	N:Geometry.Vec3.rotE
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.rotE_real	theorem	N	N:NumberTheory.Ring.Expr
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.rot_add	theorem	N	N:Nat
+Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.rot_congr	theorem	N	N:Nat
+Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.rot_conj_rot	theorem	N	N:Nat
+Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.rot_cross	theorem	N	N:Nat
+Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.rot_dot	theorem	N	N:Geometry.Vec3.rot_dot
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.rot_e1	theorem	N	N:Nat
+Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.rot_mul	theorem	N	N:Nat
+Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.rot_one	theorem	N	N:Nat
+Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.rot_products	theorem	N	N:Nat
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.rot_real	theorem	N	N:Geometry.Vec3.rot_real
+Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.rot_smul	theorem	N	N:Geometry.Vec3.rot_smul
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.rvec	def	N	N:Nat
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.smul	def	N	N:Nat
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.space	def	N	N:Nat
@@ -939,6 +963,8 @@ Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.toQuat_e2	theorem	N
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.toQuat_e3	theorem	N	N:Nat
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.toQuat_eqv_iff	theorem	N	N:Nat
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.toQuat_mul	theorem	N	N:Geometry.Vec3.toQuat_mul
+Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.toQuat_onto	theorem	N	N:Nat
+Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.toQuat_rot	theorem	N	N:Nat
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.x	def	N	N:Nat
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.y	def	N	N:Nat
 Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	Geometry.Vec3.z	def	N	N:Nat
@@ -948,12 +974,14 @@ Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.Outward3	
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.P3	def	N	N:Nat
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.add3	def	N	N:Nat
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.adj	def	L	
+Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.adj_covers	theorem	N	N:List
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.adj_one_way	theorem	N	N:List
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.and3_iff	theorem	L	
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.bdiff	def	L	
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.beq'	def	L	
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.bit	def	N	N:Geometry.Poly.bit
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.ble3	def	L	
+Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.ble3s	def	L	
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.bottom_top	theorem	N	N:Geometry.Poly.bottom_top
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.box	def	N	N:Geometry.Poly.box
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.classes	def	N	N:List
@@ -962,13 +990,16 @@ Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.classes_l
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.cls	def	N	N:Nat
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.cls_rep	theorem	N	N:Nat
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.counts	theorem	N	N:Geometry.Poly.counts
+Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.covers3	def	N	N:List
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.cube	def	N	N:Geometry.Poly.cube
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.cube_oct_dual	theorem	N	N:Geometry.Poly.cube_oct_dual
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.cube_shape	theorem	N	N:Geometry.Poly.cube_shape
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.cubo	def	N	N:Geometry.Poly.cubo
+Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.cuboFace	def	N	N:Geometry.Poly.cuboFace
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.cubo_degree	theorem	N	N:Geometry.Poly.cubo_degree
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.cubo_equilibrium	theorem	N	N:Geometry.Poly.cubo_equilibrium
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.cubo_faces	theorem	N	N:Geometry.Poly.cubo_faces
+Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.cubo_faces_regular	theorem	N	N:Geometry.Poly.cubo_faces_regular
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.cubo_sums	theorem	N	N:Geometry.Poly.cubo_sums
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.d2	def	N	N:Nat
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.dot3	def	N	N:Nat
@@ -998,6 +1029,7 @@ Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.peq	def	N
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.rep	def	N	N:Nat
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.rhomb	def	N	N:Geometry.Poly.rhomb
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.rhomb_cubo_dual	theorem	N	N:Geometry.Poly.rhomb_cubo_dual
+Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.rhomb_faces_equal_sides	theorem	N	N:Geometry.Poly.rhomb_faces_equal_sides
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.sgn	def	N	N:Geometry.Poly.sgn
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.smul3	def	N	N:Nat
 Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	Geometry.Poly.sub3	def	N	N:Nat
@@ -1089,6 +1121,7 @@ Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.flex
 Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.flex_rigid	theorem	N	N:Nat
 Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.flex_swap	theorem	N	N:Nat
 Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.four	def	N	N:Geometry.Jitter.four
+Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.four_at_end	theorem	N	N:Geometry.Jitter.four_at_end
 Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.icosa_moment	theorem	N	N:Geometry.Jitter.icosa_moment
 Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.icosa_moment_swap	theorem	N	N:Geometry.Jitter.icosa_moment_swap
 Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.inTri	def	L	
@@ -1097,6 +1130,8 @@ Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.labe
 Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.lblB	def	L	
 Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.mirror	def	L	
 Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.mirror_pt	theorem	L	
+Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.moments_flex	theorem	N	N:Geometry.Jitter.moments_flex
+Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.moments_poly	theorem	N	N:Geometry.Jitter.moments_poly
 Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.multQ	def	N	N:Nat
 Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.multZ	def	N	N:Nat
 Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.nbrZ	def	N	N:Nat
@@ -1121,6 +1156,8 @@ Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.sg_z
 Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.sg_zero'	theorem	N	N:Nat
 Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.swapL	def	L	
 Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.swap_fixed_iff	theorem	L	
+Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.toI	def	N	N:Nat
+Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.toP	def	N	N:Nat
 Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.tri	def	L	
 Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.triQ	def	N	N:Nat
 Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	Geometry.Jitter.tri_rigid	theorem	N	N:Geometry.Jitter.tri_rigid
@@ -1240,12 +1277,15 @@ Geometry.«59_TheTetrahedronIsTheFixedPointOfTheExchangeBetweenTheCubeAndTheOcta
 Geometry.«59_TheTetrahedronIsTheFixedPointOfTheExchangeBetweenTheCubeAndTheOctahedron»	Geometry.Polar.vsum	def	N	N:Nat
 Geometry.«59_TheTetrahedronIsTheFixedPointOfTheExchangeBetweenTheCubeAndTheOctahedron»	Geometry.Polar.wsum	def	N	N:Nat
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.QQ	def	N	N:Nat
+Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.atP	def	N	N:List
+Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.compP	def	N	N:List
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.conj	def	N	N:Nat
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.double_cover	theorem	N	N:Geometry.Hurwitz.double_cover
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.evenP	def	N	N:Geometry.Hurwitz.evenP
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.fixCount	def	N	N:Nat
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.halves	def	N	N:List
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.idxIn	def	N	N:Nat
+Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.imagU	def	N	N:List
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.inserts	def	N	N:Nat
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.inv	def	N	N:List
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.lip	def	N	N:List
@@ -1255,6 +1295,7 @@ Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.mul	def	N	N:N
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.natListEq	def	N	N:List
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.neg	def	N	N:Nat
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.nsq	def	N	N:Nat
+Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.oneQ	def	N	N:Nat
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.perm	def	N	N:Nat
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.perms	def	N	N:List
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.perms_four	theorem	N	N:Geometry.Hurwitz.perms_four
@@ -1263,10 +1304,15 @@ Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.rot	def	N	N:N
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.rot_def	theorem	N	N:Nat
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.rot_neg	theorem	N	N:List
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.rot_tet	theorem	N	N:List
+Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.rot_tet_onto	theorem	N	N:List
+Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.sgnQ	def	N	N:Geometry.Hurwitz.sgnQ
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.sgq	def	N	N:Nat
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.tet	def	N	N:List
+Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.tet_tetra	theorem	N	N:Nat
+Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.turn_orders	theorem	N	N:Geometry.Hurwitz.turn_orders
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.units	def	N	N:List
 Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.units_group	theorem	N	N:Geometry.Hurwitz.units_group
+Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	Geometry.Hurwitz.units_inverse	theorem	N	N:Nat
 Geometry.«61_AnExchangeWithOneFixedPointMakesAPrimeASumOfTwoSquares»	Geometry.Squares.Good	def	N	N:Geometry.Squares.Good
 Geometry.«61_AnExchangeWithOneFixedPointMakesAPrimeASumOfTwoSquares»	Geometry.Squares.NegFree	def	N	N:NumberTheory.Ring.Expr
 Geometry.«61_AnExchangeWithOneFixedPointMakesAPrimeASumOfTwoSquares»	Geometry.Squares.Nodup	def	N	N:List
@@ -1317,6 +1363,7 @@ Geometry.«61_AnExchangeWithOneFixedPointMakesAPrimeASumOfTwoSquares»	Geometry.
 Geometry.«61_AnExchangeWithOneFixedPointMakesAPrimeASumOfTwoSquares»	Geometry.Squares.not_not_b	theorem	L	
 Geometry.«61_AnExchangeWithOneFixedPointMakesAPrimeASumOfTwoSquares»	Geometry.Squares.not_sum_two_sq	theorem	N	N:Geometry.Squares.not_sum_two_sq
 Geometry.«61_AnExchangeWithOneFixedPointMakesAPrimeASumOfTwoSquares»	Geometry.Squares.oddB	def	N	N:Nat
+Geometry.«61_AnExchangeWithOneFixedPointMakesAPrimeASumOfTwoSquares»	Geometry.Squares.one_good	theorem	N	N:Geometry.Squares.one_good
 Geometry.«61_AnExchangeWithOneFixedPointMakesAPrimeASumOfTwoSquares»	Geometry.Squares.one_le_four	theorem	N	N:Geometry.Squares.one_le_four
 Geometry.«61_AnExchangeWithOneFixedPointMakesAPrimeASumOfTwoSquares»	Geometry.Squares.pos_of_le	theorem	N	N:Geometry.Squares.pos_of_le
 Geometry.«61_AnExchangeWithOneFixedPointMakesAPrimeASumOfTwoSquares»	Geometry.Squares.prime_not_sq	theorem	N	N:Geometry.Squares.prime_not_sq
@@ -1337,6 +1384,7 @@ Geometry.«61_AnExchangeWithOneFixedPointMakesAPrimeASumOfTwoSquares»	Geometry.
 Geometry.«61_AnExchangeWithOneFixedPointMakesAPrimeASumOfTwoSquares»	Geometry.Squares.zag3_b3	theorem	N	N:Geometry.Squares.zag3_b3
 Geometry.«61_AnExchangeWithOneFixedPointMakesAPrimeASumOfTwoSquares»	Geometry.Squares.zag_def	theorem	N	N:Nat
 Geometry.«61_AnExchangeWithOneFixedPointMakesAPrimeASumOfTwoSquares»	Geometry.Squares.zag_fixed	theorem	N	N:Geometry.Squares.zag_fixed
+Geometry.«61_AnExchangeWithOneFixedPointMakesAPrimeASumOfTwoSquares»	Geometry.Squares.zag_fixed_iff	theorem	N	N:Geometry.Squares.zag_fixed_iff
 Geometry.«61_AnExchangeWithOneFixedPointMakesAPrimeASumOfTwoSquares»	Geometry.Squares.zag_good	theorem	N	N:Geometry.Squares.zag_good
 Geometry.«61_AnExchangeWithOneFixedPointMakesAPrimeASumOfTwoSquares»	Geometry.Squares.zag_one	theorem	N	N:Geometry.Squares.zag_one
 Geometry.«62_PairingEachUnitWithItsInverseMakesMinusOneASquare»	Geometry.Squares.Cong	def	N	N:Nat
@@ -1358,6 +1406,7 @@ Geometry.«62_PairingEachUnitWithItsInverseMakesMinusOneASquare»	Geometry.Squar
 Geometry.«62_PairingEachUnitWithItsInverseMakesMinusOneASquare»	Geometry.Squares.fact_split	theorem	N	N:Geometry.Squares.fact_split
 Geometry.«62_PairingEachUnitWithItsInverseMakesMinusOneASquare»	Geometry.Squares.findN	def	N	N:Nat
 Geometry.«62_PairingEachUnitWithItsInverseMakesMinusOneASquare»	Geometry.Squares.findN_spec	theorem	N	N:Nat
+Geometry.«62_PairingEachUnitWithItsInverseMakesMinusOneASquare»	Geometry.Squares.inj_onto	theorem	N	N:Nat
 Geometry.«62_PairingEachUnitWithItsInverseMakesMinusOneASquare»	Geometry.Squares.invm	def	N	N:Geometry.Squares.invm
 Geometry.«62_PairingEachUnitWithItsInverseMakesMinusOneASquare»	Geometry.Squares.invm_invm	theorem	N	N:Geometry.Squares.invm_invm
 Geometry.«62_PairingEachUnitWithItsInverseMakesMinusOneASquare»	Geometry.Squares.invm_spec	theorem	N	N:Geometry.Squares.invm_spec
@@ -1380,7 +1429,10 @@ Geometry.«62_PairingEachUnitWithItsInverseMakesMinusOneASquare»	Geometry.Squar
 Geometry.«62_PairingEachUnitWithItsInverseMakesMinusOneASquare»	Geometry.Squares.res	def	N	N:Geometry.Squares.res
 Geometry.«62_PairingEachUnitWithItsInverseMakesMinusOneASquare»	Geometry.Squares.res_lt	theorem	N	N:Geometry.Squares.res_lt
 Geometry.«62_PairingEachUnitWithItsInverseMakesMinusOneASquare»	Geometry.Squares.self_inverse	theorem	N	N:Geometry.Squares.self_inverse
+Geometry.«62_PairingEachUnitWithItsInverseMakesMinusOneASquare»	Geometry.Squares.self_inverse_conv	theorem	N	N:Geometry.Squares.self_inverse_conv
+Geometry.«62_PairingEachUnitWithItsInverseMakesMinusOneASquare»	Geometry.Squares.self_inverse_iff	theorem	N	N:Geometry.Squares.self_inverse_iff
 Geometry.«62_PairingEachUnitWithItsInverseMakesMinusOneASquare»	Geometry.Squares.wilson	theorem	N	N:Geometry.Squares.wilson
+Geometry.«62_PairingEachUnitWithItsInverseMakesMinusOneASquare»	Geometry.Squares.wilson_all	theorem	N	N:Geometry.Squares.wilson_all
 Geometry.«63_TheDoubledRegistersIntegersSplitAPrimeIntoTwoSquares»	Geometry.Gauss.Dvd	def	N	N:Nat
 Geometry.«63_TheDoubledRegistersIntegersSplitAPrimeIntoTwoSquares»	Geometry.Gauss.Eqv	def	N	N:Nat
 Geometry.«63_TheDoubledRegistersIntegersSplitAPrimeIntoTwoSquares»	Geometry.Gauss.G	def	N	N:Nat
@@ -1389,6 +1441,7 @@ Geometry.«63_TheDoubledRegistersIntegersSplitAPrimeIntoTwoSquares»	Geometry.Ga
 Geometry.«63_TheDoubledRegistersIntegersSplitAPrimeIntoTwoSquares»	Geometry.Gauss.conj	def	N	N:Nat
 Geometry.«63_TheDoubledRegistersIntegersSplitAPrimeIntoTwoSquares»	Geometry.Gauss.conj_congr	theorem	N	N:Nat
 Geometry.«63_TheDoubledRegistersIntegersSplitAPrimeIntoTwoSquares»	Geometry.Gauss.div_exists	theorem	N	N:Geometry.Gauss.div_exists
+Geometry.«63_TheDoubledRegistersIntegersSplitAPrimeIntoTwoSquares»	Geometry.Gauss.div_half	theorem	N	N:Geometry.Gauss.div_half
 Geometry.«63_TheDoubledRegistersIntegersSplitAPrimeIntoTwoSquares»	Geometry.Gauss.divisors_sq	theorem	N	N:Geometry.Gauss.divisors_sq
 Geometry.«63_TheDoubledRegistersIntegersSplitAPrimeIntoTwoSquares»	Geometry.Gauss.dvd_def	theorem	N	N:Nat
 Geometry.«63_TheDoubledRegistersIntegersSplitAPrimeIntoTwoSquares»	Geometry.Gauss.eqv_def	theorem	N	N:Nat
@@ -1431,6 +1484,7 @@ Geometry.«64_FourSquaresReachEveryNumber»	Geometry.Four.Rep4	def	N	N:Nat
 Geometry.«64_FourSquaresReachEveryNumber»	Geometry.Four.any_of_mem	theorem	N	N:List
 Geometry.«64_FourSquaresReachEveryNumber»	Geometry.Four.any_true	theorem	N	N:List
 Geometry.«64_FourSquaresReachEveryNumber»	Geometry.Four.descent	theorem	N	N:Geometry.Four.descent
+Geometry.«64_FourSquaresReachEveryNumber»	Geometry.Four.euler_identity	theorem	N	N:Geometry.Four.euler_identity
 Geometry.«64_FourSquaresReachEveryNumber»	Geometry.Four.four_squares	theorem	N	N:Nat
 Geometry.«64_FourSquaresReachEveryNumber»	Geometry.Four.halve	theorem	N	N:Geometry.Four.halve
 Geometry.«64_FourSquaresReachEveryNumber»	Geometry.Four.le_of_two_mul_le_odd	theorem	N	N:Geometry.Four.le_of_two_mul_le_odd
@@ -1625,6 +1679,7 @@ Geometry.«66_PrimesThatWillNotSplitMustComeInPairs»	Geometry.TwoSq.exactPow_su
 Geometry.«66_PrimesThatWillNotSplitMustComeInPairs»	Geometry.TwoSq.exactPow_unique	theorem	N	N:Nat
 Geometry.«66_PrimesThatWillNotSplitMustComeInPairs»	Geometry.TwoSq.exactPow_zero	theorem	N	N:Geometry.TwoSq.exactPow_zero
 Geometry.«66_PrimesThatWillNotSplitMustComeInPairs»	Geometry.TwoSq.lt_mul_prime	theorem	N	N:Geometry.TwoSq.lt_mul_prime
+Geometry.«66_PrimesThatWillNotSplitMustComeInPairs»	Geometry.TwoSq.no_exactPow_zero	theorem	N	N:Geometry.TwoSq.no_exactPow_zero
 Geometry.«66_PrimesThatWillNotSplitMustComeInPairs»	Geometry.TwoSq.prime_cases	theorem	N	N:Geometry.TwoSq.prime_cases
 Geometry.«66_PrimesThatWillNotSplitMustComeInPairs»	Geometry.TwoSq.prodL_pos	theorem	N	N:Geometry.TwoSq.prodL_pos
 Geometry.«66_PrimesThatWillNotSplitMustComeInPairs»	Geometry.TwoSq.rep2_def	theorem	N	N:Nat
@@ -1654,15 +1709,19 @@ Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.bareRoot_up	theor
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.bareRoot_zneg	theorem	N	N:Nat
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.both	def	L	
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.both_def	theorem	L	
+Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.both_not_no_point	theorem	L	
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.crossed	def	L	
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.crossed_def	theorem	L	
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.crossed_fixed_iff	theorem	L	
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.crossed_fixed_pair_iff	theorem	L	
+Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.crossed_no_act	theorem	L	
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.crossed_not_iff	theorem	L	
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.dbl_def	theorem	L	
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.ev	def	N	N:Nat
+Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.halfTurn_both_middles	theorem	N	N:Nat
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.no_order_act	theorem	L	
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.no_order_act_code	theorem	N	N:Distinction.Code
+Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.no_order_act_conj	theorem	N	N:Nat
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.no_order_act_double	theorem	L	
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.no_order_act_int	theorem	N	N:Geometry.Middle.no_order_act_int
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.no_order_act_not	theorem	L	
@@ -1671,10 +1730,12 @@ Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.no_order_act_real
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.not_has_no_middle	theorem	L	
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.oneSub_middle	theorem	N	N:Nat
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.one_negation	theorem	L	
+Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.one_negation_halfTurn	theorem	N	N:Geometry.Middle.one_negation_halfTurn
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.one_negation_not	theorem	L	
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.one_negation_real	theorem	N	N:Geometry.Middle.one_negation_real
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.orderMap_def	theorem	L	
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.orderMap_twice	theorem	L	
+Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.pair_eq	theorem	L	
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.pointMediator_def	theorem	L	
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.polar_middle	theorem	N	N:Nat
 Geometry.«67_DoublingGivesNegationItsMiddle»	Geometry.Middle.quarter	def	L	
@@ -3667,20 +3728,20 @@ Geometry.«50_TheWholeTurnsAreTheOnlyReturns»	N 37
 Geometry.«51_GluingTheCarriesOfSelfRelationIsALine»	L 3, N 30
 Geometry.«52_TheHalfTurnPassesOnceFromUnityToTheExchange»	N 25
 Geometry.«53_ASelfRelatingLineIsThePhaseCircle»	N 68
-Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	N 85
-Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	N 49
-Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	L 10, N 63
+Geometry.«54_TheMediatorEnforcesCoherenceAsACoverOnThePhaseCircle»	N 95
+Geometry.«55_TheMediatorsSpanSpaceAndTurnIt»	N 65
+Geometry.«56_TheAmbientIsInEquilibriumBetweenItsDuals»	L 11, N 68
 Geometry.«57_TheIntegralMediatorsAreTheVerticesOfTheOctahedron»	N 52
-Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	L 21, N 39
+Geometry.«58_TheVectorEquilibriumIsTheWeldOfTheJitterbug»	L 21, N 44
 Geometry.«59_TheTetrahedronIsTheFixedPointOfTheExchangeBetweenTheCubeAndTheOctahedron»	L 9, N 102
-Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	N 28
-Geometry.«61_AnExchangeWithOneFixedPointMakesAPrimeASumOfTwoSquares»	L 3, N 69
-Geometry.«62_PairingEachUnitWithItsInverseMakesMinusOneASquare»	N 42
-Geometry.«63_TheDoubledRegistersIntegersSplitAPrimeIntoTwoSquares»	N 46
-Geometry.«64_FourSquaresReachEveryNumber»	N 34
+Geometry.«60_TheHurwitzUnitsTurnTheTetrahedron»	N 37
+Geometry.«61_AnExchangeWithOneFixedPointMakesAPrimeASumOfTwoSquares»	L 3, N 71
+Geometry.«62_PairingEachUnitWithItsInverseMakesMinusOneASquare»	N 46
+Geometry.«63_TheDoubledRegistersIntegersSplitAPrimeIntoTwoSquares»	N 47
+Geometry.«64_FourSquaresReachEveryNumber»	N 35
 Geometry.«65_DivisionNeedsTheHalfwayPoints»	N 146
-Geometry.«66_PrimesThatWillNotSplitMustComeInPairs»	N 30
-Geometry.«67_DoublingGivesNegationItsMiddle»	L 35, N 22
+Geometry.«66_PrimesThatWillNotSplitMustComeInPairs»	N 31
+Geometry.«67_DoublingGivesNegationItsMiddle»	L 38, N 25
 NumberTheory.Isos	L 13
 NumberTheory.RationalTools	N 54
 NumberTheory.RealOrder	N 36

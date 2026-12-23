@@ -16,7 +16,8 @@ circle.) No axioms.
   (approximate splitting on the real and imaginary parts), each rotated into the upper half by
   `e(±1/8)` or `e(±3/8)`.
 * **The phase circle** (`Circle.phase_circle`): `e : ℝ → S¹` is a homomorphism onto the circle
-  whose fibres are the cosets of the integers: `ℝ/ℤ ≅ S¹`.
+  whose fibres are the cosets of the integers: `ℝ/ℤ ≅ S¹`, as a bijective homomorphism (onto as an
+  existence; no inverse map is constructed).
 * **The phase circle carries the weld to the exchange** (wording approved by the author
   2026-12-22): `½` is the only fixed point of exchanging the two ends of a turn, `θ ↦ 1 − θ`
   (`Circle.oneSub_fixed_iff`); `e(½) = −1` (`Circle.cexpR_halfR`), the half turn, an involution
@@ -264,7 +265,8 @@ def angleDCut (hw : Quat.OnCircle w) : DecidedCut where
   hi_upper := Or.inl fun h => Bool.noConfusion (Nat.ble_eq_true_of_le h)
   locate := angleLocate w
 
-/-- **The angle of `w`**, in turns. -/
+/-- **The angle of `w`**, in turns: the angle in `[0, 1/2]` with the real part of `w`. It is an angle of `w`
+itself when `Im w ≥ 0` (`cexpR_angle`). -/
 def angle (hw : Quat.OnCircle w) : Real := (angleDCut w hw).toReal
 
 theorem angle_def (hw : Quat.OnCircle w) : angle w hw = (angleDCut w hw).toReal := rfl
