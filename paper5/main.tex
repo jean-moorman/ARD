@@ -1,0 +1,660 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\setlength{\LTcapwidth}{\textwidth}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\emergencystretch=3em
+
+% ---------------------------------------------------------------------------
+% Notation (shared with the companion papers where possible)
+% ---------------------------------------------------------------------------
+% Lean names in typewriter, with straight primes (a prime would otherwise print as a curly quote).
+\ExplSyntaxOn
+\tl_new:N \l__ard_lean_tl
+\NewDocumentCommand{\lean}{m}
+  {
+    \tl_set:Nx \l__ard_lean_tl { \detokenize{#1} }
+    \tl_replace_all:Nnn \l__ard_lean_tl { ' } { \textquotesingle }
+    \texttt { \l__ard_lean_tl }
+  }
+\ExplSyntaxOff
+\newcommand{\Prop}{\mathsf{Prop}}
+\newcommand{\Type}{\mathsf{Type}}
+\newcommand{\Empty}{\mathsf{Empty}}
+\newcommand{\Unit}{\mathsf{Unit}}
+\newcommand{\Bool}{\mathsf{Bool}}
+\newcommand{\Nat}{\mathsf{Nat}}
+\newcommand{\TT}{\mathsf{True}}
+\newcommand{\FF}{\mathsf{False}}
+\newcommand{\Seg}{\mathsf{Seg}}
+\newcommand{\Mid}{\mathsf{Mid}}
+\newcommand{\Real}{\mathsf{Real}}
+\newcommand{\Cpx}{\mathsf{Cpx}}
+\newcommand{\Quat}{\mathsf{Quat}}
+\newcommand{\Cut}{\mathsf{Cut}}
+\newcommand{\DCut}{\mathsf{DecidedCut}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Hq}{\mathbb{H}}
+\newcommand{\Oc}{\mathbb{O}}
+\newcommand{\Sed}{\mathbb{S}}
+\newcommand{\cj}[1]{{#1}^{*}}
+\newcommand{\Dbl}{\mathsf{D}}
+\newcommand{\apart}{\mathrel{\#}}
+\newcommand{\sub}[2]{\{#1 \mid #2\}}
+\newcommand{\ax}[1]{\textup{\textsc{#1}}}
+\newcommand{\noax}{\ax{no axioms}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{fact}[theorem]{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Each formal statement is followed by the Lean name(s) and axiom footprint.
+\newcommand{\leanref}[2]{\par\nopagebreak\smallskip{\normalfont\small\raggedright\noindent Lean: #1\nobreak\quad\mbox{[#2]}\par}}
+
+% Title approved by the author 2026-12-23.
+\title{Self-Doubling, from the Reals to the Octonions:\\ An Axiom-Free Formalization in Lean~4}
+
+\author{Jean Moorman\\ {\small Unaffiliated} \\ {\small \texttt{jeanmmoorman@gmail.com}}}
+
+\date{December 23, 2026}
+
+\begin{document}
+
+\maketitle
+
+% Draft abstract; awaits the author.
+\begin{abstract}
+The Cayley--Dickson construction doubles a ring with conjugation: pairs of elements form a new one.
+Started at the real numbers it gives the complex numbers, the quaternions, the octonions, and an
+endless tower beyond them. We formalize it in Lean~4 on top of the constructive reals of four
+companion papers, using no axiom at all, not even function extensionality or quotients. The laws
+are proved once, for every ring with conjugation, associative or not, and what a doubling loses is
+settled by two equivalences: the double is commutative exactly when the ring is commutative with
+trivial conjugation, and associative exactly when the ring is associative and commutative. Since no
+double of the reals has trivial conjugation, commutativity is lost for good at the second doubling
+and associativity at the third. The octonions keep the product rule for sums of squares, division
+with unique quotients on both sides, and alternativity; the next level loses all three. The product
+rule holds at level $n$ exactly when $n \le 3$, and every level from the fourth on has zero
+divisors. In the quaternions we identify the square roots of $-1$ with the unit sphere of
+imaginary elements and prove that the Hopf map sends the 3-sphere onto it with circles as fibres.
+In the octonions, any two of the three adjoined units lie in a copy of the quaternions, and the
+third is independent of the first two exactly at the price of associativity: $(ij)m = i(jm)$ only for
+$m$ in the old quaternions. The mathematics is classical; the contribution is a constructive,
+machine-checked account in which case distinctions are proved, not assumed. All 335 declarations covered
+depend on no axioms.
+\end{abstract}
+
+% ===========================================================================
+\section{Introduction}\label{sec:intro}
+% ===========================================================================
+
+Take pairs of real numbers, multiply them by a suitable rule, and the result is the complex
+numbers. Take pairs of complex numbers, with a rule of the same shape, and the result is the
+quaternions; once more, and it is the octonions. The rule is the Cayley--Dickson
+construction~\cite{dickson1919,schafer1954,baez2002}. It can be repeated for ever, but each of the
+first three steps costs something: the order, then commutativity, then associativity. After the
+fourth, products of nonzero elements can be zero.
+
+This paper formalizes that story in Lean~4~\cite{demoura2021lean4}, constructively and without
+axioms. It continues four companion papers~\cite{paperI,paperII,paperIII,paperIV}, which start from
+the way Lean encodes properties and reach the naturals, the rationals, the real numbers and the
+complex numbers. The last of them ends with the quaternions as an example and names doubling beyond them as
+the next step. The framework that these papers develop reads the doubling as \emph{self-relation}: a
+register is paired with itself, and each time one new square root of $-1$, a \emph{mediator} of
+negation in the terms of~\cite{paperIII}, is adjoined. That reading guides the selection of theorems and some
+section titles. The theorems themselves are statements of ordinary algebra and do not depend on it.
+
+Lean's core library declares three axioms of mathematical content: propositional extensionality,
+quotient soundness (which yields function extensionality) and choice. None of the 335 declarations
+covered here depends on any of them, including through the results they use from the companion
+papers. This has a cost in method. Real numbers are sequences with an explicit equality relation, whether
+two reals are equal cannot be decided, and so statements such as ``nonzero'' have to be chosen with
+care (Section~\ref{sec:setting}).
+
+\paragraph{Contributions.}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{The doubling, once and for all} (Section~\ref{sec:double}). Rings with conjugation, neither
+  associative nor commutative, up to an equivalence relation; the double is again one; it is the old
+  ring together with one new unit $\ell$ with $\ell^2 = -1$ and $\ell a = \cj{a}\ell$.
+\item \textbf{What a doubling loses} (Section~\ref{sec:loses}). Two equivalences, valid for every
+  ring with conjugation, decide when a double is commutative and when it is associative. Over the
+  reals they show that each loss is permanent.
+\item \textbf{Calculating at every level} (Section~\ref{sec:tower}). A verified checker proves
+  polynomial identities at any level of the tower by one computation in the kernel. The first two levels are identified with
+  the complex numbers and quaternions of~\cite{paperIV}.
+\item \textbf{The octonions and the cap} (Sections~\ref{sec:oct} and~\ref{sec:cap}). The eight-square
+  identity, division with unique quotients, and alternativity at level 3; the failure of all three
+  at level 4; and the exact statement that the sum of squares is multiplicative at level $n$ if and
+  only if $n \le 3$.
+\item \textbf{The sphere of square roots of $-1$ and the Hopf map} (Section~\ref{sec:hopf}).
+\item \textbf{The adjoined units} (Section~\ref{sec:axes}). How the third unit of the quaternions is
+  forced by the first two, while the third unit adjoined to the tower is independent, and that this independence is exactly
+  non-associativity.
+\end{enumerate}
+
+\paragraph{What we do not claim.} No theorem here is new mathematics. The construction and its
+properties are classical~\cite{dickson1919,schafer1954,baez2002}, and much of it has been
+formalized before: the construction and its first three levels in Mizar~\cite{kornilowicz2012}, the laws of a double and a sedenion zero divisor in
+ACL2~\cite{cowlesgamboa2017}, the octonions in Isabelle/HOL~\cite{afpoctonions} and in Rocq~\cite{robotrocq}, a Cayley--Dickson construction in homotopy type
+theory~\cite{buchholtzrijke2016}, and, recently, much of the tower in Lean~4 on top of Mathlib~\cite{tauceti,gororoba,garibaldi2026}.
+Section~\ref{sec:related} compares. Three classical
+results are \emph{not} proved here and should not be read into the text: Hurwitz's
+theorem that sums of squares have a product rule, for \emph{any} bilinear product, only in
+dimensions $1, 2, 4, 8$~\cite{hurwitz1898} (we treat only the tower's own product); that the Hopf map is not homotopic to a constant~\cite{hopf1931}; and
+anything about continuity. What we add is a constructive development, over reals whose equality is
+undecided, whose every declaration is checked to use no axiom. We have found no other.
+
+\paragraph{Artifact.} The library \texttt{Geometry} contains the four modules covered here, G43--G46
+(numbered after the modules of the companion papers), and further modules not covered. Everything is
+checked with Lean v4.37.1 and depends only on Lean's core and the companion libraries.
+Appendix~\ref{app:claims} maps the framework's claims to theorems; Appendix~\ref{app:inventory} lists every
+declaration with its axioms. The source is available at
+\url{https://github.com/jean-moorman/ARD}.
+
+% ===========================================================================
+\section{Setting}\label{sec:setting}
+% ===========================================================================
+
+\paragraph{Equality up to a relation.} As in the companion papers, a structure carries its own
+equivalence relation, and every operation is proved to respect it. We write $x \approx y$ for this
+relation at every level. A real number (\lean{Real}) is a sequence of rationals that is regular along the dyadic
+tower, and $\approx$ on reals is the usual equality of limits~\cite{paperIV}.
+
+\paragraph{Nonzero, constructively.} For reals, $x \approx 0$ is not decidable, and ``not zero'' is
+weaker than having an inverse. The useful notion is \emph{apartness}: $x$ is apart from $0$ when $|x|$
+exceeds some positive rational, and exactly then it has an inverse. It is tight: a real not apart from $0$
+is $\approx 0$. For an element $x$ of the tower, the sum of the squares of its components, written $|x|^2$,
+is nonnegative, and we use $|x|^2 > 0$ as ``$x$ is apart from $0$''. Theorem~\ref{thm:nozero} connects
+it with the plain negation.
+
+\paragraph{Checking identities.} The companion papers provide a sound normalizer for commutative rings
+up to a relation: two polynomial expressions whose difference normalizes to zero have $\approx$ values
+(\lean{Ring.eqv_of_check}). The kernel evaluates the check, by \lean{rfl}.
+
+\paragraph{Mediators.} In~\cite{paperIII} an operation $m$ \emph{mediates} an exchange $e$ when
+applying $m$ twice is applying $e$. If multiplication on the left by $m$ mediates negation, then
+$m^2 \approx -1$, and in an associative ring the converse holds. It still holds in the octonions
+(\lean{Real.oct_root_mediates}), but not at the next level (\lean{Real.sed_root_not_mediator}). In~\cite{paperIV} no real number does this, the complex numbers have exactly two such $m$, namely $\pm i$, and the
+quaternions have at least three.
+
+% ===========================================================================
+\section{Self-doubling}\label{sec:double}
+% ===========================================================================
+
+\begin{definition}[rings with conjugation]\label{def:star}
+A \emph{ring with conjugation} (\lean{StarRing}) is a type with an equivalence relation $\approx$,
+constants $0$ and $1$, and operations $+$, $\cdot$, $-$ and $\cj{(\ )}$ that respect it, such that up to
+$\approx$: addition is a commutative group; $1$ is a two-sided unit; multiplication distributes over
+addition on both sides; and conjugation satisfies $(\cj a)^{*} = a$, $\cj{(a+b)} = \cj a + \cj b$,
+$\cj{(ab)} = \cj b\,\cj a$ and $\cj 1 = 1$. Neither associativity nor commutativity of multiplication is assumed. The ring is
+\emph{commutative} or \emph{associative} when its multiplication is, and has \emph{trivial
+conjugation} when $\cj a \approx a$ for all $a$.
+\leanref{\lean{Ops}, \lean{StarRing}, \lean{StarRing.Comm}, \lean{StarRing.Assoc},
+\lean{StarRing.ConjTriv}}{\noax}
+\end{definition}
+
+\begin{theorem}[the double]\label{thm:double}
+For a ring with conjugation $R$, the pairs $(a, b)$ with componentwise addition and
+\[
+  (a, b)(c, d) = (ac - \cj d\, b,\ \ d a + b\, \cj c), \qquad \cj{(a, b)} = (\cj a, -b)
+\]
+form a ring with conjugation $\Dbl R$, with $\approx$ taken componentwise.
+\leanref{\lean{Ops.double}, \lean{Ops.double_mul}, \lean{Ops.double_conj},
+\lean{StarRing.double}}{\noax}
+\end{theorem}
+
+The laws are proved for an arbitrary $R$, so they hold at every level of any tower of doublings. No
+associativity may be used, and none is needed.
+
+Write $\iota(a) = (a, 0)$ for the copy of $R$ in $\Dbl R$ and $\ell = (0, 1)$.
+
+\begin{theorem}[the old ring and one new unit]\label{thm:ell}
+In $\Dbl R$:
+\begin{enumerate}[label=(\roman*)]
+\item $\iota$ respects and reflects $\approx$, and preserves $0$, $1$, sums, products, negatives and conjugates;
+\item every element is $(a, b) \approx \iota(a) + \iota(b)\,\ell$;
+\item $\ell^2 \approx -1$, $\cj\ell \approx -\ell$, and $\ell\,\iota(a) \approx \iota(\cj a)\,\ell$;
+\item the \emph{copy of $R$}, the pairs $(a, b)$ with $b \approx 0$, is closed under all the operations, and if
+  $1 \not\approx 0$ in $R$, then $\ell$ is not in it.
+\end{enumerate}
+\leanref{\lean{StarRing.inl}, \lean{StarRing.ell}, \lean{StarRing.inl_congr}, \lean{StarRing.eqv_of_inl_eqv},
+\lean{StarRing.inl_add}, \lean{StarRing.inl_mul}, \lean{StarRing.inl_neg}, \lean{StarRing.inl_conj},
+\lean{StarRing.inl_one}, \lean{StarRing.inl_zero}, \lean{StarRing.double_split},
+\lean{StarRing.ell_mul_ell}, \lean{StarRing.conj_ell}, \lean{StarRing.ell_mul_inl},
+\lean{StarRing.IsInl}, \lean{StarRing.isInl_inl}, \lean{StarRing.not_isInl_ell}, \lean{StarRing.isInl_add}, \lean{StarRing.isInl_mul},
+\lean{StarRing.isInl_neg}, \lean{StarRing.isInl_conj}}{\noax}
+\end{theorem}
+
+The last relation in (iii) carries the whole story: the new unit moves past an old element by
+conjugating it. So among the old elements $\ell$ commutes with exactly those that conjugation fixes, and anticommutes with exactly those that it negates (\lean{StarRing.ell_comm_iff}, \lean{StarRing.ell_anti_iff}). The unit $\ell$ is not
+the only new root of $-1$, even up to sign: already in the quaternions, $i\ell$ is another one outside the old ring
+(\lean{Real.not_one_unit}). What is special about $\ell$ is that it is the one adjoined, in the sense of
+(ii).
+
+% ===========================================================================
+\section{What a doubling keeps and loses}\label{sec:loses}
+% ===========================================================================
+
+\begin{theorem}[commutativity and associativity of a double]\label{thm:iff}
+For every ring with conjugation $R$:
+\begin{enumerate}[label=(\roman*)]
+\item $\Dbl R$ is commutative if and only if $R$ is commutative and has trivial conjugation;
+\item $\Dbl R$ is associative if and only if $R$ is associative and commutative.
+\end{enumerate}
+\leanref{\lean{StarRing.double_comm_iff}, \lean{StarRing.double_assoc_iff}}{\noax}
+\end{theorem}
+
+For ``only if'', $R$ inherits both laws from $\Dbl R$ through $\iota$. If $\Dbl R$ is commutative, then
+$\iota(a)\ell \approx \ell\,\iota(a) \approx \iota(\cj a)\ell$ gives $a \approx \cj a$. If it is associative,
+comparing two bracketings of a product of two old elements and $\ell$ gives $ab \approx ba$. For ``if'' in (ii), an
+associative and commutative $R$ is a commutative ring in which conjugates can be treated as new
+variables, and the normalizer checks the law.
+
+Now let the tower start at the reals with trivial conjugation: level $0$ is $\R$, and level $n + 1$ is the
+double of level $n$.
+
+\begin{theorem}[the cascade]\label{thm:cascade}
+In the doubling tower of the reals:
+\begin{enumerate}[label=(\roman*)]
+\item no element of level $0$ squares to $-1$, and at every level $n + 1$ the adjoined unit does;
+\item conjugation is trivial at level $0$ and at no other level;
+\item levels $0$ and $1$ are commutative, and no level $n \ge 2$ is;
+\item levels $0$, $1$ and $2$ are associative, and no level $n \ge 3$ is.
+\end{enumerate}
+\leanref{\lean{Real.star}, \lean{Real.cd}, \lean{Real.cd_zero_no_sqrt_neg_one}, \lean{Real.cd_ell_mul_ell},
+\lean{Real.star_conjTriv}, \lean{Real.cd_not_conjTriv}, \lean{Real.star_comm}, \lean{Real.cd_one_comm},
+\lean{Real.cd_not_comm}, \lean{Real.star_assoc}, \lean{Real.cd_one_assoc}, \lean{Real.cd_two_assoc},
+\lean{Real.cd_not_assoc}}{\noax}
+\end{theorem}
+
+The losses follow from (ii), which is immediate: $\cj\ell \approx -\ell \not\approx \ell$ at every level above $0$. So by Theorem~\ref{thm:iff}(i) no level from $2$ on is
+commutative, and by (ii) of that theorem no level from $3$ on is associative; once lost, neither law comes back. What is kept follows from the same theorem in the other direction, starting from the
+laws of the reals. The order is lost
+first, in the sense that $-1$ becomes a square, which no compatible order with nonnegative squares allows; we do not
+define ordered rings.
+
+% ===========================================================================
+\section{Calculating in the tower}\label{sec:tower}
+% ===========================================================================
+
+At level $3$ an element is eight reals, and a law in two variables is eight polynomial identities in
+sixteen variables. Writing them out is out of the question. Instead the doubling is applied to
+\emph{expressions}.
+
+\begin{proposition}[reflection through the tower]\label{prop:reflect}
+A map that preserves the operations of two structures exactly induces one between their doubles, and so
+between their $n$-fold doubles. Evaluating polynomial expressions at real numbers is such a map. Hence, if
+two $n$-fold pairs of expressions pass the check of the normalizer component by component, their values are
+$\approx$ at level $n$ of the tower.
+\leanref{\lean{OpsHom}, \lean{OpsHom.double}, \lean{OpsHom.iter}, \lean{evalHom}, \lean{evalCD},
+\lean{evalCD_mul}, \lean{checkCD}, \lean{eqv_of_checkCD}}{\noax}
+\end{proposition}
+
+One statement at the level of the tower is thus proved by one computation, \lean{rfl}, whatever the number of components.
+
+\begin{theorem}[levels 1 and 2]\label{thm:levels}
+The map $(a, b) \mapsto a + bi$ from level $1$ to the complex numbers of~\cite{paperIV}, and the map
+$((a, b), (c, d)) \mapsto a + bi + cj + dk$ from level $2$ to its quaternions, are bijections that respect
+and reflect $\approx$ and preserve $1$, sums and products. At level $2$ the tower's conjugation and sum of
+squares become $a - bi - cj - dk$ and $a^2 + b^2 + c^2 + d^2$.
+\leanref{\lean{Real.toCpx}, \lean{Real.toCpx_ofCpx}, \lean{Real.ofCpx_toCpx}, \lean{Real.toCpx_eqv_iff},
+\lean{Real.toCpx_one}, \lean{Real.toCpx_add}, \lean{Real.toCpx_mul}, \lean{Real.toQuat},
+\lean{Real.toQuat_ofQuat}, \lean{Real.ofQuat_toQuat}, \lean{Real.toQuat_eqv_iff}, \lean{Real.toQuat_one},
+\lean{Real.toQuat_add}, \lean{Real.toQuat_mul}, \lean{Real.toQuat_conj}, \lean{Real.nsq_toQuat}}{\noax}
+\end{theorem}
+
+We call level $3$ the octonions $\Oc$ and level $4$ the sedenions $\Sed$; for them the construction is the
+definition. We write $e_0 = 1, e_1, e_2, \ldots$ for the units at a level, so that $e_1 = i$, $e_2 = j$, $e_3 = k$, and $e_4 = \ell$ is the unit
+adjoined by the third doubling.
+
+% ===========================================================================
+\section{The octonions}\label{sec:oct}
+% ===========================================================================
+
+\begin{theorem}[the eight-square identity]\label{thm:eight}
+For octonions $x, y$: $|xy|^2 \approx |x|^2\,|y|^2$. Hence if $|x|^2 > 0$ and $|y|^2 > 0$, then
+$|xy|^2 > 0$.
+\leanref{\lean{Real.nsq}, \lean{Real.oct_nsq_mul}, \lean{Real.oct_pos_nsq_mul}}{\noax}
+\end{theorem}
+
+\begin{theorem}[division]\label{thm:division}
+For octonions $x$ and $y$,
+\[
+  \cj x (x y) \approx |x|^2\, y \approx x(\cj x y), \qquad (y \cj x)\, x \approx |x|^2\, y \approx (y x)\,\cj x .
+\]
+Hence for an octonion $a$ with $|a|^2 > 0$ and any $b$, each of the equations $a y \approx b$ and
+$y a \approx b$ has a solution, and any two solutions are $\approx$.
+\leanref{\lean{Real.smul}, \lean{Real.oct_conj_mul_mul}, \lean{Real.oct_mul_conj_mul}, \lean{Real.oct_mul_conj},
+\lean{Real.oct_mul_conj'}, \lean{Real.oct_division}}{\noax}
+\end{theorem}
+
+The solutions are $\cj a (c\,b)$ and $(c\,b)\,\cj a$, with $c$ the inverse of the positive real $|a|^2$. In
+an associative ring the first line would be trivial from $\cj x x = |x|^2$; here it is a weak form of
+associativity that survives, and the next theorem gives another.
+
+\begin{theorem}[alternative, not associative]\label{thm:alt}
+For octonions $x, y$: $(xx)y \approx x(xy)$ and $(yx)x \approx y(xx)$. But $(e_1 e_2) e_4 \approx e_7$, while
+$e_1 (e_2 e_4) \approx -e_7 \not\approx e_7$.
+\leanref{\lean{Real.oct_left_alt}, \lean{Real.oct_right_alt}, \lean{Real.oct_assoc_counterexample}}{\noax}
+\end{theorem}
+
+% ===========================================================================
+\section{The cap}\label{sec:cap}
+% ===========================================================================
+
+\begin{theorem}[the sedenions]\label{thm:sed}
+In $\Sed$, let $x = e_1 + e_{10}$ and $y = e_4 - e_{15}$. Then $xy \approx 0$, although $|x|^2 > 0$ and $|y|^2 > 0$.
+So the sum of squares is not multiplicative. Division with unique quotients fails: $xy \approx x0$, although $|x|^2 > 0$ and $y \not\approx 0$.
+And both alternative laws fail: $x(xy) \approx 0$ while $(xx)y$ is not, and the right law fails by conjugation.
+\leanref{\lean{Real.sed_zero_divisor}, \lean{Real.sed_not_nsq_mul}, \lean{Real.sed_not_cancel}, \lean{Real.sed_alt_witness},
+\lean{Real.sed_not_alt}, \lean{Real.sed_not_right_alt}}{\noax}
+\end{theorem}
+
+Each level sits in the next with the same sums of squares. So multiplicativity passes down the tower, and
+zero divisors pass up.
+
+\begin{theorem}[exactly three doublings]\label{thm:three}
+The identity $|xy|^2 \approx |x|^2\,|y|^2$ holds for all $x, y$ at level $n$ if and only if $n \le 3$.
+\leanref{\lean{Real.NsqMul}, \lean{Real.nsq_inl}, \lean{Real.nsqMul_down}, \lean{Real.nsqMul_iff},
+\lean{Real.exactly_three}}{\noax}
+\end{theorem}
+
+\begin{theorem}[zero divisors]\label{thm:nozero}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+\item At every level $|x|^2 \ge 0$, and if $|x|^2$ is not positive then $x \approx 0$.
+\item At level $n \le 3$: if $xy \approx 0$ and $x \not\approx 0$, then $y \approx 0$.
+\item At every level $n \ge 4$ there are $x, y$ with $|x|^2 > 0$, $|y|^2 > 0$ and $xy \approx 0$.
+\end{enumerate}
+\leanref{\lean{Real.nsq_nonneg}, \lean{Real.not_pos_nsq}, \lean{Real.no_zero_div},
+\lean{Real.zero_div_up}}{\noax}
+\end{theorem}
+
+Part (ii) uses the plain negation $x \not\approx 0$, which does not provide an inverse of $|x|^2$. The proof is by
+tightness: if $|y|^2$ were positive, then $|x|^2$ could not be, because $|x|^2|y|^2 \approx |xy|^2 \approx 0$; so $x \approx 0$, a
+contradiction. Hence $|y|^2$ is not positive and $y \approx 0$ by (i).
+
+``Three'' here counts doublings. It is a statement about this tower and this sum of squares, and not
+Hurwitz's theorem~\cite{hurwitz1898}, which concerns arbitrary bilinear products.
+
+% ===========================================================================
+\section{The mediators of the quaternions and the Hopf map}\label{sec:hopf}
+% ===========================================================================
+
+In the complex numbers $-1$ has two square roots. In the quaternions it has a sphere of them. For a
+quaternion $q = a + bi + cj + dk$ write $|q|^2 = a^2 + b^2 + c^2 + d^2$.
+
+\begin{theorem}[the sphere of mediators]\label{thm:sphere}
+For a quaternion $m = a + bi + cj + dk$: $m^2 \approx -1$ if and only if $a \approx 0$ and $b^2 + c^2 + d^2 \approx 1$. These are
+also exactly the geometric means of the golden ratio $\varphi$ and its conjugate $\psi$.
+\leanref{\lean{Quat.UnitImag}, \lean{Quat.mul_self_components}, \lean{Quat.mul_self_eqv_neg_one_iff},
+\lean{Quat.mid_phi_psi_iff_unitImag}}{\noax}
+\end{theorem}
+
+From $m^2 \approx -1$ one reads off $ab \approx ac \approx ad \approx 0$. Classically one would now ask whether $a$ is
+zero. Here: if $a$ were apart from $0$ it would be invertible, so $b, c, d \approx 0$ and $a^2 \approx -1$, which is
+impossible; so $a$ is not apart from $0$, and by tightness $a \approx 0$.
+
+\begin{definition}[the Hopf map]\label{def:hopf}
+For a quaternion $q$, $h(q) = q\, i\, \cj q$. The \emph{3-sphere} is given by $|q|^2 \approx 1$, and
+the \emph{sphere of mediators} by the condition of Theorem~\ref{thm:sphere}.
+\leanref{\lean{Quat.hopf}, \lean{Quat.NormOne}, \lean{Quat.OnCircle}, \lean{Quat.ofCpx}}{\noax}
+\end{definition}
+
+\begin{theorem}[the Hopf map]\label{thm:hopf}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+\item $h$ sends the 3-sphere into the sphere of mediators;
+\item it is onto: every $p$ on the sphere of mediators is $h(q)$ for some $q$ on the 3-sphere;
+\item its fibres are circles: for $q, q'$ on the 3-sphere, $h(q) \approx h(q')$ if and only if $q' \approx qz$ for a complex
+  number $z$ with $|z|^2 \approx 1$, and $z \mapsto qz$ is injective.
+\end{enumerate}
+\leanref{\lean{Quat.hopf_unitImag}, \lean{Quat.hopf_onto}, \lean{Quat.hopf_fiber}, \lean{Quat.circle_injective},
+\lean{Quat.normOne_mul_ofCpx}}{\noax}
+\end{theorem}
+
+For (ii), let $p = xi + yj + zk$. The formula
+\[
+  q = \frac{1 + x - zj + yk}{\sqrt{2(1 + x)}}
+\]
+works when $x > -1$, and a second one,
+\[
+  q = \frac{-z + yi + (1 - x)j}{\sqrt{2(1 - x)}},
+\]
+works when $x < 1$. Whether $x > -1$ cannot be decided in general, but $-1 < 1$, and approximate splitting gives $-1 < x$ or $x < 1$, which is all that is needed. The two
+formulas are also local sections:
+
+\begin{theorem}[charts]\label{thm:charts}
+Let $q$ be on the 3-sphere and let $h(q) \approx xi + yj + zk$. If $r^2 \cdot 2(1 + x) \approx 1$, then $q \approx r(1 + x - zj + yk)\, w$ for a complex number $w$ with $|w|^2 \approx 1$, and
+$w$ is unique up to $\approx$ among all complex numbers. If $r^2 \cdot 2(1 - x) \approx 1$, the same holds with $r(-z + yi + (1 - x)j)$ in place of $r(1 + x - zj + yk)$.
+\leanref{\lean{Quat.qPlus}, \lean{Quat.qMinus}, \lean{Quat.hopf_qPlus}, \lean{Quat.hopf_qMinus},
+\lean{Quat.chart_plus}, \lean{Quat.chart_minus}}{\noax}
+\end{theorem}
+
+Theorems~\ref{thm:hopf} and~\ref{thm:charts} are the algebra of the Hopf fibration~\cite{hopf1931}. Continuity is not
+stated anywhere, and that no continuous section exists over the whole sphere is classical and not formalized.
+
+% ===========================================================================
+\section{The adjoined units}\label{sec:axes}
+% ===========================================================================
+
+Three doublings adjoin three units: $i = e_1$, $j = e_2$ and $\ell = e_4$. The quaternions, after two doublings, already have
+three units $i, j, k$. This section says how the two triples differ.
+
+\begin{theorem}[one real axis]\label{thm:real}
+At every level $n$, let $\operatorname{re} x$ be the first component of $x$. Then $\cj x \approx x$ if and only if $x \approx \operatorname{re} x$, and
+$\cj x \approx -x$ if and only if $\operatorname{re} x \approx 0$. Every $x$ is $\operatorname{re} x$ plus an element
+with first component $0$.
+\leanref{\lean{Real.re}, \lean{Real.ofRealCD}, \lean{Real.cd_conj_fixed_iff}, \lean{Real.cd_conj_neg_iff},
+\lean{Real.cd_split}}{\noax}
+\end{theorem}
+
+\begin{theorem}[three adjoined units]\label{thm:axes}
+In the octonions:
+\begin{enumerate}[label=(\roman*)]
+\item each of $i, j, \ell$ squares to $-1$ and is negated by conjugation, and any two of them anticommute;
+\item any two of them lie in the image of a map from the quaternions to the octonions that respects and reflects
+  $\approx$ and preserves $1$, sums and products; on such an image multiplication is associative;
+\item the three together do not associate: $(ij)\ell \approx -\,i(j\ell)$, and the two sides differ.
+\end{enumerate}
+\leanref{\lean{Real.oct_three_axes}, \lean{Real.QuatEmbedding}, \lean{Real.embIJ}, \lean{Real.embIL}, \lean{Real.embJL},
+\lean{Real.pairs_in_copies}, \lean{Real.QuatEmbedding.assoc}, \lean{Real.anti_assoc},
+\lean{Real.three_axes_reconciled}}{\noax}
+\end{theorem}
+
+Property (i) does not single out these three: $k = e_3$ has it together with them (\lean{Real.four_axes}), and the
+octonions have seven imaginary basis units $e_1, \ldots, e_7$. What distinguishes $i, j, \ell$ is that each was adjoined by a doubling.
+
+\begin{theorem}[forced and independent]\label{thm:forced}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+\item In the quaternions the third axis is forced: any $m$ that anticommutes with $i$ and with $j$ is a real multiple of $k = ij$.
+\item In the octonions, for every $m$: $(ij)m \approx i(jm)$ if and only if $m$ lies in the old ring, the copy of
+  the quaternions.
+\end{enumerate}
+\leanref{\lean{Quat.third_axis_forced}, \lean{Real.oct_k_forced}, \lean{Real.oct_ell_independent},
+\lean{Real.assoc_ij_iff}}{\noax}
+\end{theorem}
+
+So a third unit independent of $i$ and $j$ can be had, but part (ii) names the price, and names it exactly:
+associating with $i$ and $j$, in the sense $(ij)m \approx i(jm)$, is the same as not being new. In the framework's reading, the parametric axis is the real line of
+Theorem~\ref{thm:real}, the three spatial axes are the adjoined units, and the two natural ways of counting to three,
+the units of $\Hq$ and the doublings up to $\Oc$, are reconciled by Theorems~\ref{thm:axes} and~\ref{thm:forced}.
+
+% ===========================================================================
+\section{Method and footprint}\label{sec:method}
+% ===========================================================================
+
+The audit of the companion papers covers all libraries. It builds the project, scans the comment-stripped sources for
+escape hatches (\lean{sorry}, \lean{Classical}, \lean{native_decide}, \lean{decide}, \lean{unsafe}, \lean{opaque},
+\lean{extern}, \lean{implemented_by}, imports outside the project), and computes with Lean's \lean{collectAxioms} the
+axioms of every declaration, failing unless each set is contained in $\{\lean{propext}, \lean{Quot.sound}\}$.
+
+\paragraph{Footprint.} The four modules contain 335 named declarations: 245 theorems, 86 definitions and 4 inductive
+types (the structures \lean{Ops}, \lean{StarRing}, \lean{OpsHom} and \lean{Real.QuatEmbedding}); the counts include the structures' field
+projections. All 335 depend on no axioms. The equational injectivity lemmas (\lean{injEq}) that Lean generates automatically for structures depend on
+\lean{propext}; none of our declarations uses them.
+
+\paragraph{Performance.} The largest check is the eight-square identity; it, the alternative laws and the division identities concern polynomials in
+sixteen variables, compared by the kernel within Lean's default time limit, after raising only its recursion depth. A practical
+lesson concerns identities about named functions of computed reals, such as the Hopf map. When Lean was left to
+match the normalizer's output with the named function, it unfolded the reals to their sequences and timed out. Rewriting the
+output into the named function first, with lemmas proved by \lean{rfl}, removes the problem.
+
+\paragraph{Commitments.} As in the companion papers, a meta-program tags every declaration with what it reaches
+beyond intuitionistic higher-order logic: \textbf{A}, a universe used as a term; \textbf{N}, a recursive data type such
+as $\Nat$; \textbf{L}, neither. Table~\ref{tab:commit} gives the counts. The generic theory of doubling is almost entirely
+L: it needs nothing but logic. (Theorem~\ref{thm:iff}(ii) is N only because its proof calls the normalizer.) The tag A appears here only because the type of level $n$ of the tower is computed
+by recursion on $n$; the reals themselves are N.
+
+\begin{table}[tb]
+\centering
+\small
+\input{commitments.tex}
+\caption{Commitment tags of the declarations of Appendix~\ref{app:inventory}, per module.}\label{tab:commit}
+\end{table}
+
+% ===========================================================================
+\section{Related work}\label{sec:related}
+% ===========================================================================
+
+\paragraph{The mathematics.} Dickson described the doubling of the quaternions and traced the history of the eight-square
+identity~\cite{dickson1919}; Schafer studied the algebras of the whole tower~\cite{schafer1954}. Baez's survey is the
+standard modern account, including the losses at each doubling and their reasons~\cite{baez2002}, and~\cite{ebbinghaus1991}
+gives a textbook treatment. The equivalences of Theorem~\ref{thm:iff} are the classical ones (\cite{baez2002}, Section~2.2). The Hopf map is from~\cite{hopf1931}.
+
+\paragraph{Formalizations of doubling.} The earliest we know is Korni{\l}owicz's in Mizar~\cite{kornilowicz2012}. He doubles normed structures with a conjugation, shows which laws pass
+to the double, and proves that the first level over the reals is commutative and associative, the second associative and not commutative, and the third neither. Closest to our Theorem~\ref{thm:iff} is the
+work of Cowles and Gamboa in ACL2(r)~\cite{cowlesgamboa2017}. They start
+from an axiomatized \emph{composition algebra}, a real vector space with a unit and a multiplication satisfying $|v_1 v_2| =
+|v_1||v_2|$, and verify that its double is again one exactly when the multiplication is associative; that the double is moreover associative
+exactly when the multiplication is associative and commutative; and that it is moreover associative and commutative exactly when, in addition, conjugation is
+trivial. They also verify the alternative laws for composition algebras and exhibit a sedenion zero divisor. So the pattern of
+Theorem~\ref{thm:iff} was machine-checked before, under the assumption of a norm. Ours needs no norm: it holds for every ring with
+conjugation, hence at every level of the tower, including those where the norm fails. New relative to their work are also the statements for all
+levels (Theorems~\ref{thm:cascade}, \ref{thm:three} and~\ref{thm:nozero}), the constructive reals, and
+Sections~\ref{sec:hopf} and~\ref{sec:axes}.
+Koutsoukou-Argyraki's Isabelle/HOL library defines the octonions directly by eight real components and proves, among
+much else, the product rule for norms, both alternative laws, non-associativity, inverses, and facts on the cross product in seven dimensions and on
+isometries~\cite{afpoctonions}. It goes further than we do into the geometry of $\Oc$; its octonions are not obtained by doubling.
+The Rocq library of Affeldt, Cohen, Th\'ery and Rouhling, described in part in~\cite{affeldtcohen2017}, defines octonions as pairs of quaternions and proves the alternative and Moufang laws and properties of the norm~\cite{robotrocq}.
+Buchholtz and Rijke carry out a Cayley--Dickson construction in homotopy type theory, obtain a multiplication on the 3-sphere, and from
+it the quaternionic Hopf fibration~\cite{buchholtzrijke2016}. Their spheres are homotopy types; ours are equations in coordinates, and our Hopf map is
+the classical one from the 3-sphere to the 2-sphere.
+
+\paragraph{Mathlib.} Mathlib~\cite{mathlib2020} has the quaternions over any commutative ring, built directly. Its
+real numbers are a quotient, and its library uses classical logic throughout. As of December 2026 it has no Cayley--Dickson double; an open
+pull request proposes one, with octonions and sedenions~\cite{mathlibpr41919}. Several recent Lean~4 projects build on Mathlib. Tau Ceti doubles arbitrary nonassociative star rings, as we do, goes further into the
+octonions, and proves the Hopf map from the 3-sphere to the 2-sphere smooth and onto, with circles as fibres~\cite{tauceti}. The project~\cite{gororoba} treats the tower at all levels. Garibaldi formalizes composition
+algebras over rings~\cite{garibaldi2026}. Partin characterizes the image and the fibres of a coordinate Hopf map on the unit quaternions~\cite{partin2026}. These developments, which appeared in the same year as ours, overlap with most of our statements and
+exceed them in several directions. They use classical logic through Mathlib. We have read parts of their sources but not checked them.
+
+\paragraph{What is different here.} No theorem of this paper is out of reach of the works above. The difference is in the foundation: the reals are constructive, case distinctions are proved by
+apartness and approximate splitting, and nothing depends on choice, quotients or extensionality.
+
+% ===========================================================================
+\section{Limits}\label{sec:limits}
+% ===========================================================================
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Interpretation.} Reading the theorems as claims about self-relation, mediators, registers or axes is an interpretation,
+  kept in prose and names.
+\item \textbf{No topology.} Spheres are equations, and the Hopf map is a formula. Continuity, local triviality as a
+  topological statement, and homotopy are absent.
+\item \textbf{This tower only.} Theorem~\ref{thm:three} concerns the tower's own product. Hurwitz's theorem is not proved.
+  Alternativity is refuted at level $4$ and not treated above it. Zero divisors are shown to exist, not classified.
+\item \textbf{The octonions as an algebra.} Neither uniqueness of the octonions among division algebras, nor their
+  automorphisms, nor a universal property is treated. Initiality among nonassociative hosts of a
+  mediator, which would continue~\cite{paperIV}, is open.
+\item \textbf{Setoids.} All structures carry an equivalence relation instead of being quotients, and solutions of equations are
+  given by existence statements.
+\item \textbf{Posits.} The commitments beyond logic are recursive data and types computed from data
+  (Table~\ref{tab:commit}). That the results hold in every topos with a natural numbers object and a suitable universe is a reading through
+  the standard semantics, not a formalized theorem.
+\end{enumerate}
+
+% ===========================================================================
+\section{Conclusion}\label{sec:conclusion}
+% ===========================================================================
+
+One construction, repeated, leads from the real numbers through the complex numbers and the quaternions to the octonions,
+and two relations explain what is lost on the way. The order goes because $\ell^2 = -1$; the rest because $\ell a = \cj a \ell$. The new unit conjugates what it passes; so a
+nontrivial conjugation costs commutativity at the next step, and the loss of commutativity costs associativity at the
+step after. What survives to the third doubling, the product rule for sums of squares, division and alternativity, fails at the fourth.
+All of it is proved here from constructive reals without a single axiom.
+
+\paragraph{Future work.} The library already contains the next steps: the circle as the line modulo its whole turns, the
+rotations of space as the doubled turns of unit quaternions, and the covers that relate them. They are the subject of the papers to follow.
+
+\section*{Code availability}
+
+The complete Lean development is available at \url{https://github.com/jean-moorman/ARD}. This paper covers the modules
+G43--G46 of the library \texttt{Geometry}, which build on the libraries of the companion papers. It needs only Lean v4.37.1,
+pinned in \texttt{lean-toolchain}, and has no other dependencies. \texttt{lake build} checks every proof, and
+\texttt{./scripts/audit.sh} builds the project, scans the sources for escape hatches and checks the axiom footprint of every
+declaration. The file \texttt{CLAIMS.md} maps each claim to its Lean statements, and
+\texttt{scripts/InventoryGeometry.lean} regenerates Appendix~\ref{app:inventory}.
+
+\section*{Acknowledgements}
+
+The Lean development and the manuscript were prepared with the assistance of Anthropic's Claude, a large language model,
+used through Claude Code to draft and revise Lean proofs and prose, to search the literature, and to run independent
+statement audits. Every formal statement was checked by the Lean kernel, and its axiom footprint by the automated audit
+described in Section~\ref{sec:method}. The author reviewed all of the content and takes full responsibility for it.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+
+% ===========================================================================
+\section{Claims and statements}\label{app:claims}
+% ===========================================================================
+
+\begin{longtable}{@{}p{0.47\textwidth}p{0.47\textwidth}@{}}
+\caption{Each claim of the framework and the theorem that formalizes it. The repository file \texttt{CLAIMS.md} gives the full
+table with notes.}\label{tab:claims}\\
+\toprule Claim & Formal statement \\ \midrule\endfirsthead
+\toprule Claim & Formal statement \\ \midrule\endhead
+\bottomrule\endlastfoot
+G43: self-doubling is the binary applied to itself. (A reading: formally, pairs over a ring with conjugation.) &
+Theorems~\ref{thm:double} and~\ref{thm:ell} \\
+G43: each doubling loses something for good: the order, commutativity, associativity. (The first three doublings.) & Theorems~\ref{thm:iff}
+and~\ref{thm:cascade} \\
+G44: self-doubling is capped at the octonions. & Theorems~\ref{thm:eight}--\ref{thm:nozero} \\
+G45: the mediator is a Hopf fibration. (Algebraic form; no topology.) & Theorems~\ref{thm:sphere},
+\ref{thm:hopf} and~\ref{thm:charts} \\
+G46: self-relation has three spatial axes and one parametric axis. (Three: the adjoined units.) & Theorems~\ref{thm:real},
+\ref{thm:axes} and~\ref{thm:forced} \\
+G46: exactly three doublings keep the sum of squares multiplicative. & Theorem~\ref{thm:three} \\
+\end{longtable}
+
+% ===========================================================================
+\clearpage
+\section{Declaration inventory}\label{app:inventory}
+% ===========================================================================
+
+\small
+\input{inventory}
+
+\end{document}

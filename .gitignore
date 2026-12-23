@@ -8,6 +8,7 @@
 /paper2/build/
 /paper3/build/
 /paper4/build/
+/paper5/build/
 
 # Editor and OS clutter
 .DS_Store
@@ -22,3 +23,4 @@
 /REFOUNDATION.md
 /deriving-*.txt
 /.claude/
+/paper9/build/
