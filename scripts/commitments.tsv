@@ -2024,6 +2024,97 @@ Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.sq_iter	the
 Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.stage_compat	theorem	N	N:Geometry.Axis.stage_compat
 Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.tower_fibre	theorem	N	N:Geometry.Axis.tower_fibre
 Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	Geometry.Axis.tower_mediates	theorem	N	N:Geometry.Axis.tower_mediates
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.Below	def	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.Crosses	def	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.Cut	def	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.E	def	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.E_add	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.E_circle_iff	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.E_def	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.E_half	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.E_kernel	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.E_onto	theorem	N	N:Geometry.Exp.E_onto
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.E_pos	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.E_quarter	theorem	N	N:Geometry.Exp.E_quarter
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.J	def	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.J1	theorem	N	N:Geometry.Exp.J1
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.J2	theorem	N	N:Geometry.Exp.J2
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.JJ	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.J_congr	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.J_mediates	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.J_not_twist	theorem	N	N:Geometry.Exp.J_not_twist
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.Keeps	def	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.TwistsLine	def	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.absC_E	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.acts_neg	theorem	N	N:Geometry.Exp.acts_neg
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.acts_one	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.below_def	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.crosses_def	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.crosses_iff	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.cstarGrp	def	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.cut_def	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.cut_inhabited	theorem	N	N:Geometry.Exp.cut_inhabited
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.exchange_iff	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.exists_below_iff	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.expR_one	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.half_and_i	theorem	N	N:Geometry.Exp.half_and_i
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.half_exchanges	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.half_twists	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.half_twists_all	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.invC	def	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.invP	def	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.invP_congr	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.keeps_def	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.keeps_iff	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.mediator_leaves_line	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.mul_conj_eqv	theorem	N	N:Geometry.Exp.mul_conj_eqv
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.mul_invC	theorem	N	N:Geometry.Exp.mul_invC
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.mul_invP	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.mul_mediates_iff	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.mul_ofReal	theorem	N	N:Geometry.Exp.mul_ofReal
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.neg_le_neg'	theorem	N	N:Geometry.Exp.neg_le_neg'
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.not_splits	theorem	N	N:Geometry.Exp.not_splits
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.nsqC_E	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.nsqC_scale	theorem	N	N:Geometry.Exp.nsqC_scale
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.ofReal_congr'	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.one_ne_half	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.one_scale	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.outward_all	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.outward_below_iff	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.outward_cuts	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.outward_iff_value	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.planeCover	def	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.planeGrp	def	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.pos_absC	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.pos_nsqC_invC	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.pos_nsqC_mul	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.quarterR	def	N	N:Geometry.Exp.quarterR
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.quarterR_add	theorem	N	N:Geometry.Exp.quarterR_add
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.refines_below_iff	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.refines_cut_iff	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.refines_iff	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.shuffle	theorem	N	N:Geometry.Exp.shuffle
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.twist_acts	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.twist_cases	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.twist_crosses_iff	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.twist_keeps_iff	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.twist_keeps_size	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.twist_mediates_iff	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.twist_mediates_orders	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.twistsLine_def	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.whole_twists	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Exp.zero_le_absC	theorem	N	N:Geometry.Exp.zero_le_absC
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Lift.half_or	theorem	N	N:Geometry.Lift.half_or
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Lift.neg_one_mulQ	theorem	N	N:Geometry.Lift.neg_one_mulQ
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Lift.one_or_neg_one_comm	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Lift.pow_splits_iff	theorem	N	N:Geometry.Lift.pow_splits_iff
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Lift.pow_two_mul	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Lift.pow_zero_empty	theorem	N	N:Geometry.Lift.pow_zero_empty
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Lift.spin_central	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Lift.spin_deck_iff	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Lift.spin_splits_iff	theorem	N	N:Nat
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Lift.splits_exchange	theorem	L	
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Lift.splits_iff	theorem	L	
 NumberTheory.Isos	Potentiality.Iso.ofEmpty	def	L	
 NumberTheory.Isos	Potentiality.Iso.prodComm	def	L	
 NumberTheory.Isos	Potentiality.Iso.prodCongr	def	L	
@@ -4016,6 +4107,7 @@ Geometry.«69_TheJitterbugsMomentsAreReal»	L 19, N 69
 Geometry.«70_ACoverLiftsAnExchangeToItsMediators»	N 33
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	L 17, N 29
 Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	N 38
+Geometry.«73_TheTwistMediatesTheTwoRegisters»	L 2, N 89
 NumberTheory.Isos	L 13
 NumberTheory.RationalTools	N 54
 NumberTheory.RealOrder	N 36
