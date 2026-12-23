@@ -24,3 +24,6 @@ import Geometry.«64_FourSquaresReachEveryNumber»
 import Geometry.«65_DivisionNeedsTheHalfwayPoints»
 import Geometry.«66_PrimesThatWillNotSplitMustComeInPairs»
 import Geometry.«67_DoublingGivesNegationItsMiddle»
+import Geometry.«68_TheHurwitzUnitsAreTheRotationsOfTheTetrahedron»
+import Geometry.«69_TheJitterbugsMomentsAreReal»
+import Geometry.«70_ACoverLiftsAnExchangeToItsMediators»

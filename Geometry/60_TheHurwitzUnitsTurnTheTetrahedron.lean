@@ -23,11 +23,11 @@ product), where equality is decided, so every statement below is a finite comput
   `q` and `−q`; the induced permutations are exactly the twelve even permutations of four vertices
   (`Hurwitz.double_cover`). `±1` give the identity; `±i, ±j, ±k` the three half turns, each
   moving every vertex; the sixteen others the eight rotations by a third of a turn, each fixing
-  one vertex (`Hurwitz.lip_halves`, `Hurwitz.turn_orders`). That `q ↦` its permutation turns products into
-  composites is not stated here.
+  one vertex (`Hurwitz.lip_halves`, `Hurwitz.turn_orders`). That products go to
+  composites is `Vec3.rot_mul` (55), for the rotations themselves.
 
-The rotations of space by unit real quaternions are module 55's; restricting them to these rational
-units is not formalized.
+The rotations of space by unit real quaternions are module 55's; that these units give exactly the rotations of
+the tetrahedron, over the reals, is module 68.
 -/
 
 namespace Geometry

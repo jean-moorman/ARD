@@ -36,7 +36,7 @@ The particular moments are computed where equality is decided:
 * over `ℚ(√5)` (module 31), `(1, φ)` is the icosahedron: twelve distinct points, `a² − ab + b² = 2`,
   thirty pairs at distance² `4`, five at each point, twenty triangles (`Jitter.icosa_moment`); the
   golden pair `(φ, 1)` is its mirror image. The real point of the flex with ratio `1 : φ` is
-  `(1, φ)/√2`; the transfer of these counts to the reals is not formalized.
+  `(1, φ)/√2`. The counts are carried to the real flex in module 69.
 -/
 
 namespace Geometry
