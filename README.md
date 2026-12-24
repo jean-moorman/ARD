@@ -1,14 +1,20 @@
 # ARD
 
-**Logic, number and the continuum, derived from how a proof assistant encodes a property — with no axioms.**
+**Logic, number, the continuum and the geometry of space, derived from how a proof assistant encodes a property — with no axiom added.**
 
 In Lean 4 a property of `α` is a predicate `α → Prop`, and its bearers form a subtype. ARD takes
-that encoding as its only starting point and derives, step by step, a constructive account of
+that encoding as its starting point and derives, step by step, a constructive account of
 determination as negation, the structure of distinction, the arithmetic of the integers and
-rationals up to unique factorization, and the real and complex numbers. Every claim is a Lean
-theorem in core Lean, without Mathlib, and its axiom footprint is checked by machine: outside two
-small files of equality forms, no declaration of the development depends on any axiom (not choice,
-not even propositional extensionality or quotient soundness).
+rationals up to unique factorization, the real and complex numbers, and a geometry: the tower of
+doublings up to the octonions, the circle, and space with its rotations and solids. Every claim is a
+Lean theorem in core Lean, without Mathlib, and its axiom footprint is checked by machine: outside two
+small files of equality forms, and some lemmas that Lean generates and nothing here uses, no
+declaration depends on any axiom (not choice, not even propositional extensionality or quotient
+soundness).
+
+What the derivation does use is named. It takes place within intuitionistic higher-order logic, with one posit, an
+ambient universe of types; the computations use Lean's naturals, and unique choice suffices to
+obtain such naturals from that universe. A tag on every declaration records which of these it needs.
 
 ## The path
 
@@ -30,6 +36,18 @@ not even propositional extensionality or quotient soundness).
    `(ℝ, +) ≅ (ℝ>0, ×)`, and its inverse, the logarithm, is built as a Dedekind cut whose
    locatedness is decided. The geometric mean of the golden ratio and its conjugate is `i`, and
    the complex numbers are the universal ring extending the reals by it.
+5. **Doubling and halving.** Pairing a ring with itself, with the reversal (conjugation) twisted in, takes the
+   reals to the complex numbers, the quaternions and the octonions; each doubling loses something for good, and
+   the sum of squares stays multiplicative exactly up to the octonions. Halving a turn again and
+   again gives every angle, `2π` as a length, the circle as a line with its whole steps identified,
+   and winding numbers.
+6. **Space from reversal.** Space is what conjugation negates in the quaternions. Enclosing a center
+   takes corners at both ends of every direction, so at least four; four corners as opposed to each
+   other as they can be are exactly the regular tetrahedron; reversing one direction and then another is a turn; and
+   the figures that the tetrahedron's turns make from a point, and reversal keeps, are Fuller's jitterbug.
+7. **Sums of squares.** Every prime `4k + 1` is a sum of two squares (by Zagier's involution and by the
+   Gaussian integers), every natural is a sum of four (by descent and by the Hurwitz quaternions), and the sums
+   of two squares are characterized.
 
 ## Layout
 
@@ -40,10 +58,15 @@ not even propositional extensionality or quotient soundness).
 | `NumberTheory/15–23` | Paper II, second part: counting, `+`, `·`, the weld, integers, rationals, primes |
 | `NumberTheory/24–31` | Paper III: factorials, the doubled register, exponentiation, deciding as counting, mediators, the golden binary |
 | `NumberTheory/32–42` | Paper IV: the dyadic tower, the reals, apartness, completeness, square roots, the complex register, the exponential and logarithm |
+| `Geometry/43–46`, `74` | Paper V: self-doubling, the octonions as its cap, the Hopf map, the unending tower |
+| `Geometry/09`, `47–54` | Paper VI: points and lines, halving a turn, arc length, angles, path lifting and winding |
+| `Geometry/55`, `58–60`, `68`, `69`, `72`, `75–79` | Paper VII: space, enclosing a center, the tetrahedron, turns, the jitterbug |
+| `Geometry/61–66` | Sums of two and of four squares (paper to come) |
+| `Geometry/56`, `57`, `67`, `70`, `71`, `73` | Polyhedra; the integral mediators; mediators and covers |
 | `NumberTheory/` (unnumbered) | Tools: isomorphisms, a verified ring normalizer, rational and real order |
-| `paper/`, `paper2/`, `paper3/`, `paper4/` | The four preprints (LaTeX), each with a generated declaration inventory |
+| `paper/`, `paper2/` … `paper7/` | Preprints I–VII (LaTeX), each with a generated declaration inventory; `paper9/` is a parked draft |
 | `CLAIMS.md` | Every claim in the framework's words, the Lean declarations that state it, and how closely they fit |
-| `scripts/` | The audit: source scan, axiom footprint of every declaration, `Nat`-freeness before it is derived |
+| `scripts/` | The audit: source scan, axiom footprint of every declaration, `Nat`-freeness before it is derived, commitment tags |
 
 Modules are numbered in build order, and their file names state their claim
 (e.g. `NumberTheory/42_TheContinuaOfTheTwoRegistersAreOne.lean`); each opens with a summary of
@@ -74,8 +97,11 @@ audited, axiom-free status.
 - II. *The Structure of Distinction from a Proof Assistant's Encoding of Properties*
 - III. *Number from Distinction: Elementary Arithmetic Without Axioms in Constructive Type Theory*
 - IV. *Arithmetic and Geometric Means: From Repeated Halving to the Real Line, the Exponential, and the Complex Numbers*
+- V. *Self-Doubling, from the Reals to the Octonions: An Axiom-Free Formalization in Lean 4*
+- VI. *The Circle from Halving: Angle, Arc Length and Winding Without Axioms in Lean 4*
+- VII. *Space from Reversal: Enclosure, the Tetrahedron and the Jitterbug Without Axioms in Lean 4*
 
-Preprints in preparation.
+Preprints in preparation. Individual theorems are standard mathematics, and each paper says what earlier work it found.
 
 ## License
 
