@@ -1,0 +1,490 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\setlength{\LTcapwidth}{\textwidth}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\emergencystretch=3em
+
+% ---------------------------------------------------------------------------
+% Notation (shared with the companion papers where possible)
+% ---------------------------------------------------------------------------
+% Lean names in typewriter, with straight primes (a prime would otherwise print as a curly quote).
+\ExplSyntaxOn
+\tl_new:N \l__ard_lean_tl
+\NewDocumentCommand{\lean}{m}
+  {
+    \tl_set:Nx \l__ard_lean_tl { \detokenize{#1} }
+    \tl_replace_all:Nnn \l__ard_lean_tl { ' } { \textquotesingle }
+    \texttt { \l__ard_lean_tl }
+  }
+\ExplSyntaxOff
+\newcommand{\Prop}{\mathsf{Prop}}
+\newcommand{\Type}{\mathsf{Type}}
+\newcommand{\Empty}{\mathsf{Empty}}
+\newcommand{\Unit}{\mathsf{Unit}}
+\newcommand{\Bool}{\mathsf{Bool}}
+\newcommand{\Nat}{\mathsf{Nat}}
+\newcommand{\TT}{\mathsf{True}}
+\newcommand{\FF}{\mathsf{False}}
+\newcommand{\Seg}{\mathsf{Seg}}
+\newcommand{\Mid}{\mathsf{Mid}}
+\newcommand{\Real}{\mathsf{Real}}
+\newcommand{\Cpx}{\mathsf{Cpx}}
+\newcommand{\Quat}{\mathsf{Quat}}
+\newcommand{\Cut}{\mathsf{Cut}}
+\newcommand{\DCut}{\mathsf{DecidedCut}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Hq}{\mathbb{H}}
+\newcommand{\Oc}{\mathbb{O}}
+\newcommand{\Sed}{\mathbb{S}}
+\newcommand{\cj}[1]{{#1}^{*}}
+\newcommand{\Dbl}{\mathsf{D}}
+\newcommand{\apart}{\mathrel{\#}}
+\newcommand{\sub}[2]{\{#1 \mid #2\}}
+\newcommand{\ax}[1]{\textup{\textsc{#1}}}
+\newcommand{\noax}{\ax{no axioms}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{fact}[theorem]{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Each formal statement is followed by the Lean name(s) and axiom footprint.
+\newcommand{\leanref}[2]{\par\nopagebreak\smallskip{\normalfont\small\raggedright\noindent Lean: #1\nobreak\quad\mbox{[#2]}\par}}
+
+% Title and subtitle approved by the author 2026-12-24.
+\title{Space from Reversal:\\ Enclosure, the Tetrahedron and the Jitterbug Without Axioms in Lean~4}
+
+\author{Jean Moorman\\ {\small Unaffiliated} \\ {\small \texttt{jeanmmoorman@gmail.com}}}
+
+\date{December 24, 2026}
+
+\begin{document}
+
+\maketitle
+
+% Abstract approved by the author 2026-12-24.
+\begin{abstract}
+Reversal sends every quaternion to its conjugate. It keeps the real line, and what it negates is the space of three directions. We ask how far reversal alone
+leads in that space, and follow it to a solid, to its rotations and to a motion. A direction has two ends, so a solid that encloses a center needs a corner at both ends of every
+direction; it follows that there are at least four corners. Two corners can be exact opposites and four cannot, but four that are as opposed to each other as they can be are exactly
+the regular tetrahedron, turned and scaled. Reversing one direction and then another is a rotation, and every rotation that moves something arises in this way. The tetrahedron has twelve rotations. Applied to one point they make a
+figure, and the figures that reversal keeps are, up to size, exactly the twelve points $(0, \pm a, \pm b)$, cyclically shifted, of Fuller's jitterbug, a motion of eight rigid triangles between the octahedron and the cuboctahedron. Most of these facts are classical. What we add is their
+derivation in one line, and a constructive account of each: which statements hold outright, which only in doubly negated form, and, in the main cases, which decision about real numbers the difference costs. All 927 declarations covered are checked in Lean~4 to depend on
+no axioms.
+\end{abstract}
+
+% ===========================================================================
+\section{Introduction}\label{sec:intro}
+% ===========================================================================
+
+Conjugation of quaternions, $a + bi + cj + dk \mapsto a - bi - cj - dk$, is a reversal: done twice, it is nothing. It fixes the real line and negates the rest, and the rest is space. This paper takes that as the definition of space and asks what
+else reversal determines there. The answer is a chain in which each link uses reversal again.
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Enclosing a center} (Section~\ref{sec:enclose}). Reversal exchanges the two ends of a direction. To enclose a center takes a corner at both ends of every direction, and this forces at least four corners in space.
+\item \textbf{As opposed as possible} (Section~\ref{sec:opposed}). Two corners can be each the negative of the other. For four there is a bound on how opposed they can all be; four corners that reach it cancel, and, if their length is positive, they are exactly the corners of a regular tetrahedron.
+\item \textbf{Reversing twice} (Section~\ref{sec:turns}). To reverse one direction and then another is a rotation. Every rotation that moves something is of this kind. Twelve rotations keep the tetrahedron.
+\item \textbf{Turns that reversal keeps} (Section~\ref{sec:jitterbug}). The twelve rotations make a figure from any point. Reversal keeps the figure exactly when a coordinate of the point is zero, and then the figure is a jitterbug: up to size, and the zero point aside, the twelve corners of a
+  linkage of eight rigid triangles that moves from the octahedron through the cuboctahedron and back.
+\end{enumerate}
+
+\paragraph{Constructive content.} Everything is proved in Lean's core logic without excluded middle or choice, over real numbers given by sequences of rationals. Equality and order of such numbers cannot be decided, and several of the classical statements split in two. It is never refuted both that a center is
+inside and that it is outside, but to say which holds, in general, is to decide the signs of reals (Theorem~\ref{thm:alternative}). A rotation that moves something is outright two reversals; for all rotations this holds only doubly refuted, and the outright form would decide something about reals that has no
+known constructive proof (Theorem~\ref{thm:every}). By contrast, in which of two orders the corners of a tetrahedron are given can be computed (Theorem~\ref{thm:tetrahedron}).
+
+\paragraph{What we do not claim.} Most of the mathematics is known. The least number of corners belongs to the theory of positive spanning sets~\cite{Davis1954}; the bound on opposed corners is Rankin's~\cite{Rankin1955}; that every rotation is two reflections, with the formula for its quaternion, is in Coxeter~\cite{Coxeter1946}; that the zero
+coordinate gives twelve points with icosahedron, cuboctahedron and octahedron among them is in Rastanawi and Rote~\cite{RastanawiRote2022}. Formal proofs exist of the bound~\cite{LeapsInBounds} and of the rigidity of the jitterbug~\cite{rhleanJitterbug2026}, both in Lean and both very recent. That space has three directions is
+not explained: it is taken over from the quaternions. Section~\ref{sec:related} says in detail what we did and did not find.
+
+\paragraph{Artifact.} The paper covers twelve modules of the library \texttt{Geometry}: G55, G58--G60, G68, G69, G72 and G75--G79 (numbered after the modules of the companion papers~\cite{paperI,paperII,paperIII,paperIV,paperV,paperVI}). They are checked with Lean v4.37.1~\cite{demoura2021lean4} and depend only on Lean's core and on
+the companion libraries; auxiliary definitions and lemmas come from other modules of \texttt{Geometry}, some of them (such as G56, G61, G64, G70 and G71) not covered by any paper yet. G72 also contains statements about covers that are left to a later paper. Appendix~\ref{app:claims} maps the framework's claims to theorems, and Appendix~\ref{app:inventory} lists every declaration with its axioms. The source is at
+\url{https://github.com/jean-moorman/ARD}.
+
+% ===========================================================================
+\section{Setting}\label{sec:setting}
+% ===========================================================================
+
+\paragraph{Equality up to a relation.} Each structure carries its own equivalence relation $\approx$, respected by its operations; no quotients are formed. A real number is a regular sequence of rationals~\cite{paperIV}, a quaternion is
+$a + bi + cj + dk$ with real $a, b, c, d$, and equality is componentwise.
+
+\paragraph{Deciding.} Equality of reals cannot be decided, nor can the sign of a real. What can be done is \emph{approximate splitting}: if $a < b$, then for every $x$, $a < x$ or $x < b$. Two reals are \emph{apart} if one is less than the other; reals that are not apart are equal.
+
+\paragraph{Doubly refuted.} A statement is \emph{refuted} if it implies a contradiction, and \emph{doubly refuted} if its refutation is refuted. Classically that is the same as being true. Here it is weaker: it says that the statement cannot be refuted, not that a proof or a witness is at hand. We say \emph{outright} for the
+statement itself. Several results below hold outright under a hypothesis and doubly refuted without it, and in the main cases we show what the outright form would cost.
+
+% ===========================================================================
+\section{Space is what reversal negates}\label{sec:space}
+% ===========================================================================
+
+The quaternions carry a reversal, conjugation: $\cj{(a + bi + cj + dk)} = a - bi - cj - dk$. It splits them into two parts. What it keeps is the real line. What it negates is space: by~\cite{paperV}, $\cj q \approx -q$ if and only if the real part of $q$ is $\approx 0$. We therefore take \emph{space} to be the vectors $v = (x, y, z)$ of
+three reals, read as the quaternions $xi + yj + zk$.
+
+\begin{theorem}[space]\label{thm:space}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+\item Every quaternion with real part $\approx 0$ is a vector of space, and conjugation sends $v$ to $-v$.
+\item The quaternion product of two vectors is $-(v \cdot w) + v \times w$, with the usual scalar and vector products.
+\item $v^2 \approx -1$ if and only if $v \cdot v \approx 1$: the unit vectors are the square roots of $-1$.
+\end{enumerate}
+\leanref{\lean{Vec3.toQuat}, \lean{Vec3.toQuat_onto}, \lean{Mirror.conj_space}, \lean{Vec3.toQuat_mul}, \lean{Vec3.mul_self_iff}}{\noax}
+\end{theorem}
+
+That there are three directions is not explained here. It comes from two doublings of the reals~\cite{paperV}. Section~\ref{sec:enclose} does not use it, and works in any number of directions.
+
+\begin{definition}[rotations]\label{def:rotation}
+A \emph{rotation of space} is a map from vectors to vectors that respects $\approx$, sums and real multiples, and keeps the scalar product and the vector product.
+\leanref{\lean{Vec3.IsRotation}}{\noax}
+\end{definition}
+
+\begin{theorem}[rotations are unit quaternions]\label{thm:spin}
+For a unit quaternion $q$ the map $v \mapsto q\,v\,\cj q$ is a rotation, products of quaternions go to composites, and every rotation is of this form. For a unit vector $u$ and an angle $\theta$, the quaternion $\cos\theta + (\sin\theta)\, u$ keeps $u$ and takes every $v$ across $u$ to $(\cos 2\theta)\, v + (\sin 2\theta)\, u \times v$.
+\leanref{\lean{Vec3.rot}, \lean{Vec3.rot_isRotation}, \lean{Vec3.rot_mul}, \lean{Axis.rotation_is_spin}, \lean{Axis.axisQ}, \lean{Axis.rot_axis}}{\noax}
+\end{theorem}
+
+We say that $v$ is \emph{across} $u$ if $u \cdot v \approx 0$. Angles are those of~\cite{paperVI}: $\cos\theta + (\sin\theta)\, i$ stands for the point $e(\theta)$ of the circle constructed there by halving a turn, and one turn is the unit.
+
+% ===========================================================================
+\section{Enclosing a center}\label{sec:enclose}
+% ===========================================================================
+
+A direction, like a distinction, has two ends, and reversal exchanges them. This section draws the consequence for a solid around a center. Let $d$ be a number of directions. A \emph{corner} is a list of $d$ reals; corners $V_1, \ldots, V_n$ are given as a finite list, and the center is $0$. (In Lean the list is of names for corners, so repetitions are allowed.)
+
+\begin{definition}[inside and outside]\label{def:inside}
+The center is \emph{inside} if for some $e > 0$ every $x$ with $|x_i| \le e$ for all $i$ is a convex combination of the corners. It is \emph{outside} if there is a vector $n$, with some coordinate apart from $0$, such that $n \cdot V_c \le 0$ for every corner.
+\leanref{\lean{Corners.Cone}, \lean{Corners.Box}, \lean{Corners.Inside}, \lean{Corners.Outside}}{\noax}
+\end{definition}
+
+The first says what the corners reach, the second what bounds them. A center on the surface counts as outside.
+
+\begin{theorem}[one alternative]\label{thm:alternative}
+Let there be at least one direction.
+\begin{enumerate}[label=(\roman*)]
+\item The center is not both inside and outside.
+\item It is not refuted to be inside and also refuted to be outside. Hence it is not outside if and only if it is doubly refuted that it is inside, and conversely with the two exchanged.
+\item That one of the two holds, for all finite lists of corners in every number $d \ge 1$ of directions, is equivalent to the decidability of signs: for every real $a$, $a \le 0$ or $a > 0$.
+\end{enumerate}
+\leanref{\lean{Corners.not_both}, \lean{Corners.not_neither}, \lean{Corners.not_outside_iff}, \lean{Corners.not_inside_iff}, \lean{Corners.inside_or_outside_iff}}{\noax}
+\end{theorem}
+
+This is the pattern of truth values in~\cite{paperI}. There no proposition is refuted to be equivalent to $\FF$ and also refuted to be equivalent to $\TT$, and that every proposition is one or the other is equivalent to excluded middle. The proof is Farkas' lemma: a point is a sum of nonnegative multiples of the corners, or some $n$ has the point strictly ahead and no
+corner ahead. We prove it by induction on the corners, in a form that allows signs of reals to be decided on the way to a fixed conclusion $R$ (\lean{Corners.reached_or_cut}). With $R$ a contradiction, such decisions are always allowed, and (ii) follows; with signs decidable, any $R$ may be taken, which gives one half of (iii); for the other half, the corners $1$ and $-a$ on the line have the center inside or outside according to the sign of $a$. That Farkas' lemma for real matrices is constructively equivalent to a decision of this kind, the limited principle of omniscience, is due to Berger and Svindland~\cite{BergerSvindland2022}, who also show that one may assume the alternative when proving a negated statement; our theorem concerns the interior of a hull. The induction is in the spirit of Bartl's short algebraic proof~\cite{Bartl2012}.
+
+\begin{theorem}[corners at both ends]\label{thm:ends}
+If the center is inside, then for every $n$ with some coordinate apart from $0$ there is a corner with $n \cdot V_c > 0$ and a corner with $n \cdot V_c < 0$. Conversely, if there is at least one direction and for every such $n$ there is a corner with $n \cdot V_c > 0$, it is doubly refuted that the center is inside.
+\leanref{\lean{Corners.both_ends}, \lean{Corners.exists_ahead}, \lean{Corners.ahead_converse}}{\noax}
+\end{theorem}
+
+Now count. Take any $d - 1$ corners. By elimination, it is refuted that no $n$ is across all of them (\lean{Corners.leave}; outright this would decide something about reals, \lean{Corners.leave_outright}). Along that last direction those corners do nothing, and by Theorem~\ref{thm:ends} it needs one corner at each end. So there are at least $(d - 1) + 2$.
+
+\begin{theorem}[the least number of corners]\label{thm:fewest}
+If the center is inside, there are at least $d + 1$ corners, also when repeated corners are counted once. Some $d + 1$ corners have it inside.
+\leanref{\lean{Corners.last_direction}, \lean{Corners.corners_of_inside}, \lean{Corners.distinct_all}, \lean{Corners.fewest_all}}{\noax}
+\end{theorem}
+
+The bound is classical, in the language of positive spanning sets~\cite{Davis1954}.
+
+So two corners on a line, three in a plane, four in space (\lean{Corners.line_plane_space}). On the line, two corners have the center inside exactly when they lie strictly on opposite sides of it (\lean{Corners.line_iff}). The number four is thus the two ends of one direction and one corner for each of the other two.
+
+Being fewest does not make a solid regular. The corners $e_1, e_2, e_3, -(e_1 + e_2 + e_3)$ have the center inside, and two of their edges have squared lengths $2$ and $6$ (\lean{Corners.lopsided}, \lean{Corners.edges}). Something more must be asked.
+
+% ===========================================================================
+\section{As opposed as possible}\label{sec:opposed}
+% ===========================================================================
+
+Two corners of one length can be opposite, each the negative of the other. Three or more, of positive length, cannot all be (\lean{Opposed.not_all_opposite}). How opposed can they be? We measure opposition by the scalar product: the more negative, the more opposed.
+
+\begin{theorem}[the bound]\label{thm:bound}
+Let $V_0, \ldots, V_m$ be corners in any number of directions, $m \ge 1$, all of squared length $r$.
+\begin{enumerate}[label=(\roman*)]
+\item If $m\,(V_i \cdot V_j) \le s$ for all $i \ne j$, then $-r \le s$.
+\item If $m\,(V_i \cdot V_j) \le -r$ for all $i \ne j$, then equality holds for all $i \ne j$, and $V_0 + \cdots + V_m \approx 0$.
+\end{enumerate}
+\leanref{\lean{Opposed.optimal}, \lean{Opposed.no_more}, \lean{Opposed.AsOpposed}, \lean{Opposed.cancel}, \lean{Opposed.two_are_negatives}}{\noax}
+\end{theorem}
+
+This is Rankin's simplex bound~\cite{Rankin1955}; for the case of equality see~\cite{FickusEtAl2017}. The reason is that the squared length of the sum is not negative. For corners of length one the bound is $-1$ for two corners, $-\tfrac12$ for three and $-\tfrac13$ for four. We call corners \emph{as opposed as they can be} if they satisfy the hypothesis of~(ii).
+
+For $m = 1$, (ii) says that each corner is the negative of the other. For larger $m$ and positive $r$ it is what remains of negation when more than two must share it. No corner is the negative of another (\lean{Opposed.none_opposite}), but each is the negative of the sum of the others.
+
+The bound is reached on the line by $1$ and $-1$, in the plane by a regular triangle, and in space by the four corners
+\[
+  (1, 1, 1),\quad (1, -1, -1),\quad (-1, 1, -1),\quad (-1, -1, 1)
+\]
+of the \emph{tetrahedron} $T$ (\lean{Opposed.line_opposed}, \lean{Opposed.plane_opposed}, \lean{Opposed.tc_four}). With fewer directions it need not be reached: not by three corners of positive length on a line, nor by four of squared length $3$ in the plane $z = 0$ (\lean{Opposed.line_three_not}, \lean{Opposed.plane_four_not}).
+
+\begin{theorem}[the tetrahedron]\label{thm:tetrahedron}
+Four corners of space of squared length $r > 0$ are as opposed as they can be if and only if there are a rotation $f$ and a real $c > 0$ with $3c^2 \approx r$ such that they are $c\, f(t_1), \ldots, c\, f(t_4)$, where $t_1, \ldots, t_4$ are the corners of $T$ in the order above or with the last two exchanged. The two orders exclude each other.
+
+For $r = 3$, which order holds is decided by a computation, the set of the four corners is the image of the set of corners of $T$ under one rotation, and the center is inside.
+\leanref{\lean{Opposed.any_length_pos}, \lean{Opposed.exclusive_pos}, \lean{Opposed.which}, \lean{Opposed.set_form}, \lean{Opposed.Four.inside}}{\noax}
+\end{theorem}
+
+The scale must be positive: $T$ itself is $-f(t_1), \ldots, -f(t_4)$ in the exchanged order, for a half turn $f$ (\lean{Opposed.both_orders}). For the proof, scale to $r = 3$ and halve the sums of the first corner with each of the others. By Theorem~\ref{thm:bound} these three vectors have length one and are across each other. So the third is $\pm$ the vector product of the first two. The square of this sign is $1$, and approximate splitting decides which sign it is. The rotation is read off from the
+three vectors, and an exchange of two corners corrects the sign.
+
+\paragraph{The tetrahedron and its dual.} The same solid appears in a second reversal, one of solids. For a set $S$ of vectors let $S^\circ$ be the set of $y$ with $x \cdot y \ge -1$ for all $x$ in $S$: the negative of the usual polar. It reverses inclusion. Let $C$ be the cube with corners $(\pm1, \pm1, \pm1)$, $O$ the octahedron with
+corners $\pm e_1, \pm e_2, \pm e_3$, and $T$ and $-T$ the solid tetrahedra on the corners above and on their negatives.
+
+\begin{theorem}[a reversal of solids]\label{thm:polar}
+$O = T \cap (-T)$; $C$ is the convex hull of the corners of $T$ and $-T$; and neither of $T$, $-T$ contains the other. Moreover $O^\circ = C$, $C^\circ = O$, $T^\circ = T$ and $(-T)^\circ = -T$, all as equivalences pointwise. So among these four solids exactly the two tetrahedra are fixed.
+\leanref{\lean{Polar.Pol}, \lean{Polar.pol_antitone}, \lean{Polar.polar_exchange}, \lean{Polar.inTet_iff_hull}, \lean{Polar.inTetNeg_iff_hull}, \lean{Polar.inOct_iff_hull}}{\noax}
+\end{theorem}
+
+Each solid is given by inequalities and shown to be the convex hull of its corners, with explicit weights. An order-reversing map on a linear order fixes at most one element; here the order is not linear, and two incomparable solids are fixed.
+
+% ===========================================================================
+\section{Reversing twice}\label{sec:turns}
+% ===========================================================================
+
+\begin{definition}[reversing a direction]\label{def:mirror}
+For a unit vector $n$, let $\sigma_n(v) = v - 2 (n \cdot v)\, n$.
+\leanref{\lean{Mirror.mirror}}{\noax}
+\end{definition}
+
+\begin{proposition}[a mirror]\label{prop:mirror}
+$\sigma_n$ sends $n$ to $-n$, keeps every vector across $n$, is its own inverse, and keeps scalar products. It reverses orientation: $\sigma_n(v) \times \sigma_n(w) \approx -\sigma_n(v \times w)$. Reversing the three axes one after another gives $v \mapsto -v$, the conjugation of Section~\ref{sec:space}.
+\leanref{\lean{Mirror.mirror_reverses}, \lean{Mirror.mirror_keeps}, \lean{Mirror.mirror_mirror}, \lean{Mirror.mirror_dot}, \lean{Mirror.mirror_cross_unit}, \lean{Mirror.three_reversals}}{\noax}
+\end{proposition}
+
+\begin{theorem}[two reversals are a turn]\label{thm:two}
+For unit vectors $m, n$ the map $\sigma_m \sigma_n$, which reverses $n$ first, is the rotation by the unit quaternion $m \cdot n + n \times m$. If $n \times m$ has positive length, there are a unit vector $u$ and an angle $\theta$ with $\cos\theta \approx m \cdot n$ such that it is the rotation by $\cos\theta + (\sin\theta)\, u$, and so
+turns by $2\theta$ about $u$.
+\leanref{\lean{Mirror.pairQ}, \lean{Mirror.two_reversals}, \lean{Mirror.reversals_isRotation}, \lean{Mirror.angle}, \lean{Axis.rot_axis}}{\noax}
+\end{theorem}
+
+\begin{theorem}[every turn is two reversals]\label{thm:every}
+Let $f$ be a rotation.
+\begin{enumerate}[label=(\roman*)]
+\item If for some $v$ a coordinate of $f(v) - v$ is apart from $0$, then $f = \sigma_m \sigma_n$ for some unit vectors $m, n$.
+\item Without this hypothesis, that $f$ is of this form is doubly refuted.
+\item If (i) held for every rotation without the hypothesis, then for all reals $x, y, z$ with $xy \approx xz \approx yz \approx 0$ one could say of one of them that it is $\approx 0$.
+\end{enumerate}
+\leanref{\lean{Mirror.TwoReversals}, \lean{Mirror.Differ}, \lean{Mirror.rotation_is_two_reversals}, \lean{Mirror.rotation_two_reversals}, \lean{Mirror.llpo3}}{\noax}
+\end{theorem}
+
+For (i), $f$ is the rotation by some $\cos\theta + (\sin\theta)\, u$; take any unit vector $n$ across $u$ and turn it by $\theta$ about $u$ to get $m$. For (iii), $n$ is across the imaginary part of the quaternion. A rotation close to the identity gives no hint where its axis is, and $n$ would have to be found all the same. The conclusion of (iii) is a consequence of
+excluded middle for which no constructive proof is to be expected; it is a relative of the lesser limited principle of omniscience.
+
+\begin{theorem}[the turns of the tetrahedron]\label{thm:turns}
+A rotation of space carries corners of $T$ to corners of $T$ if and only if it is $v \mapsto q\,v\,\cj q$ for one of the $24$ \emph{Hurwitz units} $\pm1, \pm i, \pm j, \pm k, \tfrac12(\pm1 \pm i \pm j \pm k)$. Two units give the same rotation if and only if they are equal or opposite. The rotations are exactly the twelve maps
+that shift the three axes cyclically and change an even number of signs, and these are different.
+\leanref{\lean{Hurwitz.units}, \lean{Hurwitz.units_group}, \lean{Hurwitz.tet_rotation_iff}, \lean{Hurwitz.units_two_to_one}, \lean{Orbit.turn}, \lean{Orbit.twelve}, \lean{Orbit.turn_keeps}, \lean{Orbit.turn_inj}}{\noax}
+\end{theorem}
+
+We call these rotations the \emph{turns} of the tetrahedron. Reversal is not among them: $v \mapsto -v$ is not a rotation (\lean{Orbit.neg_not_rotation}).
+
+% ===========================================================================
+\section{Turns that reversal keeps}\label{sec:jitterbug}
+% ===========================================================================
+
+A solid can be made from its turns and one point. For a vector $p$, the \emph{figure} of $p$ is the set of all $f(p)$ with $f$ a turn of the tetrahedron. It has at most twelve points, and it is also the figure of each of them (\lean{Orbit.made_iff_of_made}). From $(1, 1, 1)$ one gets the corners of $T$ back. Reversal takes the figure of $p$ to that of $-p$; when is this the same figure?
+
+\begin{definition}[the jitterbug]\label{def:jitterbug}
+For reals $a, b$, the \emph{jitterbug at $(a, b)$} consists of the twelve labelled points $(0, \pm a, \pm b)$, $(\pm b, 0, \pm a)$, $(\pm a, \pm b, 0)$. It is a \emph{moment} of the jitterbug if $a, b \ge 0$ and $a^2 - ab + b^2 \approx 1$.
+\leanref{\lean{Jitter.pt}, \lean{Jitter.Flex}, \lean{Orbit.Fig}}{\noax}
+\end{definition}
+
+The name is Fuller's, for a model of eight triangles hinged at their corners~\cite{FullerSynergetics}. The normalization keeps the triangles of one size:
+
+\begin{theorem}[a rigid motion of triangles]\label{thm:rigid}
+At every moment there are eight triangles among the twelve points, two at each label, and all their sides have squared length $2$. Every point has squared length $a^2 + b^2$. The radius is equal to the side if and only if $a \approx b$. Exchanging $a$ and $b$ reflects the figure in the plane $y = z$. Two different labels share a point only if $a \approx 0$ or $b \approx 0$.
+\leanref{\lean{Jitter.tri}, \lean{Jitter.tri_rigid}, \lean{Jitter.flex_rigid}, \lean{Jitter.two_triangles}, \lean{Jitter.radius}, \lean{Jitter.real_radius_eq_edge_iff}, \lean{Jitter.mirror_pt}, \lean{Jitter.coincide_end}}{\noax}
+\end{theorem}
+
+Read as a motion from $(1, 0)$ to $(0, 1)$, it starts at an octahedron, where the points coincide in pairs, passes an icosahedron and then the cuboctahedron, and goes on through the mirror images (Appendix~\ref{app:moments}). Theorem~\ref{thm:reversal} says where it comes from.
+
+\begin{theorem}[reversal and the jitterbug]\label{thm:reversal}
+For every vector $p$ the following are equivalent:
+\begin{enumerate}[label=(\roman*)]
+\item the figure of $p$ is kept by reversal: with each point it contains the opposite one;
+\item one of the three coordinates of $p$ is $\approx 0$;
+\item for some reals $a, b$, the figure of $p$ is the jitterbug at $(a, b)$.
+\end{enumerate}
+Every jitterbug is the figure of $(0, a, b)$.
+\leanref{\lean{Orbit.Keeps}, \lean{Orbit.Made}, \lean{Orbit.Reversible}, \lean{Orbit.reversible_iff}, \lean{Orbit.reversible_iff_jitterbug}, \lean{Orbit.orbit_rotations}}{\noax}
+\end{theorem}
+
+For the step from (i) to (ii): $-p$ must be the image of $p$ under one of the twelve turns. If the turn only changes signs, an even number of them, some coordinate has kept its sign and is therefore its own negative. If it also shifts the axes, following a coordinate around the cycle gives the same. No sign has to be decided, and (ii) holds outright. So the
+starting point $(0, a, b)$ is, up to a turn, what reversal leaves.
+
+\begin{theorem}[which jitterbug]\label{thm:which}
+Let the figure of $p$ be kept by reversal, and let $p$ have positive length. Then it is doubly refuted that for some $k > 0$ the figure of $k\,p$ is a moment of the jitterbug. If it held outright for all such $p$, then every real would be $\ge 0$ or $\le 0$. For $p \approx 0$ no multiple gives a moment.
+\leanref{\lean{Orbit.to_flex}, \lean{Orbit.to_flex_outright}, \lean{Orbit.zero_no_moment}}{\noax}
+\end{theorem}
+
+\begin{theorem}[twelve points for twelve turns]\label{thm:free}
+Let $a, b$ be reals.
+\begin{enumerate}[label=(\roman*)]
+\item Every turn of the tetrahedron permutes the points of the jitterbug at $(a, b)$, by one relabelling that serves for all $a$ and $b$.
+\item If neither $a$ nor $b$ is $\approx 0$, two turns take $(0, a, b)$ to the same point only if they are the same turn, and the twelve points are different; if $a$ and $b$ are both apart from $0$, the points are pairwise apart.
+\item If exactly one of $a, b$ is $\approx 0$, two labels share a point if and only if they differ at most in the sign of that weight.
+\end{enumerate}
+\leanref{\lean{Orbit.holds_uniform}, \lean{Orbit.holds_onto}, \lean{Orbit.free_rotations}, \lean{Orbit.pts_inj}, \lean{Orbit.pts_apart}, \lean{Orbit.pairs_a}, \lean{Orbit.pairs_b}}{\noax}
+\end{theorem}
+
+At every moment, then, the figure has the twelve turns of the tetrahedron and reversal besides, which the tetrahedron itself does not have.
+
+% ===========================================================================
+\section{Method and footprint}\label{sec:method}
+% ===========================================================================
+
+The audit of the companion papers covers all libraries. It builds the project, scans the comment-stripped sources for
+escape hatches (\lean{sorry}, \lean{Classical}, \lean{native_decide}, \lean{decide}, \lean{unsafe}, \lean{opaque},
+\lean{extern}, \lean{implemented_by}, imports outside the project), and computes with Lean's \lean{collectAxioms} the
+axioms of every declaration except Lean's internal auxiliaries, failing unless each set is contained in $\{\lean{propext}, \lean{Quot.sound}\}$.
+
+\paragraph{Footprint.} The twelve modules contain 927 named declarations: 694 theorems, 227 definitions and 6 inductive types; the counts include the structures' field projections, but not constructors and lemmas generated by Lean. All depend on no axioms. (Two generated injectivity lemmas, not used, depend on \lean{propext}.)
+
+\paragraph{Algebra by computation.} Polynomial identities are proved by the verified normalizer of~\cite{paperIII}; the one for Theorem~\ref{thm:two} has nine variables, the largest here thirteen. The $24$ units and the counts of Appendix~\ref{app:moments} are computed over the rationals, the integers and $\Q(\sqrt5)$, where equality is decided, and carried to the reals along faithful maps.
+
+\paragraph{Independent audits.} Every module, and a draft of this paper, was compared, statement against prose, by automated auditors that had not taken part in writing it (see the acknowledgements). No false theorem was found in Lean, but several sentences claimed too much, and the draft misprinted Theorem~\ref{thm:tetrahedron}, without the condition $c > 0$. Theorem~\ref{thm:every}(iii), the last clauses of Theorem~\ref{thm:which}
+and the case of arbitrary length in Theorem~\ref{thm:tetrahedron} were added in response.
+
+\paragraph{Commitments.} A meta-program tags every declaration with what it reaches beyond intuitionistic higher-order logic: \textbf{N}, a recursive data type such as $\Nat$; \textbf{A}, a universe used as a term; \textbf{L}, none (Table~\ref{tab:commit}). The reals are N. A occurs in the four statements that quantify, inside the statement, over the type that names the corners.
+
+\begin{table}[tb]
+\centering
+\small
+\input{commitments.tex}
+\caption{Commitment tags of the declarations of Appendix~\ref{app:inventory}, per module.}\label{tab:commit}
+\end{table}
+
+% ===========================================================================
+\section{Related work}\label{sec:related}
+% ===========================================================================
+
+Statements of the form ``we found no earlier'' below rest on searches made on December 23 and 24, 2026. The repositories mentioned change daily, and not every library was searched at its source; in particular the Isabelle, HOL Light, Rocq and Agda libraries were searched only in part, the file lists of three large Lean repositories~\cite{tauceti,FormalPapers2026,AtlasLean2026} could be read only in part, and no search over all public code was available to us. We know the papers of Verheyen and Lov\'asz, and the publication data of Stachel's volume and of Fuller's book, only at second hand.
+
+\paragraph{Corners around a center.} The theory of positive linear dependence goes back to Davis~\cite{Davis1954}, whose work we know through later papers. A finite set spans positively exactly when the origin is in the interior of its convex hull~\cite{BaranyQi2025}, and Hare and Song call the least cardinality immediate~\cite{HareSong2015}. The condition of Theorem~\ref{thm:ends}, a corner strictly ahead in every direction, is also in print, classically~\cite{MondalEtAl2026}. (The theorem of Steinitz on interior points~\cite{Steinitz1913} bounds from above the number of points one
+needs to select.) Mathlib has, classically, that a convex hull has interior points if and only if the points span the space affinely~\cite{mathlib2020}, from which the bound follows. We found no earlier formal statement of the bound, and no constructive one.
+
+\paragraph{The alternative.} The nearest work is by Berger and Svindland, who show in Bishop's constructive mathematics that Farkas' lemma~\cite{Farkas1902} and Stiemke's~\cite{Stiemke1915} are each equivalent to the limited principle of omniscience, and that alternatives of this kind may be used when proving a negated statement~\cite{BergerSvindland2022}; earlier they related the separation
+of a point from a finitely generated hull to Markov's principle~\cite{BergerSvindland2016}. Theorem~\ref{thm:alternative} is the corresponding statement for the interior of a hull. Theorems of the alternative have been formalized over fields with decidable order in Rocq by Allamigeon and Katz~\cite{AllamigeonKatz2019}, in Isabelle~\cite{BotteschHaslbeckThiemann2019}, and with classical logic in Lean by Dvorak and
+Kolmogorov~\cite{DvorakKolmogorov2026} and in Tau Ceti~\cite{tauceti}. We found none over constructive reals.
+
+\paragraph{Opposed corners.} Theorem~\ref{thm:bound}(i) is due to Rankin~\cite{Rankin1955}; the proof by the length of the sum, with the case of equality, is in~\cite{FickusEtAl2017}, among others. A Lean proof of the inequality for unit vectors, on top of Mathlib, was published on December~7, 2026~\cite{LeapsInBounds}, and another was announced later that month. We found no earlier formal proof of the case of equality, nor of
+Theorem~\ref{thm:tetrahedron}. Mathlib defines regular simplices; we found no uniqueness theorem there.
+
+\paragraph{Solids.} Platonic solids are classified in HOL Light~\cite{HOLLight}, with a recent Isabelle version~\cite{FinkenAFP2026}, and polyhedra with their face lattices in Rocq~\cite{AllamigeonKatzStrub2022}. Solids that are their own negated polars are studied as self-polar or strongly self-dual polytopes~\cite{Lovasz1983,Jensen2019,HorvathProk2025}; the tetrahedron is a standard example.
+Polars, and the duality of cube and octahedron, are not new in formalized form either; we found no formal statement that treats the four solids of Theorem~\ref{thm:polar} together.
+
+\paragraph{Rotations.} Quaternions are Hamilton's~\cite{Hamilton1844}; the composition of rotations by half angles is in Rodrigues~\cite{Rodrigues1840}, and Coxeter credits the formula $v \mapsto q\,v\,q^{-1}$ to Cayley~\cite{Cayley1845}. Coxeter derives the quaternion of two reflections and with it that every rotation is a product of two~\cite{Coxeter1946}; it is the case of dimension three of the theorem of Cartan and Dieudonn\'e~\cite{Gallier2011}, and Wildberger has recently proved it
+over fields of characteristic other than two~\cite{Wildberger2026}. Mathlib, HOL Light~\cite{HOLLight} and Tau Ceti~\cite{tauceti} have the general theorem in classical form. Papers that call their proof of it constructive~\cite{FullerC2011,RodriguezAndrade2011} mean that it is an algorithm, not that the logic is intuitionistic. We found no earlier proof without excluded middle, nor the division into
+Theorem~\ref{thm:every}(i)--(iii). Rotations by unit quaternions have been formalized in Rocq~\cite{affeldtcohen2017,ShiChen2024} and PVS~\cite{deLima2024}, among others; that they reach every rotation is proved in Lean, on top of Mathlib, in~\cite{AtlasLean2026}. The $24$ units form a group in~\cite{FormalPapers2026}; Voight describes them with this tetrahedron~\cite[Section~11.2]{Voight2021}. The rotations of the tetrahedron are counted in Isabelle by the orbit-stabilizer
+theorem~\cite{RaedleAFP2017}. We found no earlier formal proof that the $24$ units give exactly the rotations of the tetrahedron.
+
+\paragraph{The jitterbug.} Fuller described the motion~\cite{FullerSynergetics}; Verheyen classified such transformers~\cite{Verheyen1989}, and Stachel analysed the motion of the linkage, noting that it has a second motion besides the symmetric one treated here~\cite{Stachel1994}. Koca and coauthors obtain the same family from the group that joins the twelve
+rotations with reversal, in quaternions~\cite{Koca2016}, and Rastanawi and Rote find for that group that a starting point with one coordinate zero gives twelve points, an icosahedron with the special positions of Appendix~\ref{app:moments}~\cite{RastanawiRote2022}. There reversal is part of the group. Starting from the twelve rotations alone and asking when
+reversal keeps the figure is an elementary variation; we did not find it stated.
+
+In Lean, with Mathlib, the public repository~\cite{rhleanJitterbug2026} has since November 2026 the rigid triangles, the mirror, and that the two ends are one octahedron, and since December that the figure is closed under negation, together with another characterization: the figures are, up to similarity, the hinged states in which every triangle turns about its own axis and
+slides along it. Theorem~\ref{thm:rigid} overlaps with it; ours is proved without axioms, with the rigidity over any commutative ring. We did not find there that points coincide only at the ends, nor a statement about the rotations of the tetrahedron.
+
+% ===========================================================================
+\section{Limits}\label{sec:limits}
+% ===========================================================================
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Three directions.} That space has three directions is a fact about the quaternions, not a consequence of reversal. The number of corners would be $d + 1$ in any number $d$ of directions.
+\item \textbf{A chosen measure.} \emph{As opposed as possible} is measured by the scalar product and asked of all pairs at once. The word describes corners that reach the bound of Theorem~\ref{thm:bound}. Where there are too few directions to reach it we do not say what is best.
+\item \textbf{Uniqueness.} That the regular triangle is the only solution in the plane is not proved. The decision of the order, the statement about sets and the inside in Theorem~\ref{thm:tetrahedron} are proved at one length.
+\item \textbf{One motion.} The jitterbug is a family of figures with two weights. That it can be traversed continuously is not stated, and other motions of the linkage are not treated. The moments of Appendix~\ref{app:moments} are identified by points, distances and counts.
+\item \textbf{Doubly refuted statements.} They are weaker than their classical readings. That the weaker form is needed is shown by reduction to a decision about reals, in Theorems~\ref{thm:alternative}, \ref{thm:every} and~\ref{thm:which}; for the converse in Theorem~\ref{thm:ends} we show no such cost. That these decisions have no constructive proof is known from the literature, not proved here.
+\item \textbf{Interpretation.} That a direction has two ends ``like a distinction'', and that a bound on opposition is what remains of negation, are readings. They appear in the prose and in Appendix~\ref{app:claims}, not in the theorems.
+\end{enumerate}
+
+% ===========================================================================
+\section{Conclusion}\label{sec:conclusion}
+% ===========================================================================
+
+Reversal gives a space; the two ends that it exchanges ask for four corners; four corners that share its opposition equally are a tetrahedron; done twice, it is a rotation; and with the rotations of the tetrahedron it leaves the jitterbug. Two things on the way were not visible to classical eyes. One is where a choice of axis is hidden in the
+statement that every rotation is two reversals. The other is that the last step, which selects the figures of the jitterbug among all figures of a group, needs no decision at all; only making its weights nonnegative does.
+
+\paragraph{Future work.} The next papers turn to sums of squares, where the $24$ units return as the divisors of one, and to the covers that carry reversals to square roots of reversals. The rotations of the cube and of the icosahedron, and the statement that no continuous choice of axis exists, remain to be done.
+
+\section*{Code availability}
+
+The complete Lean development is available at \url{https://github.com/jean-moorman/ARD}. It needs only Lean v4.37.1, pinned in \texttt{lean-toolchain}, and has no other dependencies. \texttt{lake build} checks every proof, and
+\texttt{./scripts/audit.sh} builds the project, scans the sources for escape hatches and checks the axiom footprint of every declaration. The file \texttt{CLAIMS.md} maps each claim to its Lean statements, and
+\texttt{scripts/InventoryGeometry.lean} regenerates Appendix~\ref{app:inventory}.
+
+\section*{Acknowledgements}
+
+The Lean development and the manuscript were prepared with the assistance of Anthropic's Claude, a large language model,
+used through Claude Code to draft and revise Lean proofs and prose, to search the literature, and to run independent
+statement audits. Every formal statement was checked by the Lean kernel, and its axiom footprint by the automated audit
+described in Section~\ref{sec:method}. The author reviewed all of the content and takes full responsibility for it.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+
+% ===========================================================================
+\section{Moments of the jitterbug}\label{app:moments}
+% ===========================================================================
+
+In the statements below, \emph{near} means at squared distance $2$, the side of the triangles; $\varphi$ is the golden ratio.
+
+\begin{proposition}\label{prop:moments}
+The following are moments of the jitterbug.
+\begin{enumerate}[label=(\roman*)]
+\item At $(1, 0)$ the labels coincide exactly in pairs, and the points are $\pm e_1, \pm e_2, \pm e_3$: the octahedron.
+\item At $(1, 1)$ the points are different, each is near exactly four others, and they are the sums of two of $\pm e_1, \pm e_2, \pm e_3$ that are across each other: the cuboctahedron. This is the only moment at which radius and side agree.
+\item At $(1, \varphi)/\sqrt2$ the points are different and each is near exactly five others; there are $30$ near pairs and $20$ triples of points near each other: the icosahedron, in its usual coordinates scaled by $1/\sqrt2$. Its mirror image, at $(\varphi, 1)/\sqrt2$, is also a moment.
+\end{enumerate}
+\leanref{\lean{Jitter.real_octa}, \lean{Jitter.end_points}, \lean{Jitter.real_cubo}, \lean{Jitter.weld_points}, \lean{Jitter.moments_poly}, \lean{Jitter.real_radius_eq_edge_iff}, \lean{Orbit.weld_unique}, \lean{Jitter.real_icosa}, \lean{Jitter.flex_swap}, \lean{Jitter.mirror_pt}}{\noax}
+\end{proposition}
+
+% ===========================================================================
+\section{Claims and statements}\label{app:claims}
+% ===========================================================================
+
+\begin{longtable}{@{}p{0.47\textwidth}p{0.47\textwidth}@{}}
+\caption{Each claim of the framework and the theorem that formalizes it. The repository file \texttt{CLAIMS.md} gives the full
+table with notes.}\label{tab:claims}\\
+\toprule Claim & Formal statement \\ \midrule\endfirsthead
+\toprule Claim & Formal statement \\ \midrule\endhead
+\bottomrule\endlastfoot
+G55: the mediators span space and turn it. & Theorems~\ref{thm:space} and~\ref{thm:spin} \\
+G75: enclosing a center takes corners at both ends of every direction. & Theorems~\ref{thm:alternative}, \ref{thm:ends} and~\ref{thm:fewest} \\
+G77: the tetrahedron is four corners as opposed to each other as they can be. & Theorems~\ref{thm:bound} and~\ref{thm:tetrahedron} \\
+G59: the tetrahedron is the fixed point of the exchange between the cube and the octahedron. (Two tetrahedra are fixed.) & Theorem~\ref{thm:polar} \\
+G78: every turn of space reverses one direction and then another. (Outright for turns that move something.) & Theorems~\ref{thm:two} and~\ref{thm:every} \\
+G72: a quaternion rotates space by twice its angle. & Theorem~\ref{thm:spin} \\
+G60, G68: the Hurwitz units are the rotations of the tetrahedron. & Theorem~\ref{thm:turns} \\
+G76: turning one point by the tetrahedron's rotations makes the jitterbug. & Theorems~\ref{thm:reversal} and~\ref{thm:free} \\
+G79: the jitterbug is what the tetrahedron's turns make and reversal keeps. & Theorems~\ref{thm:reversal} and~\ref{thm:which} \\
+G58: the vector equilibrium is the weld of the jitterbug. & Theorem~\ref{thm:rigid}, Proposition~\ref{prop:moments} \\
+G69: the jitterbug's moments are real. & Proposition~\ref{prop:moments} \\
+\end{longtable}
+
+% ===========================================================================
+\clearpage
+\section{Declaration inventory}\label{app:inventory}
+% ===========================================================================
+
+\small
+\input{inventory}
+
+\end{document}
+
