@@ -82,3 +82,4 @@ keyword names remain unresolved: `Classical`, `ac_rfl`, `collectAxioms`, `extern
       longer stranded (`\\*`); `git clone` kept on one line; commitments rows in the inventory's
       module order. Paper III: Tables 2 and 3 no longer float past the bibliography (`[tbp]`); `\clearpage` before the
       appendix. Left as is: two theorem headings at a page foot (5.2, 7.3), stretched table cells.
+- [ ] Gloss of the registers at the start of Section "Mediators" reworded at the author's request (2026-12-24): the two orders are named first, then what composing and reading do.
