@@ -844,6 +844,14 @@ theorem zero_needs {I : Type u} {l : List I} {V : I → Vec} (h : Inside 0 l V) 
   | nil => exact (let ⟨_, _, h⟩ := h; one_ne_zero (h (fun _ => Real.zero) (fun i hi => (Nat.not_lt_zero i hi).elim)).1).elim
   | cons a l => exact Nat.succ_le_succ (Nat.zero_le _)
 
+/-- Repeating a corner does not help, for every number of directions, none included. -/
+theorem distinct_all {I J : Type u} : ∀ {d : Nat} {l : List I} {V : I → Vec} {l' : List J} {W : J → Vec}, Inside d l V →
+    (∀ c, c ∈ l → ∃ c', c' ∈ l' ∧ ∀ i, i < d → Real.Eqv (W c' i) (V c i)) → d + 1 ≤ l'.length
+  | 0, [], _, _, _, h, _ => absurd (zero_needs h) (Nat.not_succ_le_zero 0)
+  | 0, a :: _, _, [], _, _, m => let ⟨_, h, _⟩ := m a (List.Mem.head _); nomatch h
+  | 0, _ :: _, _, _ :: _, _, _, _ => Nat.succ_le_succ (Nat.zero_le _)
+  | _ + 1, _, _, _, _, h, m => distinct h m
+
 /-- The least number is one more than the number of directions, for every number of directions, none included. -/
 theorem fewest_all : ∀ d : Nat, (∀ (I : Type u) (l : List I) (V : I → Vec), Inside d l V → d + 1 ≤ l.length) ∧
     ∃ (l : List Nat) (V : Nat → Vec), l.length = d + 1 ∧ Inside d l V

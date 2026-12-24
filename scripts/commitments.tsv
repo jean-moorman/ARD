@@ -2357,6 +2357,7 @@ Geometry.«75_EnclosingACenterTakesCornersAtBothEndsOfEveryDirection»	Geometry.
 Geometry.«75_EnclosingACenterTakesCornersAtBothEndsOfEveryDirection»	Geometry.Corners.decides_def	theorem	N	N:Nat
 Geometry.«75_EnclosingACenterTakesCornersAtBothEndsOfEveryDirection»	Geometry.Corners.decides_false	theorem	N	N:Nat
 Geometry.«75_EnclosingACenterTakesCornersAtBothEndsOfEveryDirection»	Geometry.Corners.distinct	theorem	N	N:Geometry.Corners.distinct
+Geometry.«75_EnclosingACenterTakesCornersAtBothEndsOfEveryDirection»	Geometry.Corners.distinct_all	theorem	N	N:Geometry.Corners.distinct_all
 Geometry.«75_EnclosingACenterTakesCornersAtBothEndsOfEveryDirection»	Geometry.Corners.dot	def	N	N:Nat
 Geometry.«75_EnclosingACenterTakesCornersAtBothEndsOfEveryDirection»	Geometry.Corners.dot_ax_left	theorem	N	N:Nat
 Geometry.«75_EnclosingACenterTakesCornersAtBothEndsOfEveryDirection»	Geometry.Corners.dot_ax_right	theorem	N	N:Nat
@@ -2531,8 +2532,10 @@ Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geome
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.add_swap	theorem	N	N:Geometry.Opposed.add_swap
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.along_cross	theorem	N	N:Geometry.Opposed.along_cross
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.any_length	theorem	N	N:Geometry.Opposed.any_length
+Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.any_length_pos	theorem	N	N:Geometry.Opposed.any_length_pos
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.asOpposed_def	theorem	N	N:Geometry.Opposed.asOpposed_def
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.bE	def	N	N:Geometry.Opposed.bE
+Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.both_orders	theorem	N	N:Geometry.Opposed.both_orders
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.c1	def	N	N:Geometry.Opposed.c1
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.c2	def	N	N:Geometry.Opposed.c2
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.c3	def	N	N:Geometry.Opposed.c3
@@ -2551,6 +2554,11 @@ Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geome
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.dot_ofS	theorem	N	N:Geometry.Opposed.dot_ofS
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.dot_sum	theorem	N	N:Nat
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.exclusive	theorem	N	N:Geometry.Opposed.exclusive
+Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.exclusive_pos	theorem	N	N:Geometry.Opposed.exclusive_pos
+Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.flipT	def	N	N:Nat
+Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.flipT_eq	theorem	N	N:Geometry.Opposed.flipT_eq
+Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.flipT_rot	theorem	N	N:Geometry.Opposed.flipT_rot
+Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.flipT_tc	theorem	N	N:Geometry.Opposed.flipT_tc
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.four	def	N	N:Nat
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.four_iff	theorem	N	N:Geometry.Opposed.four_iff
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.four_iff_asOpposed	theorem	N	N:Geometry.Opposed.four_iff_asOpposed
@@ -2578,7 +2586,9 @@ Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geome
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.ne_pm	theorem	N	N:Geometry.Opposed.ne_pm
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.neg_congr3	theorem	N	N:Nat
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.neg_neg3	theorem	N	N:Nat
+Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.neg_smul	theorem	N	N:Geometry.Opposed.neg_smul
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.no_more	theorem	N	N:Geometry.Opposed.no_more
+Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.none_opposite	theorem	N	N:Geometry.Opposed.none_opposite
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.not_all_opposite	theorem	N	N:Geometry.Opposed.not_all_opposite
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.ofS	def	N	N:Nat
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.ofS_congr	theorem	N	N:Geometry.Opposed.ofS_congr
@@ -2614,6 +2624,7 @@ Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geome
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.total_nonpos	theorem	N	N:Nat
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.total_scale	theorem	N	N:Nat
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.tri	def	N	N:Geometry.Opposed.tri
+Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.tri_scaled	theorem	N	N:Geometry.Opposed.tri_scaled
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.tri_sw	theorem	N	N:Geometry.Opposed.tri_sw
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.tri_tc	theorem	N	N:Geometry.Opposed.tri_tc
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	Geometry.Opposed.tri_turn	theorem	N	N:Geometry.Opposed.tri_turn
@@ -2725,38 +2736,43 @@ Geometry.«78_EveryTurnOfSpaceReversesOneDirectionAndThenAnother»	Geometry.Mirr
 Geometry.«78_EveryTurnOfSpaceReversesOneDirectionAndThenAnother»	Geometry.Mirror.unk	theorem	N	N:Geometry.Mirror.unk
 Geometry.«78_EveryTurnOfSpaceReversesOneDirectionAndThenAnother»	Geometry.Mirror.z1	theorem	N	N:Geometry.Mirror.z1
 Geometry.«78_EveryTurnOfSpaceReversesOneDirectionAndThenAnother»	Geometry.Mirror.z2	theorem	N	N:Geometry.Mirror.z2
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.Both	def	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.Fig	def	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.Made	def	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.Reversible	def	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.both_not_jitterbug	theorem	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.chain	theorem	N	N:Geometry.Orbit.chain
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.ck'	def	N	N:List
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.dpos	theorem	N	N:Geometry.Orbit.dpos
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.flexk	theorem	N	N:Geometry.Orbit.flexk
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.flip_a	theorem	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.flip_b	theorem	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.jitterbug_reversible	theorem	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.keeps_neg	theorem	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.made_def	theorem	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.made_iff_of_made	theorem	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.made_self	theorem	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.made_trans	theorem	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.madek	theorem	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.neg_congr	theorem	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.neg_smul_one	theorem	N	N:Geometry.Orbit.neg_smul_one
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.nfpos	theorem	N	N:Geometry.Orbit.nfpos
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.no_sign	theorem	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.reversed_of_zero	theorem	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.reversible_def	theorem	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.reversible_iff	theorem	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.reversible_iff_jitterbug	theorem	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.to_flex	theorem	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.to_flex_of_signs	theorem	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.zero_of_neg	theorem	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.zero_of_reversed	theorem	N	N:Nat
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.zero_point	theorem	N	N:Geometry.Orbit.zero_point
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	Geometry.Orbit.zero_sg_iff	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.Both	def	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.Fig	def	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.Made	def	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.Reversible	def	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.both_not_jitterbug	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.chain	theorem	N	N:Geometry.Orbit.chain
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.ck'	def	N	N:List
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.dpos	theorem	N	N:Geometry.Orbit.dpos
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.flexk	theorem	N	N:Geometry.Orbit.flexk
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.flip_a	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.flip_b	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.jitterbug_reversible	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.keeps_neg	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.made_def	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.made_iff_of_made	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.made_self	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.made_trans	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.madek	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.neg_congr	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.neg_not_rotation	theorem	N	N:Geometry.Orbit.neg_not_rotation
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.neg_smul_one	theorem	N	N:Geometry.Orbit.neg_smul_one
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.nfpos	theorem	N	N:Geometry.Orbit.nfpos
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.no_sign	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.reversed_of_zero	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.reversible_def	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.reversible_iff	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.reversible_iff_jitterbug	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.sgn_of_mul	theorem	N	N:Geometry.Orbit.sgn_of_mul
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.to_flex	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.to_flex_of_signs	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.to_flex_outright	theorem	N	N:Geometry.Orbit.to_flex_outright
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.weld_unique	theorem	N	N:Geometry.Orbit.weld_unique
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.zero_no_moment	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.zero_of_neg	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.zero_of_reversed	theorem	N	N:Nat
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.zero_point	theorem	N	N:Geometry.Orbit.zero_point
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	Geometry.Orbit.zero_sg_iff	theorem	N	N:Nat
 NumberTheory.Isos	Potentiality.Iso.ofEmpty	def	L	
 NumberTheory.Isos	Potentiality.Iso.prodComm	def	L	
 NumberTheory.Isos	Potentiality.Iso.prodCongr	def	L	
@@ -4751,11 +4767,11 @@ Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	L 17, N 29
 Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	N 38
 Geometry.«73_TheTwistMediatesTheTwoRegisters»	L 2, N 89
 Geometry.«74_TheUnendingTowerRecursInItself»	«A+N» 64, L 1, N 7
-Geometry.«75_EnclosingACenterTakesCornersAtBothEndsOfEveryDirection»	«A+N» 4, N 133
+Geometry.«75_EnclosingACenterTakesCornersAtBothEndsOfEveryDirection»	«A+N» 4, N 134
 Geometry.«76_TurningOnePointByTheTetrahedronsRotationsMakesTheJitterbug»	N 55
-Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	N 115
+Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	N 125
 Geometry.«78_EveryTurnOfSpaceReversesOneDirectionAndThenAnother»	N 104
-Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»	N 32
+Geometry.«79_TheJitterbugIsWhatTheTetrahedronsTurnsMakeAndReversalKeeps»	N 37
 NumberTheory.Isos	L 13
 NumberTheory.RationalTools	N 54
 NumberTheory.RealOrder	N 36

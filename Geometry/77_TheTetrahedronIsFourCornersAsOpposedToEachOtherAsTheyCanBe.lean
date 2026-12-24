@@ -17,9 +17,9 @@ the more opposed.
 * **Where the bound is reached**: on the line by two, `1` and `−1`; in the plane by three, a regular triangle; in space by four (`Opposed.line_opposed`, `Opposed.plane_opposed`, `Opposed.tc_four`). *As
   opposed as they can be* means reaching the bound. With fewer directions it need not be reached: three corners on a line and four in a plane do not reach it (`Opposed.line_three_not`,
   `Opposed.plane_four_not`), and nothing is said about what is best there. That the triangle is the only one up to turning is not proved here.
-* **In space the four are the tetrahedron, turned and scaled** (`Opposed.any_length`): four corners of positive length are as opposed as they can be exactly when they are a multiple of what a rotation of
-  space makes of the tetrahedron's corners (`Opposed.tc_vertex`: those of 60 and 68), in their order or with the last two exchanged. The two orders exclude each other, and which one holds is decided
-  (`Opposed.exclusive`, `Opposed.which`, at the length of `(1, 1, 1)`, as is `Opposed.four_iff`). As a set they are the turned tetrahedron (`Opposed.set_form`).
+* **In space the four are the tetrahedron, turned and scaled** (`Opposed.any_length_pos`): four corners of positive length are as opposed as they can be exactly when they are a positive multiple of what a rotation of
+  space makes of the tetrahedron's corners (`Opposed.tc_vertex`: those of 60 and 68), in their order or with the last two exchanged. The two orders exclude each other (`Opposed.exclusive_pos`; with
+  negative multiples allowed both would hold, `Opposed.both_orders`), and which one holds is decided at the length of `(1, 1, 1)` (`Opposed.which`). As a set they are the turned tetrahedron (`Opposed.set_form`).
 * **They hold the centre inside** (`Opposed.Four.inside`), in the sense of 75, where four corners in general need not be regular (`Corners.lopsided`).
 -/
 
@@ -1076,6 +1076,93 @@ def which {v : Nat → Vec3} (H : Four v) : Decidable (∃ f, Vec3.IsRotation f 
       have t := Real.eqv_trans (tri_turn (σ := fun i => i) hf o) tri_tc
       exact not_pos_of_le (Real.le_of_eqv (Real.eqv_refl Real.zero)) (Real.pos_of_pos_of_le (Real.pos_add g (Real.pos_add (Real.pos_add Real.pos_one Real.pos_one) Real.pos_one))
         (Real.le_of_eqv (Real.eqv_trans (Real.add_congr (Real.add_congr (Real.eqv_refl _) (Real.neg_congr t)) (Real.eqv_refl _)) (chk [] (1 + -(1+1+(1+1)) + (1+1+1)) 0 rfl)))))
+
+/-! ## Positive scales -/
+
+/-- the half-turn (x,y,z) ↦ (-x,-z,-y) -/
+def flipT : Vec3 → Vec3 := frame ⟨Real.neg Real.one, Real.zero, Real.zero⟩ ⟨Real.zero, Real.zero, Real.neg Real.one⟩ ⟨Real.zero, Real.neg Real.one, Real.zero⟩
+theorem flipT_rot : Vec3.IsRotation flipT := frame_isRotation {
+  uu := chk [] (-1*-1+0*0+0*0) 1 rfl
+  vv := chk [] (0*0+0*0+ -1*-1) 1 rfl
+  ww := chk [] (0*0+ -1*-1+0*0) 1 rfl
+  uv := chk [] (-1*0+0*0+0*-1) 0 rfl
+  uw := chk [] (-1*0+0*-1+0*0) 0 rfl
+  vw := chk [] (0*0+0*-1+ -1*0) 0 rfl
+  cw := ⟨chk [] (0*-1+ -(0*0)) 0 rfl, chk [] (0*0+ -(-1*-1)) (-1) rfl, chk [] (-1*0+ -(0*0)) 0 rfl⟩
+  cu := ⟨chk [] (0*0+ -(-1*-1)) (-1) rfl, chk [] (-1*0+ -(0*0)) 0 rfl, chk [] (0*-1+ -(0*0)) 0 rfl⟩
+  cv := ⟨chk [] (-1*0+ -(0*0)) 0 rfl, chk [] (0*-1+ -(0*0)) 0 rfl, chk [] (0*0+ -(-1*-1)) (-1) rfl⟩ }
+theorem flipT_eq (v : Vec3) : Vec3.Eqv (flipT v) ⟨Real.neg v.x, Real.neg v.z, Real.neg v.y⟩ :=
+  ⟨chk [v.x,v.y,v.z] (v0*-1+v1*0+v2*0) (-v0) rfl, chk [v.x,v.y,v.z] (v0*0+v1*0+v2*-1) (-v2) rfl, chk [v.x,v.y,v.z] (v0*0+v1*-1+v2*0) (-v1) rfl⟩
+/-- The half turn of a corner is the negative of the exchanged one -/
+theorem flipT_tc : ∀ i, i < 4 → Vec3.Eqv (flipT (tc i)) (Vec3.neg (tc (sw i))) :=
+  lt_four (Vec3.eqv_trans (flipT_eq _) (Vec3.eqv_refl _)) (Vec3.eqv_trans (flipT_eq _) (Vec3.eqv_refl _))
+   (Vec3.eqv_trans (flipT_eq _) (Vec3.eqv_refl _)) (Vec3.eqv_trans (flipT_eq _) (Vec3.eqv_refl _))
+theorem neg_smul (c : Real) (v : Vec3) : Vec3.Eqv (Vec3.smul (Real.neg c) (Vec3.neg v)) (Vec3.smul c v) :=
+  ⟨chk [c,v.x] (-v0*-v1) (v0*v1) rfl, chk [c,v.y] (-v0*-v1) (v0*v1) rfl, chk [c,v.z] (-v0*-v1) (v0*v1) rfl⟩
+
+/-- **Why the scale must be positive**: with `c` of either sign, both orders hold for the tetrahedron itself. -/
+theorem both_orders :
+  (∃ f c, Vec3.IsRotation f ∧ Real.Eqv (Real.mul (Real.mul c c) three) three ∧ ∀ i, i < 4 → Vec3.Eqv (tc i) (Vec3.smul c (f (tc i)))) ∧
+  (∃ f c, Vec3.IsRotation f ∧ Real.Eqv (Real.mul (Real.mul c c) three) three ∧ ∀ i, i < 4 → Vec3.Eqv (tc i) (Vec3.smul c (f (tc (sw i))))) := by
+  have idr : Vec3.IsRotation (fun v => v) := ⟨fun h => h, fun _ _ => Vec3.eqv_refl _, fun _ _ => Vec3.eqv_refl _, fun _ _ => Real.eqv_refl _, fun _ _ => Vec3.eqv_refl _⟩
+  refine ⟨⟨fun v => v, Real.one, idr, chk [] (1*1*(1+1+1)) (1+1+1) rfl, fun i _ => Vec3.eqv_symm (smul_eq_one (Real.eqv_refl _) _)⟩,
+    ⟨flipT, Real.neg Real.one, flipT_rot, chk [] (-1*-1*(1+1+1)) (1+1+1) rfl, fun i hi => ?_⟩⟩
+  have h := flipT_tc (sw i) (sw_lt i hi)
+  rw [sw_sw i hi] at h
+  exact Vec3.eqv_symm (Vec3.eqv_trans (Vec3.smul_congr _ h) (Vec3.eqv_trans (neg_smul Real.one _) (smul_eq_one (Real.eqv_refl _) _)))
+
+/-- **As opposed as they can be: exactly the tetrahedron, turned and scaled by a positive real**, at any positive length. -/
+theorem any_length_pos {r : Real} (pr : Real.Pos r) (v : Nat → Vec3) : AsOpposed 3 3 r (fun i => ofS (v i)) ↔
+    ∃ f c, Vec3.IsRotation f ∧ Real.Pos c ∧ Real.Eqv (Real.mul (Real.mul c c) three) r ∧
+      ((∀ i, i < 4 → Vec3.Eqv (v i) (Vec3.smul c (f (tc i)))) ∨ ∀ i, i < 4 → Vec3.Eqv (v i) (Vec3.smul c (f (tc (sw i))))) := by
+  refine ⟨fun H => ?_, fun ⟨f,c,hf,_,hc,o⟩ => (any_length pr v).2 ⟨f,c,hf,hc,o⟩⟩
+  obtain ⟨f, c, hf, hc, o⟩ := (any_length pr v).1 H
+  obtain ⟨y, _, hy⟩ := inv_pos pr
+  have ap : Real.Apart c Real.zero := Real.apart_zero_of_mul_eqv_one (y := Real.mul (Real.mul c three) y)
+    (Real.eqv_trans (chk [c, three, y] (v0*(v0*v1*v2)) (v0*v0*v1*v2) rfl) (Real.eqv_trans (Real.mul_congr hc (Real.eqv_refl _)) hy))
+  cases ap with
+  | inr p => exact ⟨f, c, hf, (Real.pos_iff_lt c).2 p, hc, o⟩
+  | inl n =>
+    have flip : ∀ i j, i < 4 → sw j = i → j < 4 → Vec3.Eqv (Vec3.smul c (f (tc i))) (Vec3.smul (Real.neg c) (f (flipT (tc j)))) := fun i j hi e hj => by
+      have h := hf.congr (flipT_tc j hj)
+      rw [e] at h
+      have m : Vec3.Eqv (f (Vec3.neg (tc i))) (Vec3.neg (f (tc i))) := by
+        have k : ∀ w : Vec3, Vec3.Eqv (Vec3.neg w) (Vec3.smul (Real.neg Real.one) w) := fun w => Vec3.eqv_symm (smul_eq_neg (Real.eqv_refl _) w)
+        exact Vec3.eqv_trans (hf.congr (k _)) (Vec3.eqv_trans (hf.smul _ _) (Vec3.eqv_symm (k _)))
+      exact Vec3.eqv_symm (Vec3.eqv_trans (Vec3.smul_congr _ (Vec3.eqv_trans h m)) (neg_smul c _))
+    refine ⟨fun v => f (flipT v), Real.neg c, Vec3.comp_isRotation hf flipT_rot, pos_neg_of_lt n, Real.eqv_trans (chk [c, three] (-v0*-v0*v1) (v0*v0*v1) rfl) hc, ?_⟩
+    exact o.elim (fun o => Or.inr fun i hi => Vec3.eqv_trans (o i hi) (flip i (sw i) hi (sw_sw i hi) (sw_lt i hi)))
+      (fun o => Or.inl fun i hi => Vec3.eqv_trans (o i hi) (flip (sw i) i (sw_lt i hi) rfl hi))
+
+theorem tri_scaled {f : Vec3 → Vec3} {c : Real} {σ : Nat → Nat} {v : Nat → Vec3} (hf : Vec3.IsRotation f)
+    (h : ∀ i, i < 4 → Vec3.Eqv (v i) (Vec3.smul c (f (tc (σ i))))) :
+    Real.Eqv (tri v) (Real.mul (Real.mul (Real.mul c c) c) (tri (fun i => tc (σ i)))) := by
+  have a := Vec3.dot_congr (Vec3.cross_congr (h 0 (lt_four (P:=fun _ => 0<4) (Nat.succ_pos 3) (Nat.succ_pos 3) (Nat.succ_pos 3) (Nat.succ_pos 3) 0 (Nat.succ_pos 3))) (h 1 (Nat.succ_lt_succ (Nat.succ_pos 2)))) (h 2 (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_pos 1))))
+  refine Real.eqv_trans a (Real.eqv_trans ?_ (Real.mul_congr (Real.eqv_refl _) (tri_turn (σ := σ) (v := fun i => f (tc (σ i))) hf fun _ _ => Vec3.eqv_refl _)))
+  let p := f (tc (σ 0)); let q := f (tc (σ 1)); let s := f (tc (σ 2))
+  exact chk [c, p.x, p.y, p.z, q.x, q.y, q.z, s.x, s.y, s.z]
+    ((v0*v2*(v0*Ring.v 6) + -(v0*Ring.v 3*(v0*Ring.v 5)))*(v0*Ring.v 7) + (v0*Ring.v 3*(v0*Ring.v 4) + -(v0*v1*(v0*Ring.v 6)))*(v0*Ring.v 8) + (v0*v1*(v0*Ring.v 5) + -(v0*v2*(v0*Ring.v 4)))*(v0*Ring.v 9))
+    (v0*v0*v0*((v2*Ring.v 6 + -(Ring.v 3*Ring.v 5))*Ring.v 7 + (Ring.v 3*Ring.v 4 + -(v1*Ring.v 6))*Ring.v 8 + (v1*Ring.v 5 + -(v2*Ring.v 4))*Ring.v 9)) rfl
+
+/-- **The two orders exclude each other at every length**, for positive scales. -/
+theorem exclusive_pos {v : Nat → Vec3} {f h : Vec3 → Vec3} {c c' : Real} (hf : Vec3.IsRotation f) (hh : Vec3.IsRotation h) (pc : Real.Pos c) (pc' : Real.Pos c')
+    (a : ∀ i, i < 4 → Vec3.Eqv (v i) (Vec3.smul c (f (tc i)))) (b : ∀ i, i < 4 → Vec3.Eqv (v i) (Vec3.smul c' (h (tc (sw i))))) : False := by
+  have x := Real.eqv_trans (tri_scaled (σ := fun i => i) hf a) (Real.mul_congr (Real.eqv_refl _) tri_tc)
+  have y := Real.eqv_trans (tri_scaled hh b) (Real.mul_congr (Real.eqv_refl _) tri_sw)
+  have p := Real.pos_congr (Real.eqv_symm x) (Real.pos_mul (Real.pos_mul (Real.pos_mul pc pc) pc) four_pos)
+  have q := Real.pos_mul (Real.pos_mul (Real.pos_mul pc' pc') pc') four_pos
+  exact not_pos_both p (Real.pos_congr (Real.eqv_trans (chk [Real.mul (Real.mul c' c') c', four] (v0*v1) (-(v0*-v1)) rfl) (Real.neg_congr (Real.eqv_symm y))) q)
+
+/-- Three or more corners of positive length that are as opposed as they can be: none is the negative of another. -/
+theorem none_opposite {d m : Nat} {r : Real} {V : Nat → Vec} (pr : Real.Pos r) (h : AsOpposed d (m + 2) r V) {i j : Nat} (hi : i < m+3) (hj : j < m+3) (ne : i ≠ j) :
+    ¬ ∀ k, k < d → Real.Eqv (V j k) (Real.neg (V i k)) := fun e => by
+  have a : Real.Eqv (dot d (V i) (V j)) (Real.neg r) := Real.eqv_trans (dot_congr d (fun _ _ => Real.eqv_refl _) (fun k hk => Real.eqv_trans (e k hk) (chk [V i k] (-v0) (-1*v0) rfl)))
+    (Real.eqv_trans (dot_sm_right d (Real.neg Real.one) (V i) (V i)) (Real.eqv_trans (Real.mul_congr (Real.eqv_refl _) (h.1 i hi)) (chk [r] (-1*v0) (-v0) rfl)))
+  have b := (cancel h).2 i j hi hj ne
+  have c : Real.Eqv (Real.mul (Real.natR (m+1)) r) Real.zero := 
+    Real.eqv_trans (chk [Real.natR (m+1), r] (v0*v1) (-((v0+1)*-v1) + -v1) rfl) (Real.eqv_trans (Real.add_congr (Real.neg_congr
+      (Real.eqv_trans (Real.mul_congr (Real.eqv_symm (Real.natR_succ (m+1))) (Real.eqv_symm a)) b)) (Real.eqv_refl _)) (chk [r] (-(-v0)+ -v0) 0 rfl))
+  exact not_pos_of_le (le_zero_of_eqv c) (Real.pos_mul (natR_pos m) pr)
 
 end Opposed
 end Geometry

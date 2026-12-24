@@ -2,19 +2,19 @@ import Geometry.«76_TurningOnePointByTheTetrahedronsRotationsMakesTheJitterbug�
 import Geometry.«78_EveryTurnOfSpaceReversesOneDirectionAndThenAnother»
 
 /-!
-# 79 — The tetrahedron's turns and reversal together make the jitterbug
+# 79 — The jitterbug is what the tetrahedron's turns make and reversal keeps
 
-(Title and readings approved by the author 2026-12-23.) No axioms.
+(Readings approved by the author 2026-12-23, title 2026-12-24.) No axioms.
 
 Module 76 turns one point by the tetrahedron's rotations. From any point this makes a figure of twelve labelled points, which may coincide. This module says when the figure is the jitterbug: the turns make it, and
-reversal, asked to keep it, decides. (The title is to be read so. Adding to a figure the negatives of its points is something else, and need not give a jitterbug: `Orbit.both_not_jitterbug`.)
+reversal, asked to keep it, decides. (Adding to a figure the negatives of its points is something else, and need not give a jitterbug: `Orbit.both_not_jitterbug`.)
 
 * **Reversal keeps the figure exactly when a coordinate of the point is `0`** (`Orbit.reversible_iff`): *keeps* means that with each point the figure has the opposite one (`Orbit.Reversible`). That one of the three
   coordinates is `0` is proved outright, not doubly refuted.
 * **Then, and only then, the figure is a jitterbug** (`Orbit.reversible_iff_jitterbug`), the twelve labelled points of 58 for some real weights `a, b`; and every pair of real weights arises (`Orbit.jitterbug_reversible`). So, up to a turn of the
   tetrahedron, the starting point `(0, a, b)` is not a choice: it is what asking for reversal leaves.
-* **Up to scale it is a moment of 58**, whose weights are nonnegative with `a² − ab + b² = 1`, when the point is apart from `0`; doubly refuted (`Orbit.to_flex`). Nonnegative weights cannot be had outright without a decision about signs
-  (`Orbit.no_sign`), and the point `0` gives no moment (`Orbit.zero_point`).
+* **Up to scale it is a moment of 58**, whose weights are nonnegative with `a² − ab + b² = 1`, when the point is apart from `0`; doubly refuted (`Orbit.to_flex`). Outright this would decide signs of reals (`Orbit.to_flex_outright`; so would nonnegative
+  weights alone, `Orbit.no_sign`), and the point `0` gives no moment (`Orbit.zero_no_moment`).
 * A figure may be started from any of its points (`Orbit.made_iff_of_made`).
 -/
 
@@ -231,6 +231,61 @@ theorem both_not_jitterbug : ¬ ∃ a b, ∀ x, Both ⟨Real.one, Real.one, Real
     cases c <;> exact g _ (Real.eqv_trans (Real.eqv_symm e.1) hx)
   have s := (h (start a b)).2 ⟨(.x, true, true), Vec3.eqv_refl _⟩
   exact s.elim (fun s => no _ s (Real.eqv_refl _)) (fun s => no _ s (Ring.CRing.neg_zero Real.cring))
+
+theorem sgn_of_mul {k a : Real} (hk : Real.Pos k) (h : Real.NonNeg (Real.mul k a)) : Real.NonNeg a := by
+  obtain ⟨y, hy, e⟩ := Corners.inv_pos hk
+  exact Real.nonNeg_congr (Real.eqv_trans (Ring.eqv_of_check Real.cring (Ring.env Real.cring [k, a, y])
+    (Ring.v 2 * (Ring.v 0 * Ring.v 1)) (Ring.v 0 * Ring.v 2 * Ring.v 1) rfl)
+    (Real.eqv_trans (Real.mul_congr e (Real.eqv_refl a)) (Ring.CRing.one_mul Real.cring a))) (Real.nonNeg_mul (Real.nonNeg_of_pos hy) h)
+/-- **Why the double refutation in `to_flex` stays**: outright, it would decide, for every real, that it or its negative is nonnegative. -/
+theorem to_flex_outright (H : ∀ p, Reversible p → Real.Pos (Vec3.dot p p) →
+    ∃ k a b, Real.Pos k ∧ Flex a b ∧ ∀ x, Made (Vec3.smul k p) x ↔ Fig a b x) (a : Real) :
+    Real.NonNeg a ∨ Real.NonNeg (Real.neg a) := by
+  have hp : Real.Pos (Vec3.dot (start a Real.one) (start a Real.one)) :=
+    Real.pos_congr (Ring.eqv_of_check Real.cring (Ring.env Real.cring [a]) (1 + Ring.v 0 * Ring.v 0) (0*0 + Ring.v 0 * Ring.v 0 + 1*1) rfl)
+      (Real.pos_add_nonneg Real.pos_one (Real.nonNeg_mul_self a))
+  obtain ⟨k, a', b', hk, hf, h⟩ := H (start a Real.one) ((reversible_iff _).2 (Or.inl (Real.eqv_refl _))) hp
+  obtain ⟨⟨c, s, t⟩, e⟩ := (h _).1 (made_self _)
+  have ng : ∀ {u}, Real.Eqv (Real.mul k a) (Real.neg u) → Real.NonNeg u → Real.NonNeg (Real.neg a) := fun {u} e hu =>
+    sgn_of_mul hk (Real.nonNeg_congr (Real.eqv_symm (Real.eqv_trans (Ring.eqv_of_check Real.cring (Ring.env Real.cring [k, a]) (Ring.v 0 * -Ring.v 1) (-(Ring.v 0 * Ring.v 1)) rfl)
+      (Real.eqv_trans (Real.neg_congr e) (Ring.CRing.neg_neg Real.cring u)))) hu)
+  cases c
+  · cases s
+    · exact Or.inr (ng e.2.1 hf.1)
+    · exact Or.inl (sgn_of_mul hk (Real.nonNeg_congr (Real.eqv_symm e.2.1) hf.1))
+  · exact Or.inl (sgn_of_mul hk (Real.nonNeg_congr (Real.eqv_symm e.2.1) Real.nonNeg_zero))
+  · have z : Real.Eqv (Real.mul k Real.one) Real.zero := e.2.2
+    exact (Real.not_pos_zero (Real.pos_congr (Real.eqv_trans (Real.eqv_symm (Ring.CRing.mul_one Real.cring k)) z) hk)).elim
+
+/-- The only moment of the jitterbug with equal weights, that is with radius equal to side (58), is `(1, 1)`. -/
+theorem weld_unique {a b : Real} (h : Flex a b) (e : Real.Eqv a b) : Real.Eqv a Real.one ∧ Real.Eqv b Real.one := by
+  have q : Real.Eqv (Real.mul a a) Real.one := Real.eqv_trans
+    (Real.eqv_trans (Ring.eqv_of_check Real.cring (Ring.env Real.cring [a]) (Ring.v 0 * Ring.v 0) (Ring.v 0 * Ring.v 0 + -(Ring.v 0 * Ring.v 0) + Ring.v 0 * Ring.v 0) rfl)
+      (Real.add_congr (Real.add_congr (Real.eqv_refl _) (Real.neg_congr (Real.mul_congr (Real.eqv_refl a) e))) (Real.mul_congr e e))) h.2.2
+  have p : Real.Pos (Real.add a Real.one) := Real.pos_congr (Real.add_comm _ _) (Real.pos_add_nonneg Real.pos_one h.1)
+  obtain ⟨y, _, hy⟩ := Corners.inv_pos p
+  have z : Real.Eqv (Real.add a (Real.neg Real.one)) Real.zero := Real.eqv_trans (Real.eqv_symm (Ring.CRing.mul_one Real.cring _))
+    (Real.eqv_trans (Real.mul_congr (Real.eqv_refl _) (Real.eqv_symm hy)) (Real.eqv_trans
+      (Ring.eqv_of_check Real.cring (Ring.env Real.cring [a, y]) ((Ring.v 0 + -1) * ((Ring.v 0 + 1) * Ring.v 1)) ((Ring.v 0 * Ring.v 0 + -1) * Ring.v 1) rfl)
+      (Real.eqv_trans (Real.mul_congr (Real.add_congr q (Real.eqv_refl _)) (Real.eqv_refl y))
+        (Ring.eqv_of_check Real.cring (Ring.env Real.cring [y]) ((1 + -1) * Ring.v 0) 0 rfl))))
+  have a1 : Real.Eqv a Real.one := Real.eqv_trans (Ring.eqv_of_check Real.cring (Ring.env Real.cring [a]) (Ring.v 0) (Ring.v 0 + -1 + 1) rfl)
+    (Real.eqv_trans (Real.add_congr z (Real.eqv_refl _)) (Ring.CRing.zero_add Real.cring _))
+  exact ⟨a1, Real.eqv_trans (Real.eqv_symm e) a1⟩
+
+/-- No multiple of a point equal to `0` gives a moment. -/
+theorem zero_no_moment {p : Vec3} (hp : Vec3.Eqv p Vec3.zero) : ¬ ∃ k a b, Flex a b ∧ ∀ x, Made (Vec3.smul k p) x ↔ Fig a b x := fun ⟨k, a, b, hf, h⟩ =>
+  zero_point.2 ⟨k, a, b, hf, fun x => Iff.trans
+    ⟨fun ⟨f, hF, e⟩ => ⟨f, hF, Vec3.eqv_trans e (hF.1.congr (Vec3.smul_congr k (Vec3.eqv_symm hp)))⟩,
+     fun ⟨f, hF, e⟩ => ⟨f, hF, Vec3.eqv_trans e (hF.1.congr (Vec3.smul_congr k hp))⟩⟩ (h x)⟩
+
+/-- Reversal of space, `v ↦ −v`, is not a rotation. -/
+theorem neg_not_rotation : ¬ Vec3.IsRotation Vec3.neg := fun h => by
+  have e := h.cross Vec3.e1 Vec3.e2
+  have q : Real.Eqv (Real.add (Real.mul (Real.neg Real.one) (Real.neg Real.one)) (Real.neg (Real.mul (Real.neg Real.zero) (Real.neg Real.zero)))) (Real.neg (Real.add (Real.mul Real.one Real.one) (Real.neg (Real.mul Real.zero Real.zero)))) := e.2.2
+  have : Real.Eqv (Real.neg Real.one) Real.one := Real.eqv_trans (Ring.eqv_of_check Real.cring (Ring.env Real.cring []) (-1) (-(1*1 + -(0*0))) rfl)
+    (Real.eqv_trans (Real.eqv_symm q) (Ring.eqv_of_check Real.cring (Ring.env Real.cring []) (-1 * -1 + -(-0 * -0)) 1 rfl))
+  exact not_one_zero (Circle.eqv_zero_of_neg_eqv this)
 
 end Orbit
 end Geometry
