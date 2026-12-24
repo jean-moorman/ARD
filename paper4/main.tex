@@ -1003,7 +1003,11 @@ Coq's \texttt{ConstructiveEpsilon}~\cite{coqConstructiveEpsilon}.
 \paragraph{Formalized reals.} Constructive reals have been formalized in Coq, axiomatically and
 by construction~\cite{geuversniqui2002}, and with efficient exact arithmetic in the CoRN
 library~\cite{oconnor2008,krebbersspitters2013}; Mathlib's reals~\cite{mathlib2020}
-are a quotient of Cauchy sequences in classical logic. Ours differ in purpose, not in technique:
+are a quotient of Cauchy sequences in classical logic. In core Lean, without Mathlib, Petron's
+\texttt{ConstructiveReals}~\cite{petron2026} has Bishop-style reals with square roots, exponential, logarithm and
+trigonometric functions given by series, and no use of choice; it allows propositional extensionality and quotient
+soundness, on which, by our count, about half of its declarations depend (its multiplication of
+reals among them). Ours differ in purpose, not in technique:
 they are built inside an axiom-free development from the encoding of properties, without quotient
 types and without any axiom, at the cost of efficiency.
 

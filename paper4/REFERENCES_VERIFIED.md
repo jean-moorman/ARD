@@ -48,3 +48,8 @@ text, Lang's treatment, the quaternion chapter's text.
 | `bishop1985`, exp and log | verified (pages read) | Scanned pp. 55–58 of the 1985 book (Cornell Nuprl, posted with Springer's permission); Springer table of contents | Ch. 2 §7 "Certain Important Functions": (7.2) exp by power series; (7.7) ln as `∫₁ˣ t⁻¹ dt`; p. 58 exp and ln mutually inverse. **The isomorphism is in substance known**: "What we do not claim" and Related work now say so, with the pinpoint; the contrast (series/integral vs. tower of square roots/decided cut) confirmed. |
 | `coqConstructiveEpsilon` | added, verified (page read) | rocq-prover.org stdlib 8.19.0 `Coq.Logic.ConstructiveEpsilon` | Same construction as `natSearch` (recursion on `Acc` for `x = S y ∧ ¬P y`); cited as prior art in §11 and Related work. |
 | "no form of Markov's principle" | verified | SEP "Constructive Mathematics" §2 (read) | Correct use of the term; sentence sharpened (the existence is proved, not doubly negated; the search converts Prop-existence into data). |
+
+**`petron2026` (2026-12-24).** Cloned at commit 6667c31 (20 July 2026), built with its own toolchain (Lean v4.29.1), and `collectAxioms` run on all
+2251 non-internal declarations: 1015 use no axiom, 614 only `propext`, 622 `propext` and `Quot.sound`; none uses `Classical.choice` or
+`sorry`. `CReal.add` uses `propext`, `CReal.mul` both. Scope read from the README and the sources; no theorem that its logarithm inverts its exponential was found.
+
