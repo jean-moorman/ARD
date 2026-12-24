@@ -33,3 +33,6 @@ import Geometry.«73_TheTwistMediatesTheTwoRegisters»
 import Geometry.«74_TheUnendingTowerRecursInItself»
 import Geometry.«75_EnclosingACenterTakesCornersAtBothEndsOfEveryDirection»
 import Geometry.«76_TurningOnePointByTheTetrahedronsRotationsMakesTheJitterbug»
+import Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»
+import Geometry.«78_EveryTurnOfSpaceReversesOneDirectionAndThenAnother»
+import Geometry.«79_TheTetrahedronsTurnsAndReversalTogetherMakeTheJitterbug»
