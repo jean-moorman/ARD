@@ -31,3 +31,5 @@ import Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»
 import Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»
 import Geometry.«73_TheTwistMediatesTheTwoRegisters»
 import Geometry.«74_TheUnendingTowerRecursInItself»
+import Geometry.«75_EnclosingACenterTakesCornersAtBothEndsOfEveryDirection»
+import Geometry.«76_TurningOnePointByTheTetrahedronsRotationsMakesTheJitterbug»
