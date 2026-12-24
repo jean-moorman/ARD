@@ -29,6 +29,6 @@ Counts: 927 declarations (694 theorems, 227 definitions, 6 inductive types), all
 - [x] Title, subtitle, abstract, and the new title of G79 approved by the author (2026-12-24).
 - [x] Independent statement audit of the paper (2026-12-24, two auditors; Theorem 5.2 was misprinted without c > 0; all findings fixed).
 - [ ] References: see the second-hand list in `PLAN.md`.
-- [ ] G72 is also in the parked Paper IX: decide where it is counted.
+- [x] G72 is counted here; Paper IX is to cite it (decided by the author 2026-12-24).
 - [ ] Repeat the prior-work search just before posting (relevant Lean work appeared in November and December 2026).
 - [ ] Papers I-VI posted first; push the `Geometry` library.

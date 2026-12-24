@@ -38,3 +38,7 @@ the statements quoted from Dalla Chiara et al. (Lemmas 4.1, 4.2), Kreinovich et 
 - [ ] Author's reading; the acknowledgements state that the author reviewed all of the content.
 - [ ] Papers I-V posted first; then fill their arXiv numbers in `refs.bib`.
 - [ ] Papers covering G49, G50, G53 and G68 (Facts 2.1 and 7.1) do not exist yet.
+
+## Scope change (decided by the author 2026-12-24)
+
+Module G72 is counted in Paper VII. When this draft is taken up again, take G72 out of `gen_inventory.py`, regenerate the tables and counts, and cite Paper VII for it.
