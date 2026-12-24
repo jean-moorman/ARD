@@ -1,9 +1,9 @@
 import Geometry.«46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis»
 
 /-!
-# 74 — The unending tower recurs in itself
+# 74 — The whole tower never stops
 
-(Working title, 2026-12-23. The author asked for a single object for the whole infinite tower, for Paper V.) No axioms.
+(Title chosen by the author 2026-12-23. The author asked for a single object for the whole infinite tower, for Paper V.) No axioms.
 
 Module 43 doubles a ring with conjugation `n` times, for every `n`, and shows that the parts of each level form a lattice of choices of
 doublings. Here all levels are taken together.

@@ -1527,7 +1527,7 @@ Independent audit 2026-12-23: no false theorem, no axiom; ten findings on prose,
 | Whole turns keep the refinement order; half turns, and only they, carry it into the outward order | `Exp.twist_keeps_iff`, `Exp.twist_crosses_iff`, `Exp.TwistsLine`, `Exp.twistsLine_def`, `Exp.Keeps`, `Exp.keeps_def`, `Exp.keeps_iff`, `Exp.Crosses`, `Exp.crosses_def`, `Exp.crosses_iff`, `Exp.Cut`, `Exp.cut_def`, `Exp.refines_cut_iff`, `Exp.cut_inhabited`, `Exp.outward_cuts` | Exact | N | Among twists that turn the real line into itself. The outward order is taken at each truth value `q < x`, as in 04 and 07, where it is refinement reversed; so crossing is the same as reversing `≤`. On whole potentials (19, and the size rows above) all reals are outward-equivalent. |
 | Supporting facts | `Exp.ofReal_congr'`, `Exp.nsqC_scale`, `Exp.nsqC_E`, `Exp.shuffle`, `Exp.expR_one`, `Exp.one_scale`, `Exp.pos_absC`, `Exp.invP`, `Exp.mul_invP`, `Exp.invP_congr`, `Exp.invC`, `Exp.mul_conj_eqv`, `Exp.mul_invC`, `Exp.pos_nsqC_mul`, `Exp.pos_nsqC_invC`, `Exp.absC_E`, `Exp.zero_le_absC`, `Exp.mul_ofReal`, `Exp.twist_cases`, `Exp.twist_acts`, `Exp.one_ne_half`, `Exp.acts_one`, `Exp.acts_neg`, `Exp.neg_le_neg'`, `Exp.J1`, `Exp.J2`, `Exp.JJ`, `Exp.J_congr` | Exact (lemmas) | N | The inverse of a positive real is computed through the logarithm of 42. |
 
-## 74 — The unending tower recurs in itself (working title)
+## 74 — The whole tower never stops (title chosen by the author 2026-12-23)
 
 Added 2026-12-23: the single object for the whole infinite tower, asked for by the author for Paper V. No axioms.
 

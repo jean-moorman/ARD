@@ -11,7 +11,7 @@ MODULES = {
     "Geometry.44_SelfDoublingIsCappedAtTheOctonions": ("G44", "The octonions and the cap"),
     "Geometry.45_TheMediatorIsAHopfFibration": ("G45", "The sphere of mediators and the Hopf map"),
     "Geometry.46_SelfRelationHasThreeSpatialAxesAndOneParametricAxis": ("G46", "The axes, and exactly three doublings"),
-    "Geometry.74_TheUnendingTowerRecursInItself": ("G74", "The unending tower"),
+    "Geometry.74_TheWholeTowerNeverStops": ("G74", "The unending tower"),
 }
 
 # Modules outside this paper's scope are skipped (none at present).

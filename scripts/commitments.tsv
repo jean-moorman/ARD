@@ -2242,78 +2242,78 @@ Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Lift.spin_deck_iff	theo
 Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Lift.spin_splits_iff	theorem	N	N:Nat
 Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Lift.splits_exchange	theorem	L	
 Geometry.«73_TheTwistMediatesTheTwoRegisters»	Geometry.Lift.splits_iff	theorem	L	
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.Real.tower_facts	theorem	A+N	A:Geometry.CD N:Geometry.Real.tower_facts
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.IsCopy	inductive	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.IsCopy.add	theorem	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.IsCopy.conj	theorem	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.IsCopy.eqv_iff	theorem	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.IsCopy.image	theorem	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.IsCopy.mul	theorem	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.IsCopy.neg	theorem	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.IsCopy.one	theorem	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.IsCopy.zero	theorem	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.IsHom	def	L	
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.TEqv	def	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.TPart	def	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.Tower	def	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.bound_exists	theorem	N	N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.chosen_at	theorem	N	N:Geometry.StarRing.chosen_at
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.chosen_mono	theorem	N	N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.chosen_succ_le	theorem	N	N:Geometry.StarRing.chosen_succ_le
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.endless_chosen	theorem	N	N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.incl	def	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.incl_hom	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.incl_hom
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.incl_zero	theorem	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.isSub_incl	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.isSub_incl
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.le_l	theorem	N	N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.le_r	theorem	N	N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.level_part	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.level_part
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.part_misses	theorem	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.part_see	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.part_see
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.part_total_iff	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.part_total_iff
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see	def	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see.eq_def	theorem	A+N	A:Geometry.StarRing.see.eq_def N:Geometry.StarRing.see.eq_def
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see_add	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_add
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see_conj	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_conj
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see_eqv_iff	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_eqv_iff
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see_mul	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_mul
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see_neg	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_neg
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see_one	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_one
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see_see	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_see
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see_self	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_self
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see_succ	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_succ
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.see_zero	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_zero
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.seen	def	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.seen_add	theorem	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.seen_conj	theorem	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.seen_mul	theorem	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.seen_neg	theorem	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tEqv_at	theorem	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tEqv_def	theorem	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tPart_finite	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.tPart_finite
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tPart_finite.up_incl	theorem	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tPart_isSub	theorem	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tadd	def	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tconj	def	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thin	def	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thinMap	def	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thinMap_at	theorem	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thinMap_base	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.thinMap_base
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thinMap_props	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.thinMap_props
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thinMap_unit	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.thinMap_unit
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thinStep	def	A+N	A:Geometry.CD N:Geometry.StarRing.thinStep
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thin_ell	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.thin_ell
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thin_isCopy	theorem	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thin_seen	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.thin_seen
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.thin_succ	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.thin_succ
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tmul	def	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tneg	def	A+N	A:Geometry.CD N:Nat
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tower	def	A+N	A:Geometry.CD N:Geometry.StarRing.tower
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tower_finite	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.tower_finite
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tower_in_itself	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.tower_in_itself
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tower_lattice	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.tower_lattice
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tower_universal	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.tower_universal
-Geometry.«74_TheUnendingTowerRecursInItself»	Geometry.StarRing.tunit	def	A+N	A:Geometry.CD N:Geometry.StarRing.tunit
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.Real.tower_facts	theorem	A+N	A:Geometry.CD N:Geometry.Real.tower_facts
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.IsCopy	inductive	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.IsCopy.add	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.IsCopy.conj	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.IsCopy.eqv_iff	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.IsCopy.image	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.IsCopy.mul	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.IsCopy.neg	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.IsCopy.one	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.IsCopy.zero	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.IsHom	def	L	
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.TEqv	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.TPart	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.Tower	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.bound_exists	theorem	N	N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.chosen_at	theorem	N	N:Geometry.StarRing.chosen_at
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.chosen_mono	theorem	N	N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.chosen_succ_le	theorem	N	N:Geometry.StarRing.chosen_succ_le
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.endless_chosen	theorem	N	N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.incl	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.incl_hom	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.incl_hom
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.incl_zero	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.isSub_incl	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.isSub_incl
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.le_l	theorem	N	N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.le_r	theorem	N	N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.level_part	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.level_part
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.part_misses	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.part_see	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.part_see
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.part_total_iff	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.part_total_iff
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.see	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.see.eq_def	theorem	A+N	A:Geometry.StarRing.see.eq_def N:Geometry.StarRing.see.eq_def
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.see_add	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_add
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.see_conj	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_conj
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.see_eqv_iff	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_eqv_iff
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.see_mul	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_mul
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.see_neg	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_neg
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.see_one	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_one
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.see_see	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_see
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.see_self	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_self
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.see_succ	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_succ
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.see_zero	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.see_zero
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.seen	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.seen_add	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.seen_conj	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.seen_mul	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.seen_neg	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.tEqv_at	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.tEqv_def	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.tPart_finite	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.tPart_finite
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.tPart_finite.up_incl	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.tPart_isSub	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.tadd	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.tconj	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.thin	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.thinMap	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.thinMap_at	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.thinMap_base	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.thinMap_base
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.thinMap_props	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.thinMap_props
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.thinMap_unit	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.thinMap_unit
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.thinStep	def	A+N	A:Geometry.CD N:Geometry.StarRing.thinStep
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.thin_ell	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.thin_ell
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.thin_isCopy	theorem	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.thin_seen	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.thin_seen
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.thin_succ	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.thin_succ
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.tmul	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.tneg	def	A+N	A:Geometry.CD N:Nat
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.tower	def	A+N	A:Geometry.CD N:Geometry.StarRing.tower
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.tower_finite	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.tower_finite
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.tower_in_itself	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.tower_in_itself
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.tower_lattice	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.tower_lattice
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.tower_universal	theorem	A+N	A:Geometry.CD N:Geometry.StarRing.tower_universal
+Geometry.«74_TheWholeTowerNeverStops»	Geometry.StarRing.tunit	def	A+N	A:Geometry.CD N:Geometry.StarRing.tunit
 Geometry.«75_EnclosingACenterTakesCornersAtBothEndsOfEveryDirection»	Geometry.Corners.Box	def	N	N:Nat
 Geometry.«75_EnclosingACenterTakesCornersAtBothEndsOfEveryDirection»	Geometry.Corners.Cone	def	N	N:Nat
 Geometry.«75_EnclosingACenterTakesCornersAtBothEndsOfEveryDirection»	Geometry.Corners.Decides	def	N	N:Nat
@@ -4766,7 +4766,7 @@ Geometry.«70_ACoverLiftsAnExchangeToItsMediators»	N 33
 Geometry.«71_TheLiftsOfAnExchangeGoHalfwayAround»	L 17, N 29
 Geometry.«72_AQuaternionRotatesSpaceByTwiceItsAngle»	N 38
 Geometry.«73_TheTwistMediatesTheTwoRegisters»	L 2, N 89
-Geometry.«74_TheUnendingTowerRecursInItself»	«A+N» 64, L 1, N 7
+Geometry.«74_TheWholeTowerNeverStops»	«A+N» 64, L 1, N 7
 Geometry.«75_EnclosingACenterTakesCornersAtBothEndsOfEveryDirection»	«A+N» 4, N 134
 Geometry.«76_TurningOnePointByTheTetrahedronsRotationsMakesTheJitterbug»	N 55
 Geometry.«77_TheTetrahedronIsFourCornersAsOpposedToEachOtherAsTheyCanBe»	N 125
